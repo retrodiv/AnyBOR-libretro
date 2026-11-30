@@ -1990,10 +1990,15 @@ static inline int64_t obor_time_value(uint32_t value, unsigned profile)
 
 static inline uint32_t obor_time_load(float ticks, unsigned profile)
 {
+    // Exact originals store the binary32 product through the field's own
+    // conversion: an int field before 4035 and u32 from 4035.  The reference
+    // target turns out-of-range values into the instruction's indefinite
+    // value, so the profile keeps that bit pattern instead of clamping.
     if(profile < 4035)
         return ticks >= -2147483648.0f && ticks < 2147483648.0f ?
-            (uint32_t)(int32_t)ticks : 0;
-    return ticks > -1.0f && ticks < 4294967296.0f ? (uint32_t)ticks : 0;
+            (uint32_t)(int32_t)ticks : UINT32_C(0x80000000);
+    return ticks >= -9223372036854775808.0f && ticks < 9223372036854775808.0f ?
+        (uint32_t)(int64_t)ticks : 0;
 }
 
 static inline uint32_t obor_dot_ticks(uint32_t duration, unsigned profile)

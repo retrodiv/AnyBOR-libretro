@@ -4711,11 +4711,10 @@ void cache_all_backgrounds()
 }
 #endif
 
+enum { LAYER_MASK_PATH_CAPACITY = 128 };
+
 void load_layer(char *filename, char *maskfilename, int index)
 {
-    char ignored_mask[1] = {0};
-    if(obor_profile_build < 4096 || !maskfilename) maskfilename = ignored_mask;
-
     if(!level)
     {
         return;
@@ -4723,12 +4722,18 @@ void load_layer(char *filename, char *maskfilename, int index)
 
     if(filename && level->layers[index].gfx.handle == NULL)
     {
-        if(*maskfilename || ((level->layers[index].drawmethod.alpha > 0 || level->layers[index].drawmethod.transbg) && !level->layers[index].drawmethod.water.watermode))
+        const int has_mask = obor_profile_build >= 4096 && maskfilename && *maskfilename;
+        if(has_mask || ((level->layers[index].drawmethod.alpha > 0 || level->layers[index].drawmethod.transbg) && !level->layers[index].drawmethod.water.watermode))
         {
             // assume sprites are faster than screen when transparency or alpha are specified
             level->layers[index].gfx.sprite = loadsprite2(filename, &(level->layers[index].size.x), &(level->layers[index].size.y));
-            if (*maskfilename && level->layers[index].gfx.sprite)
+            if(has_mask && level->layers[index].gfx.sprite)
             {
+                if(!memchr(maskfilename, 0, LAYER_MASK_PATH_CAPACITY))
+                {
+                    shutdown(1, "Layer mask path exceeds its storage.");
+                    return;
+                }
                 level->layers[index].gfx.sprite->mask = loadsprite2(maskfilename, &(level->layers[index].size.x), &(level->layers[index].size.y));
                 *maskfilename = 0; // clear mask filename so mask is only used for this one sprite
             }
@@ -7888,6 +7893,20 @@ static int model_animation_reserve(s_model *model, int animation_id)
     return 1;
 }
 
+static int obor_profile_running_integer(float value, int previous)
+{
+    if(value >= -2147483648.0f && value < 2147483648.0f)
+    {
+        return (int)value;
+    }
+
+#if defined(__linux__) && defined(__x86_64__) && !defined(__ANDROID__)
+    // The original Linux x86-64 loaders store the signed minimum here.
+    previous = INT32_MIN;
+#endif
+    return previous;
+}
+
 void update_model_loadflag(s_model *model, char unload)
 {
     model->unload = unload;
@@ -8715,9 +8734,7 @@ s_model *load_cached_model(char *name, char *owner, char unload)
                 newchar->thold = GET_INT_ARG(1);
                 break;
             case CMD_MODEL_RUNNING_CONTINUE:
-                { float parsed = GET_FLOAT_ARG(1);
-                    if(parsed >= -2147483648.0f && parsed < 2147483648.0f)
-                        newchar->runhold = (int)parsed; }
+                newchar->runhold = obor_profile_running_integer(GET_FLOAT_ARG(1), newchar->runhold);
                 break;
             case CMD_MODEL_RUNNING_JUMP_VELOCITY_X:
                 newchar->runjumpdist = GET_FLOAT_ARG(1);
@@ -8729,9 +8746,7 @@ s_model *load_cached_model(char *name, char *owner, char unload)
                 newchar->runspeed = GET_FLOAT_ARG(1);
                 break;
             case CMD_MODEL_RUNNING_Z_MOVE:
-                { float parsed = GET_FLOAT_ARG(1);
-                    if(parsed >= -2147483648.0f && parsed < 2147483648.0f)
-                        newchar->runupdown = (int)parsed; }
+                newchar->runupdown = obor_profile_running_integer(GET_FLOAT_ARG(1), newchar->runupdown);
                 break;
             case CMD_MODEL_RUNNING:
                 // The speed at which the player runs
@@ -13243,7 +13258,7 @@ void load_level(char *filename)
     int *order = NULL;
     int panelcount = 0;
     int exit_blocked = 0, exit_hole = 0;
-    char maskPath[128] = {0};
+    char maskPath[LAYER_MASK_PATH_CAPACITY] = {0};
 
     obor_preload_begin();
     unload_level();
@@ -13418,10 +13433,10 @@ void load_level(char *filename)
         case CMD_LEVEL_ALPHAMASK:
             if(obor_profile_build >= 4096)
             {
-                size_t length = strlen(GET_ARG(1));
-                if(length >= sizeof(maskPath))
-                    shutdown(1, "Layer mask path exceeds its storage.");
-                memcpy(maskPath, GET_ARG(1), length + 1);
+                // The layer checks the pending path only if it uses the mask.
+                const char *path = GET_ARG(1);
+                size_t length = strnlen(path, sizeof(maskPath));
+                memcpy(maskPath, path, MIN(length + 1, sizeof(maskPath)));
             }
             break;
         case CMD_LEVEL_BACKGROUND:

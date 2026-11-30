@@ -62,7 +62,8 @@ def program(data, engine, legacy_revisions):
     definitions = ('#pragma GCC diagnostic push\n'
                    '#pragma GCC diagnostic ignored "-Wimplicit-fallthrough"\n' +
                    function(source, 'ParseArgs') + '#pragma GCC diagnostic pop\n')
-    definitions += '\n'.join(function(source, name) for name in ['isNumeric', 'getValidInt', 'getValidFloat'])
+    definitions += '\n'.join(function(source, name) for name in
+                             ('isNumeric', 'getValidInt', 'getValidFloat', 'obor_profile_running_integer'))
     command_functions = function(utility, 'lc') + '\n'
     for name in ['getCommandlistCommand', 'getModelCommand', 'prepareList', 'createModelCommandList', 'freeCommandList']:
         command_functions += function(commands, name) + '\n#undef LIST_ADD\n'

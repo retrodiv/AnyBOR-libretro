@@ -121,6 +121,7 @@ static void initialize(void){
 struct state{s_model model;s_attack attack;int bbox[6],abox[6];};
 static void capture(struct state *out){memcpy(&out->model,&model,sizeof(model));memcpy(&out->attack,&attack,sizeof(attack));memcpy(out->bbox,bbox,sizeof(bbox));memcpy(out->abox,abox,sizeof(abox));}
 static void equal_state(const struct state *expected){assert(!memcmp(&expected->model,&model,sizeof(model)) && !memcmp(&expected->attack,&attack,sizeof(attack)) && !memcmp(expected->bbox,bbox,sizeof(bbox)) && !memcmp(expected->abox,abox,sizeof(abox)));}
+static void matches_state(const struct state *expected,const struct state *actual){assert(!memcmp(&expected->model,&actual->model,sizeof(actual->model)) && !memcmp(&expected->attack,&actual->attack,sizeof(actual->attack)) && !memcmp(expected->bbox,actual->bbox,sizeof(actual->bbox)) && !memcmp(expected->abox,actual->abox,sizeof(actual->abox)));}
 static void set_expected(unsigned field,double number){switch(field){@FIELDS@ default:abort();}}
 static void unknown(const char *name){char expected[256];snprintf(expected,sizeof(expected),"Command '%s' not understood in file 'unit-model'!\n",name);assert(include_calls==1 && !strcmp(diagnostic,expected));}
 static ptrdiff_t run(const char *name,const char *value,int uppercase,int *failed){
@@ -158,8 +159,17 @@ static void numeric_cases(unsigned row){
  }
  for(unsigned field=0;field<52;++field){
   if(strcmp(commands[field].kind,"float-int") || !contexts[row].admitted[field])continue;
-  active_case=9200+field;initialize();struct state before;capture(&before);int failed;
-  assert(run(commands[field].name,"1e20",0,&failed)==0 && !failed && !diagnostic[0]);equal_state(&before);
+  active_case=9200+field;initialize();struct state before,expected,after;capture(&before);int failed;
+  assert(run(commands[field].name,"1e20",0,&failed)==0 && !failed && !diagnostic[0]);
+  capture(&after);
+  memcpy(&model,&before.model,sizeof(model));memcpy(&attack,&before.attack,sizeof(attack));memcpy(bbox,before.bbox,sizeof(bbox));memcpy(abox,before.abox,sizeof(abox));
+#if defined(__linux__) && defined(__x86_64__) && !defined(__ANDROID__)
+  /* The original stores the x86 binary32-to-int conversion's indefinite value. */
+  set_expected(field,-2147483648.0);
+#endif
+  capture(&expected);
+  memcpy(&model,&after.model,sizeof(model));memcpy(&attack,&after.attack,sizeof(attack));memcpy(bbox,after.bbox,sizeof(bbox));memcpy(abox,after.abox,sizeof(abox));
+  matches_state(&expected,&after);
  }
 }
 static void service_cases(unsigned row){
@@ -199,6 +209,70 @@ static void legacy_controls(void){
  initialize();assert(run("bbox","1 2 3 4 5 6",1,&failed)==0 && !failed && !diagnostic[0]);for(int i=0;i<6;++i)assert(bbox[i]==i+1);
  initialize();assert(run("blockflash","none",0,&failed)==0 && !failed && !diagnostic[0] && attack.blockflash==-1 && model.bflash==79);
  initialize();assert(run("blockfx","none",0,&failed)==0 && !failed && !diagnostic[0] && attack.blocksound==8 && sound_calls==1 && !strcmp(service_argument,"none"));
+}
+
+static void running_integer_boundaries(void)
+{
+    char first_command[] = "run.jump.continue";
+    if(!getModelCommand(modelcmdlist, first_command))
+        return;
+
+    const char *const names[] = {"run.jump.continue", "run.move.z"};
+    int *const fields[] = {&model.runhold, &model.runupdown};
+#if defined(__linux__) && defined(__x86_64__) && !defined(__ANDROID__)
+    const int outside_value = INT32_MIN;
+#else
+    const int outside_value = 7;
+#endif
+    for(unsigned i = 0; i < sizeof(names) / sizeof(*names); ++i)
+    {
+        int failed;
+        initialize();
+        assert(run(names[i], "2147483520", 0, &failed) == 0);
+        assert(!failed && !diagnostic[0] && *fields[i] == 2147483520);
+        *fields[i] = 7;
+        assert(run(names[i], "2147483648", 0, &failed) == 0);
+        assert(!failed && !diagnostic[0] && *fields[i] == outside_value);
+        *fields[i] = 7;
+        assert(run(names[i], "-2147483904", 0, &failed) == 0);
+        assert(!failed && !diagnostic[0] && *fields[i] == outside_value);
+        assert(run(names[i], "-2147483648", 0, &failed) == 0);
+        assert(!failed && !diagnostic[0] && *fields[i] == INT32_MIN);
+    }
+}
+
+static void legacy_freeze_store_controls(void)
+{
+    static const struct {const char *ticks; unsigned wide; unsigned narrow;} cases[] = {
+        {"1", 200u, 200u},
+        {"-0.0025", 0u, 0u},
+        {"-0.005", 0xffffffffu, 0xffffffffu},
+        {"25000000", 705032704u, 0x80000000u},
+        {"1e20", 0u, 0x80000000u}
+    };
+    static const unsigned revisions[] = {@LEGACY_REVISIONS@};
+    unsigned saved = (unsigned)obor_profile_build;
+
+    /* The caller's registry already admits `freeze` in every revision of this
+     * engine; only the conversion branch depends on the selected revision. */
+    for(unsigned row = 0; row < sizeof(revisions) / sizeof(*revisions); ++row)
+    {
+        obor_profile_build = revisions[row];
+        for(unsigned index = 0; index < sizeof(cases) / sizeof(*cases); ++index)
+        {
+            char line[64];
+            int failed;
+            snprintf(line, sizeof(line), "0 2 11 13 5 %s 7 8 9 10", cases[index].ticks);
+            active_case = 10700 + index;
+            initialize();
+            attack.freezetime = 0;
+            assert(run("freeze", line, 0, &failed) == 0);
+            assert(!failed && !diagnostic[0]);
+            assert((uint32_t)attack.freezetime ==
+                   (revisions[row] < 4035 ? cases[index].narrow : cases[index].wide));
+        }
+    }
+    obor_profile_build = saved;
 }
 
 static void legacy_attack_controls(void)
@@ -247,7 +321,7 @@ int main(void){
   obor_profile_build=contexts[row].revision;lifecycle(row);parser_scripts=NULL;alloc_all_scripts(&parser_scripts);
   modelcmdlist=createModelCommandList();assert(modelcmdlist);
   for(unsigned field=0;field<60;++field){char name[128];snprintf(name,sizeof(name),"%s",commands[field].name);assert(getModelCommand(modelcmdlist,name)==(contexts[row].admitted[field]?commands[field].symbol:0));}
-  numeric_cases(row);service_cases(row);script_cases(row);legacy_controls();
+  numeric_cases(row);service_cases(row);script_cases(row);legacy_controls();running_integer_boundaries();legacy_freeze_store_controls();
   freeCommandList(modelcmdlist);modelcmdlist=NULL;free_all_scripts(&parser_scripts);assert(!parser_scripts);allocator_reset();
   printf("{\"revision\":%u,\"status\":\"PASS\"}\n",obor_profile_build);
  }

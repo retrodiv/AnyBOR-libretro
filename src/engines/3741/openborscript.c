@@ -4359,7 +4359,7 @@ HRESULT openbor_getentityproperty(ScriptVariant** varlist , ScriptVariant** pret
 				 (*pretvar)->lVal = (LONG)attack->blocksound;
 				 break;
 			case _gep_attack_coords:
-                 if(paramCount < 7 || !varlist[6] || varlist[6]->vt != VT_INTEGER || varlist[6]->lVal < 0 ||
+                 if(paramCount < 7 || !varlist[6] || (varlist[6]->vt != VT_INTEGER && varlist[6]->vt != VT_DECIMAL) || varlist[6]->lVal < 0 ||
                     (size_t)varlist[6]->lVal >= (obor_profile_build < 3729 ? 5u :
                        sizeof(attack->attack_coords) / sizeof(attack->attack_coords[0]))) break;
 				 ScriptVariant_ChangeType(*pretvar, VT_INTEGER);

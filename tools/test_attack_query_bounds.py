@@ -67,6 +67,7 @@ def program(engine, profiles, *, remove_frame_guard=False):
                   STRUCT_DROPV='1' if engine.name == '4086' else '0',
                   COORDINATE_LIMIT='(obor_profile_build<3729?5:6)' if engine.name == '3741' else
                       '5' if engine.name == '3400' else '6',
+                  COORDINATE_DECIMALS='obor_profile_build < 4167' if engine.name == '4086' else '1',
                   INITIALIZE_DROPV='attack.dropv.y=1.25;attack.dropv.x=2.5;attack.dropv.z=3.75;' if engine.name == '4086' else
                       'attack.dropv[0]=1.25;attack.dropv[1]=2.5;attack.dropv[2]=3.75;',
                   PROFILES=','.join(str(int(p.get('revision', p['build'].split('-')[0])))+'u'
