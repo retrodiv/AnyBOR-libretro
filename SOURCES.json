@@ -90,7 +90,7 @@
     "NOTICE.txt": "9ec5214fd5a86aeafc58bd23cde013e55da48f8e44b331f8054797ae6dae7283",
     "PROVENANCE.md": "780c5b3846148ade2a6d2989c62e72a94ba3629288cbb6538fe2363efbefedaf",
     "README.md": "b537162d6861d0a130c00ddaf6ec2bfaa3f8d4abfc0887b4c1e1ed4d9b910396",
-    "SBOM.spdx.json": "abd702b9e54f351b3112645f650244a32fa77acf1afb70b4ca228b7bd6c67ffb",
+    "SBOM.spdx.json": "3639ac57f248fbb20de2924528e0f01cd94f89de2eab673f1985cff69381deae",
     "SECURITY.md": "3aaf7f8f89ef7abc1cac8d4f25f358a5529410673fa04d97ddc123ae21f96f4b",
     "anybor_libretro.info": "083a01051f0c5a610372ffe4d6f45b23cb94c6b652c4e17b556da59de7a19f95",
     "docs/ANYBOR.md": "a23a57a800334d639cd90a669e6e61e1fbcada4b609f7682d8e46db0c10b50a7",
@@ -2979,7 +2979,7 @@
     "src/glue/anybor_engine_executables.h": "7614b46be69675b8213800e3e7da388a7c37c1cffb57d3f1cb5fb7bcc2163805",
     "src/glue/anybor_engine_identity.h": "bfb8da7038d2ccc517373f76ae7bb1953a993e2a8086fd936dba7ea7c4d8ec28",
     "src/glue/anybor_engine_resources.h": "8196f17ba5110e51c4b71388f005e3beb26c2cc72aaf0fb559a255c10842223b",
-    "src/glue/anybor_engines.h": "5311d1b3d98dca9a30316d65c2908d164d4f1f24ffce2af82da64a87335f0ac3",
+    "src/glue/anybor_engines.h": "95d2d1214a6709a5c41b04d85bf95d6706ca85a2e689e10d708aab08f0a53ec7",
     "src/glue/anybor_error_screen.h": "8db0c375fc7e5f090d5207efcb419d5ee35faabb566a5d2f0f043b98d1f5ced7",
     "src/glue/anybor_file64.h": "cc85ee17c861670ba08272bbd80495c34fb262f7be31f711b769af4ee210780a",
     "src/glue/anybor_file_io.h": "575e074bbc6b99075200042c3579a580276320c7f6c32cf189539acec29dd68d",
@@ -3031,7 +3031,7 @@
     "src/glue/exports.macho": "97150280ad24c4636b55e7fa760bbb3060bd9b200716547c5b939899751fde31",
     "src/glue/exports.map": "6313cbda366a9d3f60c42ace4a660baf39b6037f40a92bf486741a424c754c50",
     "src/glue/libretro.cpp": "75d15280fc6b81a23242d4dff3036f5a94ffbbc7fd89610f5d8bc9a09166a97b",
-    "src/pin.json": "06425cbb2192647ee4fa7e81724eca49822c5ae773c7db7481a8b2a7fce4defa",
+    "src/pin.json": "06cf418328aa803f0bd55168429b59b4ce0247bc4e5eef69a01441528a13a28c",
     "src/port/libretro/anybor_abi.h": "4aa2a3b7bb3e8f05d26ef01f4de2b27c68acddf5857e1528651713dd4b75008e",
     "src/port/libretro/anybor_adpcm.c": "40eed9f1f6f51f7b3a8d06083b7033945c014d763b896e6319e5e637b475ccc6",
     "src/port/libretro/anybor_alloc.c": "cd4632a00f3ec1e880f085fb2ec7c26c9616412975fca6bed5388ed280d1d135",
@@ -5237,7 +5237,7 @@
     "tools/test_media_allocation_links.py": "9699658758c7c4861093639583759f67f1668032144ed90247fa8de8909debbc",
     "tools/test_model_constructor_ownership.py": "0f277f5cdb83e3ccd345322fad6e5cb86f8fba760302704af66c7356203dab28",
     "tools/test_modern_attack_callers.py": "1ef530b0c9ddfd2534771c9a47c6d9ebc3ff95b604a141b96d80455e1762c88f",
-    "tools/test_modern_attack_initialization.py": "091defd9b001febc5cea1bc2bfb851596c007a8c62561129de15fb252d5ffa53",
+    "tools/test_modern_attack_initialization.py": "d69e8e08dc47d692fac9c108e2f2c8595a0eb464950dd2b96a1974b2bc195a02",
     "tools/test_modern_attack_lifecycle.py": "48a403c49298c6f381078e1035fe122514ac9bdc6030c198d5bf458618311e4f",
     "tools/test_modern_attack_query_bounds.py": "17c654b7031b787d1a4313cfc3a93814040d2e5701a340ce567ac5a6700e33e4",
     "tools/test_modern_attack_transitions.py": "788cd433c590b1f01e9f232798d6155423addfaa00d72a5683c6610605f34b21",
@@ -5414,5 +5414,5 @@
     "tools/zoom_pixels.c.in": "b1964154c7ee6eb28300e75a8cfff5bc7cc59d1e8f544e42bfa7f1fd3ba21763"
   },
   "schema": 1,
-  "version": "0.3.4"
+  "version": "0.3.5"
 }

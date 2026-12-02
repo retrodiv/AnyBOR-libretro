@@ -1585,7 +1585,16 @@ s_child_follow *child_follow_getsert_property(s_child_follow **storage)
 {
     s_child_follow *value = &follow;
     ++storage_requests;
-    memcpy(storage, &value, sizeof(value));
+    /* s_model is packed to 4 bytes, so this storage address is not a
+       naturally aligned s_child_follow *. A typed store through it is
+       flagged as a misaligned store by clang's UBSan on macOS, while the
+       engine itself performs the same store on an unaligned-tolerant
+       target. Copy the pointer bytes so the observation matches. */
+    unsigned char bytes[sizeof(value)];
+    unsigned char *destination = (unsigned char *)storage;
+    memcpy(bytes, &value, sizeof(value));
+    for (size_t i = 0; i < sizeof(value); ++i)
+        destination[i] = bytes[i];
     return value;
 }
 
