@@ -165,7 +165,7 @@
       "upstream_sha256": "54377e86b27c03f1b41abc4cad9bb0466a3ab870cd2f9bec70392715709e32f7"
     },
     "source/gamelib/draw.c": {
-      "distributed_sha256": "40bdb10f77aa0a0507b3408721cca433828b72c35775e66e7715e3178deba5bb",
+      "distributed_sha256": "b78cac2a3de44a3a33bdf1a369d33658af8d67eb0fb69b17baac54ca09925ffd",
       "modified": true,
       "summary": "Route circle drawing through the port's integer rasterizer. Ignore point coordinates outside screen bounds while preserving valid pixels.",
       "topics": [
@@ -182,7 +182,7 @@
       "upstream_sha256": "bfb8a6923d1f29e977904a0c14bc26a85c82b0ad88ce79985b65287dc78f9eb0"
     },
     "source/gamelib/draw16.c": {
-      "distributed_sha256": "11c2f972f068bb352101bf7e34ea1931b7947970631ca71bf401d59c188a988f",
+      "distributed_sha256": "545cd1eb085ab695f77d2d7a940f6bab843cc8b3c92c8b919ffbdccfb8a19d00",
       "modified": true,
       "summary": "Validate point coordinates before writing native 16-bit pixels.",
       "topics": [
@@ -192,7 +192,7 @@
       "upstream_sha256": "cc63d97b4d3e6d77015b608103428dc25a107d6b4b397c567392ffd7325eeb5a"
     },
     "source/gamelib/draw32.c": {
-      "distributed_sha256": "118dca4d08acbe0e85cd848fc0f8f7a1dd7cbf9cf76abedb322fb37269a60408",
+      "distributed_sha256": "62728b3acd6574ba259e42edecbcf286fde1881e316002a48e5a97e0ab156e85",
       "modified": true,
       "summary": "Validate point coordinates before writing native 32-bit pixels.",
       "topics": [
@@ -379,7 +379,7 @@
       "upstream_sha256": "76f0ac09c93503067c22e44e3745794f77e9e7f9c9187ffa451acc272734f9a2"
     },
     "source/gamelib/spriteq.c": {
-      "distributed_sha256": "6291ef37561a092b2e044204323417297b5f1f554e4183045bd1d49a13f01270",
+      "distributed_sha256": "105c0a69d54519f1ff2b3bab40b9ff0db3cf443ede346edda759b7bdd506771c",
       "modified": true,
       "summary": "Keep unavailable sprite images out of the drawing queue while retaining native requests, ordering and copied draw methods.",
       "topics": [

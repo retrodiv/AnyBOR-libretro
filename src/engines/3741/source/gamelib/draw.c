@@ -196,7 +196,9 @@ void drawbox(int x, int y, int width, int height, int colour, s_screen *screen, 
 void _putpixel(int x, int y, int colour, s_screen *screen, int alpha){
 	int pixind;
 	unsigned char *lut;
-	if((unsigned)x >= (unsigned)screen->width || (unsigned)y >= (unsigned)screen->height) return;
+	if(screen->width <= 0 || screen->height <= 0 || (unsigned)x > (unsigned)screen->width ||
+	   (unsigned)y >= (unsigned)screen->height ||
+	   ((unsigned)x == (unsigned)screen->width && (unsigned)y + 1 == (unsigned)screen->height)) return;
 	pixind = x+y*screen->width;
 	lut = obor_blend_table(alpha);
 	if(lut) lut += (colour<<8);

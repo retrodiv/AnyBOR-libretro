@@ -499,9 +499,9 @@ int main(void)
         core = source('openbor.c')
         methods = '\n'.join(function(core, name) for name in (
             'check_follow_up_condition', 'try_follow_up', 'check_counter_condition',
-            'try_counter_action', 'obor_remember_attack'))
+            'obor_remember_attack', 'try_counter_action'))
         attack = function(core, 'do_attack')
-        start = attack.index('else if((counter_result = try_counter_action(')
+        start = attack.index('else if(try_counter_action(')
         stop = attack.index('else if(self->takedamage(', start)
         native_engine(program.replace('METHODS', methods)
                       .replace('__OBOR_DAMAGE_FUNCTION__', function(core, 'calculate_force_damage'))

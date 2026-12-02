@@ -147,23 +147,42 @@ int main(void) {
   assert(m.smartbomb && m.smartbomb->attack_force==25 && m.smartbomb->attack_type==ATK_TIMEOVER);
   assert(m.smartbomb->attack_drop==1 && m.smartbomb->dropv.y==default_model_dropv.y);
   free(m.smartbomb);m.smartbomb=NULL;
+
+  const int normal1_slot=legacy?ATK_NORMAL8:ATK_NORMAL10;
+  const int other_normal1_slot=legacy?ATK_NORMAL10:ATK_NORMAL8;
+  one(&a,&m,CMD_MODEL_DEFENSE,"normal1","2",NULL,NULL,NULL);
+  one(&a,&m,CMD_MODEL_OFFENSE,"normal1","3",NULL,NULL,NULL);
+  assert(defenses[normal1_slot].factor==2 && offense[normal1_slot]==3);
+  assert(defenses[other_normal1_slot].factor==0 && offense[other_normal1_slot]==0);
+
+  one(&a,&m,CMD_MODEL_DEFENSE,"normal10","4",NULL,NULL,NULL);
+  one(&a,&m,CMD_MODEL_OFFENSE,"normal10","5",NULL,NULL,NULL);
+  assert(defenses[ATK_NORMAL10].factor==4 && offense[ATK_NORMAL10]==5);
+
   one(&a,&m,CMD_MODEL_DEFENSE,"normal11","2",NULL,NULL,NULL);
-  assert(defenses[24].factor==2); /* Canonical slot for original normal11. */
-  const int early=profiles[p]==6997||profiles[p]==7039||profiles[p]==7091;
+  one(&a,&m,CMD_MODEL_OFFENSE,"normal11","3",NULL,NULL,NULL);
+  assert(defenses[MAX_ATKS].factor==2 && offense[MAX_ATKS]==3);
+  const int configured_attack_types=max_attack_types;
+  max_attack_types=MAX_ATKS;
+  one(&a,&m,CMD_MODEL_DEFENSE,"normal11","6",NULL,NULL,NULL);
+  one(&a,&m,CMD_MODEL_OFFENSE,"normal11","7",NULL,NULL,NULL);
+  assert(defenses[MAX_ATKS].factor==2 && offense[MAX_ATKS]==3);
+  max_attack_types=configured_attack_types;
+
   const char *subentity_names[]={"SUB_ENTITY_PARENT_KILL","SUB_ENTITY_UNSUMMON"};
   const int subentity_slots[]={ATK_SUB_ENTITY_PARENT_KILL,ATK_SUB_ENTITY_UNSUMMON};
   for(size_t i=0;i<sizeof(subentity_slots)/sizeof(subentity_slots[0]);++i) {
    one(&a,&m,CMD_MODEL_DEFENSE,(char *)subentity_names[i],"3",NULL,NULL,NULL);
    one(&a,&m,CMD_MODEL_OFFENSE,(char *)subentity_names[i],"4",NULL,NULL,NULL);
-   assert(defenses[subentity_slots[i]].factor==(early?0:3));
-   assert(offense[subentity_slots[i]]==(early?0:4));
+   assert(defenses[subentity_slots[i]].factor==(legacy?0:3));
+   assert(offense[subentity_slots[i]]==(legacy?0:4));
   }
   one(&a,&m,CMD_MODEL_DEFENSE,"ALL","5",NULL,NULL,NULL);
   one(&a,&m,CMD_MODEL_OFFENSE,"ALL","6",NULL,NULL,NULL);
   assert(defenses[ATK_NORMAL].factor==5 && offense[ATK_NORMAL]==6);
   for(size_t i=0;i<sizeof(subentity_slots)/sizeof(subentity_slots[0]);++i) {
-   assert(defenses[subentity_slots[i]].factor==(early?0:3));
-   assert(offense[subentity_slots[i]]==(early?0:4));
+   assert(defenses[subentity_slots[i]].factor==(legacy?0:3));
+   assert(offense[subentity_slots[i]]==(legacy?0:4));
   }
   const char *words[]={"enemy","player","obstacle","shot","npc","ground","panel","item","none","4096"};
   const int values[]={TYPE_ENEMY,TYPE_PLAYER,TYPE_OBSTACLE,TYPE_SHOT,TYPE_NPC};

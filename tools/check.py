@@ -35,9 +35,11 @@ VERSION_CARRIERS = {"src/pin.json", "src/glue/anybor_engines.h", "CHANGELOG.md",
 def check_readme_profiles(root, pin):
     """README shows every exact label in registry order."""
     text = (root / 'README.md').read_text(encoding='utf-8')
-    intro = re.search(r'offering selectable engine profiles:\n\n', text)
+    intro = re.search(r'offering ([0-9]+) selectable engine profiles:\n\n', text)
     if intro is None:
         raise RuntimeError('Missing README profile table introduction')
+    if intro.group(1) != str(len(pin['profiles'])):
+        raise RuntimeError('README profile count differs from the registry')
     table = text[intro.end():].split('\n\n', 1)[0].splitlines()
     def cells(line):
         if not line.startswith('|') or not line.endswith('|'):

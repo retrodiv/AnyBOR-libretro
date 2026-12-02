@@ -1,4 +1,4 @@
-"""Check valid point pixels and ignored frame-edge queries per profile.
+"""Check point pixels and profile-specific right-edge behavior.
 
 SPDX-License-Identifier: BSD-3-Clause
 Copyright (c) 2026 retrodiv <retrodiv@proton.me>
@@ -47,6 +47,13 @@ class PointBoundsTests(unittest.TestCase):
         work = Path(temporary.name)
         cls.executables = {}
         for engine, metadata in cls.fixture['engines'].items():
+            cases = []
+            for row in cls.fixture['cases']:
+                case = row.copy()
+                next_row_index = case.pop('next_row_index', case['expected_index'])
+                if metadata['right_edge_next_row']:
+                    case['expected_index'] = next_row_index
+                cases.append(case)
             root = SOURCE / 'src/engines' / engine
             includes = [root / 'source/gamelib', root / 'source', root,
                         SOURCE / 'src/glue', SOURCE / 'src/port/libretro']
@@ -64,7 +71,7 @@ class PointBoundsTests(unittest.TestCase):
                 units.append(str(unit))
             source = work / (engine + '.c')
             executable = source.with_suffix('')
-            source.write_text(program(engine, metadata['entries'], cls.fixture['cases']))
+            source.write_text(program(engine, metadata['entries'], cases))
             compile_checked(compiler + flags + [str(source), *units, *links, '-lm', '-o', str(executable)])
             cls.executables[engine] = executable
 

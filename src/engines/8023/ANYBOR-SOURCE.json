@@ -402,7 +402,7 @@
       "upstream_sha256": "160dc24d8b7db9726c29fca911d506dd36c1462eb2b40fc6251a8b381f53d74e"
     },
     "source/gamelib/spriteq.c": {
-      "distributed_sha256": "b60c8f9ad89bffaf2cbbf73e16d5a66def44d7c7b38c0276f36d7bbc53cd5a64",
+      "distributed_sha256": "3472c40a0b728f60431a7548cb76b13c824b8a12b3a6b57ea266e1a43ad48cb7",
       "modified": true,
       "summary": "Keep unavailable sprite images out of the drawing queue while retaining native requests, ordering and copied draw methods.",
       "topics": [

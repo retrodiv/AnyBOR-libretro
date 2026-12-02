@@ -199,7 +199,7 @@
       "upstream_sha256": "c9727e690c23a6a3c06fc027c54f33eeed25b3e920758b872624c574c8b1a139"
     },
     "source/gamelib/draw.c": {
-      "distributed_sha256": "1f159a7e97fa771f0afc0579e16d46dd21f66b5fb8f5d61c088cec289597052c",
+      "distributed_sha256": "7da69851c07a68cf73dc547e255c95c92f71313d9d8bd0e264ed1d14cee91463",
       "modified": true,
       "summary": "Route circle drawing through the port's integer rasterizer. Ignore point coordinates outside screen bounds while preserving valid pixels.",
       "topics": [
@@ -216,7 +216,7 @@
       "upstream_sha256": "bfb8a6923d1f29e977904a0c14bc26a85c82b0ad88ce79985b65287dc78f9eb0"
     },
     "source/gamelib/draw16.c": {
-      "distributed_sha256": "958403da302478bbc9041385befeb6350e081a155b6205d57bec1c2d79c6ef55",
+      "distributed_sha256": "de65245f04460c8a47f72486b9205d684b1cf91934f2c4faf78662a6eed2cbc1",
       "modified": true,
       "summary": "Validate point coordinates before writing native 16-bit pixels.",
       "topics": [
@@ -226,7 +226,7 @@
       "upstream_sha256": "cc63d97b4d3e6d77015b608103428dc25a107d6b4b397c567392ffd7325eeb5a"
     },
     "source/gamelib/draw32.c": {
-      "distributed_sha256": "0235a14bda5f1c5d6d423983044571e3ab15133838cf1e4d1449a328b3a52e02",
+      "distributed_sha256": "0cc354c1ca4d5e80f09673a716c261356fb896311a85ad3a6f2e2f431a7aa3e7",
       "modified": true,
       "summary": "Validate point coordinates before writing native 32-bit pixels.",
       "topics": [
@@ -408,7 +408,7 @@
       "upstream_sha256": "76f0ac09c93503067c22e44e3745794f77e9e7f9c9187ffa451acc272734f9a2"
     },
     "source/gamelib/spriteq.c": {
-      "distributed_sha256": "142936720402d519010360d157de98919df28f221d35eb16d8eba898e0bf6ea9",
+      "distributed_sha256": "87184b7bc3dd1b9086424fb2182d9158c58fe835be2e06a0295c192413092381",
       "modified": true,
       "summary": "Keep unavailable sprite images out of the drawing queue while retaining native requests, ordering and copied draw methods. Preserve each historical profile's queue admission and maximum query with unchanged physical backing.",
       "topics": [

@@ -1,4 +1,4 @@
-"""Check unavailable images stay out of every profile's drawing queue.
+"""Check profile-specific enqueue results and safe drawing of queued items.
 
 SPDX-License-Identifier: BSD-3-Clause
 Copyright (c) 2026 retrodiv <retrodiv@proton.me>
@@ -17,6 +17,7 @@ import unittest
 from historical_sprite_queue_loading import render_sprite_queue_loading
 from native_sanitizers import sanitizer_environment
 from test_color_blends import compile_checked
+from test_historical_player import function
 
 SOURCE=Path(os.environ.get('OBOR_TEST_SOURCE',Path(__file__).resolve().parents[1]))
 FIXTURE=Path(__file__).parent/'fixtures/sprite-queue-loading-contracts.json'
@@ -65,10 +66,18 @@ class SpriteQueueLoadingTests(unittest.TestCase):
         group=contract_group(self.fixture,engine,revision)
         context=self.fixture['engines'][group]
         node=int(context.get('load_on_miss',context['node_cache']))
+        # The originals do not all behave the same here: the later builds queue an unavailable
+        # image and pay the capacity cost for it, while earlier ones refuse it outright. The
+        # expectation therefore belongs to the fixture, sourced per engine group from that
+        # build's own source, and is never assumed.
+        if 'unavailable_queued' not in context:
+            self.fail(f'engine group {group!r} declares no unavailable_queued expectation; '
+                      'source it from that build before this suite can judge it')
+        expected_unavailable=int(context['unavailable_queued'])
         observed=json.loads(subprocess.check_output([str(self.executables[group]),str(revision)],
             text=True,timeout=15,env=sanitizer_environment()))
-        self.assertEqual(observed,dict(status='PASS',unavailable_queued=0,missing_requests=node,
-            cold_ready=node,cold_requests=node,full_missing_requests=node))
+        self.assertEqual(observed,dict(status='PASS',unavailable_queued=expected_unavailable,
+            missing_requests=node,cold_ready=node,cold_requests=node,full_missing_requests=node))
 
     def test_every_registered_profile_has_an_explicit_queue_layout(self):
         contexts={(row['engine'],row['revision'])for row in self.fixture['contexts']}
@@ -91,6 +100,19 @@ class SpriteQueueLoadingTests(unittest.TestCase):
         for row in self.fixture['contexts']:
             with self.subTest(engine=row['engine'],revision=row['revision']):
                 self.check_context(row['engine'],row['revision'])
+
+    def test_only_queued_sprites_require_an_image(self):
+        for engine in self.pin['engines']:
+            build = engine['build']
+            with self.subTest(engine=build):
+                path = SOURCE / 'src/engines' / build / 'source/gamelib/spriteq.c'
+                draw = function(path.read_text(encoding='latin1'), 'spriteq_draw')
+                null_check = r'if\(order\[i\]->frame == NULL\)'
+                self.assertEqual(len(re.findall(null_check, draw)), 1)
+                # Primitive records deliberately have a null frame. Reject a
+                # missing sprite before touching it, not around the switch.
+                self.assertRegex(draw, r'case SQT_SPRITE:[^\n]*\n\s*' + null_check
+                                 + r'\s*\{\s*continue;\s*\}')
 
 
 if __name__=='__main__':unittest.main()

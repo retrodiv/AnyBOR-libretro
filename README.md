@@ -1,6 +1,6 @@
 # AnyBOR
 
-An independent libretro core for OpenBOR games, offering selectable engine profiles:
+An independent libretro core for OpenBOR games, offering 356 selectable engine profiles:
 
 |  |  |  |  |  |  |
 |---|---|---|---|---|---|

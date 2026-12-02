@@ -11482,7 +11482,10 @@ void lcmHandleCommandSubtype(ArgList *arglist, s_model *newchar, char *filename)
     else if(stricmp(value, "follow") == 0)
     {
         newchar->subtype = SUBTYPE_FOLLOW;
-        child_follow_getsert_property(&newchar->child_follow);
+        if (obor_profile_build >= 7512u)
+        {
+            child_follow_getsert_property(&newchar->child_follow);
+        }
     }
     else if(stricmp(value, "chase") == 0)
     {

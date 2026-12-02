@@ -16,17 +16,19 @@ int max_attack_types=MAX_ATKS;
 static int follow_ids[4]={1,2,3,4};
 int *animfollows=follow_ids;
 static int animation_calls,last_reset,flash_calls;
+static unsigned flash_incoming_id;
 void ent_set_anim(entity *ent,int id,int reset) { ++animation_calls;last_reset=reset;ent->animation=ent->modeldata.animation[id]; }
 entity *spawn_attack_flash(entity *ent,s_collision_attack *attack,int flash,int model) {
- (void)ent;(void)attack;(void)flash;(void)model;++flash_calls;return NULL;
+ (void)attack;(void)flash;(void)model;
+ flash_incoming_id=ent->attack_id_incoming;
+ ++flash_calls;
+ return NULL;
 }
 __OBOR_DAMAGE_FUNCTION__
 METHODS
-static int native_counter_call(entity *e,s_collision_attack *attack,unsigned current_attack_id) {
- int counter_result=0;
+static void native_counter_call(entity *e,s_collision_attack *attack,unsigned current_attack_id) {
  if(0) {}
  __OBOR_COUNTER_CALL__
- return counter_result;
 }
 static int reference_follow(entity *e,int didblock) { return (e->animation->followup.animation && !e->animation->obor_counter_present &&
   ((int)e->animation->followup.condition == 0 || (int)e->animation->followup.condition == 1 ||
@@ -96,19 +98,33 @@ int main(void) {
   t.counter_action.condition=COUNTERACTION_CONDITION_ALWAYS_RAGE;t.obor_counter_present=1;
   t.counter_action.damaged=COUNTERACTION_DAMAGE_NORMAL;target.energy_state.health_current=30;
   t.followup.animation=1;target.animation=&t;attack.attack_force=20;animation_calls=flash_calls=0;
-  assert(native_counter_call(&attacker,&attack,43)==2 && target.attack_id_incoming==43);
+  target.attack_id_incoming=39;
+  target.attack_id_incoming2=38;
+  target.attack_id_incoming3=37;
+  target.attack_id_incoming4=36;
+  native_counter_call(&attacker,&attack,43);
+  assert(target.attack_id_incoming==43 && flash_incoming_id==43);
+  if(obor_profile_build==7123) {
+   assert(target.attack_id_incoming2==39 && target.attack_id_incoming3==38 && target.attack_id_incoming4==37);
+  }
   assert(target.energy_state.health_current==10 && animation_calls==1 && flash_calls==1 && last_reset==0);
   target.animation=&t;target.energy_state.health_current=10;
-  assert(try_counter_action(&target,&attacker,&attack)==2 && target.energy_state.health_current==1);
+  assert(try_counter_action(&target,&attacker,&attack,43) && target.energy_state.health_current==1);
   target.animation=&t;next.numframes=0;target.energy_state.health_current=30;
-  assert(native_counter_call(&attacker,&attack,44)==1 && target.attack_id_incoming==43);
-  assert(target.energy_state.health_current==10);
+  animation_calls=flash_calls=0;
+  native_counter_call(&attacker,&attack,44);
+  assert(target.attack_id_incoming==43 && flash_incoming_id==43);
+  assert(target.energy_state.health_current==10 && animation_calls==0 && flash_calls==1);
   next.numframes=1;t.followup.animation=0;target.animation=&t;
-  assert(!try_counter_action(&target,&attacker,&attack));
-  t.followup.animation=5;assert(!try_counter_action(&target,&attacker,&attack));
+  assert(!try_counter_action(&target,&attacker,&attack,45));
+  t.followup.animation=5;assert(!try_counter_action(&target,&attacker,&attack,45));
   a.followup.animation=5;assert(!try_follow_up(&attacker,&target,&a,0));
  }
  obor_profile_build=7142;target.animation=&t;target.energy_state.health_current=30;
  t.counter_action.condition=COUNTER_ACTION_CONDITION_ANY;t.followup.animation=1;
- assert(try_counter_action(&target,&attacker,&attack)==1 && target.energy_state.health_current==1);
+ target.attack_id_incoming=17;
+ flash_calls=0;
+ native_counter_call(&attacker,&attack,46);
+ assert(target.attack_id_incoming==46 && flash_incoming_id==17 && flash_calls==1);
+ assert(target.energy_state.health_current==1);
 }

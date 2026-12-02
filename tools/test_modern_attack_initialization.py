@@ -1559,6 +1559,58 @@ int main(void)
             code = code.replace('@' + symbol + '@', fragment)
         self.assertEqual(native_output(code, {'engine': '7533'}, engine_source=engine), '')
 
+    def test_follow_subtype_requests_storage_at_the_original_boundary(self):
+        engine = Path(os.environ.get('OBOR_HISTORICAL_ENGINE', ROOT / 'src/engines/7533'))
+        source = (engine / 'openbor.c').read_text()
+        methods = ('obor_add_model_aimove', 'lcmHandleCommandSubtype')
+        code = r'''
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wignored-qualifiers"
+#include "source/openborscript/scriptcommon.h"
+#pragma GCC diagnostic pop
+#undef assert
+#include <assert.h>
+
+uint32_t obor_profile_build;
+int max_attack_types = MAX_ATKS;
+static s_child_follow follow;
+static unsigned storage_requests;
+
+void borShutdown(int status, char *message, ...) { abort(); }
+
+s_child_follow *child_follow_getsert_property(s_child_follow **storage)
+{
+    s_child_follow *value = &follow;
+    ++storage_requests;
+    memcpy(storage, &value, sizeof(value));
+    return value;
+}
+
+@METHODS@
+
+int main(void)
+{
+    const unsigned builds[] = {7369, 7391, 7420, 7511, 7512, 7516, 7517, 7530, 7533, 7555, 7556, 7612, 7735};
+    ArgList args = {.count = 2, .args = {"subtype", "follow"}};
+    for (size_t i = 0; i < sizeof(builds) / sizeof(*builds); ++i)
+    {
+        s_model model = {0};
+        obor_profile_build = builds[i];
+        storage_requests = 0;
+        lcmHandleCommandSubtype(&args, &model, "fixture");
+        const int expected = builds[i] >= 7512u;
+        assert(model.subtype == SUBTYPE_FOLLOW);
+        assert(storage_requests == (unsigned)expected);
+        assert(model.child_follow == (expected ? &follow : NULL));
+    }
+    return 0;
+}
+'''.replace('@METHODS@', '\n'.join(function(source, name) for name in methods))
+        self.assertEqual(native_output(code, {'engine': '7533'}, engine_source=engine), '')
+
     def test_original_npc_recall_range_and_position(self):
         engine = Path(os.environ.get('OBOR_HISTORICAL_ENGINE', ROOT / 'src/engines/7533'))
         source = (engine / 'openbor.c').read_text()

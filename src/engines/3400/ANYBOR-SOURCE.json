@@ -190,7 +190,7 @@
       "upstream_sha256": "fc2a13cf695baaf3640d01ae3e6acf36bbc65c4c4827ace86b4900c56f0abf23"
     },
     "source/gamelib/draw.c": {
-      "distributed_sha256": "fe6f6ced4486f2b0e53c3e3a50010dd42abce3d235dcb344c67a1bf7e93c0b7a",
+      "distributed_sha256": "333ae5a341b3728ebf3db8c36472b8de1335811ced2e74a9535d71e7ac96662d",
       "modified": true,
       "summary": "Route circle drawing through the port's integer rasterizer. Ignore point coordinates outside screen bounds while preserving valid pixels.",
       "topics": [
@@ -207,7 +207,7 @@
       "upstream_sha256": "6ae1f10208698605d105951a7421de63a9a0e2e1ba22a97ef67ebfada6a63653"
     },
     "source/gamelib/draw16.c": {
-      "distributed_sha256": "ab05baaaee8aebc0b83fe893833d9fa1ba5ad334aca5a51a9313e1d2f54c4c82",
+      "distributed_sha256": "fdc1a53c8e84fbab140ea77fc5750a4894ba27ec76756e74ad5bb1446d30e119",
       "modified": true,
       "summary": "Validate point coordinates before writing native 16-bit pixels.",
       "topics": [
@@ -217,7 +217,7 @@
       "upstream_sha256": "70ca6b499f042aca9caa1e296bf1b11d7c37261c938475d8ef3f857f3575ce03"
     },
     "source/gamelib/draw32.c": {
-      "distributed_sha256": "7aea37bb7608f85b066b304a0ac40a68d13667f3cbf43d9223e7d47569a77b85",
+      "distributed_sha256": "853bf8005795926d6578a348e13b36cd0aa130e7c42c6f4e240c4aa624563c01",
       "modified": true,
       "summary": "Validate point coordinates before writing native 32-bit pixels.",
       "topics": [
@@ -488,12 +488,13 @@
       "upstream_sha256": "7f1aeae9c30df1b7972ebf544db8982653eb89463d1b2b1a8129affc90279f34"
     },
     "source/gamelib/spriteq.c": {
-      "distributed_sha256": "57490886d5f79c1151afab3ebb3295783434817dc470fd2ca5bfee7647ed9ba1",
+      "distributed_sha256": "bba92bbf55ac2d2aba04f6fc323aeaffc9233db5d4ee26aa3e7b2b213d7484df",
       "modified": true,
       "summary": "Select the native queued-sprite Z-range filtering while preserving locked queue entries and order. Preserve each profile's queued water flags, layer defaults and rendering order.",
       "topics": [
         "logical-profile-compatibility",
-        "record-dates-and-file-notices"
+        "record-dates-and-file-notices",
+        "unavailable-sprite-images"
       ],
       "upstream_sha256": "fb74cc2ab375641dc8413bd37d22c778a87002c17ddb43c14806185b4954c3bd"
     },

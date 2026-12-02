@@ -23,7 +23,8 @@ and documentation alongside their existing notices and receipts.
 
 ## Unavailable sprite images
 
-Sprite images that could not be loaded are left out of the drawing queue.
+Unavailable sprite images consume a queue slot only in profiles that enqueue
+them. Drawing skips those sprite records without skipping queued primitives.
 Available images retain native loading requests, queue order and draw methods.
 
 ## Sprite ownership cleanup
@@ -162,18 +163,18 @@ The controller vibration option governs engine haptic events. The controller bin
 
 ## Music buffer safety
 
-`98-music-buffer-null.patch` checks the music buffer before reading a sample.
+`969-music-buffer-null.patch` checks the music buffer before reading a sample.
 It preserves the existing sample carryover, volume scaling and channel state.
 
 ## Loading screen presentation
 
-`28-loading-progress.patch` lets `update_loading` repaint when the actual
+`loading-progress.patch` lets `update_loading` repaint when the actual
 model/level progress crosses an integer percentage. Resource loading can do
 substantial work without advancing the emulated frame clock; progress breaks
 that cycle while keeping scheduling deterministic. The original background,
 font, loading script and bar renderer remain responsible for the image.
 
-For packed content, `36-cooperative-model-preload.patch` returns control to the frontend after
+For packed content, `cooperative-model-preload.patch` returns control to the frontend after
 each newly completed model within explicit model-list or level preparation,
 including nested loads. It re-presents the last frame without repainting or
 calling loading scripts again. A single model still finishes synchronously.
@@ -232,7 +233,7 @@ POSIX namespace. The setting applies to every engine and the shared glue.
 The macOS targets reuse OpenBOR's own `DARWIN` branches, which upstream kept
 in `source/ramlib/ram.c` (mach memory queries instead of `sysinfo`) and in the
 script-visible platform constant, but which the Linux-only conditionals around
-them had disabled. `30-darwin-platform.patch` extends those conditionals per
+them had disabled. `300-darwin-platform.patch` extends those conditionals per
 engine so the POSIX paths macOS also implements are compiled: case-insensitive
 loose-file search and `isRawData()` in `source/gamelib/packfile.c`,
 `O_BINARY`/`unistd.h` in `source/gamelib/packfile.h`, `dirent.h`,
@@ -1771,8 +1772,9 @@ layer order and repetition follow the selected profile.
 
 ## Primitive coordinate bounds
 
-Point coordinates outside the screen leave its pixels unchanged. Coordinates
-inside the screen retain the selected profile's color and blending behavior.
+Point coordinates retain the selected profile's color and blending behavior.
+Profiles with next-row drawing at the right edge preserve it when the next
+row exists. Points that would address pixels beyond the image are discarded.
 
 ## Screen blend bounds
 

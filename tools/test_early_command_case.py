@@ -58,13 +58,12 @@ class EarlyCommandCaseTests(unittest.TestCase):
                 self.assertIs(type(row['default_grabflip']), int)
                 self.assertTrue(0 <= row['default_grabflip'] < 128)
             error = row['unknown_result']
-            if not row['supports_grabflip']:
-                self.assertIn(error['outcome'], (1, 2))
-                self.assertFalse(error['release'])
-                self.assertIsInstance(error['format'], str)
+            self.assertIn(error['outcome'], (1, 2))
+            self.assertFalse(error['release'])
+            self.assertIsInstance(error['format'], str)
             entries.append('{%d,%d,%d,%d,%s}' % (row['revision'], row['supports_grabflip'],
                 row['default_grabflip'] if row['default_grabflip'] is not None else -1,
-                error['outcome'] if error else 0, json.dumps(error['format'] if error else '')))
+                error['outcome'], json.dumps(error['format'])))
         engine = Path(os.environ.get('OBOR_EARLY_TEXT_ENGINE', ROOT / 'src/engines' / fixture['engine']))
         source = (engine / 'openbor.c').read_text()
         commands = (engine / 'source/gamelib/commands.c').read_text()
@@ -73,6 +72,8 @@ class EarlyCommandCaseTests(unittest.TestCase):
         loader = function(source, 'load_cached_model')
         _, cases = switch_cases(loader.replace('switch(cmd)', 'switch(model_command)', 1),
                                 'load_cached_model', 'model_command')
+        advances = re.findall(r'(?m)^[ \t]*(pos \+= getNewLineStart\(buf \+ pos\);)', loader)
+        self.assertEqual(len(advances), 1)
         macros = []
         for name in ['GET_ARG', 'GET_INT_ARG']:
             found = re.findall(r'(?m)^#define ' + name + r'\(z\)[^\n]*', source)
@@ -80,7 +81,7 @@ class EarlyCommandCaseTests(unittest.TestCase):
             macros += found
         bodies = '\n'.join(function(source, n) for n in ['ParseArgs', 'findarg', 'obor_legacy_arg',
             'isNumeric', 'getValidInt', 'obor_lookup_command', 'obor_profile_model_command'])
-        bodies += '\n' + function(utility, 'lc')
+        bodies += '\n' + '\n'.join(function(utility, name) for name in ('lc', 'getNewLineStart'))
         for name in ['prepareList', 'getCommandlistCommand', 'getModelCommand',
                      'createModelCommandList', 'freeCommandList']:
             bodies += '\n' + function(commands, name) + '\n#undef LIST_ADD\n'
@@ -135,14 +136,19 @@ void writeToLogFile(const char *format,...) {(void)format;abort();}
 @BODIES@
 static List *modelcmdlist;
 static void dispatch(s_model *newchar,char *buf,char *filename) {
- ArgList arglist;char argbuf[MAX_ARG_LEN+1]="";char *command;size_t pos=0;modelCommands cmd;
+ ArgList arglist;char argbuf[MAX_ARG_LEN+1]="";char *command,*value;size_t pos=0,size=strlen(buf);modelCommands cmd;
+ while(pos<size) {
  @PREFIX@
  switch(cmd) {
  case CMD_MODEL_GRABFLIP:
  @GRABFLIP@
+ case CMD_MODEL_HEALTH:
+ @HEALTH@
  default:
  @DEFAULT@
  }
+ }
+ @ADVANCE@
  }
 }
 static void initial_field(s_model *newchar) {@INITIAL@}
@@ -172,6 +178,23 @@ int main(void) {
    }
    free(input);input=NULL;
   }
+  /* Observe whether the parser reaches a valid directive after the diagnostic. */
+  ++scenario;memset(&model,0,sizeof(model));initial_field(&model);initial_grabflip=model.grabflip;
+  input=strdup("nograb 1\nhealth 40\n");CHECK(input);
+  message[0]=0;prints=stops=0;outcome=0;engine_alive=1;engine_exit_status=0;
+  if(!setjmp(frontend_return)) {
+   dispatch(&model,input,(char *)"data/model.txt");
+   CHECK(rows[context].outcome==1&&outcome==1&&prints==1&&!stops&&engine_alive);
+   CHECK(model.health==40);
+  } else {
+   CHECK(rows[context].outcome==2&&outcome==2&&stops==1&&!prints&&!engine_alive);
+   CHECK(model.health==0);
+  }
+  CHECK(model.grabflip==initial_grabflip);
+  char expected[512];
+  int n=snprintf(expected,sizeof(expected),rows[context].format,"nograb","data/model.txt");
+  CHECK(n>=0&&(size_t)n<sizeof(expected)&&!strcmp(message,expected));
+  free(input);input=NULL;
   freeCommandList(modelcmdlist);modelcmdlist=NULL;
  }
  printf("early_grabflip=1 contexts=%u cases=%u\n",context,scenario);
@@ -182,6 +205,7 @@ int main(void) {
             FEEDBACK=function(source, 'obor_profile_file_feedback'), MACROS='\n'.join(macros),
             BODIES=bodies, PREFIX=dispatch_prefix(source, 'load_cached_model'),
             GRABFLIP=cases['CMD_MODEL_GRABFLIP']['body'], DEFAULT=cases['default']['body'],
+            HEALTH=cases['CMD_MODEL_HEALTH']['body'], ADVANCE=advances[0],
             INITIAL=defaults[0], ROWS=',\n'.join(entries)).items():
             program = program.replace('@'+key+'@', value)
         with tempfile.TemporaryDirectory(prefix='early-grabflip-') as name:

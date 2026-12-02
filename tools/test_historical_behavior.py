@@ -274,13 +274,26 @@ class HistoricalBehaviorTests(unittest.TestCase):
         revisions = [row['revision'] for row in data['sources']]
         self.assertEqual(len(revisions), len(set(revisions)))
         self.assertEqual(set(revisions), contract_revisions(data, data['expected_revisions']))
-        registered = contract_profiles(data, json.loads((ROOT / 'src/pin.json').read_text())['profiles'],
+        profiles = json.loads((ROOT / 'src/pin.json').read_text())['profiles']
+        registered = contract_profiles(data, profiles,
             source_range=(min(data['expected_revisions']), max(data['expected_revisions'])))
         self.assertTrue({int(row.get('revision', row['build'])) for row in registered
                          if row['engine'] == data['engine']} <= set(revisions))
-        actual = [json.loads(line) for line in native_output(rng_program(ROOT, data), data).splitlines()]
+        selectable = {int(row.get('revision', row['build'])) for row in profiles
+                      if row['engine'] == data['engine']}
+        native_sources = []
+        for row in data['sources']:
+            if 'source_only_rng' in row:
+                # This original transition has no corresponding selectable engine profile.
+                self.assertEqual(row['source_only_rng'], 'clock_lcg32')
+                self.assertFalse(row['clock_libc_generator'])
+                self.assertNotIn(row['revision'], selectable)
+            else:
+                native_sources.append(row)
+        runtime = {**data, 'sources': native_sources}
+        actual = [json.loads(line) for line in native_output(rng_program(ROOT, runtime), runtime).splitlines()]
         expected = [dict(revision=row['revision'], cases=2+len(data['lcg_vectors'])//2 +
-            len(data['outer_clocks']) + 4*row['clock_libc_generator'], status='PASS') for row in data['sources']]
+            len(data['outer_clocks']) + 4*row['clock_libc_generator'], status='PASS') for row in native_sources]
         self.assertEqual(actual, expected)
 
     def test_owned_additive_rng_matches_source_literals_and_replays(self):

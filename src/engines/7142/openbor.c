@@ -9978,11 +9978,11 @@ s_model *load_cached_model(char *name, char *owner, char unload)
                 tempdef(else if, LIFESPAN)
                 tempdef(else if, LOSE)
                 tempdef(else if, PIT)
-				else if(!obor_profile_has_numeric_script_properties() && stricmp(value, "SUB_ENTITY_PARENT_KILL") == 0)
+				else if(!obor_profile_legacy_branch() && stricmp(value, "SUB_ENTITY_PARENT_KILL") == 0)
 				{
 				    newchar->defense[ATK_SUB_ENTITY_PARENT_KILL] = defense;
 				}
-				else if(!obor_profile_has_numeric_script_properties() && stricmp(value, "SUB_ENTITY_UNSUMMON") == 0)
+				else if(!obor_profile_legacy_branch() && stricmp(value, "SUB_ENTITY_UNSUMMON") == 0)
 				{
 				    newchar->defense[ATK_SUB_ENTITY_UNSUMMON] = defense;
 				}
@@ -9999,7 +9999,7 @@ s_model *load_cached_model(char *name, char *owner, char unload)
                                        value, filename, command, max_attack_types - STA_ATKS);
                         break;
                     }
-                    newchar->defense[tempInt + STA_ATKS - 1] = defense;
+                    newchar->defense[obor_attack_from_native(tempInt + (obor_attack_to_native(MAX_ATKS) - 11))] = defense;
                 }
                 else if(stricmp(value, "ALL") == 0)
                 {
@@ -10059,11 +10059,11 @@ s_model *load_cached_model(char *name, char *owner, char unload)
                 tempoff(else if,    LIFESPAN,   offense_factors)
                 tempoff(else if,    LOSE,       offense_factors)
                 tempoff(else if,    PIT,        offense_factors)
-				else if(!obor_profile_has_numeric_script_properties() && stricmp(value, "SUB_ENTITY_PARENT_KILL") == 0)
+				else if(!obor_profile_legacy_branch() && stricmp(value, "SUB_ENTITY_PARENT_KILL") == 0)
 				{
 				    newchar->offense_factors[ATK_SUB_ENTITY_PARENT_KILL] = GET_FLOAT_ARG(2);
 				}
-				else if(!obor_profile_has_numeric_script_properties() && stricmp(value, "SUB_ENTITY_UNSUMMON") == 0)
+				else if(!obor_profile_legacy_branch() && stricmp(value, "SUB_ENTITY_UNSUMMON") == 0)
 				{
 				    newchar->offense_factors[ATK_SUB_ENTITY_UNSUMMON] = GET_FLOAT_ARG(2);
 				}
@@ -10080,7 +10080,7 @@ s_model *load_cached_model(char *name, char *owner, char unload)
                                        value, filename, command, max_attack_types - STA_ATKS);
                         break;
                     }
-                    newchar->offense_factors[tempInt + STA_ATKS - 1] = GET_FLOAT_ARG(2);
+                    newchar->offense_factors[obor_attack_from_native(tempInt + (obor_attack_to_native(MAX_ATKS) - 11))] = GET_FLOAT_ARG(2);
                 }
                 else if(stricmp(value, "ALL") == 0)
                 {
@@ -21057,11 +21057,12 @@ bool check_counter_condition(entity* target, entity* attacker, s_collision_attac
 //
 // Attempt to perform counter action animation. If successful, sets entity animation to
 // appropriate counter and returns TRUE.
-int try_counter_action(entity* target, entity* attacker, s_collision_attack* attack)
+static void obor_remember_attack(entity *target, unsigned int id);
+
+bool try_counter_action(entity* target, entity* attacker, s_collision_attack* attack, unsigned int incoming_id)
 {
 	int force;
 	int current_follow_id;
-    int selected = 0;
 
 	// If we don't have a follow animation to use 
 	// for counter, get out.
@@ -21103,13 +21104,19 @@ int try_counter_action(entity* target, entity* attacker, s_collision_attack* att
 			target->modeldata.animation[current_follow_id]->attack_one = target->animation->attack_one;
 		}
 		ent_set_anim(target, current_follow_id, 0);
-        selected = 1;
+		if (obor_profile_legacy_branch())
+		{
+			// The legacy originals store the incoming id here, inside the
+			// validanim branch and before the flash runs its spawn script.
+			// 7123 shifts its four-slot ring at this point.
+			obor_remember_attack(target, incoming_id);
+		}
 	}
 
 	// Flash spawn.
 	spawn_attack_flash(target, attack, attack->blockflash, target->modeldata.bflash);
 
-	return obor_profile_legacy_branch() && selected ? 2 : TRUE;
+	return TRUE;
 }
 
 static int obor_attack_seen(const entity *target, unsigned int id, int ignore)
@@ -21138,7 +21145,6 @@ void do_attack(entity *e)
     int them;
     int i, t;
     int force = 0;
-    int counter_result = 0;
     e_blocktype blocktype;
     entity *temp            = NULL;
     entity *def             = NULL;
@@ -21396,9 +21402,9 @@ void do_attack(entity *e)
                 do_passive_block(self, e, attack);
             }
             // Counter the attack? 
-           	else if((counter_result = try_counter_action(self, e, attack)))
+           	else if(try_counter_action(self, e, attack, (unsigned)current_attack_id))
 			{				
-				if(!obor_profile_legacy_branch() || counter_result == 2)
+				if(!obor_profile_legacy_branch())
                     obor_remember_attack(self, current_attack_id);
             }
             else if(self->takedamage(e, attack, 0))

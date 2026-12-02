@@ -206,7 +206,9 @@ void _putpixel16(unsigned x, unsigned y, unsigned short colour, s_screen *screen
 	int pixind;
 	unsigned short* data ;
 	unsigned short(*blendfp)(unsigned short,unsigned short);
-	if((unsigned)x >= (unsigned)screen->width || (unsigned)y >= (unsigned)screen->height) return;
+	if(screen->width <= 0 || screen->height <= 0 || (unsigned)x > (unsigned)screen->width ||
+	   (unsigned)y >= (unsigned)screen->height ||
+	   ((unsigned)x == (unsigned)screen->width && (unsigned)y + 1 == (unsigned)screen->height)) return;
 	pixind = x+y*screen->width;
 	data = (unsigned short*)screen->data + pixind;
 	blendfp = getblendfunction16(alpha);

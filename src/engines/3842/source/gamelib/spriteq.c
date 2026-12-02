@@ -85,7 +85,6 @@ void spriteq_add_sprite(int x, int y, int z, int id, s_drawmethod* pdrawmethod, 
 	if(frame == NULL) {
 		sprite_map[id].node->sprite = frame = loadsprite2(sprite_map[id].node->filename, NULL, NULL);
 	}
-	if(frame == NULL) return;
 	if(spritequeue_len>=MAXQSPRITES) return;
 	queue[spritequeue_len].type = SQT_SPRITE;
 	queue[spritequeue_len].x = x;
@@ -262,6 +261,10 @@ void spriteq_draw(s_screen *screen, int newonly, int minz, int maxz, int dx, int
 		switch(order[i]->type)
 		{
 		case SQT_SPRITE: // sprite
+			if(order[i]->frame == NULL)
+			{
+				continue;
+			}
 
 			if(order[i]->params[0])// determin if the sprite's center should be readjusted;
 			{

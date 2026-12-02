@@ -191,7 +191,7 @@
       "upstream_sha256": "faca1c26375a5a5c0b6769b843aaf64eecf8c498792b06c4e7d052076fe8fb1d"
     },
     "source/gamelib/draw.c": {
-      "distributed_sha256": "21c0e73be43c8f279cb78506ea7e3c5b6ff2e7b59124247a6df7e1fd558b2e26",
+      "distributed_sha256": "fb8662ca00af4b0ba0b7d8800bb068670a10b8274dc76e3ae86f5bbb12844c9b",
       "modified": true,
       "summary": "Route circle drawing through the port's integer rasterizer. Resolve palette blend tables within the selected profile's native domain, retaining missing-table fallback. Ignore point coordinates outside screen bounds while preserving valid pixels.",
       "topics": [
@@ -209,7 +209,7 @@
       "upstream_sha256": "b9bfe54e0350a25e0fe535883c903859656f1a14fbeffde964b536d6d080987b"
     },
     "source/gamelib/draw16.c": {
-      "distributed_sha256": "d6b39eb109e82165d129c1ffd309d17abbd3a92a517e4662dcc7b4784f95a285",
+      "distributed_sha256": "7e4f67e498495e7983e5abb2a6cb961540d922b2f2cde474b0b007451918cd98",
       "modified": true,
       "summary": "Validate point coordinates before writing native 16-bit pixels.",
       "topics": [
@@ -219,7 +219,7 @@
       "upstream_sha256": "6783eddcd5898dd2f9ce698ece6e70a83af7dfb5144611d57a5e206c4d6730e9"
     },
     "source/gamelib/draw32.c": {
-      "distributed_sha256": "f7f03ee2a5955e8a77f7dbe62b07247f3ed1439dc27905ab0babbd459aa08d59",
+      "distributed_sha256": "3229c5f4acfa68c35ad2728248e042cdbacd0ba0f1c76eb3d729937d59352fa5",
       "modified": true,
       "summary": "Validate point coordinates before writing native 32-bit pixels.",
       "topics": [
@@ -414,7 +414,7 @@
       "upstream_sha256": "112ff89177d2c328e654443c3eb77d7e83b8c1d9f22fb48fac1face09e776562"
     },
     "source/gamelib/spriteq.c": {
-      "distributed_sha256": "06194daf3f0c43cf73d350bfcd605f856e48aa9f583726aaa95a5e3f1fcf147f",
+      "distributed_sha256": "e54b47aa5647a6c84d5efdd23dabd662cc8026eab155c69b26f798093b2e953e",
       "modified": true,
       "summary": "Keep unavailable sprite images out of the drawing queue while retaining native requests, ordering and copied draw methods.",
       "topics": [

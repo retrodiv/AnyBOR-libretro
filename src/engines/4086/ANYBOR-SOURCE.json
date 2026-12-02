@@ -202,7 +202,7 @@
       "upstream_sha256": "bb02b8689e4487f79942e02a90d1d7251017b0bc173d32d98df047c691b65c6f"
     },
     "source/gamelib/draw.c": {
-      "distributed_sha256": "4b82444668e54d2589675a17d5f77b16807e2dcb3bd6b2e31b87e67a219e87eb",
+      "distributed_sha256": "7e9874329d9adf753d58c01b9e53f07f8e26c19a43b76b82c80a7bda27a2aa69",
       "modified": true,
       "summary": "Route circle drawing through the port's integer rasterizer. Ignore point coordinates outside screen bounds while preserving valid pixels.",
       "topics": [
@@ -219,7 +219,7 @@
       "upstream_sha256": "bfb8a6923d1f29e977904a0c14bc26a85c82b0ad88ce79985b65287dc78f9eb0"
     },
     "source/gamelib/draw16.c": {
-      "distributed_sha256": "ee7758438bf42103f914bc29afe9889298077ddc5e41395829f8d1ec6c351bf2",
+      "distributed_sha256": "4a176c72b5d250629ccd343fc0cdf2be2db3d30d3487a461eb3f0a426bcbf7ff",
       "modified": true,
       "summary": "Validate point coordinates before writing native 16-bit pixels.",
       "topics": [
@@ -229,7 +229,7 @@
       "upstream_sha256": "cc63d97b4d3e6d77015b608103428dc25a107d6b4b397c567392ffd7325eeb5a"
     },
     "source/gamelib/draw32.c": {
-      "distributed_sha256": "0c0dcdec32d7e8518866ea28e63d742fa0cf87c84d45d40dc802837239b984e0",
+      "distributed_sha256": "2a6ffdf6e0f929b8accf4c3ed428ea9f063fba6b183eac7976b631c7852ec505",
       "modified": true,
       "summary": "Validate point coordinates before writing native 32-bit pixels.",
       "topics": [
@@ -423,7 +423,7 @@
       "upstream_sha256": "76f0ac09c93503067c22e44e3745794f77e9e7f9c9187ffa451acc272734f9a2"
     },
     "source/gamelib/spriteq.c": {
-      "distributed_sha256": "f9646226409fc4e7fe9a142d3f2b8ad45abf550861f6097882c851a607f2648a",
+      "distributed_sha256": "87923b353de616675799ff8dce52e97f829eb731857eff695244d660efe96ca6",
       "modified": true,
       "summary": "Keep unavailable sprite images out of the drawing queue while retaining native requests, ordering and copied draw methods. Retain native per-profile queue admission limits within fixed backing storage.",
       "topics": [

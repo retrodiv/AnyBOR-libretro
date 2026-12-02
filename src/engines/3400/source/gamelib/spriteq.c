@@ -249,6 +249,10 @@ void spriteq_draw(s_screen *screen, int newonly, int minz, int maxz)
 		switch(order[i]->type)
 		{
 		case SQT_SPRITE: // sprite
+			if(order[i]->frame == NULL)
+			{
+				continue;
+			}
 
 			if(order[i]->params[0])// determin if the sprite's center should be readjusted;
 			{

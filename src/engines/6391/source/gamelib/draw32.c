@@ -288,7 +288,9 @@ void _putpixel32(unsigned x, unsigned y, unsigned colour, s_screen *screen, int 
     int pixind;
     unsigned *data ;
     unsigned(*blendfp)(unsigned, unsigned);
-    if((unsigned)x >= (unsigned)screen->width || (unsigned)y >= (unsigned)screen->height)
+    if(screen->width <= 0 || screen->height <= 0 || (unsigned)x > (unsigned)screen->width ||
+       (unsigned)y >= (unsigned)screen->height ||
+       ((unsigned)x == (unsigned)screen->width && (unsigned)y + 1 == (unsigned)screen->height))
     {
         return;
     }

@@ -1069,7 +1069,7 @@ interpreter once. Their scope name is `spawnscript`. Inline level scripts are
 available from 3805; earlier profiles handle their lines as ordinary level
 commands. Later profiles retain the combined per-entry script path.
 
-Patch `70-profile-4453.patch` adapts the behavior of upstream
+Patch `700-profile-4453.patch` adapts the behavior of upstream
 [4453](https://github.com/DCurrent/openbor/commit/7906e2573fcd70e9eafcd30fbdcc680832c4ae42)
 (2017-04-08). Profile 4453 forces 32-bit screens, keeps model-local indexed
 palettes, ignores `colourdepth` and skips the legacy `remap`-to-palette
@@ -1168,7 +1168,7 @@ families. Both profiles return integer charge time and retain the selector
 order that precedes `ANI_PROP_ENTITY_COLLISION`. The 4905 profile returns
 decimal charge time. The projectile request constants and `projectile_prime` property
 use the original request flags, including the custom request.
-Patch `71-profile-6412.patch` adapts the later upstream 6412 script
+Patch `701-profile-6412.patch` adapts the later upstream 6412 script
 changes from commit
 [`d9bfceeb0d53cd43ed7cf5cfdfb0c60bba4df3f8`](https://github.com/DCurrent/openbor/commit/d9bfceeb0d53cd43ed7cf5cfdfb0c60bba4df3f8)
 for engine 6412. Engine 6391 retains its scalar binding properties
@@ -1187,7 +1187,7 @@ ordinal 15, which the same revision declares as `ATK_BOSS`.
 The profile covers this upstream source tree. Independently rebuilt
 programs can carry the same build label with different script behavior.
 
-Patches `72-profile-6330.patch` and `73-profile-6510.patch`
+Patches `702-profile-6330.patch` and `703-profile-6510.patch`
 adapt the earlier [6330 source](https://github.com/DCurrent/openbor/commit/4b1705fa37457ab38bc5d0fcc561242019588e32)
 and later [6510 source](https://github.com/DCurrent/openbor/commit/ecce29b95700468aa3401915625dac2d56e4ca60)
 inside the same 6391 engine object. Runtime profile branches restore 6330's

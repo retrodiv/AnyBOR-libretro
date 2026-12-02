@@ -169,7 +169,15 @@ int main(void)
    s_attack *selected=smart && kind!=CMD_MODEL_FREEZE?&smartattack:&attack;
    s_attack *other=selected==&attack?&smartattack:&attack;
    uint32_t value=kind==CMD_MODEL_FORCEMAP?selected->maptime:selected->freezetime;
-   assert(value==(contexts[p].signed_time?floats[k].old:floats[k].later));
+   /* The fixture marks a side undefined where the original's own conversion is undefined
+      (out-of-range product before 4035).  There the original has no value to compare, so the
+      case is observed but not asserted; defined sides keep the exact-bit comparison. */
+   uint32_t expected=contexts[p].signed_time?floats[k].old:floats[k].later;
+   int defined=contexts[p].signed_time?floats[k].old_defined:floats[k].later_defined;
+   if(defined) assert(value==expected);
+   /* Undefined side: nothing to compare.  The epoch's own conversion is undefined here,
+      so the case is observed without inventing an expectation. */
+   (void)expected;
    assert(!other->maptime && !other->freezetime);
    assert(kind==CMD_MODEL_FORCEMAP?selected->forcemap==2:selected->freeze==1);
   }
