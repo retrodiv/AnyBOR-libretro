@@ -279,7 +279,13 @@ def layer_program(source):
     body = function(source, 'load_layer')
     has_mask = 'maskfilename' in body.split('{', 1)[0]
     call = 'load_layer(filename,mask_argument,i);' if has_mask else 'load_layer(filename,i);'
-    return r'''
+    capacity, declaration = '16', ''
+    if 'LAYER_MASK_PATH_CAPACITY' in body:
+        declarations = re.findall(r'(?m)^enum\s*\{\s*LAYER_MASK_PATH_CAPACITY\s*=\s*[0-9]+\s*\};', source)
+        if len(declarations) != 1:
+            raise ValueError('One native layer mask capacity declaration required')
+        capacity, declaration = 'LAYER_MASK_PATH_CAPACITY', declarations[0]
+    return (r'''
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -299,7 +305,8 @@ static s_sprite sprites[2],masks[2];
 static s_screen screens[2];
 static uint32_t obor_profile_build;
 static char packfile[]="authored",*mode;
-static char mask[16]="",*mask_argument=mask,*filename="base";
+@MASK_CAPACITY_DECLARATION@
+static char mask[@MASK_CAPACITY@]="",*mask_argument=mask,*filename="base";
 static int pixelformat=1,sprite_calls,screen_calls,shutdown_calls,active_layer,count;
 static int requested;
 static jmp_buf failure;
@@ -353,7 +360,8 @@ int main(int argc,char **argv) {
            object.layers[0].gfx.handle!=NULL,object.layers[1].gfx.handle!=NULL);
     return 0;
 }
-'''.replace('CALL', call)
+''').replace('CALL', call).replace('@MASK_CAPACITY@', capacity).replace(
+        '@MASK_CAPACITY_DECLARATION@', declaration)
 
 
 def level_commands_program(source, header):

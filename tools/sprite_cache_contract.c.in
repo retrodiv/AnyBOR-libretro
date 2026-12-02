@@ -85,7 +85,10 @@ int main(void){
    if(!method_present)expected.flag=0;
    spritequeue_len=full?MAXQSPRITES:1;loads=0;load_success=success;
    int reload=!present && context->reload;
-   int append=!full && (present || (reload && success));
+   /* Below 3610 an unavailable image returns before the queue; from 3610 the
+      profile attempts the native reload and reserves the slot whatever it
+      returns. Both follow the original function's own admission order. */
+   int append=!full && (present || reload);
    spriteq_add_sprite(7,9,11,1,method_present?&supplied:NULL,13);
    assert(loads==reload && node.sprite==(present?&old_frame:reload && success?&new_frame:NULL));
    assert(spritequeue_len==(full?MAXQSPRITES:1+append));

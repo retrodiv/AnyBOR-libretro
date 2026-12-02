@@ -67,8 +67,11 @@ int main(void)
         }
         spriteq_add_frame(0,0,0,NULL,NULL,0);
         spriteq_add_screen(0,0,0,NULL,NULL,0);
-        node.sprite=NULL;spriteq_add_sprite(0,0,0,0,NULL,0);node.sprite=&frame;
         CHECK(spriteq_get_sprite_count()==0);
+        node.sprite=NULL;spriteq_add_sprite(0,0,0,0,NULL,0);node.sprite=&frame;
+        CHECK(spriteq_get_sprite_count()==1 && order[0]==queue &&
+              queue[0].type==SQT_SPRITE && queue[0].frame==NULL);
+        spriteq_clear();CHECK(spriteq_get_sprite_count()==0);
     }
     printf("{\"status\":\"PASS\",\"contexts\":%u,\"routes\":%u}\n",
            (unsigned)(sizeof(profiles)/sizeof(*profiles)),
