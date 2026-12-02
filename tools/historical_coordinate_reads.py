@@ -28,7 +28,8 @@ def coordinate_entry(source):
 
 
 def render_reads(parts, *, scalar, components, visible_components, revision,
-                 labels, check_invalid=False, bbox_requires_vulnerable=True):
+                 labels, check_invalid=False, bbox_requires_vulnerable=True,
+                 decimal_index_before=0):
     if (not isinstance(parts,dict) or set(parts)!={'entry','clear','change_type'} or
             any(not isinstance(s,str) or not s.strip() or len(s)>32768 for s in parts.values())):
         raise ValueError('Bounded exact entry and variant source components required')
@@ -40,6 +41,8 @@ def render_reads(parts, *, scalar, components, visible_components, revision,
         raise ValueError('Invalid-input checks must be distinct from original valid-call oracles')
     if type(revision) is not int or not 0<=revision<=0x7fffffff:
         raise ValueError('Bounded native profile context required')
+    if type(decimal_index_before) is not int or not 0<=decimal_index_before<=0xffffffff:
+        raise ValueError('Explicit decimal-index profile boundary required')
     if (not isinstance(labels,list) or not 0<len(labels)<=256 or
             any(not isinstance(label,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,127}',label)
                 for label in labels) or len(set(labels))!=len(labels)):
@@ -77,6 +80,10 @@ typedef struct {struct {s_anim **animation;int animation_capacity;} modeldata;} 
  (e)->modeldata.animation && (e)->modeldata.animation[i] && \
  (e)->modeldata.animation[i]->numframes)
 static uint32_t obor_profile_build=@REVISION@;
+static int accepts_decimal_index(void) {
+ const uint32_t cutoff=@DECIMAL_INDEX_BEFORE@u;
+ return obor_profile_build<cutoff;
+}
 static char cache[2];
 static char *StrCache_Get(int index) {assert(index==0);return cache;}
 static const char *StrCache_GetIfPresent(int index) {return index==0 && memchr(cache,0,sizeof(cache))?cache:NULL;}
@@ -182,7 +189,15 @@ static void invalid_checks(void) {
    setup(property,bad_indices[i],0,0);empty_repeat(count);++cases;
    setup(property,0,bad_indices[i],0);empty_repeat(count);++cases;
   }
-  setup(property,0,0,0);args[count-1]=(ScriptVariant){.vt=VT_DECIMAL,.dblVal=1.25};
+  setup(property,0,0,0);args[count-1]=(ScriptVariant){.vt=VT_DECIMAL,.dblVal=0.0};
+  if(property==_ep_attack && accepts_decimal_index()) {
+   ScriptVariant result={.vt=VT_INTEGER,.lVal=99},*out=&result;
+   assert(openbor_getentityproperty(argv,&out,count)==S_OK && out==&result);
+   assert(result.vt==VT_INTEGER && result.lVal==(LONG)attacks[0][0].attack_coords[0]);
+   /* The legacy coordinate path reads the integer member, not a converted
+      floating value. A past-end index payload still refuses. */
+   args[count-1].lVal=VISIBLE;
+  }
   empty_repeat(count);++cases;
   for(int n=0;n<count;++n) {setup(property,0,0,0);empty_repeat(n);++cases;}
   setup(property,0,0,0);actor.modeldata.animation=NULL;empty_repeat(count);++cases;
@@ -200,7 +215,8 @@ int main(void) {
 '''
     values=dict(SCALAR=scalar,COMPONENTS=str(components),VISIBLE=str(visible_components),
                 BBOX_VULNERABLE=str(int(bbox_requires_vulnerable)),
-                REVISION=str(revision),ENTRY=parts['entry'],CLEAR=parts['clear'],CHANGE=parts['change_type'],
+                REVISION=str(revision),DECIMAL_INDEX_BEFORE=str(decimal_index_before),
+                ENTRY=parts['entry'],CLEAR=parts['clear'],CHANGE=parts['change_type'],
                 CALLS='\n'.join('valid_checks();'+('invalid_checks();' if check_invalid else '') for label in labels),
                 OUTPUT=json.dumps(json.dumps({'status':'PASS','sources':len(labels),
                     'valid_queries_each':8*visible_components,

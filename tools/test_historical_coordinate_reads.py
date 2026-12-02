@@ -21,6 +21,9 @@ from test_historical_player import function
 
 SOURCE=Path(os.environ.get('OBOR_TEST_SOURCE',Path(__file__).resolve().parents[1]))
 CONTRACT_PATH=Path(__file__).parent/'fixtures/profile-coordinate-read-contracts.json'
+# These earlier engines retain the original variant-member read. The classic
+# development engine changes argument validation after the legacy range.
+DECIMAL_INDEX_BEFORE={'3741':0xffffffff,'3842':0xffffffff,'4086':4167}
 
 
 def source_parts(engine):
@@ -48,7 +51,8 @@ def program(engine,rows):
     code=render_reads(parts,scalar=scalar,components=components,
         visible_components=first['coordinate_components'],revision=first['revision'],
         bbox_requires_vulnerable=first.get('bbox_requires_vulnerable',True),
-        labels=['prepared_source'],check_invalid=True)
+        labels=['prepared_source'],check_invalid=True,
+        decimal_index_before=DECIMAL_INDEX_BEFORE[engine])
     marker='int main(void) {'
     if code.count(marker)!=1:
         raise ValueError('One authored coordinate-query entry required')
@@ -119,10 +123,11 @@ class ClassicDevelopmentCoordinateTests(unittest.TestCase):
         self.assertEqual(profile['engine'], '4086')
         self.assertEqual(profile['upstream_commit'], 'ac89c52b0557c8d64484907b874b0f8c9ef0e854')
         self.assertEqual((scalar, components), ('int', 6))
-        for revision in (4086, 4090, 4097):
+        for revision in (4086, 4090, 4097, 4161, 4183):
             with self.subTest(revision=revision):
                 code = render_reads(parts, scalar=scalar, components=components, visible_components=6,
-                                    revision=revision, labels=['prepared'], check_invalid=True)
+                                    revision=revision, labels=['prepared'], check_invalid=True,
+                                    decimal_index_before=DECIMAL_INDEX_BEFORE['4086'])
                 actual = json.loads(native_output(code, {'engine': '4086'}))
                 self.assertEqual(actual['valid_queries_each'], 48)
                 self.assertEqual(actual['defined_empty_cases_each'], 3)
