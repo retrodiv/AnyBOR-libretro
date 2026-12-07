@@ -103,6 +103,17 @@ the last reference ends. Local variables remain independent. Script replacement
 preserves the native callback order and retains an existing comment when the
 replacement supplies none.
 
+## Script heap index
+
+In the 8023 engine, script `free()` finds an allocation's heap node through a
+pointer index instead of scanning the heap list, and arrays are stored
+without a list name so that removing one does not scan a name bucket shared
+by every array. Both costs grew with the number of live allocations; mods
+that keep thousands of arrays spent most of their script time there.
+Allocation order, ownership checks, nested cleanup and the shutdown dump of
+unfreed values are unchanged; an allocation the index could not record is
+still found by the list scan.
+
 ## Record dates and file notices
 
 The port includes an independently authored RISC-V LP64D

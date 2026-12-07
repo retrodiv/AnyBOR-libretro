@@ -13,7 +13,11 @@
  * Track diagnostic comments independently so interpreter replacement can
  * retain them. Resolve text-property names within the actual table bounds
  * while preserving native numeric selectors. Reject missing colourtable
- * indices and keep selector arithmetic and table reads defined.
+ * indices and keep selector arithmetic and table reads defined. Index
+ * script heap allocations by pointer so free() finds a node without scanning
+ * the heap list, and store arrays unnamed so removal does not scan one
+ * shared name bucket; ownership, allocation order and the shutdown dump are
+ * unchanged.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/8023.md
  * at the source repository root. Original notices follow below.
@@ -63,6 +67,139 @@ Varlist global_var_list;
 Script *pcurrentscript = NULL; //used by local script functions
 List theFunctionList;
 static List   scriptheap;
+
+/*
+ * Script heap index: allocation pointer -> its node of scriptheap, so that
+ * free() finds the node without scanning the list (List_Includes is linear
+ * in the live allocations). Arrays are stored unnamed: with a shared name
+ * every array sits in one string-hash bucket of the list, and removing a
+ * node scans that bucket. _freeheapnode treats an unnamed node as an array.
+ * Open addressing, linear probing; rebuilt (tombstones dropped) when half
+ * full. Allocation order and the shutdown dump are unchanged.
+ */
+typedef struct
+{
+    void *key;              /* NULL: empty, OBOR_HEAP_INDEX_DELETED: tombstone */
+    Node *node;
+} obor_heap_index_slot;
+
+#define OBOR_HEAP_INDEX_DELETED ((void *)1)
+
+static obor_heap_index_slot *obor_heap_index = NULL;
+static size_t obor_heap_index_cap = 0, obor_heap_index_used = 0, obor_heap_index_fill = 0;
+
+static size_t obor_heap_index_hash(const void *p)
+{
+    uint64_t x = (uint64_t)(uintptr_t)p;
+
+    x ^= x >> 33;
+    x *= 0xff51afd7ed558ccdULL;
+    x ^= x >> 33;
+    return (size_t)x;
+}
+
+static void obor_heap_index_put(void *key, Node *node)
+{
+    size_t i = obor_heap_index_hash(key) & (obor_heap_index_cap - 1);
+
+    while(obor_heap_index[i].key && obor_heap_index[i].key != OBOR_HEAP_INDEX_DELETED)
+    {
+        i = (i + 1) & (obor_heap_index_cap - 1);
+    }
+    if(!obor_heap_index[i].key)
+    {
+        obor_heap_index_fill++;
+    }
+    obor_heap_index[i].key = key;
+    obor_heap_index[i].node = node;
+    obor_heap_index_used++;
+}
+
+static int obor_heap_index_grow(void)
+{
+    obor_heap_index_slot *old = obor_heap_index, *table;
+    size_t n = obor_heap_index_cap, cap = 4096, i;
+
+    while(obor_heap_index_used * 4 >= cap)
+    {
+        cap *= 2;
+    }
+    table = calloc(cap, sizeof(*table));
+    if(!table)
+    {
+        return 0;
+    }
+    obor_heap_index = table;
+    obor_heap_index_cap = cap;
+    obor_heap_index_used = obor_heap_index_fill = 0;
+    for(i = 0; i < n; i++)
+    {
+        if(old[i].key && old[i].key != OBOR_HEAP_INDEX_DELETED)
+        {
+            obor_heap_index_put(old[i].key, old[i].node);
+        }
+    }
+    free(old);
+    return 1;
+}
+
+/* Records the node just inserted for an allocation. */
+static void obor_heap_index_add(void *key, Node *node)
+{
+    if(!key || !node)
+    {
+        return;
+    }
+    if((obor_heap_index_fill + 1) * 2 >= obor_heap_index_cap && !obor_heap_index_grow())
+    {
+        return;     /* not indexed: free() falls back to the list scan */
+    }
+    obor_heap_index_put(key, node);
+}
+
+static size_t obor_heap_index_slot_of(const void *key)
+{
+    size_t i;
+
+    if(!obor_heap_index_cap || !key)
+    {
+        return (size_t)-1;
+    }
+    i = obor_heap_index_hash(key) & (obor_heap_index_cap - 1);
+    while(obor_heap_index[i].key)
+    {
+        if(obor_heap_index[i].key == key)
+        {
+            return i;
+        }
+        i = (i + 1) & (obor_heap_index_cap - 1);
+    }
+    return (size_t)-1;
+}
+
+/* Takes the allocation out of the index; its node, or NULL. */
+static Node *obor_heap_index_take(const void *key)
+{
+    size_t i = obor_heap_index_slot_of(key);
+    Node *node;
+
+    if(i == (size_t)-1)
+    {
+        return NULL;
+    }
+    node = obor_heap_index[i].node;
+    obor_heap_index[i].key = OBOR_HEAP_INDEX_DELETED;
+    obor_heap_index[i].node = NULL;
+    obor_heap_index_used--;
+    return node;
+}
+
+static void obor_heap_index_clear(void)
+{
+    free(obor_heap_index);
+    obor_heap_index = NULL;
+    obor_heap_index_cap = obor_heap_index_used = obor_heap_index_fill = 0;
+}
 static s_spawn_entry spawnentry;
 static s_drawmethod drawmethod;
 
@@ -468,6 +605,10 @@ void _freeheapnode(void *ptr)
         return;
     }
     owner = List_GetName(&scriptheap);
+    if(!owner)
+    {
+        owner = "openbor_array";    /* arrays are stored unnamed (heap index) */
+    }
     if(owner && strcmp(owner, "openbor_allocscript") == 0 &&
        ((Script *)ptr)->magic == script_magic)
     {
@@ -513,10 +654,11 @@ void Script_Global_Clear()
     }
     for(i = 0, List_Reset(&scriptheap); i < size; List_GotoNext(&scriptheap), i++)
     {
-        printf("%s\n", List_GetName(&scriptheap));
+        printf("%s\n", List_GetName(&scriptheap) ? List_GetName(&scriptheap) : "openbor_array");
         _freeheapnode(List_Retrieve(&scriptheap));
     }
     List_Clear(&scriptheap);
+    obor_heap_index_clear();
     // clear the global list
     Varlist_Clear(&global_var_list);
 
@@ -1166,7 +1308,20 @@ HRESULT system_free(ScriptVariant **varlist , ScriptVariant **pretvar, int param
         return E_FAIL;
     }
     if(obor_script_cleanup_active(varlist[0]->ptrVal)) return E_FAIL;
-    if(List_Includes(&scriptheap, varlist[0]->ptrVal))
+    {
+        /* The index finds the node; an allocation it could not record
+           (out of memory) is still found by the list scan. */
+        Node *indexed = obor_heap_index_take(varlist[0]->ptrVal);
+
+        if(indexed)
+        {
+            List_SetCurrent(&scriptheap, indexed);
+        }
+        else if(!List_Includes(&scriptheap, varlist[0]->ptrVal))
+        {
+            return E_FAIL;
+        }
+    }
     {
         Node *entry = List_GetCurrentNode(&scriptheap);
         _freeheapnode(List_Retrieve(&scriptheap));
@@ -14893,7 +15048,10 @@ HRESULT openbor_array(ScriptVariant **varlist , ScriptVariant **pretvar, int par
     Varlist_Init(array, size);
     obor_varlist_register(array);
 
-    List_InsertAfter(&scriptheap, (void *)(array), "openbor_array");
+    /* unnamed: see the script heap index */
+    List_GotoLast(&scriptheap);
+    List_InsertAfter(&scriptheap, (void *)(array), NULL);
+    obor_heap_index_add(array, List_GetCurrentNode(&scriptheap));
     return S_OK;
 
 array_error:
@@ -15284,6 +15442,7 @@ HRESULT openbor_allocscreen(ScriptVariant **varlist , ScriptVariant **pretvar, i
         return E_FAIL;
     }
     List_InsertAfter(&scriptheap, (void *)((*pretvar)->ptrVal), "openbor_allocscreen");
+    obor_heap_index_add((void *)((*pretvar)->ptrVal), List_GetCurrentNode(&scriptheap));
     return S_OK;
 
 allocscreen_error:
@@ -16377,6 +16536,7 @@ HRESULT openbor_loadsprite(ScriptVariant **varlist , ScriptVariant **pretvar, in
             spr->mask = mask;
         }
         List_InsertAfter(&scriptheap, (void *)spr, "openbor_loadsprite");
+        obor_heap_index_add((void *)spr, List_GetCurrentNode(&scriptheap));
     }
     //else, it should return an empty value
     return S_OK;
@@ -16500,6 +16660,7 @@ HRESULT openbor_openanigif(ScriptVariant **varlist , ScriptVariant **pretvar, in
     {
         info->magic = anigif_magic;
         List_InsertAfter(&scriptheap, (void *)info, "openbor_openanigif");
+        obor_heap_index_add((void *)info, List_GetCurrentNode(&scriptheap));
         ScriptVariant_ChangeType(*pretvar, VT_PTR);
         (*pretvar)->ptrVal = (VOID *)info;
         return S_OK;
@@ -17236,6 +17397,7 @@ HRESULT openbor_allocscript(ScriptVariant **varlist , ScriptVariant **pretvar, i
     Script_Init(ns, name, comment, 1);
 
     List_InsertAfter(&scriptheap, (void *)ns, "openbor_allocscript");
+    obor_heap_index_add((void *)ns, List_GetCurrentNode(&scriptheap));
 
     ScriptVariant_ChangeType(*pretvar, VT_PTR);
     (*pretvar)->ptrVal = (VOID *)ns;
