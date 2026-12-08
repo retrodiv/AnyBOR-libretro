@@ -13,14 +13,17 @@ import unittest
 
 from contract_fixtures import load_contract_fixture, contract_revisions
 from test_historical_common_think import ROOT, native_output
-from test_historical_player import function
+from test_historical_player import function, rename_identifiers
 
 FIXTURE = Path(__file__).with_name('fixtures') / 'profile-mp-recovery-contracts.json'
 
 
 def program(data):
     source = (ROOT / 'src/engines' / data['engine'] / 'openbor.c').read_text()
-    parts = dict(FUNCTION=function(source, 'checkmpadd'), PROFILES=',\n'.join(
+    originals = '\n'.join(rename_identifiers(data['original_bodies'][variant],
+                          {'checkmpadd': f'original_{variant}'})
+                          for variant in ('legacy', 'clamped'))
+    parts = dict(FUNCTION=originals + '\n' + function(source, 'checkmpadd'), PROFILES=',\n'.join(
         '{%du,%d,%d}' % (row['revision'], row['zero_rate_is_one'], row['clamp_negative'])
         for row in data['sources']))
     for name in ('magic_types', 'opponents', 'rates', 'initial_mp', 'maximum_mp'):

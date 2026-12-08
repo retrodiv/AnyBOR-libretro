@@ -1,0 +1,71 @@
+/* SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
+
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define BLEND_HALF @SLOT@
+enum { LOOKUP_SIZE = 256 * 256 };
+static uint32_t obor_profile_build;
+static unsigned char *blendtables[BLEND_HALF + 1];
+static unsigned char order_table[LOOKUP_SIZE];
+
+@FUNCTIONS@
+
+static unsigned packed(unsigned high, unsigned middle, unsigned low)
+{
+    return ((high & 255u) << 16) | ((middle & 255u) << 8) | (low & 255u);
+}
+
+int main(void)
+{
+    static const struct {
+        uint32_t build;
+        unsigned (*channel)(unsigned, unsigned, unsigned);
+        unsigned (*half)(unsigned, unsigned);
+    } profiles[] = {@PROFILES@};
+    static const unsigned weights[] = {0, 1, 127, 254, 255};
+    unsigned char *reference = original_table();
+    unsigned char *candidate = candidate_table();
+    assert(reference && candidate && memcmp(reference, candidate, LOOKUP_SIZE) == 0);
+
+    for (unsigned source = 0; source < 256; ++source) {
+        for (unsigned destination = 0; destination < 256; ++destination) {
+            unsigned index = (source << 8) | destination;
+            order_table[index] = (unsigned char)((source * 19u + destination * 7u) & 255u);
+        }
+    }
+
+    unsigned comparisons = 0;
+    for (unsigned profile = 0; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile) {
+        obor_profile_build = profiles[profile].build;
+        for (unsigned byte = 0; byte < 256; ++byte) {
+            unsigned source = packed(byte, byte * 3u + 17u, byte * 5u + 61u);
+            unsigned destination = packed(255u - byte, byte * 7u + 131u, byte * 11u + 9u);
+            for (unsigned alpha = 0; alpha < sizeof(weights) / sizeof(weights[0]); ++alpha) {
+                assert(profiles[profile].channel(source, destination, weights[alpha]) ==
+                       candidate_channel(source, destination, weights[alpha]));
+                ++comparisons;
+            }
+            unsigned char *original_tables[] = {NULL, reference, order_table};
+            unsigned char *candidate_tables[] = {NULL, candidate, order_table};
+            for (unsigned mode = 0; mode < sizeof(original_tables) / sizeof(original_tables[0]); ++mode) {
+                blendtables[BLEND_HALF] = original_tables[mode];
+                unsigned expected = profiles[profile].half(source, destination);
+                blendtables[BLEND_HALF] = candidate_tables[mode];
+                assert(candidate_half(source, destination) == expected);
+                ++comparisons;
+            }
+        }
+    }
+
+    blendtables[BLEND_HALF] = NULL;
+    free(reference);
+    free(candidate);
+    assert(comparisons == @COUNT@);
+    fprintf(stderr, "Packed blend comparisons: %u\n", comparisons);
+    return 0;
+}

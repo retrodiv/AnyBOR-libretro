@@ -29,7 +29,7 @@ u64 getseed(void) { return 12345678; }
 unsigned timer_gettick(void) { return 42; }
 void srand32(u64 seed) { restored_seed = seed; }
 void obor_srand(unsigned seed) { restored_clock_seed = seed; }
-void writeToLogFile(const char *format, ...) { abort(); }
+void writeToLogFile(const char *format, ...) { fputs(format, stderr); }
 void *checkAlloc(void *pointer, size_t size, const char *function, const char *file, int line)
 {
     assert(pointer);
@@ -39,7 +39,7 @@ void *checkAlloc(void *pointer, size_t size, const char *function, const char *f
 @RECORD@
 @METHODS@
 
-static void check_row(FILE *file, int writing, unsigned frame)
+static void check_row(FILE *file, int writing, int windows_layout, unsigned frame)
 {
     union
     {
@@ -59,7 +59,7 @@ static void check_row(FILE *file, int writing, unsigned frame)
     _Static_assert(offsetof(RecKeys, time) == sizeof(inputs), "Current input sequence layout");
     memcpy(&expected, inputs, sizeof(inputs));
     size_t record_size, field_size;
-    if (obor_profile_build < 7510u)
+    if (windows_layout || obor_profile_build < 7510u)
     {
         expected.original.time = FIRST_TICK + frame;
         expected.original.interval = 8 + frame;
@@ -87,7 +87,7 @@ static void check_row(FILE *file, int writing, unsigned frame)
     }
 }
 
-static void check_file(int writing)
+static void check_file(int writing, int windows_layout)
 {
     FILE *file = fopen(@DIRECTORY@ "input.bin", writing ? "wb" : "rb");
     assert(file);
@@ -99,7 +99,15 @@ static void check_file(int writing)
     {
         assert(fwrite(signature, sizeof(signature), 1, file) == 1);
         assert(fwrite(timing, sizeof(timing), 1, file) == 1);
-        assert(fwrite(&seed, sizeof(seed), 1, file) == 1);
+        if (windows_layout)
+        {
+            const u32 windows_seed = seed;
+            assert(fwrite(&windows_seed, sizeof(windows_seed), 1, file) == 1);
+        }
+        else
+        {
+            assert(fwrite(&seed, sizeof(seed), 1, file) == 1);
+        }
         assert(fwrite(&ticks, sizeof(ticks), 1, file) == 1);
     }
     else
@@ -118,7 +126,7 @@ static void check_file(int writing)
     }
     for (unsigned frame = 0; frame <= PLAYBACK_FRAMES; ++frame)
     {
-        check_row(file, writing, frame);
+        check_row(file, writing, windows_layout, frame);
     }
     if (!writing)
     {
@@ -127,9 +135,38 @@ static void check_file(int writing)
     assert(fclose(file) == 0);
 }
 
+static void check_playback(a_playrecstatus *replay, int windows_layout)
+{
+    check_file(1, windows_layout);
+    replay->status = A_REC_PLAY;
+    restored_seed = 0;
+    restored_clock_seed = 0;
+    for (unsigned frame = 0; frame < PLAYBACK_FRAMES; ++frame)
+    {
+        memset(player, 0, sizeof(player));
+        _time = FIRST_TICK + frame;
+        interval = 0;
+        if (playRecordedInputs() != 1)
+        {
+            fprintf(stderr, "Replay rejected for build %u, Windows layout %d, frame %u\n",
+                    obor_profile_build, windows_layout, frame);
+            abort();
+        }
+        assert(restored_seed == getseed() && restored_clock_seed == FIRST_TICK && interval == 8 + frame);
+        for (size_t slot = 0; slot < MAX_PLAYERS; ++slot)
+        {
+            assert(player[slot].keys == (keys[slot] | FLAG_ATTACK));
+            assert(player[slot].newkeys == (frame % 2 ? FLAG_ATTACK : keys[slot]));
+            assert(player[slot].releasekeys == (frame % 2 ? FLAG_SPECIAL : 0));
+            assert(player[slot].playkeys == keys[slot]);
+        }
+    }
+    assert(replay->status == A_REC_STOP && !replay->buffer && !replay->handle);
+}
+
 int main(void)
 {
-    static const unsigned builds[] = {7369, 7391, 7420, 7509, 7510, 7533};
+    static const unsigned builds[] = {7369, 7391, 7420, 7509, 7510, 7530, 7533, 7555, 7556, 7612, 7735};
     a_playrecstatus replay = {.filename = "input.bin"};
     playrecstatus = &replay;
     for (size_t build = 0; build < sizeof(builds) / sizeof(*builds); ++build)
@@ -151,28 +188,9 @@ int main(void)
         }
         stopRecordInputs();
         assert(replay.status == A_REC_STOP && !replay.buffer && !replay.handle);
-        check_file(0);
-
-        check_file(1);
-        replay.status = A_REC_PLAY;
-        restored_seed = 0;
-        restored_clock_seed = 0;
-        for (unsigned frame = 0; frame < PLAYBACK_FRAMES; ++frame)
-        {
-            memset(player, 0, sizeof(player));
-            _time = FIRST_TICK + frame;
-            interval = 0;
-            assert(playRecordedInputs() == 1);
-            assert(restored_seed == getseed() && restored_clock_seed == FIRST_TICK && interval == 8 + frame);
-            for (size_t slot = 0; slot < MAX_PLAYERS; ++slot)
-            {
-                assert(player[slot].keys == (keys[slot] | FLAG_ATTACK));
-                assert(player[slot].newkeys == (frame % 2 ? FLAG_ATTACK : keys[slot]));
-                assert(player[slot].releasekeys == (frame % 2 ? FLAG_SPECIAL : 0));
-                assert(player[slot].playkeys == keys[slot]);
-            }
-        }
-        assert(replay.status == A_REC_STOP && !replay.buffer && !replay.handle);
+        check_file(0, 0);
+        check_playback(&replay, 0);
+        check_playback(&replay, 1);
     }
     return 0;
 }

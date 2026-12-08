@@ -1,0 +1,79 @@
+/* SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
+
+#include <assert.h>
+#include <limits.h>
+#include <stdio.h>
+#include <string.h>
+
+enum { COLORS = 256, CHANNELS = 3, PALETTE_BYTES = COLORS * CHANNELS };
+
+struct correction {
+    int gamma[CHANNELS];
+    int brightness[CHANNELS];
+};
+
+static unsigned char observed[PALETTE_BYTES];
+static unsigned calls;
+
+static void vga_setpalette(unsigned char *palette)
+{
+    assert(palette && ++calls == 1);
+    memcpy(observed, palette, sizeof(observed));
+}
+
+@FUNCTIONS@
+
+static void sample(void (*correct)(unsigned char *, int, int, int, int, int, int),
+                   const unsigned char *palette, struct correction correction)
+{
+    unsigned char input[PALETTE_BYTES];
+    memcpy(input, palette, sizeof(input));
+    memset(observed, 0, sizeof(observed));
+    calls = 0;
+    correct(input, correction.gamma[0], correction.gamma[1], correction.gamma[2],
+            correction.brightness[0], correction.brightness[1], correction.brightness[2]);
+    assert(calls == 1 && memcmp(input, palette, sizeof(input)) == 0);
+}
+
+int main(void)
+{
+    static const struct {
+        void (*original)(unsigned char *, int, int, int, int, int, int);
+        void (*candidate)(unsigned char *, int, int, int, int, int, int);
+    } profiles[] = {@PROFILES@};
+    static const int levels[] = {INT_MIN, -256, -255, -127, -1, 0, 1, 127, 255, 256, INT_MAX};
+    enum { LEVEL_COUNT = sizeof(levels) / sizeof(levels[0]) };
+    unsigned char palette[PALETTE_BYTES];
+    unsigned comparisons = 0;
+
+    for (unsigned profile = 0; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile) {
+        for (unsigned seed = 0; seed < 2; ++seed) {
+            for (unsigned color = 0; color < COLORS; ++color) {
+                for (unsigned channel = 0; channel < CHANNELS; ++channel) {
+                    unsigned value = color + channel * (seed ? 39u : 71u);
+                    palette[color * CHANNELS + channel] = (unsigned char)(value & 255u);
+                }
+            }
+            for (unsigned gamma = 0; gamma < LEVEL_COUNT; ++gamma) {
+                for (unsigned brightness = 0; brightness < LEVEL_COUNT; ++brightness) {
+                    struct correction correction;
+                    for (unsigned channel = 0; channel < CHANNELS; ++channel) {
+                        correction.gamma[channel] = levels[(gamma + seed * channel) % LEVEL_COUNT];
+                        correction.brightness[channel] = levels[(brightness + (1 + seed) * channel) % LEVEL_COUNT];
+                    }
+                    sample(profiles[profile].original, palette, correction);
+                    unsigned char expected[PALETTE_BYTES];
+                    memcpy(expected, observed, sizeof(expected));
+                    sample(profiles[profile].candidate, palette, correction);
+                    assert(memcmp(expected, observed, sizeof(expected)) == 0);
+                    ++comparisons;
+                }
+            }
+        }
+    }
+
+    assert(comparisons == @COUNT@);
+    fprintf(stderr, "Palette correction comparisons: %u\n", comparisons);
+    return 0;
+}

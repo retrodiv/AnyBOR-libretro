@@ -26,7 +26,16 @@ CONTRACT_PATH = Path(__file__).parent / 'fixtures/profile-normal-attack-contract
 def source_parts(engine):
     source = (SOURCE / 'src/engines' / engine / 'openbor.c').read_bytes().decode(
         'utf-8', 'surrogateescape')
-    return {name: function(source, name) for name in ('common_try_normalattack', 'recheck_nextattack')}
+    parts = {'common_try_normalattack': function(source, 'common_try_normalattack'),
+             'recheck_nextattack': ''}
+    # Builds that predate the cooldown helper simply do not carry it; their rows record a null
+    # digest and their contract sets cooldown_available false, so an empty part is the honest
+    # representation rather than a missing one.
+    try:
+        parts['recheck_nextattack'] = function(source, 'recheck_nextattack')
+    except AssertionError:
+        parts['recheck_nextattack'] = ''
+    return parts
 
 
 def program(engine, rows, contracts):

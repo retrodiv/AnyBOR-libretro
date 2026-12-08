@@ -1,0 +1,54 @@
+/* SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
+
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+
+static uint32_t obor_profile_build;
+static unsigned channelr, channelg, channelb;
+
+@FUNCTIONS@
+
+static unsigned packed(unsigned high, unsigned middle, unsigned low)
+{
+    return ((high & 255u) << 16) | ((middle & 255u) << 8) | (low & 255u);
+}
+
+int main(void)
+{
+    static const struct {
+        const char *profile;
+        uint32_t build;
+        unsigned (*original)(unsigned, unsigned);
+        unsigned (*candidate)(unsigned, unsigned);
+    } profiles[] = {@PROFILES@};
+    static const unsigned weights[][3] = {
+        {0, 0, 0}, {255, 255, 255}, {255, 0, 0}, {0, 255, 0},
+        {0, 0, 255}, {1, 127, 254}, {254, 1, 127}, {127, 254, 1},
+    };
+    unsigned comparisons = 0;
+    for (unsigned profile = 0; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile) {
+        obor_profile_build = profiles[profile].build;
+        for (unsigned byte = 0; byte < 256; ++byte) {
+            unsigned source = packed(byte, byte * 3u + 17u, byte * 5u + 61u);
+            unsigned destination = packed(255u - byte, byte * 7u + 131u, byte * 11u + 9u);
+            for (unsigned weight = 0; weight < sizeof(weights) / sizeof(weights[0]); ++weight) {
+                channelr = weights[weight][0];
+                channelg = weights[weight][1];
+                channelb = weights[weight][2];
+                const unsigned expected = profiles[profile].original(source, destination);
+                const unsigned observed = profiles[profile].candidate(source, destination);
+                if (observed != expected) {
+                    fprintf(stderr, "%s source %06x destination %06x weight %u expected %06x observed %06x\n",
+                            profiles[profile].profile, source, destination, weight, expected, observed);
+                }
+                assert(observed == expected);
+                ++comparisons;
+            }
+        }
+    }
+    assert(comparisons == @COUNT@);
+    fprintf(stderr, "RGB channel blend comparisons: %u\n", comparisons);
+    return 0;
+}

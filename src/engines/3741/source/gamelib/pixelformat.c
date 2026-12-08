@@ -6,7 +6,8 @@
  * Bound clip endpoints without signed overflow while retaining native color
  * and draw-method initialization. Preserve native colour-channel, tint and
  * base-colour ordering across historical blend domains. Bound selected table
- * and tint indices.
+ * and tint indices. Use native blend arithmetic when an optional lookup
+ * table cannot be allocated.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3741.md
  * at the source repository root. Original notices follow below.
@@ -170,6 +171,7 @@ unsigned blend_half(register unsigned color1, register unsigned color2)
 unsigned char* create_multiply32_tbl(){
 	unsigned i, j;
 	unsigned char* tbl = (unsigned char*)malloc(256*256);
+	if(!tbl) return NULL;
 	for(i=0; i<256; i++)
 		for(j=0; j<256; j++)
 			tbl[(i<<8)|j] = (unsigned char)blend_multiply(i,j);
@@ -192,6 +194,7 @@ unsigned blend_multiply32(register unsigned color1, register unsigned color2)
 unsigned char* create_screen32_tbl(){
 	unsigned i, j;
 	unsigned char* tbl = (unsigned char*)malloc(256*256);
+	if(!tbl) return NULL;
 	for(i=0; i<256; i++)
 		for(j=0; j<256; j++)
 			tbl[(i<<8)|j] = (unsigned char)blend_screen(i,j);
@@ -213,6 +216,7 @@ unsigned blend_screen32(register unsigned color1, register unsigned color2)
 unsigned char* create_overlay32_tbl(){
 	unsigned i, j;
 	unsigned char* tbl = (unsigned char*)malloc(256*256);
+	if(!tbl) return NULL;
 	for(i=0; i<256; i++)
 		for(j=0; j<256; j++)
 			tbl[(i<<8)|j] = (unsigned char)blend_overlay(i,j);
@@ -238,6 +242,7 @@ unsigned blend_overlay32(register unsigned color1, register unsigned color2)
 unsigned char* create_hardlight32_tbl(){
 	unsigned i, j;
 	unsigned char* tbl = (unsigned char*)malloc(256*256);
+	if(!tbl) return NULL;
 	for(i=0; i<256; i++)
 		for(j=0; j<256; j++)
 			tbl[(i<<8)|j] = (unsigned char)blend_hardlight(i,j);
@@ -263,6 +268,7 @@ unsigned blend_hardlight32(register unsigned color1, register unsigned color2)
 unsigned char* create_dodge32_tbl(){
 	unsigned i, j;
 	unsigned char* tbl = (unsigned char*)malloc(256*256);
+	if(!tbl) return NULL;
 	for(i=0; i<256; i++)
 		for(j=0; j<256; j++)
 			tbl[(i<<8)|j] = (unsigned char)blend_dodge(i,j);
@@ -286,6 +292,7 @@ unsigned blend_dodge32(register unsigned color1, register unsigned color2)
 unsigned char* create_half32_tbl(){
 	unsigned i, j;
 	unsigned char* tbl = (unsigned char*)malloc(256*256);
+	if(!tbl) return NULL;
 	for(i=0; i<256; i++)
 		for(j=0; j<256; j++)
 			tbl[(i<<8)|j] = (unsigned char)blend_half(i,j);
@@ -356,6 +363,7 @@ unsigned blend_channel32(register unsigned color1, register unsigned color2, reg
 unsigned char* create_multiply16_tbl(){
 	unsigned i, j;
 	unsigned char* tbl = (unsigned char*)malloc(32*32+64*64);
+	if(!tbl) return NULL;
 	for(i=0; i<32; i++)
 		for(j=0; j<32; j++)
 			tbl[(i<<5)|j] = (unsigned char)_multiply16(i,j, 0x1f);
@@ -378,6 +386,7 @@ unsigned short blend_multiply16(unsigned short color1, unsigned short color2)
 unsigned char* create_screen16_tbl(){
 	unsigned i, j;
 	unsigned char* tbl = (unsigned char*)malloc(32*32+64*64);
+	if(!tbl) return NULL;
 	for(i=0; i<32; i++)
 		for(j=0; j<32; j++)
 			tbl[(i<<5)|j] = (unsigned char)_screen16(i,j, 0x1f);
@@ -399,6 +408,7 @@ unsigned short blend_screen16(unsigned short color1, unsigned short color2)
 unsigned char* create_overlay16_tbl(){
 	unsigned i, j;
 	unsigned char* tbl = (unsigned char*)malloc(32*32+64*64);
+	if(!tbl) return NULL;
 	for(i=0; i<32; i++)
 		for(j=0; j<32; j++)
 			tbl[(i<<5)|j] = (unsigned char)_overlay16(i,j, 0x10, 0x1f);
@@ -424,6 +434,7 @@ unsigned short blend_overlay16(unsigned short color1, unsigned short color2)
 unsigned char* create_hardlight16_tbl(){
 	unsigned i, j;
 	unsigned char* tbl = (unsigned char*)malloc(32*32+64*64);
+	if(!tbl) return NULL;
 	for(i=0; i<32; i++)
 		for(j=0; j<32; j++)
 			tbl[(i<<5)|j] = (unsigned char)_hardlight16(i,j, 0x10, 0x1f);
@@ -449,6 +460,7 @@ unsigned short blend_hardlight16(unsigned short color1, unsigned short color2)
 unsigned char* create_dodge16_tbl(){
 	unsigned i, j;
 	unsigned char* tbl = (unsigned char*)malloc(32*32+64*64);
+	if(!tbl) return NULL;
 	unsigned t;
 	for(i=0; i<32; i++)
 		for(j=0; j<32; j++){
@@ -484,6 +496,7 @@ unsigned short blend_dodge16(unsigned short color1, unsigned short color2)
 unsigned char* create_half16_tbl(){
 	unsigned i, j;
 	unsigned char* tbl = (unsigned char*)malloc(32*32+64*64);
+	if(!tbl) return NULL;
 	for(i=0; i<32; i++)
 		for(j=0; j<32; j++)
 			tbl[(i<<5)|j] = (i+j)>>1;

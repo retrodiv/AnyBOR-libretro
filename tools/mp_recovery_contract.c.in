@@ -37,8 +37,12 @@ int main(void) {
                 if(expected > maximum[c]) expected = maximum[c];
                 else if(expected < 0 && profiles[p].lower_clamp) expected = 0;
             }
+            if(profiles[p].lower_clamp) original_clamped();
+            else original_legacy();
+            CHECK(victim.mp == expected, "original victim MP");
+            victim.mp = initial[v];
             checkmpadd();
-            CHECK(victim.mp == expected, "victim MP");
+            CHECK(victim.mp == expected, "candidate victim MP");
             CHECK(attacker.mp == 27 && attacker.health == 99 && victim.health == 88, "unrelated entity state");
             CHECK(victim.modeldata.mprate == rates[r] && victim.modeldata.mp == maximum[c], "model values");
             CHECK(attacker.opponent == (opponents[o] == 0 ? NULL : opponents[o] == 1 ? &attacker : &victim), "opponent binding");

@@ -56,6 +56,21 @@ def profile_keys(header):
         for name in ('FLAG_ANYBUTTON', 'FLAG_CONTROLKEYS'))
 
 
+def credits_key_values(header):
+    matches = re.findall(r'(?m)^\s*(?:#define\s+)?(FLAG_ESC|FLAG_START|FLAG_ATTACK)'
+                         r'\s*(?:=\s*)?(?:(0x[0-9a-fA-F]+)\b|\(1\s*<<\s*(\w+)\s*\))', header)
+    slots = {}
+    if any(shift.startswith('SDID_') for _, _, shift in matches):
+        enum = re.search(r'typedef enum\s*\{([^{}]*\bSDID_MOVEUP\b[^{}]*)\}\s*e_key_id;', header)[1]
+        enum = re.sub(r'/\*.*?\*/|//[^\n]*', '', enum, flags=re.S)
+        names = [name.strip() for name in enum.split(',') if name.strip()]
+        if not all(re.fullmatch(r'SDID_\w+', name) for name in names):
+            raise ValueError('Credits key slots require an implicit source enum')
+        slots = {name: index for index, name in enumerate(names)}
+    return {name: int(value, 16) if value else 1 << (slots[shift] if shift in slots else int(shift))
+            for name, value, shift in matches}
+
+
 def saved_record_type(source, name):
     return re.search(r'typedef struct\s*\{[^{}]*\}\s*' + name + r'\s*;', source).group()
 
@@ -245,31 +260,43 @@ int main(void) {
         harness, separator, _ = template.partition('\nint main(void)')
         self.assertTrue(separator)
         runner = (path / 'historical-credits-runner.c.in').read_text()
-        engines = {'4432': Path(os.environ.get('OBOR_CREDITS_ENGINE_4432', ROOT / 'src/engines/4432')),
-                   '6391': ENGINE}
+        engines = {'3400': ROOT / 'src/engines/3400',
+                   '3741': Path(os.environ.get('OBOR_CREDITS_ENGINE_3741', ROOT / 'src/engines/3741')),
+                   '3842': ROOT / 'src/engines/3842',
+                   '4086': Path(os.environ.get('OBOR_CREDITS_ENGINE_4086', ROOT / 'src/engines/4086')),
+                   '4432': Path(os.environ.get('OBOR_CREDITS_ENGINE_4432', ROOT / 'src/engines/4432')),
+                   '6391': ENGINE,
+                   '7142': ROOT / 'src/engines/7142',
+                   '7533': ROOT / 'src/engines/7533',
+                   '8023': ROOT / 'src/engines/8023'}
         for engine, source_dir in engines.items():
             with self.subTest(engine=engine):
                 cases = [row for row in rows if row['engine'] == engine]
-                header = (source_dir / 'openbor.h').read_text()
-                source = (source_dir / 'openbor.c').read_text()
-                macro = re.search(r'^#define _strmidx[^\r\n]*', header, re.M).group()
-                speed = re.search(r'^#define\s+GAME_SPEED\s+(\d+)', header, re.M)
-                keys = {name: int(value, 16) for name, value in re.findall(
-                    r'\b(FLAG_ESC|FLAG_START|FLAG_ATTACK)\s*=\s*(0x[0-9a-fA-F]+)', header)}
+                header = (source_dir / 'openbor.h').read_text(encoding='utf-8', errors='surrogateescape')
+                source = (source_dir / 'openbor.c').read_text(encoding='utf-8', errors='surrogateescape')
+                macro = ''
+                if engine != '3400':
+                    macros = re.findall(r'^#define _strmidx[^\r\n]*', header, re.M)
+                    macro = next((item for item in macros if '##args' in item), macros[0])
+                speed = int(re.search(r'^#define\s+GAME_SPEED(?:_DEFAULT)?\s+(\d+)', header, re.M)[1])
+                keys = credits_key_values(header)
+                self.assertEqual(keys.keys(), {'FLAG_ESC', 'FLAG_START', 'FLAG_ATTACK'})
                 code = [rename_identifiers(function(source, 'display_credits'),
                            {'display_credits': 'candidate_credits', 'time': '_time'})]
                 for contract in sorted({row['contract'] for row in cases}):
                     original = data['contracts'][str(contract)]
                     self.assertEqual(re.sub(r'\s+', '', original['strmidx']), re.sub(r'\s+', '', macro))
-                    self.assertEqual(original['game_speed'], int(speed[1]))
+                    self.assertEqual(original['game_speed'], speed)
                     self.assertEqual(original['keys'], keys)
                     code.append(rename_identifiers(original['function'],
                         {'display_credits': 'reference_%d' % contract, 'time': '_time'}))
                 records = ',\n'.join('{%du,reference_%d}' % (row['revision'], row['contract']) for row in cases)
                 program = (harness.replace('@ABI@', json.dumps(str(ABI))).replace('@KEYS@', '')
-                    .replace('@GAME_SPEED@', speed[0]).replace('@MACRO@', macro)
+                    .replace('@GAME_SPEED@', f'#define GAME_SPEED {speed}').replace('@MACRO@', macro)
                     .replace('@CODE@', '\n'.join(code)) + '\n' + runner.replace('@RECORDS@', records))
                 definitions = ''.join('#define %s %du\n' % (name, value) for name, value in keys.items())
+                if engine in ('3400', '3741', '3842', '8023'):
+                    definitions += f'#define OBOR_CREDITS_ENGINE_{engine} 1\n'
                 native(definitions + program)
 
     def test_complete_scene_escape_dispatch_matches_originals(self):

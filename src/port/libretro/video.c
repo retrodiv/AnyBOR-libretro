@@ -30,10 +30,8 @@ static int fb_w, fb_h, fb_cap;
 static unsigned pal32[256];
 static const s_screen *state_source;
 
-#if OBOR_ENGINE_BUILD != 8023
 static unsigned char colour_map[256];
 static int colour_gamma, colour_brightness;
-#endif
 
 #ifdef OBOR_HAS_YUV
 static yuv_video_mode yuv_mode_info;
@@ -140,7 +138,6 @@ static int convert_screen(s_screen *src)
             d[i] = l[s[i]];
     }
     state_source = src;
-#if OBOR_ENGINE_BUILD != 8023
     /* Indexed output already uses the engine's corrected palette. */
     if (src->pixelformat != PIXEL_8 && (colour_gamma || colour_brightness)) {
         for (int i = 0; i < w * h; ++i) {
@@ -152,7 +149,6 @@ static int convert_screen(s_screen *src)
         /* The framebuffer now contains transformed pixels. */
         state_source = NULL;
     }
-#endif
     return 1;
 }
 
@@ -193,10 +189,6 @@ void video_fullscreen_flip(void) {}
 void video_stretch(int enable) { (void)enable; }
 void video_set_color_correction(int gm, int br)
 {
-#if OBOR_ENGINE_BUILD == 8023
-    (void)gm;
-    (void)br;
-#else
     gm = gm < -256 ? -256 : gm > 256 ? 256 : gm;
     br = br < -256 ? -256 : br > 256 ? 256 : br;
     if (gm == colour_gamma && br == colour_brightness) return;
@@ -216,7 +208,6 @@ void video_set_color_correction(int gm, int br)
         if (br > 0) mixed += (int64_t)255 * scale * brightness;
         colour_map[value] = (unsigned char)((mixed + denominator / 2) / denominator);
     }
-#endif
 }
 
 /* ---- YUV path (webm cutscenes): convert to RGB and present ---- */

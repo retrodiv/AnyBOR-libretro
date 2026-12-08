@@ -17,6 +17,20 @@ from test_historical_player import function
 FIXTURE = Path(__file__).with_name('fixtures') / 'modern-combat-running-contracts.json'
 
 
+class DuckAttackTargetContract(unittest.TestCase):
+    def test_target_and_indirect_damage_admission(self):
+        template = Path(__file__).with_name('duck_attack_target_contract.c.in').read_text()
+        for build in ('6391', '7142', '7533', '8023'):
+            with self.subTest(engine=build):
+                engine = ROOT / 'src/engines' / build
+                source = (engine / 'openbor.c').read_text(encoding='latin-1')
+                methods = ('recheck_nextattack', 'common_try_duckattack')
+                if build in ('7533', '8023'):
+                    methods += ('ai_check_ducking',)
+                code = template.replace('@METHODS@', '\n'.join(function(source, name) for name in methods))
+                self.assertEqual(native_output(code, {'engine': build}, engine_source=engine), '')
+
+
 def program(data):
     engine = Path(os.environ.get('OBOR_HISTORICAL_ENGINE', ROOT / 'src/engines' / data['engine']))
     core = (engine / 'openbor.c').read_text()

@@ -15,7 +15,7 @@ static int obor_script_compile_only(unsigned opcode)
     case DATA: case CLEAN: case NOOP: case PUSH: case POP:
         return 1;
     case CONSTINT: case CONSTDBL: case CONSTSTR:
-#if OBOR_ENGINE_BUILD == 3741
+#if OBOR_ENGINE_BUILD == 3400 || OBOR_ENGINE_BUILD == 3741
         /* Paired historical constants restore their working value on each
          * execution. Retain that operation and the mapper's source record. */
         return 0;

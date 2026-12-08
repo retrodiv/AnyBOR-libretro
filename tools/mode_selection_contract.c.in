@@ -1,0 +1,177 @@
+/* SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
+
+#include <assert.h>
+#include <stdarg.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+@KEYS@
+
+static uint32_t obor_profile_build, bothnewkeys;
+static int SAMPLE_BEEP, SAMPLE_BEEP2;
+static struct { int effectvol; } savedata = {37};
+static struct { int hRes, vRes; } videomodes;
+static int font_heights[3], font_monowidths[3];
+static int players[4];
+static unsigned frame;
+
+struct scenario {
+    uint32_t keys[4];
+    int difficulty_result;
+    int load_result;
+};
+
+static const struct scenario scenarios[] = {
+    {{FLAG_ESC}, 3, 5},
+    {{FLAG_START}, 3, 5},
+    {{FLAG_MOVEDOWN, FLAG_START}, 3, 5},
+    {{FLAG_MOVEUP, FLAG_START}, 3, 5},
+    {{FLAG_MOVEUP, FLAG_MOVEUP, FLAG_ATTACK}, 3, 5},
+    {{FLAG_MOVEDOWN, FLAG_MOVEDOWN, FLAG_MOVEDOWN, FLAG_SPECIAL}, 0, 5},
+    {{FLAG_ATTACK2}, 3, 5},
+    {{FLAG_ESC | FLAG_START}, 3, 5},
+    {{FLAG_MOVEUP | FLAG_MOVEDOWN, FLAG_JUMP}, 3, 5},
+    {{FLAG_MOVEDOWN | FLAG_START}, 3, 5},
+    {{FLAG_START, FLAG_MOVEDOWN, FLAG_START, FLAG_ESC}, -1, -1},
+    {{FLAG_MOVEDOWN, FLAG_ATTACK4, FLAG_MOVEUP, FLAG_ATTACK3}, 3, -1},
+};
+static const struct scenario *scene;
+
+enum event_kind { DRAW_TEXT, NEXT_FRAME, BEEP, CHOOSE_DIFFICULTY, LOAD_GAME, PLAY_GAME };
+struct event {
+    enum event_kind kind;
+    int first, second, third;
+    char text[32];
+};
+struct observations {
+    struct event entries[48];
+    unsigned count;
+};
+static struct observations observed;
+
+static struct event *record(enum event_kind kind, int first, int second, int third)
+{
+    assert(observed.count < sizeof(observed.entries) / sizeof(observed.entries[0]));
+    struct event *event = &observed.entries[observed.count++];
+    event->kind = kind;
+    event->first = first;
+    event->second = second;
+    event->third = third;
+    return event;
+}
+
+static int fontheight(int font)
+{
+    assert(font >= 0 && font < 3);
+    return font_heights[font];
+}
+
+static int fontmonowidth(int font)
+{
+    assert(font >= 0 && font < 3);
+    return font_monowidths[font];
+}
+
+static int font_string_width(int font, const char *format, ...)
+{
+    char text[32];
+    va_list arguments;
+    va_start(arguments, format);
+    int length = vsnprintf(text, sizeof(text), format, arguments);
+    va_end(arguments);
+    assert(length >= 0 && (size_t)length < sizeof(text));
+    return length * fontmonowidth(font);
+}
+
+static void font_printf(int x, int y, int font, int alignment, const char *format, ...)
+{
+    assert(alignment == 0);
+    struct event *event = record(DRAW_TEXT, x, y, font);
+    va_list arguments;
+    va_start(arguments, format);
+    int length = vsnprintf(event->text, sizeof(event->text), format, arguments);
+    va_end(arguments);
+    assert(length >= 0 && (size_t)length < sizeof(event->text));
+}
+
+static void update(int ingame, int wait)
+{
+    assert(ingame == 0 && wait == 0 && frame <= 4);
+    bothnewkeys = frame < 4 ? scene->keys[frame] : FLAG_ESC;
+    record(NEXT_FRAME, (int)frame, (int)bothnewkeys, 0);
+    ++frame;
+}
+
+static void sound_play_sample(int sample, int loop, int left, int right, int pitch)
+{
+    assert((sample == 7 || sample == 9) && loop == 0 && left == 37 && right == 37 && pitch == 100);
+    record(BEEP, sample, pitch, 0);
+}
+
+static int choose_difficulty(void)
+{
+    record(CHOOSE_DIFFICULTY, scene->difficulty_result, 0, 0);
+    return scene->difficulty_result;
+}
+
+static int load_saved_game(void)
+{
+    record(LOAD_GAME, scene->load_result, 0, 0);
+    return scene->load_result;
+}
+
+static void playgame(int *selection, int status, int load)
+{
+    assert(selection == players && (load == 0 || load == 1));
+    record(PLAY_GAME, status, load, 0);
+}
+
+@FUNCTIONS@
+
+static int run(int (*choose)(int *))
+{
+    memset(&observed, 0, sizeof(observed));
+    bothnewkeys = FLAG_ESC | FLAG_START;
+    frame = 0;
+    int result = choose(players);
+    assert(!bothnewkeys && frame > 0 && (result == 0 || result == 1));
+    return result;
+}
+
+int main(void)
+{
+    static const struct {
+        uint32_t build;
+        int (*original)(int *);
+    } profiles[] = {@PROFILES@};
+    unsigned comparisons = 0;
+    for (unsigned profile = 0; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile) {
+        obor_profile_build = profiles[profile].build;
+        for (int seed = 0; seed < 2; ++seed) {
+            videomodes.hRes = 320 + seed * 160;
+            videomodes.vRes = 240 + seed * 40;
+            for (int font = 0; font < 3; ++font) {
+                font_heights[font] = 9 + font * 2 + seed;
+                font_monowidths[font] = 5 + font + seed;
+            }
+            for (unsigned beeps = 0; beeps < 4; ++beeps) {
+                SAMPLE_BEEP = beeps & 1 ? 7 : -1;
+                SAMPLE_BEEP2 = beeps & 2 ? 9 : -1;
+                for (unsigned index = 0; index < sizeof(scenarios) / sizeof(scenarios[0]); ++index) {
+                    scene = &scenarios[index];
+                    int result = run(profiles[profile].original);
+                    unsigned char expected[sizeof(observed)];
+                    memcpy(expected, &observed, sizeof(expected));
+                    assert(run(candidate_mode) == result);
+                    assert(memcmp(expected, &observed, sizeof(expected)) == 0);
+                    ++comparisons;
+                }
+            }
+        }
+    }
+    assert(comparisons == @COUNT@);
+    fprintf(stderr, "Mode selection comparisons: %u\n", comparisons);
+    return 0;
+}

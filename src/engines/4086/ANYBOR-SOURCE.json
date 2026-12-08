@@ -342,9 +342,9 @@
       "upstream_sha256": "1e9089a7388a401972ea0f8980807f6c2734471b2fa78ebd19bf0c58b0cba412"
     },
     "source/gamelib/pixelformat.c": {
-      "distributed_sha256": "d5e2d1d3911878a1439190fc43d2f7abe3124137877077bca35b71f159dac1b9",
+      "distributed_sha256": "2d2f98bd1c56b53be6345d10282467d1c45eee42cb5c16391b5a3472ebeeb0d8",
       "modified": true,
-      "summary": "Bound clip endpoints without signed overflow while retaining native color and draw-method initialization. Bound blend and tint function selection while preserving valid native operations.",
+      "summary": "Bound clip endpoints without signed overflow while retaining native color and draw-method initialization. Bound blend and tint function selection while preserving valid native operations. Use native blend arithmetic when an optional lookup table cannot be allocated.",
       "topics": [
         "record-dates-and-file-notices",
         "screen-blend-bounds"

@@ -1,0 +1,155 @@
+/* SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me>
+ */
+#include "openbor.h"
+#undef assert
+#include <assert.h>
+
+uint32_t obor_profile_build = OBOR_ENGINE_BUILD;
+float min_noatk_chance = 0.25f;
+#if OBOR_ENGINE_BUILD == 8023
+uint64_t _time = 10;
+s_global_config global_config = {.game_speed = 200};
+typedef animation_id_t probe_animation_id;
+#else
+u32 _time = 10;
+typedef int probe_animation_id;
+#endif
+
+static entity actor, opponent;
+entity *self = &actor;
+static entity *search_result;
+static unsigned searches, animations, chances;
+
+entity *normal_find_target(int animation, int adjustment)
+{
+    assert(animation == -1 && adjustment == 0);
+    ++searches;
+    return search_result;
+}
+
+#if OBOR_ENGINE_BUILD == 7533 || OBOR_ENGINE_BUILD == 8023
+static bool expected_indirect = true;
+static bool damage_allowed = true;
+static unsigned faction_checks;
+
+#if OBOR_ENGINE_BUILD == 7533
+static int obor_target_can_damage(entity *source, entity *target, int indirect)
+#else
+bool faction_check_can_damage(entity *source, entity *target, const bool indirect)
+#endif
+{
+    assert(source == &actor && target == &opponent && indirect == expected_indirect);
+    ++faction_checks;
+    return damage_allowed;
+}
+
+int inair(entity *ent) { assert(ent == &actor); return 0; }
+float diff(float first, float second) { return first < second ? second - first : first - second; }
+void tryduck(entity *ent) { (void)ent; assert(0); }
+void tryduckrise(entity *ent) { (void)ent; assert(0); }
+
+#if OBOR_ENGINE_BUILD == 7533
+int check_range_target_all(const entity *source, const entity *target,
+                           e_animations animation, int minimum, int maximum)
+#else
+bool check_range_target_all(const entity *source, const entity *target,
+                            animation_id_t animation, int64_t minimum, int64_t maximum)
+#endif
+{
+    (void)source;
+    (void)target;
+    (void)animation;
+    (void)minimum;
+    (void)maximum;
+    assert(0);
+    return false;
+}
+#endif
+
+int check_attack_chance(entity *target, float min, float max)
+{
+    assert(target == &opponent && min == 0.75f && max == 0.75f);
+    ++chances;
+    return 1;
+}
+
+void common_attack_proc(void) {}
+float randf(float upper) { return upper / 2; }
+
+void ent_set_anim(entity *ent, probe_animation_id animation, int reset)
+{
+    assert(ent == &actor && animation == ANI_DUCKATTACK && !reset);
+    ++animations;
+}
+
+@METHODS@
+
+int main(void)
+{
+    static s_anim attack = {.numframes = 1};
+    static s_anim *available[MAX_ANIS] = {[ANI_DUCKATTACK] = &attack};
+    actor.modeldata.animation = available;
+    actor.modeldata.animation_capacity = MAX_ANIS;
+    actor.modeldata.aggression = 8;
+    actor.ducking = DUCK_ACTIVE;
+    actor.projectile = 1;
+    actor.nextattack = 20;
+    actor.stalltime = 70;
+    actor.velocity.x = 3;
+    actor.velocity.z = 5;
+
+    assert(common_try_duckattack(NULL) == 0 && searches == 1);
+    actor.custom_target = &opponent;
+    assert(common_try_duckattack(NULL) == 0 && searches == 2);
+    assert(actor.nextattack == 20 && actor.stalltime == 70 && actor.takeaction == NULL);
+    assert(actor.velocity.x == 3 && actor.velocity.z == 5 && animations == 0 && chances == 0);
+
+    opponent.exists = 1;
+    opponent.modeldata.type = TYPE_PLAYER;
+    opponent.blocking = 1;
+#if OBOR_ENGINE_BUILD < 7533
+    actor.modeldata.projectilehit = TYPE_PLAYER;
+#endif
+    assert(common_try_duckattack(NULL) == 0 && actor.nextattack == 0);
+    assert(searches == 2 && animations == 0 && chances == 0);
+
+    opponent.ducking = DUCK_ACTIVE;
+    assert(common_try_duckattack(NULL) == 1 && animations == 1 && chances == 1);
+    assert(actor.takeaction == common_attack_proc && actor.velocity.x == 0 && actor.velocity.z == 0);
+
+#if OBOR_ENGINE_BUILD == 7533 || OBOR_ENGINE_BUILD == 8023
+    available[ANI_DUCK] = &attack;
+    actor.animnum = ANI_DUCKATTACK;
+    const e_blasted_state states[] = {BLAST_NONE, BLAST_ATTACK, BLAST_TOSS};
+#if OBOR_ENGINE_BUILD == 7533
+    const unsigned profiles[] = {7369, 7391, 7420, 7530, 7533, 7555, 7556, 7612, 7735};
+#else
+    const unsigned profiles[] = {8020, 8023};
+#endif
+    for (unsigned profile = 0; profile < sizeof(profiles) / sizeof(*profiles); ++profile)
+    {
+        obor_profile_build = profiles[profile];
+        const bool faction_profile = obor_profile_build >= 7444;
+        for (unsigned index = 0; index < sizeof(states) / sizeof(*states); ++index)
+        {
+            actor.projectile = states[index];
+            const unsigned previous_checks = faction_checks;
+
+            expected_indirect = faction_profile || actor.projectile != BLAST_NONE;
+            damage_allowed = false;
+            assert(common_try_duckattack(NULL) == 0);
+            damage_allowed = true;
+            assert(common_try_duckattack(NULL) == 1);
+
+            expected_indirect = faction_profile || (actor.projectile & BLAST_ATTACK) != 0;
+            damage_allowed = false;
+            assert(ai_check_ducking() == 0);
+            damage_allowed = true;
+            assert(ai_check_ducking() == 1);
+            assert(faction_checks == previous_checks + 4);
+        }
+    }
+#endif
+    return 0;
+}

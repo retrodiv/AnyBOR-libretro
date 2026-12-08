@@ -318,13 +318,13 @@ int main(void)
         neutral.modeldata.type = TYPE_ITEM;
         npc.faction.type_hostile = TYPE_PLAYER;
         npc.custom_target = &foe;
-        check(common_try_duckattack(NULL) == legacy, "Crouching attack admits the original direct type mask");
+        check(common_try_duckattack(NULL) == 1, "Ordinary crouching attack: direct type mask before 7444, indirect after");
         npc.animnum = ANI_IDLE;
-        check(ai_check_ducking() == legacy, "Duck decision admits the original direct type mask");
+        check(ai_check_ducking() == 1, "Ordinary duck decision: direct type mask before 7444, indirect after");
         npc.projectile = BLAST_TOSS;
         check(common_try_duckattack(NULL) == !legacy, "Crouching attack uses the indirect mask for any blast");
         npc.animnum = ANI_IDLE;
-        check(ai_check_ducking() == legacy, "Toss state still uses direct mask for the duck decision");
+        check(ai_check_ducking() == 1, "Toss duck decision: direct type mask before 7444, indirect after");
         npc.projectile = BLAST_ATTACK;
         check(ai_check_ducking() == !legacy, "Attack blast uses the indirect mask for the duck decision");
         npc.custom_target = &neutral;

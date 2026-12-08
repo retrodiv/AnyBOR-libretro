@@ -9,10 +9,11 @@ from pathlib import Path
 import re
 import unittest
 
-from contract_fixtures import load_contract_fixture, contract_revisions
+from contract_fixtures import load_contract_fixture, contract_profiles, contract_revisions
 from historical_menu_layout import frame_prefix
+from test_historical_behavior import native
 from test_historical_common_think import ROOT, native_output
-from test_historical_player import function
+from test_historical_player import function, rename_identifiers
 
 FIXTURE = Path(__file__).with_name('fixtures') / 'profile-menu-layout-contracts.json'
 
@@ -74,6 +75,52 @@ class DifficultyScrollbarContracts(unittest.TestCase):
 
 
 class MenuLayoutContracts(unittest.TestCase):
+    def test_3741_mode_selection_matches_own_source(self):
+        data = load_contract_fixture(Path(__file__).with_name('fixtures') / 'profile-3741-mode-selection.json')
+        pin = json.loads((ROOT / 'src/pin.json').read_text())['profiles']
+        expected = {int(row.get('revision', row['build'])) for row in contract_profiles(data, pin)
+                    if row['engine'] == '3741'}
+        rows = data['sources']
+        self.assertEqual(len(rows), len(expected))
+        self.assertEqual({row['revision'] for row in rows}, expected)
+        self.assertTrue(set(data['boundary_controls']) <= expected)
+        source = ROOT / 'src/engines/3741'
+        core = (source / 'openbor.c').read_text(encoding='utf-8', errors='surrogateescape')
+        header = (source / 'openbor.h').read_text(encoding='utf-8', errors='surrogateescape')
+        macros = {}
+        for name in ('_strmidx', '_liney', '_menutextm'):
+            lines = re.findall(r'^#define\s+' + name + r'\([^\r\n]*', header, re.M)
+            macros[name] = next((line for line in lines if '##args' in line), lines[0])
+        mask = re.search(r'^#define\s+FLAG_ANYBUTTON\s+([^\r\n/]+)', header, re.M)[1].strip()
+        flags = {'FLAG_ESC', 'FLAG_MOVEUP', 'FLAG_MOVEDOWN', *re.findall(r'FLAG_\w+', mask)}
+        keys = {name: int(re.search(r'^#define\s+' + name + r'\s+(0x[0-9a-fA-F]+)', header, re.M)[1], 16)
+                for name in sorted(flags)}
+        names = ('_strmidx', '_liney', '_menutextm')
+        undefinitions = '\n'.join('#undef ' + name for name in names)
+        functions = ['\n'.join(macros[name] for name in names),
+                     rename_identifiers(function(core, 'choose_mode'), {'choose_mode': 'candidate_mode'})]
+        context_keys = sorted({(row['contract'], row['header_contract']) for row in rows})
+        original_names = {}
+        for index, key in enumerate(context_keys):
+            body_id, header_id = key
+            contract = data['contracts'][str(body_id)]
+            own = data['header_contracts'][header_id]
+            self.assertEqual(own['named_flags'], keys)
+            self.assertEqual(re.sub(r'\s+', '', own['anybutton']), re.sub(r'\s+', '', mask))
+            name = 'original_%d' % index
+            original_names[key] = name
+            functions.extend([undefinitions, '\n'.join(own['macros'][name] for name in names),
+                              rename_identifiers(contract['function'], {'choose_mode': name})])
+        entries = ['{%du,%s}' % (row['revision'], original_names[row['contract'], row['header_contract']])
+                   for row in rows]
+        flag_defs = [f'#define {name} {value}u' for name, value in keys.items()]
+        flag_defs.append('#define FLAG_ANYBUTTON ' + mask)
+        template = Path(__file__).with_name('mode_selection_contract.c.in').read_text()
+        native(template.replace('@KEYS@', '\n'.join(flag_defs))
+               .replace('@FUNCTIONS@', '\n'.join(functions))
+               .replace('@PROFILES@', ',\n'.join(entries))
+               .replace('@COUNT@', str(len(entries) * 96)))
+
     def test_every_profile_keeps_own_render_coordinates_and_call_order(self):
         data = load_contract_fixture(FIXTURE)
         revisions = {r['revision'] for r in data['sources']}

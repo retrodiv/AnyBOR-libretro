@@ -9,9 +9,10 @@ from pathlib import Path
 import re
 import unittest
 
-from contract_fixtures import contract_revisions, load_contract_fixture
+from contract_fixtures import contract_profiles, contract_revisions, load_contract_fixture
+from test_historical_behavior import native
 from test_historical_common_think import ROOT, native_output
-from test_historical_player import function
+from test_historical_player import function, rename_identifiers
 
 FIXTURE = Path(__file__).with_name('fixtures') / 'profile-update-flow-contracts.json'
 SCREEN_FLAGS = ('selectScreen', 'titleScreen', 'hallOfFame', 'gameOver',
@@ -175,6 +176,56 @@ def expected(row, case):
 
 
 class UpdateFlowContracts(unittest.TestCase):
+    def test_late_engine_return_handoff_matches_own_source(self):
+        data = fixture_data()
+        late = data['late_handoffs']
+        rows = late['sources']
+        engines = {'6391', '7142', '7533', '8023'}
+        pin = json.loads((ROOT / 'src/pin.json').read_text())['profiles']
+        expected = {row['build']: row['engine'] for row in contract_profiles(data, pin)
+                    if row['engine'] in engines and row['build'] not in late['unresolved_profiles']}
+        self.assertEqual(len(rows), len(expected))
+        self.assertEqual({row['profile']: row['engine'] for row in rows}, expected)
+        self.assertTrue(set(late['boundary_controls']) <= {row['revision'] for row in rows})
+        constants = rows[0]['defines']
+        self.assertEqual(set(constants), {'PIXEL_32', 'MAX_PLAYERS', 'MIN_INT', 'MAX_INT'})
+
+        def observed_handoff(body, name):
+            body = re.sub(r'^void\s+static\s+', 'static void ', body)
+            return rename_identifiers(body, {'backto_mainmenu': name, 'pause': '_pause'})
+
+        definitions = []
+        for engine in sorted(engines):
+            source = ROOT / 'src/engines' / engine
+            files = {'source/gamelib/types.h': ('PIXEL_32',),
+                     'source/globals.h': ('MIN_INT', 'MAX_INT'),
+                     'source/savedata.h': ('MAX_PLAYERS',)}
+            for path, names in files.items():
+                header = (source / path).read_text(encoding='utf-8', errors='surrogateescape')
+                for name in names:
+                    value = re.search(r'^#define\s+' + name + r'\s+([^\r\n/]+)', header, re.M)[1].strip()
+                    self.assertEqual(value, constants[name], (engine, name))
+            core = (source / 'openbor.c').read_text(encoding='utf-8', errors='surrogateescape')
+            definitions.append(observed_handoff(function(core, 'backto_mainmenu'), 'candidate_' + engine))
+
+        originals = {}
+        for index, key in enumerate(sorted({row['contract'] for row in rows})):
+            name = 'original_%d' % index
+            contract = late['contracts'][key]
+            originals[key] = (name, contract['engine'])
+            definitions.append(observed_handoff(contract['function'], name))
+        entries = []
+        for row in rows:
+            name, engine = originals[row['contract']]
+            self.assertEqual(row['engine'], engine)
+            self.assertEqual(row['defines'], constants)
+            entries.append('{%s,candidate_%s}' % (name, engine))
+        template = Path(__file__).with_name('late_menu_handoff_contract.c.in').read_text()
+        native(template.replace('@DEFINES@', '\n'.join(f'#define {name} {value}' for name, value in constants.items()))
+               .replace('@FUNCTIONS@', '\n'.join(definitions))
+               .replace('@PROFILES@', ',\n'.join(entries))
+               .replace('@COUNT@', str(len(entries) * 20)))
+
     def test_native_screen_scripts_pause_request_and_inner_frame_order(self):
         data = fixture_data()
         actual = iter(io.StringIO(native_output(program(data), data)))

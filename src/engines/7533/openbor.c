@@ -37049,7 +37049,7 @@ int common_try_duckattack(entity *other)
         return 0;
     }
 
-    const int indirect = self->projectile != BLAST_NONE;
+    const int indirect = obor_profile_build >= 7444u || self->projectile != BLAST_NONE;
 
     if(self->custom_target == NULL || !self->custom_target->exists ) target = normal_find_target(-1, 0);
     else target = self->custom_target;
@@ -37059,12 +37059,12 @@ int common_try_duckattack(entity *other)
         return 0;
     }
 
-    if(recheck_nextattack(target) > _time)
+    if(!target || recheck_nextattack(target) > _time)
     {
         return 0;
     }
 
-    if(!target || !(target->ducking & DUCK_ACTIVE))
+    if(!(target->ducking & DUCK_ACTIVE))
     {
         return 0;
     }
@@ -41311,7 +41311,7 @@ int ai_check_ducking()
         return 0;
     }
 
-    const int indirect = (self->projectile & BLAST_ATTACK) != 0;
+    const int indirect = obor_profile_build >= 7444u || (self->projectile & BLAST_ATTACK) != 0;
 
     if(self->custom_target == NULL || !self->custom_target->exists ) target = normal_find_target(-1, 0);
     else target = self->custom_target;
@@ -47953,7 +47953,7 @@ typedef struct
 
 static bool obor_read_replay(FILE *file, a_playrecstatus *replay, size_t size)
 {
-    const bool legacy_clock = obor_profile_build < 7510u;
+    bool narrow_clock = obor_profile_build < 7510u;
     char signature[6];
     u32 timing[4], ticks;
     const size_t fixed = sizeof(signature) + sizeof(timing) + sizeof(ticks);
@@ -47966,13 +47966,21 @@ static bool obor_read_replay(FILE *file, a_playrecstatus *replay, size_t size)
     }
 
     const uint64_t count = (uint64_t)timing[2] + 1;
-    const uint64_t row_bytes = count * (legacy_clock ? sizeof(obor_replay_row_32) : sizeof(RecKeys));
-    if (count > SIZE_MAX / sizeof(RecKeys) || row_bytes > size - fixed)
+    const size_t data_bytes = size - fixed;
+    uint64_t row_bytes = count * (narrow_clock ? sizeof(obor_replay_row_32) : sizeof(RecKeys));
+    const uint64_t windows_row_bytes = count * sizeof(obor_replay_row_32);
+    // Windows keeps four-byte clocks and a four-byte seed after build 7509.
+    if (!narrow_clock && windows_row_bytes != row_bytes && windows_row_bytes + sizeof(u32) == data_bytes)
+    {
+        narrow_clock = true;
+        row_bytes = windows_row_bytes;
+    }
+    if (count > SIZE_MAX / sizeof(RecKeys) || row_bytes > data_bytes)
     {
         return false;
     }
 
-    const size_t seed_bytes = size - fixed - (size_t)row_bytes;
+    const size_t seed_bytes = data_bytes - (size_t)row_bytes;
     u64 seed = 0;
     if (seed_bytes == sizeof(u32))
     {
@@ -47997,14 +48005,14 @@ static bool obor_read_replay(FILE *file, a_playrecstatus *replay, size_t size)
     {
         return false;
     }
-    if (!legacy_clock && fread(rows, sizeof(*rows), (size_t)count, file) != count)
+    if (!narrow_clock && fread(rows, sizeof(*rows), (size_t)count, file) != count)
     {
         free(rows);
         return false;
     }
     for (size_t i = 0; i < count; ++i)
     {
-        if (legacy_clock)
+        if (narrow_clock)
         {
             obor_replay_row_32 original;
             if (fread(&original, sizeof(original), 1, file) != 1)

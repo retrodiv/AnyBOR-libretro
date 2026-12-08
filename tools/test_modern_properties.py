@@ -7,12 +7,13 @@ import json
 import os
 from pathlib import Path
 import re
+import sys
 import unittest
 
-from contract_fixtures import contract_revisions, load_contract_fixture
+from contract_fixtures import contract_profiles, contract_revisions, load_contract_fixture
 from test_early_jump_walkoff import continued_macro
 from test_historical_common_think import ROOT, native_output
-from test_historical_player import function
+from test_historical_player import function, rename_identifiers
 from test_modern_legacy_script_routing import combat_snapshot_support
 
 
@@ -98,6 +99,51 @@ class ModernPropertyContracts(unittest.TestCase):
             for row in data['sources']])
         engine = Path(os.environ.get('OBOR_HISTORICAL_ENGINE', ROOT / 'src/engines' / data['engine']))
         self.assertEqual(json.loads(native_output(program(data, engine), data, engine_source=engine)), expected)
+
+
+class ColorsetPropertyContracts(unittest.TestCase):
+    def test_colorset_values_and_status_match_own_source(self):
+        fixtures = FIXTURE.parent
+        data = load_contract_fixture(fixtures / 'profile-colorset-api.json')
+        pin = json.loads((ROOT / 'src/pin.json').read_text())['profiles']
+        expected = {(row['engine'], int(row.get('revision', row['build'])))
+                    for row in contract_profiles(data, pin)
+                    if row['engine'] in ('7533', '8023') and int(row.get('revision', row['build'])) >= 7470}
+        expected.add(('7533', data['nonselectable_control']))
+        rows = data['sources']
+        self.assertEqual(len(rows), len(expected))
+        self.assertEqual({(row['engine'], row['revision']) for row in rows}, expected)
+        self.assertTrue(set(data['boundary_controls']) <= {row['revision'] for row in rows})
+        entries = ('openbor_get_colorset_property', 'openbor_set_colorset_property')
+        helpers = ('ScriptVariant_ChangeType', 'ScriptVariant_Clear', 'ScriptVariant_IntegerValue')
+        constants = []
+        for name, value in data['enum_values'].items():
+            self.assertRegex(name, r'^COLORSET_PROPERTY_[A-Z_]+$')
+            self.assertIs(type(value), int)
+            constants.append(f'assert({name} == {value});')
+        template = (fixtures / 'colorset-api-contract.c.in').read_text()
+
+        for engine in sorted({row['engine'] for row in rows}):
+            with self.subTest(engine=engine):
+                selected = [row for row in rows if row['engine'] == engine]
+                directory = ROOT / 'src/engines' / engine
+                script = (directory / 'source/openborscript/colorset.c').read_text(encoding='utf-8', errors='surrogateescape')
+                variants = (directory / 'source/scriptlib/ScriptVariant.c').read_text(encoding='utf-8', errors='surrogateescape')
+                labels = ('candidate_get_colorset', 'candidate_set_colorset')
+                code = [function(variants, name) for name in helpers]
+                code.extend(rename_identifiers(function(script, name), dict(zip(entries, labels))) for name in entries)
+                groups = {}
+                for index, key in enumerate(sorted({row['contract'] for row in selected})):
+                    names = tuple(f'original_{index}_{name}' for name in (*helpers, *entries))
+                    mapping = dict(zip((*helpers, *entries), names))
+                    code.extend(rename_identifiers(data['contracts'][key][name], mapping) for name in (*helpers, *entries))
+                    groups[key] = names[-2:]
+                cases = ['{%du,%s,%s}' % (row['revision'], *groups[row['contract']]) for row in selected]
+                native_code = template.replace('@FUNCTIONS@', '\n'.join(code)).replace('@PROFILES@', ',\n'.join(cases))
+                native_code = native_code.replace('@CONSTANT_CHECKS@', '\n'.join(constants))
+                native_code = native_code.replace('@COUNT@', str(len(cases) * 144))
+                linker = () if sys.platform == 'darwin' else ('-no-pie',)
+                self.assertEqual(native_output(native_code, {'engine': engine}, extra_cflags=linker), '')
 
 
 if __name__ == '__main__':

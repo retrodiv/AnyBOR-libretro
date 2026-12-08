@@ -135,7 +135,10 @@ static void check_menu(e_cheat_options defaults, e_cheat_options tod_menu, e_che
 
 int main(void)
 {
-    static const uint32_t profiles[] = {7369, 7370, 7391, 7414, 7415, 7416, 7417, 7420, 7440, 7441, 7500, 7501, 7533};
+    static const uint32_t profiles[] = {
+        7369, 7370, 7391, 7414, 7415, 7416, 7417, 7420, 7440,
+        7441, 7500, 7501, 7530, 7533, 7555, 7556, 7612, 7735
+    };
     static const struct {
         const char *text, *constant_name;
         LONG early, later;

@@ -50,6 +50,7 @@ static void apply_counter(entity *e, s_collision_attack *attack, int force, int 
         ++counter_calls;
     }
     @NORMAL_ROUTE@ {}
+    else { counter_calls = -1; } /* the hit must not be dropped as a miss */
 }
 
 static void apply_follow(entity *e, int didblock)

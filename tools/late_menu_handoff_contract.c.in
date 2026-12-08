@@ -1,0 +1,157 @@
+/* SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
+
+#include <assert.h>
+#include <limits.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+@DEFINES@
+
+typedef struct {
+    uint32_t pixels[4];
+} s_screen;
+
+enum handoff_event {
+    ALLOCATE, COPY, DRAW, CLEAR, QUEUE, LOCK, PAUSE_MUSIC, PAUSE_SAMPLES,
+    UPDATE, UNLOCK, RELEASE
+};
+
+struct event {
+    enum handoff_event kind;
+    int phase;
+    int request;
+    int lives[MAX_PLAYERS];
+};
+
+struct observation {
+    unsigned count;
+    struct event events[12];
+};
+
+static struct observation observed;
+static struct { int hRes, vRes; } videomodes;
+static struct { int lives; } player[MAX_PLAYERS];
+static int _pause, goto_mainmenu_flag, bothnewkeys, endgame;
+static int queued, locked;
+static s_screen frame, capture;
+static s_screen *vscreen = &frame;
+
+static void record(enum handoff_event kind)
+{
+    assert(observed.count < sizeof(observed.events) / sizeof(observed.events[0]));
+    struct event *event = &observed.events[observed.count++];
+    event->kind = kind;
+    event->phase = _pause;
+    event->request = goto_mainmenu_flag;
+    for (unsigned index = 0; index < MAX_PLAYERS; ++index)
+        event->lives[index] = player[index].lives;
+}
+
+static s_screen *allocscreen(int width, int height, int format)
+{
+    assert(width == videomodes.hRes && height == videomodes.vRes && format == PIXEL_32);
+    record(ALLOCATE);
+    return &capture;
+}
+
+static void copyscreen(s_screen *destination, s_screen *source)
+{
+    assert(destination == &capture && source == vscreen);
+    *destination = *source;
+    record(COPY);
+}
+
+static void spriteq_draw(s_screen *screen, int x, int first, int last, int y, int flags)
+{
+    assert(screen == &capture && x == 0 && first == MIN_INT && last == MAX_INT && y == 0 && flags == 0);
+    assert(memcmp(screen->pixels, frame.pixels, sizeof(frame.pixels)) == 0);
+    record(DRAW);
+}
+
+static void spriteq_clear(void) { queued = 0; record(CLEAR); }
+
+static void spriteq_add_screen(int x, int y, int depth, s_screen *screen, void *method, int flags)
+{
+    assert(x == 0 && y == 0 && depth == MIN_INT && screen == &capture && !method && flags == 0);
+    assert(!queued && !locked);
+    queued = 1;
+    record(QUEUE);
+}
+
+static void spriteq_lock(void) { assert(queued && !locked); locked = 1; record(LOCK); }
+static void spriteq_unlock(void) { assert(queued && locked); locked = 0; record(UNLOCK); }
+static void sound_pause_music(int value) { assert(value == 1); record(PAUSE_MUSIC); }
+static void sound_pause_sample(int value) { assert(value == 1); record(PAUSE_SAMPLES); }
+
+static void update(int ingame, int wait)
+{
+    assert(ingame == 1 && wait == 0 && locked && queued && _pause == 2);
+    record(UPDATE);
+    bothnewkeys = 7;
+}
+
+static void freescreen(s_screen **screen)
+{
+    assert(*screen == &capture && !queued && !locked);
+    *screen = NULL;
+    record(RELEASE);
+}
+
+@FUNCTIONS@
+
+static void run(void (*handoff)(void), int phase, int request)
+{
+    memset(&observed, 0, sizeof(observed));
+    memset(&capture, 0, sizeof(capture));
+    _pause = phase;
+    goto_mainmenu_flag = request;
+    queued = 1;
+    locked = 0;
+    endgame = 0;
+    bothnewkeys = 42;
+    for (unsigned index = 0; index < MAX_PLAYERS; ++index)
+        player[index].lives = index + 1;
+
+    handoff();
+
+    assert(observed.count == 12);
+    assert(observed.events[8].kind == UPDATE);
+    assert(observed.events[8].request == (request & ~1));
+    assert(goto_mainmenu_flag == (request & ~1));
+    assert(!queued && !locked && endgame == 2 && !_pause && !bothnewkeys);
+    for (unsigned index = 0; index < MAX_PLAYERS; ++index)
+        assert(player[index].lives == 0);
+}
+
+int main(void)
+{
+    static const struct {
+        void (*original)(void);
+        void (*candidate)(void);
+    } profiles[] = {@PROFILES@};
+    static const int requests[] = {0, 1, 7, 8, INT_MIN + 1};
+    unsigned comparisons = 0;
+    for (unsigned profile = 0; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile) {
+        for (int seed = 0; seed < 2; ++seed) {
+            videomodes.hRes = 320 + seed * 160;
+            videomodes.vRes = 240 + seed * 40;
+            for (unsigned index = 0; index < sizeof(frame.pixels) / sizeof(frame.pixels[0]); ++index)
+                frame.pixels[index] = 0x12340000u + (uint32_t)seed * 10u + index;
+            for (int phase = 0; phase < 2; ++phase) {
+                for (unsigned input = 0; input < sizeof(requests) / sizeof(requests[0]); ++input) {
+                    run(profiles[profile].original, phase, requests[input]);
+                    unsigned char expected[sizeof(observed)];
+                    memcpy(expected, &observed, sizeof(expected));
+                    run(profiles[profile].candidate, phase, requests[input]);
+                    assert(memcmp(expected, &observed, sizeof(expected)) == 0);
+                    ++comparisons;
+                }
+            }
+        }
+    }
+    assert(comparisons == @COUNT@);
+    fprintf(stderr, "Late menu handoff comparisons: %u\n", comparisons);
+    return 0;
+}

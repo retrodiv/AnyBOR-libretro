@@ -17,7 +17,7 @@
       "upstream_sha256": null
     },
     "openbor.c": {
-      "distributed_sha256": "d4db1e18f9c588356a6bd42263f2a18f3eb6c90d597243c87a24fac954fffcb7",
+      "distributed_sha256": "d49c8647efb373d927408b3af5c508a967bf6ed731008ff948816c95814052d2",
       "modified": true,
       "summary": "Apply the port's engine corrections and select the PC video configuration on macOS. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Leave multiplayer slots without a selected model available to join even if game scripts preassign lives to them. Let a missing basename-only PAK self-check read the active frontend content after it has been validated and prepared. Allocate each model's animation pointer table through the highest animation index that model uses, and bound cache, copy and cleanup paths to that capacity. Ignore optional defense and offense entries outside the configured attack-type range with a log warning before accessing their tables. Yield after each newly completed model during explicit model-list or level preparation, and defer states until that preparation has cleaned up its intermediate parsers and handles. Initialize all four RetroPads and repair legacy unbound player profiles without replacing custom bindings. Return a defined null result for absent colourmap models or tables while retaining valid palette fallback. Keep selected palette-conversion reads bounded and reject missing maps or flags, while preserving unselected slots and native allocation failure callbacks. Check destination animation capacity when retaining an animation across model changes, preserving the native fallback and timing. Access script-container pointer slots with byte copies, preserving record layout, pointer values and native copy/cleanup order. Pointer-slot allocation and release accept byte storage without imposing pointer alignment on a packed field. Release each sprite owner once and complete cleanup independently of alias counts. Preserve native sprite-map capacity policies, check allocation extents and retain existing storage and capacity when growth is unavailable. Validate sprite-node allocations and release partial resources without changing existing owners. Check cached sprite availability before reading metadata and ignore cache requests for absent nodes. Select source-defined combat, drawing, palette, music, startup/menu/default and saved-record behavior for profiles 7530, 7555, 7556 and 7735. Preserve native binding animation selection, direction adjustments, position recipient, authored body-box depth, collision and wall placement, entity-removal script arguments, volume defaults and settings record sizes for earlier profiles. Preserve native cheat selection, menu labels, default flags, hit factors, blocking, model directives, shadow settings and drawing, reaction settings and death sequences. Restore original running model values, player movement, NPC chase and follow, combat target checks, and model type-mask defaults and inheritance. Preserve historical HUD bar options, alignment and per-actor positions. Capture explicit shutdown failure text before cleanup and bound legacy diagnostic formatting. Receive layer screen outputs in naturally aligned storage before assigning the packed member.",
       "topics": [
@@ -32,6 +32,7 @@
         "content-error-reason",
         "darwin-platform-support",
         "draw-method-input-bounds",
+        "duck-attack-target",
         "empty-player-slot-safety",
         "entity-pool-growth",
         "entity-storage-ownership",
@@ -294,9 +295,9 @@
       "upstream_sha256": "0a3ed9b87f66d2cd51810d86d79cc1beec83ca477172fb033f2851404da143b8"
     },
     "source/gamelib/pixelformat.c": {
-      "distributed_sha256": "d0f89a38568592382aefbba2cf08fc3507457fc2b44c9aa776a661f6e8c9d65f",
+      "distributed_sha256": "35d4d54427d3e82be5aebcf37d2c93177843d58ea05a9406877907803eeefa56",
       "modified": true,
-      "summary": "Bound clip endpoints without signed overflow while retaining native color and draw-method initialization. Bound blend and tint function selection while preserving valid native operations. Select native drawing enable and transparency flags before deriving pixel blend operations.",
+      "summary": "Bound clip endpoints without signed overflow while retaining native color and draw-method initialization. Bound blend and tint function selection while preserving valid native operations. Use native blend arithmetic when an optional lookup table cannot be allocated. Select native drawing enable and transparency flags before deriving pixel blend operations.",
       "topics": [
         "logical-profile-compatibility",
         "record-dates-and-file-notices",
@@ -1053,7 +1054,7 @@
       "upstream_sha256": "df915a9313a63554c538f5c35e0a911381eca5aac6793ab1f4912e09983b6e3b"
     },
     "source/scriptlib/Instruction.c": {
-      "distributed_sha256": "7cc3b1e016c4c6c44b047ea2aae19534a582fdf29cc7a56799b03c9ab23e0c87",
+      "distributed_sha256": "d8e6c4765168c32e014068e2a5986214a33f8dee7a56d086ba09faeff741942d",
       "modified": true,
       "summary": "Store each compiled script constant once, compact call parameter references, and distinguish parser storage from compiled call and jump targets.",
       "topics": [

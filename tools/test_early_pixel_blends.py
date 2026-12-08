@@ -16,13 +16,162 @@ import unittest
 
 from contract_fixtures import contract_profiles, load_contract_fixture
 from native_sanitizers import sanitizer_environment
-from test_historical_player import function
+from test_historical_behavior import native
+from test_historical_player import function, rename_identifiers
 
 ROOT=Path(os.environ.get('OBOR_TEST_SOURCE',Path(__file__).resolve().parents[1]))
 FIXTURES=Path(__file__).parent/'fixtures'
 
 
 class EarlyPixelBlendTests(unittest.TestCase):
+    def test_optional_blend_factories_handle_allocation_refusal(self):
+        pin = json.loads((ROOT / 'src/pin.json').read_text())
+        engines = sorted({row['engine'] for row in pin['profiles']})
+        modes = ('multiply', 'screen', 'overlay', 'hardlight', 'dodge', 'half')
+        dependencies = tuple('_' + mode + suffix for suffix in ('', '16') for mode in modes[:-1])
+        code = []
+        cases = []
+        for engine in engines:
+            path = ROOT / 'src/engines' / engine / 'source/gamelib/pixelformat.c'
+            source = path.read_text(encoding='utf-8', errors='surrogateescape')
+            code.extend('#undef ' + name for name in dependencies)
+            code.extend(re.search(r'^#define\s+' + name + r'\([^\r\n]*', source, re.M)[0]
+                        for name in dependencies)
+            providers = {f'blend_{mode}': f'candidate_{engine}_blend_{mode}' for mode in modes}
+            code.extend(rename_identifiers(function(source, name), providers) for name in providers)
+            for mode in modes:
+                for bits, size in ((16, 5120), (32, 65536)):
+                    name = f'create_{mode}{bits}_tbl'
+                    definition = function(source, name)
+                    self.assertRegex(definition, r'if\s*\(\s*!tbl\s*\)\s*return\s+NULL\s*;')
+                    label = f'candidate_{engine}_{name}'
+                    code.append(rename_identifiers(definition, {name: label, 'malloc': 'table_allocate', **providers}))
+                    revisions = (int(engine),)
+                    if (engine, name) == ('3400', 'create_dodge16_tbl'):
+                        self.assertIn('obor_profile_build < 3467', definition)
+                        revisions = (3465, 3467)
+                    for revision in revisions:
+                        cases.append('{%s,%du,%du,%s}' % (json.dumps(f'{revision} {name}'), revision, size, label))
+        template = (FIXTURES / 'optional-blend-allocation-contract.c.in').read_text()
+        native(template.replace('@FUNCTIONS@', '\n'.join(code)).replace('@CASES@', ',\n'.join(cases)))
+
+    def test_independent_rgb_channels_match_own_source(self):
+        fixture = load_contract_fixture(FIXTURES / 'profile-rgb-channel-blend32.json')
+        pin = json.loads((ROOT / 'src/pin.json').read_text())['profiles']
+        excluded = {*fixture['unavailable_profiles'], *fixture['unbound_profiles']}
+        expected = {row['build']: (row['engine'], int(row.get('revision', row['build'])))
+                    for row in contract_profiles(fixture, pin) if row['build'] not in excluded}
+        rows = fixture['sources']
+        self.assertEqual(len(rows), len(expected))
+        self.assertEqual({row['profile']: (row['engine'], row['revision']) for row in rows}, expected)
+        name = 'blend_rgbchannel32'
+        dependencies = ('_color', '_channel')
+        code = []
+
+        def append_body(body, macros, label):
+            code.extend('#undef ' + key for key in dependencies)
+            code.extend(macros[key] for key in dependencies)
+            code.append(rename_identifiers(body, {name: label}))
+
+        for engine in sorted({row['engine'] for row in rows}):
+            source = (ROOT / 'src/engines' / engine / 'source/gamelib/pixelformat.c').read_text(
+                encoding='utf-8', errors='surrogateescape')
+            macros = {key: re.search(r'^#define\s+' + key + r'\([^\r\n]*', source, re.M)[0]
+                      for key in dependencies}
+            append_body(function(source, name), macros, 'candidate_' + engine)
+        originals = {}
+        for index, key in enumerate(sorted({row['contract'] for row in rows})):
+            contract = fixture['contracts'][key]
+            label = 'original_%d' % index
+            append_body(contract['function'], contract['macros'], label)
+            originals[key] = label
+        entries = ['{%s,%du,%s,candidate_%s}' % (json.dumps(row['profile']), row['revision'],
+                                                originals[row['contract']], row['engine']) for row in rows]
+        template = (FIXTURES / 'rgb-channel-blend32-contract.c.in').read_text()
+        native(template.replace('@FUNCTIONS@', '\n'.join(code)).replace('@PROFILES@', ',\n'.join(entries))
+               .replace('@COUNT@', str(len(entries) * 256 * 8)))
+
+    def test_3741_packed_blend_order_matches_own_source(self):
+        fixture = load_contract_fixture(FIXTURES / 'profile-3741-packed-blend.json')
+        pin = json.loads((ROOT / 'src/pin.json').read_text())['profiles']
+        expected = {int(row.get('revision', row['build'])) for row in contract_profiles(fixture, pin)
+                    if row['engine'] == '3741'}
+        rows = fixture['sources']
+        self.assertEqual(len(rows), len(expected))
+        self.assertEqual({row['revision'] for row in rows}, expected)
+        self.assertTrue(set(fixture['boundary_controls']) <= expected)
+        engine = ROOT / 'src/engines/3741/source/gamelib'
+        source = (engine / 'pixelformat.c').read_text(encoding='utf-8', errors='surrogateescape')
+        types = (engine / 'types.h').read_text(encoding='utf-8', errors='surrogateescape')
+        slot = int(re.search(r'^#define\s+BLEND_HALF\s+(\d+)', types, re.M)[1])
+        self.assertEqual(fixture['slot'], slot)
+        dependencies = ('_color', '_channel', 'rs', 'gs', 'bs', 'rd', 'gd', 'bd', 'ri', 'gi', 'bi')
+        macros = {key: re.search(r'^#define\s+' + re.escape(key) + r'(?:\(|\s+)[^\r\n]*', source, re.M)[0]
+                  for key in dependencies}
+        undefinitions = '\n'.join('#undef ' + key for key in dependencies)
+        methods = ('blend_channel32', 'blend_half32')
+        factories = ('blend_half', 'create_half32_tbl')
+        code = [function(source, 'obor_pack_base32'), '\n'.join(macros[key] for key in dependencies)]
+        code.extend(rename_identifiers(function(source, name), dict(zip(methods, ('candidate_channel', 'candidate_half'))))
+                    for name in methods)
+        for prefix, functions in (('candidate', {name: function(source, name) for name in factories}),
+                                  ('original', fixture['table_functions'])):
+            names = dict(zip(factories, (prefix + '_average', prefix + '_table')))
+            code.extend(rename_identifiers(functions[name], names) for name in factories)
+        originals = {}
+        for index, key in enumerate(sorted({row['contract'] for row in rows})):
+            original = fixture['contracts'][key]
+            names = ('original_channel_%d' % index, 'original_half_%d' % index)
+            originals[key] = names
+            code.extend((undefinitions, '\n'.join(original['macros'][key] for key in dependencies)))
+            code.extend(rename_identifiers(original['functions'][method], dict(zip(methods, names)))
+                        for method in methods)
+        entries = ['{%du,%s,%s}' % (row['revision'], *originals[row['contract']]) for row in rows]
+        template = (FIXTURES / 'packed-blend-contract.c.in').read_text()
+        native(template.replace('@SLOT@', str(slot)).replace('@FUNCTIONS@', '\n'.join(code))
+               .replace('@PROFILES@', ',\n'.join(entries))
+               .replace('@COUNT@', str(len(entries) * 256 * 8)))
+
+    def test_corrected_palette_matches_each_own_source(self):
+        fixture = load_contract_fixture(FIXTURES / 'profile-palette-correction.json')
+        pin = json.loads((ROOT / 'src/pin.json').read_text())['profiles']
+        expected = {row['build']: row['engine'] for row in contract_profiles(fixture, pin)
+                    if row['build'] not in fixture['unresolved_profiles']}
+        rows = fixture['sources']
+        self.assertEqual(len(rows), len(expected))
+        self.assertEqual({row['profile']: row['engine'] for row in rows}, expected)
+        self.assertTrue(set(fixture['boundary_controls']) <= {row['revision'] for row in rows})
+        dependencies = ('gammacorrect', 'brightnesscorrect', 'gbcorrect')
+        undefinitions = '\n'.join('#undef ' + name for name in dependencies)
+
+        def correction_code(body, macros, name):
+            return '\n'.join((undefinitions, *(macros[key] for key in dependencies),
+                              rename_identifiers(body, {'palette_set_corrected': name})))
+
+        code = []
+        for engine in sorted(set(expected.values())):
+            path = ROOT / 'src/engines' / engine / 'source/gamelib'
+            source = (path / 'palette.c').read_text(encoding='utf-8', errors='surrogateescape')
+            header = (path / 'palette.h').read_text(encoding='utf-8', errors='surrogateescape')
+            macros = {}
+            for name in dependencies:
+                declarations = re.findall(r'^#define\s+' + name + r'\([^\r\n]*', header + '\n' + source, re.M)
+                self.assertEqual(len({re.sub(r'\s+', '', item) for item in declarations}), 1, (engine, name))
+                macros[name] = declarations[0]
+            code.append(correction_code(function(source, 'palette_set_corrected'), macros,
+                                        'candidate_' + engine))
+        originals = {}
+        for index, key in enumerate(sorted({row['contract'] for row in rows})):
+            contract = fixture['contracts'][key]
+            name = 'original_%d' % index
+            originals[key] = name
+            code.append(correction_code(contract['function'], contract['macros'], name))
+        entries = ['{%s,candidate_%s}' % (originals[row['contract']], row['engine']) for row in rows]
+        template = (FIXTURES / 'palette-correction-contract.c.in').read_text()
+        native(template.replace('@FUNCTIONS@', '\n'.join(code))
+               .replace('@PROFILES@', ',\n'.join(entries))
+               .replace('@COUNT@', str(len(entries) * 242)))
+
     def test_tables_pixels_and_lifecycle_per_profile(self):
         fixture=load_contract_fixture(FIXTURES/'profile-early-pixel-blends.json')
         rows=fixture['sources']; revisions={r['revision'] for r in rows}

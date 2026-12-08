@@ -13,6 +13,13 @@ from native_header_fixtures import graphics_refusals, inline_refusals
 
 def render_normal_attack(parts, *, revision, target_argument, cooldown_available,
                          throttle_time_field, game_speed, cases,
+                         nextattack_field=True,
+                         modeldata_animation_table=False,
+                         attack_slots=0, freespecial_slots=0,
+                         attack_animation=0, freespecial_animation=0,
+                         find_anim=-1, find_detect=0,
+                         rand32_value=None,
+                         modeldata_animation_capacity=False,
                          unused_early_routes=False,
                          unused_graphics_inlines=False,
                          unused_inline_declarations=None):
@@ -24,7 +31,15 @@ def render_normal_attack(parts, *, revision, target_argument, cooldown_available
     if (type(revision) is not int or not 0 < revision <= 0xffffffff or
             type(game_speed) is not int or not 1 <= game_speed <= 10000 or
             any(type(v) is not bool for v in
-                (target_argument, cooldown_available, throttle_time_field, unused_early_routes)) or
+                (target_argument, cooldown_available, throttle_time_field, unused_early_routes,
+                 nextattack_field, modeldata_animation_table,
+                 modeldata_animation_capacity)) or
+            any(type(v) is not int or not 0 <= v <= 2 for v in (attack_slots, freespecial_slots)) or
+            any(type(v) is not int or not 0 <= v <= 0xffff for v in
+                (attack_animation, freespecial_animation)) or
+            any(type(v) is not int or not -1 <= v <= 0xffff for v in (find_anim, find_detect)) or
+            (rand32_value is not None and
+             (type(rand32_value) is not int or not 0 <= rand32_value <= 0xffffffff)) or
             (cooldown_available and not parts['recheck_nextattack'].strip())):
         raise ValueError('Explicit native signature, clock and field contracts required')
     if not isinstance(cases, list) or not 1 <= len(cases) <= 4096:
@@ -119,7 +134,7 @@ struct provider_case {
 };
 static const struct provider_case cases[]={@CASES@},*test;
 static entity subject,opponent,*self=&subject;
-static s_anim animation;
+static s_anim animation;@MODELDATA_ANIMATION_TABLE@
 static __typeof__(*animation.vulnerable) vulnerability[1];
 static uint32_t fixture_clock;
 static float min_noatk_chance,max_noatk_chance,noatk_duration;
@@ -128,7 +143,9 @@ static void observe(unsigned id) {assert(trace_count<8);trace[trace_count++]=id;
 void normal_prepare(void) {abort();}
 void common_rise(void) {abort();}
 static entity *observed_find(int anim,int detect) {
- assert(anim==-1 && detect==0);observe(0);return test->target?&opponent:NULL;
+ /* The expected call shape is a property of the era's own body, not of the harness: the later
+    bodies pass (-1,0) and the early ones pass (animattacks[i],0). */
+ assert(anim==@FIND_ANIM@ && detect==@FIND_DETECT@);observe(0);return test->target?&opponent:NULL;
 }
 static int observed_pick(entity *target,int reset) {
  assert(target==&opponent && reset==1);observe(1);return test->pick;
@@ -165,9 +182,12 @@ int main(void) {
   memset(&opponent,0,sizeof(opponent));memset(&animation,0,sizeof(animation));
   subject.modeldata.type=TYPE_ENEMY;subject.modeldata.aggression=test->aggression;
   @THROTTLE@
-  subject.nextattack=test->nextattack;subject.stalltime=test->stalltime;
+  @NEXTATTACK_INIT@subject.stalltime=test->stalltime;
   subject.combotime=test->combotime;subject.combostep[0]=test->combo;
   subject.xdir=3;subject.zdir=-2;subject.idling=1;subject.attacking=0;
+  // A live entity always owns an animation; builds that query validanim(self,...) dereference it.
+  subject.animation=&animation;@MODELDATA_ANIMATIONS@
+  @DISPATCH_STATE@
   opponent.animation=&animation;animation.vulnerable=vulnerability;
   vulnerability[0]=test->vulnerable;opponent.animpos=0;
   opponent.blocking=test->target_flags[0];opponent.attacking=test->target_flags[1];
@@ -179,7 +199,7 @@ int main(void) {
   trace_count=random_count=0;phase="native function";
   int result=common_try_normalattack(NULL);
   phase="result";assert(result==(int)test->result);
-  phase="timer";assert(subject.nextattack==test->nextattack_after);
+  phase="timer";@NEXTATTACK_CHECK@
   assert(subject.stalltime==test->stalltime_after);
   phase="prepared action";
   assert(subject.takeaction==(test->prepared?normal_prepare:NULL));
@@ -196,10 +216,9 @@ int main(void) {
 '''
     values = dict(GAME_SPEED=str(game_speed), REVISION=str(revision),
         EARLY_REFUSALS=r'''
-static int max_attacks,max_freespecials,animattacks[1],animspecials[1];
+@EARLY_REFUSALS_SLOTS@
 static s_videomodes videomodes;
-static unsigned refused_early_random(void) {abort();}
-#define rand32 refused_early_random
+@EARLY_RANDOM@
 int check_energy(int which,int animation) {(void)which;(void)animation;abort();}
 float diff(float a,float b) {(void)a;(void)b;abort();}
 ''' if unused_early_routes else '',
@@ -213,7 +232,54 @@ float diff(float a,float b) {(void)a;(void)b;abort();}
         TARGET_CHECK='assert(target==&opponent);' if target_argument else '',
         COOLDOWN=parts['recheck_nextattack'], PROVIDER=parts['common_try_normalattack'],
         THROTTLE='subject.modeldata.attackthrottletime=test->throttle_time;'
-                 if throttle_time_field else '')
+                 if throttle_time_field else '',
+        # nextattack exists only in headers that declare it (it appears later than stalltime/
+        # combotime). Contexts without the native field keep the other timing checks intact.
+        NEXTATTACK_INIT='subject.nextattack=test->nextattack;' if nextattack_field else '',
+        NEXTATTACK_CHECK=('assert(subject.nextattack==test->nextattack_after);')
+                         if nextattack_field else '',
+        # Early headers declare `s_anim **animation` inside s_model, so the model owns a table of
+        # animation pointers a live entity always has; a zeroed harness entity leaves it NULL and
+        # validanim(self, …) dereferences it.  Contexts without that field emit nothing.
+        # Later headers guard validanim() with animation_capacity, so a zeroed model fails every
+        # lookup; the field exists only there, which is why it has its own contract input.
+        MODELDATA_ANIMATIONS=('\n  subject.modeldata.animation=model_animation_table;'
+                              + ('\n  subject.modeldata.animation_capacity=MAX_ANIS;'
+                                 if modeldata_animation_capacity else ''))
+                             if modeldata_animation_table else '',
+        MODELDATA_ANIMATION_TABLE=('static s_anim *model_animation_table[MAX_ANIS];')
+                                  if modeldata_animation_table else '',
+        # Model dispatch state the early bodies read: how many attack/freespecial slots the model
+        # has and which model animation each slot selects.  These are inputs, not harness bookkeeping.
+        EARLY_REFUSALS_SLOTS=(r'''
+static int max_attacks,max_freespecials,animattacks[%d],animspecials[%d];'''
+                              % (max(1, attack_slots), max(1, freespecial_slots))),
+        FIND_ANIM=str(find_anim), FIND_DETECT=str(find_detect),
+        # The early bodies call rand32() for the stall timer.  A contract may pin it to a value so the
+        # expectation is computable; otherwise the harness refuses it instead of pretending it ran.
+        EARLY_RANDOM=('static unsigned early_fixed_random(void){return UINT32_C(%d);}\n#define rand32 early_fixed_random' % rand32_value)
+                     if rand32_value is not None else
+                     ('static unsigned refused_early_random(void){abort();}\n#define rand32 refused_early_random'),
+        # Dispatch state lives where the body reads it: early bodies take file-scope names, later
+        # ones take the model fields.  Decided from the extracted source, and recorded.
+        DISPATCH_PREFIX=('subject.modeldata.'
+                         if 'modeldata.max_attacks' in parts['common_try_normalattack'] or
+                            'modeldata.max_freespecials' in parts['common_try_normalattack'] else ''),
+        DISPATCH_STATE='\n'.join(
+            ([f'animation.numframes=1;'] if (attack_slots or freespecial_slots) else [])
+          + ([f'subject.modeldata.animation[{attack_animation}]=&animation;',
+              f'@DISPATCH_PREFIX@max_attacks={attack_slots};']
+             + [f'@DISPATCH_PREFIX@animattacks[{i}]={attack_animation};' for i in range(attack_slots)]
+             if attack_slots else [])
+          + ([f'subject.modeldata.animation[{freespecial_animation}]=&animation;',
+              f'@DISPATCH_PREFIX@max_freespecials={freespecial_slots};']
+             + [f'@DISPATCH_PREFIX@animspecials[{i}]={freespecial_animation};' for i in range(freespecial_slots)]
+             if freespecial_slots else [])))
     for name, value in values.items():
         code = code.replace('@' + name + '@', value)
+    # The dispatch prefix appears inside the dispatch lines themselves, which are inserted after the
+    # prefix key is known, so it is resolved in a final pass.
+    code = code.replace('@DISPATCH_PREFIX@', values['DISPATCH_PREFIX'])
+    if '@' in code and code.count('@DISPATCH_PREFIX@'):
+        raise ValueError('Unresolved dispatch prefix')
     return code

@@ -1475,7 +1475,7 @@ void execute_takedamage_script(entity *ent, entity *other, s_collision_attack *a
         tempvar.lVal = (LONG)attack->attack_drop;
         Script_Set_Local_Variant(cs, "drop",        &tempvar);
 
-        tempvar.lVal = (LONG)attack->attack_type;
+        tempvar.lVal = obor_attack_to_native(attack->attack_type);
         Script_Set_Local_Variant(cs, "attacktype",  &tempvar);
 
         tempvar.lVal = (LONG)attack->no_block;
@@ -1587,7 +1587,7 @@ void execute_onpain_script(entity *ent, int iType, int iReset)
         ScriptVariant_ChangeType(&tempvar, VT_PTR);
         tempvar.ptrVal = (VOID *)ent;
         Script_Set_Local_Variant(cs, "self",        &tempvar);
-        tempvar.lVal = (LONG)iType;
+        tempvar.lVal = obor_attack_to_native(iType);
         Script_Set_Local_Variant(cs, "attacktype",   &tempvar);
         tempvar.lVal = (LONG)iReset;
         Script_Set_Local_Variant(cs, "reset",       &tempvar);
@@ -1622,7 +1622,7 @@ void execute_onfall_script(entity *ent, entity *other, s_collision_attack *attac
         tempvar.lVal = (LONG)attack->attack_drop;
         Script_Set_Local_Variant(cs, "drop",        &tempvar);
 
-        tempvar.lVal = (LONG)attack->attack_type;
+        tempvar.lVal = obor_attack_to_native(attack->attack_type);
         Script_Set_Local_Variant(cs, "attacktype",  &tempvar);
 
         tempvar.lVal = (LONG)attack->no_block;
@@ -1955,7 +1955,7 @@ void execute_ondeath_script(entity *ent, entity *other, s_collision_attack *atta
         tempvar.lVal = (LONG)attack->attack_drop;
         Script_Set_Local_Variant(cs, "drop",        &tempvar);
 
-        tempvar.lVal = (LONG)attack->attack_type;
+        tempvar.lVal = obor_attack_to_native(attack->attack_type);
         Script_Set_Local_Variant(cs, "attacktype",  &tempvar);
 
         tempvar.lVal = (LONG)attack->no_block;
@@ -2030,7 +2030,7 @@ void execute_didblock_script(entity *ent, entity *other, s_collision_attack *att
         tempvar.lVal = (LONG)attack->attack_drop;
         Script_Set_Local_Variant(cs, "drop",        &tempvar);
 
-        tempvar.lVal = (LONG)attack->attack_type;
+        tempvar.lVal = obor_attack_to_native(attack->attack_type);
         Script_Set_Local_Variant(cs, "attacktype",  &tempvar);
 
         tempvar.lVal = (LONG)attack->no_block;
@@ -2086,7 +2086,7 @@ void execute_ondoattack_script(entity *ent, entity *other, s_collision_attack *a
         tempvar.lVal = (LONG)attack->attack_drop;
         Script_Set_Local_Variant(cs, "drop",        &tempvar);
 
-        tempvar.lVal = (LONG)attack->attack_type;
+        tempvar.lVal = obor_attack_to_native(attack->attack_type);
         Script_Set_Local_Variant(cs, "attacktype",  &tempvar);
 
         tempvar.lVal = (LONG)attack->no_block;
@@ -2183,7 +2183,7 @@ static void _execute_didhit_script(Script *cs, entity *ent, entity *other, s_col
     tempvar.lVal = (LONG)attack->attack_drop;
     Script_Set_Local_Variant(cs, "drop",        &tempvar);
 
-    tempvar.lVal = (LONG)attack->attack_type;
+    tempvar.lVal = obor_attack_to_native(attack->attack_type);
     Script_Set_Local_Variant(cs, "attacktype",  &tempvar);
 
     tempvar.lVal = (LONG)attack->no_block;
@@ -27217,12 +27217,12 @@ int common_try_duckattack(entity *other)
         return 0;
     }
 
-    if(recheck_nextattack(target) > _time)
+    if(!target || recheck_nextattack(target) > _time)
     {
         return 0;
     }
 
-    if(!target || !(target->ducking & DUCK_ACTIVE))
+    if(!(target->ducking & DUCK_ACTIVE))
     {
         return 0;
     }

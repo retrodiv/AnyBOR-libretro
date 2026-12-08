@@ -4558,7 +4558,7 @@ int mapstrings_entityproperty(ScriptVariant **varlist, int paramCount)
     // map subproperties of Staydown
     case _ep_staydown:
     {
-        MAPSTRINGS(varlist[2], proplist_staydown, _ep_running_the_end,
+        MAPSTRINGS(varlist[2], proplist_staydown, sizeof(proplist_staydown) / sizeof(*proplist_staydown),
                    _is_not_a_known_subproperty_of_, eps);
         break;
     }
@@ -6351,7 +6351,9 @@ HRESULT openbor_getentityproperty(ScriptVariant **varlist , ScriptVariant **pret
             }
         }
         ScriptVariant_ChangeType(*pretvar, VT_DECIMAL);
-        (*pretvar)->dblVal = (DOUBLE)ent->offense_factors[obor_attack_from_native(ltemp)];
+        ltemp = obor_attack_from_native(ltemp);
+        (*pretvar)->dblVal = ltemp >= 0 && ltemp < max_attack_types && ent->offense_factors ?
+                             (DOUBLE)ent->offense_factors[ltemp] : 0;
         break;
     }
     case _ep_offscreen_noatk_factor:
@@ -7208,7 +7210,7 @@ HRESULT openbor_changeentityproperty(ScriptVariant **varlist , ScriptVariant **p
             ltemp2 = (LONG)1;
             if(paramCount < 4 || SUCCEEDED(ScriptVariant_IntegerValue(varlist[3], &ltemp2)))
             {
-                ent_set_anim(ent, (LONG)ltemp, (LONG)ltemp2);
+                ent_set_anim(ent, obor_animation_from_native((int)ltemp), (LONG)ltemp2);
             }
         }
         break;
@@ -7478,7 +7480,7 @@ HRESULT openbor_changeentityproperty(ScriptVariant **varlist , ScriptVariant **p
         if((ltemp2 =
                     (paramCount >= 4 &&
                      SUCCEEDED(ScriptVariant_IntegerValue(varlist[2], &ltemp)) &&
-                     ltemp < (LONG)MAX_ATKS && ltemp >= (LONG)0 &&
+                     ltemp < (LONG)obor_attack_to_native(MAX_ATKS) && ltemp >= (LONG)0 &&
                      SUCCEEDED(ScriptVariant_DecimalValue(varlist[3], &dbltemp)))
            ))
         {
@@ -8368,7 +8370,7 @@ HRESULT openbor_changeentityproperty(ScriptVariant **varlist , ScriptVariant **p
     {
         if(paramCount >= 4 &&
                 SUCCEEDED(ScriptVariant_IntegerValue(varlist[2], &ltemp)) &&
-                ltemp < (LONG)MAX_ATKS && ltemp >= (LONG)0 &&
+                ltemp < (LONG)obor_attack_to_native(MAX_ATKS) && ltemp >= (LONG)0 &&
                 SUCCEEDED(ScriptVariant_DecimalValue(varlist[3], &dbltemp)))
         {
             ent->offense_factors[obor_attack_from_native(ltemp)] = (DOUBLE)dbltemp;

@@ -48,6 +48,10 @@ class ModernControlMenuContracts(unittest.TestCase):
         for name in ('menu_options_sound', 'menu_options_debug', 'menu_options_cheats', 'menu_options_video'):
             self.assertIn('FLAG_MOVELEFT | FLAG_MOVERIGHT) || obor_menu_has_confirm(bothnewkeys)',
                           function(source, name))
+        cheats = function(source, 'menu_options_cheats')
+        cheat_action = re.search(r'if \((bothnewkeys & \(FLAG_MOVELEFT \| FLAG_MOVERIGHT\) \|\| '
+                                 r'obor_menu_has_confirm\(bothnewkeys\))\)', cheats)
+        self.assertIsNotNone(cheat_action)
         for name in ('menu_difficulty', 'choose_mode', 'openborMain'):
             self.assertIn('if(obor_menu_has_confirm(bothnewkeys))', function(source, name))
         self.assertEqual(function(source, 'selectplayer').count('obor_menu_has_confirm(player[i].newkeys)'), 2)
@@ -91,7 +95,8 @@ int main(void)
 {
     static const uint32_t profiles[] = {8020, 8021, 8023};
     static const int buttons[] = {FLAG_ESC, FLAG_MOVEUP, FLAG_MOVEDOWN, FLAG_MOVELEFT,
-                                 FLAG_MOVERIGHT, FLAG_START, FLAG_ATTACK};
+                                 FLAG_MOVERIGHT, FLAG_START, FLAG_ATTACK, FLAG_ATTACK2,
+                                 FLAG_ATTACK3, FLAG_ATTACK4, FLAG_SPECIAL, FLAG_JUMP, FLAG_SCREENSHOT};
     for (size_t revision = 0; revision < sizeof(profiles) / sizeof(*profiles); ++revision)
     {
         obor_profile_build = profiles[revision];
@@ -108,6 +113,11 @@ int main(void)
             assert(obor_menu_has_confirm(keys) == !!((keys & FLAG_ANYBUTTON) && (legacy || !(keys & FLAG_ESC))));
             assert(obor_menu_has_action(keys) == !!(legacy ? keys & (FLAG_ANYBUTTON | FLAG_MOVELEFT | FLAG_MOVERIGHT)
                                                           : any_button_except_esc(keys)));
+            int bothnewkeys = keys;
+            bool original_cheat_action = legacy
+                ? (bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT | FLAG_ANYBUTTON)) != 0
+                : ((bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT)) != 0 || any_button_except_esc(bothnewkeys));
+            assert((@CHEAT_ACTION@) == original_cheat_action);
         }
     }
     return 0;
@@ -117,6 +127,7 @@ int main(void)
             'obor_uses_8020_controls', 'obor_menu_has_confirm', 'obor_menu_has_action'))
         inputs = dict(zip(('UP', 'DOWN', 'ACTION'), conditions))
         inputs['HELPERS'] = helpers
+        inputs['CHEAT_ACTION'] = cheat_action[1]
         for name, value in inputs.items():
             code = code.replace('@' + name + '@', value)
         self.assertEqual(native_output(code, data, engine_source=engine), '')

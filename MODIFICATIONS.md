@@ -1783,6 +1783,9 @@ Missing indexed tables use transparent copy. Unavailable true-color operations
 use the existing unblended path. Valid native blend and tint selections retain
 their operation and side effects.
 
+Optional true-color blend tables are filled when memory is available. If a
+table allocation is refused, the pixel mixer uses its native blend arithmetic.
+
 
 ## Bitmap row bounds
 
@@ -1943,6 +1946,13 @@ conventions are retained; invalid data produces a defined failure.
 Pickup navigation checks object presence before calculating movement. Missing
 objects return without changing state; valid movement and animation are retained.
 
+## Duck attack target
+
+The AI skips the duck attack when its target search returns no entity.
+When a target is available, the usual cooldown update precedes the stance check.
+Profiles 8020 and 8023 use the indirect damage permission for the AI's duck
+decision and duck attack, matching their original compiled engines.
+
 ## Toss inputs
 
 Toss script calls validate result storage and handle representation. NULL,
@@ -2081,3 +2091,9 @@ Sample script calls check missing argument slots before use. Per-channel pause
 and query helpers retain access to every allocated channel slot and reject
 indices outside that storage. Global pause changes the configured channels.
 Native truth conversion, result writes and return conventions are preserved.
+
+## Script and entity index bounds
+
+Weapon changes treat animation slots beyond a model's loaded table as empty.
+Bound-entity frame matching reads the current animation's frame count. Unknown
+`staydown` subproperty names are reported without reading past the name list.

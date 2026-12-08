@@ -1,0 +1,178 @@
+/* SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
+
+#include <assert.h>
+#include <inttypes.h>
+#include <stdbool.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+@DEFINITIONS@
+
+typedef uint32_t u32;
+static unsigned obor_profile_build;
+static unsigned obor_profile_features;
+static bool savescore_modes;
+static int hallOfFame, hiscorebg, scoreformat, current_set, bothnewkeys, _time;
+static struct { int hRes, vRes, vShift; } videomodes;
+static struct { int maxplayers; } levelsets[1];
+static struct { u32 score; char name[MAX_NAME_LEN + 1]; } player[MAX_PLAYERS];
+static char *custBkgrds;
+static struct { u32 highsc[10]; char hscoren[10][MAX_NAME_LEN]; } savescore, original_modern_score;
+static struct { u32 highsc[10]; char hscoren[10][MAX_NAME_LEN + 1]; } original_early_score;
+static char obor_early_score_names[10][MAX_NAME_LEN + 1];
+
+struct observations {
+    char trace[8192];
+    size_t used;
+    unsigned updates, saves;
+};
+static struct observations *observed;
+static unsigned exit_mode;
+
+static void record(const char *format, ...)
+{
+    const size_t remaining = sizeof(observed->trace) - observed->used;
+    va_list arguments;
+    va_start(arguments, format);
+    const int used = vsnprintf(observed->trace + observed->used, remaining, format, arguments);
+    va_end(arguments);
+    assert(used >= 0 && (size_t)used < remaining && hallOfFame == 1);
+    observed->used += (size_t)used;
+}
+
+static const char *Tr(const char *text) { return text; }
+static int fontheight(int font) { return 7 + font; }
+static int fontmonowidth(int font) { return 5 + font; }
+static int font_string_width(int font, const char *text)
+{
+    return (int)strlen(text) * fontmonowidth(font);
+}
+
+static void font_printf(int x, int y, int font, int layer, const char *format, ...)
+{
+    char text[96];
+    va_list arguments;
+    va_start(arguments, format);
+    int length;
+    if (strcmp(format, "%09lu") == 0) {
+        /* Read the actual u32 argument and render the original Windows x86 decimal width. */
+        const u32 value = va_arg(arguments, u32);
+        length = snprintf(text, sizeof(text), "%09" PRIu32, value);
+    } else {
+        length = vsnprintf(text, sizeof(text), format, arguments);
+    }
+    va_end(arguments);
+    assert(length >= 0 && (size_t)length < sizeof(text));
+    record("draw %d %d %d %d %s\n", x, y, font, layer, text);
+}
+
+static void load_background(const char *path, int layer) { record("background %d %s\n", layer, path); }
+static void load_cached_background(const char *path, int layer) { record("cached %d %s\n", layer, path); }
+static void unload_background(void) { record("unload\n"); }
+static void saveHighScoreFile(void) { ++observed->saves; record("save\n"); }
+static void update(int menu, int usevwait)
+{
+    record("update %d %d\n", menu, usevwait);
+    ++observed->updates;
+    assert(observed->updates <= 2);
+    if (exit_mode == 0) {
+        bothnewkeys = FLAG_ESC;
+    } else if (exit_mode == 1) {
+        bothnewkeys = observed->updates == 2 ? FLAG_START : 4;
+    } else {
+        _time = GAME_SPEED * 8 + (observed->updates == 2);
+    }
+}
+
+static void hallfame_add(void) { abort(); }
+static void hallfame_show(void) { abort(); }
+static void borShutdown(int status, const char *message)
+{
+    fprintf(stderr, "%d %s\n", status, message);
+    abort();
+}
+
+@FUNCTIONS@
+
+static const struct {
+    unsigned revision;
+    size_t name_bytes, path_capacity;
+    void (*original)(int);
+} profiles[] = {@PROFILES@};
+
+static void fill_name(char *name, size_t width, char letter)
+{
+    memset(name, letter, width);
+    name[width] = '\0';
+}
+
+int main(void)
+{
+    static const u32 scores[] = {UINT32_MAX - 1, 1000000000, 999999999, 300, 300,
+                                 200, 150, 100, 50, 25};
+    char folder[MAX_BUFFER_LEN];
+    unsigned comparisons = 0;
+    for (size_t profile = 0; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile) {
+        obor_profile_build = profiles[profile].revision;
+        const size_t name_width = profiles[profile].name_bytes - 1;
+        const bool early = name_width == MAX_NAME_LEN;
+        assert(obor_profile_name_width() == name_width);
+        assert((obor_profile_uses_legacy_path_sizes() ? 128u : MAX_BUFFER_LEN) == profiles[profile].path_capacity);
+        fill_name(folder, profiles[profile].path_capacity - sizeof("hiscore"), 'a');
+        folder[strlen(folder) - 1] = '/';
+
+        for (unsigned scenario = 0; scenario < 144; ++scenario) {
+            const int add_scores = scenario % 2;
+            const unsigned background = scenario / 2 % 3;
+            scoreformat = scenario / 6 % 2;
+            exit_mode = scenario / 12 % 3;
+            levelsets[0].maxplayers = scenario / 36 + 1;
+            hiscorebg = background != 0;
+            custBkgrds = background == 2 ? folder : NULL;
+            videomodes.hRes = scoreformat ? 640 : 480;
+            videomodes.vRes = 320;
+            videomodes.vShift = exit_mode * 8;
+            player[0].score = 300;
+            player[1].score = 25;
+            player[2].score = UINT32_MAX;
+            player[3].score = 0;
+            for (size_t i = 0; i < MAX_PLAYERS; ++i) {
+                fill_name(player[i].name, i % 2 == 0 ? name_width : 3, 'A' + (char)i);
+            }
+            u32 *original_values = early ? original_early_score.highsc : original_modern_score.highsc;
+            for (size_t i = 0; i < 10; ++i) {
+                char *name = early ? original_early_score.hscoren[i] : original_modern_score.hscoren[i];
+                fill_name(name, i % 2 == 1 ? name_width : 5, 'a' + (char)i);
+                strcpy(obor_profile_score_name(i), name);
+                original_values[i] = savescore.highsc[i] = scores[i];
+            }
+
+            struct observations reference = {0}, candidate = {0};
+            observed = &reference;
+            _time = 91;
+            bothnewkeys = 0;
+            profiles[profile].original(add_scores);
+            assert(hallOfFame == 0 && reference.saves == (unsigned)add_scores);
+            assert(reference.updates == (exit_mode == 0 ? 1u : 2u));
+
+            observed = &candidate;
+            _time = 91;
+            bothnewkeys = 0;
+            candidate_hallfame(add_scores);
+            assert(hallOfFame == 0 && candidate.saves == reference.saves && candidate.updates == reference.updates);
+            assert(strcmp(candidate.trace, reference.trace) == 0);
+            assert(memcmp(savescore.highsc, original_values, sizeof(savescore.highsc)) == 0);
+            for (size_t i = 0; i < 10; ++i) {
+                const char *name = early ? original_early_score.hscoren[i] : original_modern_score.hscoren[i];
+                assert(strcmp(obor_profile_score_name(i), name) == 0);
+            }
+            ++comparisons;
+        }
+    }
+    assert(comparisons == @COUNT@);
+    fprintf(stderr, "Ordinary hall of fame comparisons: %u\n", comparisons);
+    return 0;
+}

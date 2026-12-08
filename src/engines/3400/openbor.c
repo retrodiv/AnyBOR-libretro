@@ -14543,7 +14543,9 @@ void set_model_ex(entity* ent, char* modelname, int index, s_model* newmodel, in
 		oldmodel = ent->modeldata;
 		ent->model = newmodel;
 		ent->modeldata = *newmodel;
-		ent->animation = newmodel->animation[ent->animnum];
+		// Slots past the loaded capacity are empty animations.
+		ent->animation = (size_t)ent->animnum < (size_t)newmodel->animation_capacity ?
+		                 newmodel->animation[ent->animnum] : NULL;
 		ent_copy_uninit(ent, &oldmodel);
 	}
 

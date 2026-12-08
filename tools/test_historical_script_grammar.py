@@ -237,6 +237,29 @@ int main(void)
                   .replace('@POSTFIX@', postfix.removeprefix('else ')))
         self.assertEqual(native_output(staged, data, engine_source=engine), '')
 
+    def test_7533_compacts_bitwise_not_operand(self):
+        data = {'engine': '7533'}
+        engine = Path(os.environ.get('OBOR_HISTORICAL_ENGINE', ROOT / 'src/engines' / data['engine']))
+        instructions = (engine / 'source/scriptlib/Instruction.c').read_text()
+        code = r'''
+#include "Instruction.h"
+#include <assert.h>
+#include <stddef.h>
+
+@REFERENCE@
+
+int main(void)
+{
+    Instruction instruction = {0};
+    instruction.OpCode = BIT_NOT;
+    assert(Instruction_FirstReferenceAddress(&instruction) == &instruction.theRef);
+    return 0;
+}
+'''
+        self.assertEqual(native_output(code.replace('@REFERENCE@',
+            function(instructions, 'Instruction_FirstReferenceAddress')), data,
+            engine_source=engine), '')
+
     def test_6391_preprocessor_diagnostic_output(self):
         data = load_contract_fixture(FIXTURE.with_name('profile-6391-preprocessor-diagnostics.json'))
         rows = data['sources']

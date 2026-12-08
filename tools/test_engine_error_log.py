@@ -168,6 +168,59 @@ int main(int argc, char **argv) {
     def test_fifo_log_does_not_block(self):
         self.assertEqual(self.observe('', fifo=True), (False, 'unchanged'))
 
+    def test_bor_exit_yields_without_returning_to_the_engine(self):
+        port = ROOT / 'src/port/libretro'
+        routine = function((port / 'libretroport.c').read_text(), 'borExit')
+        code = r'''
+#include <assert.h>
+#include <stdlib.h>
+#include "libco/libco.h"
+
+static cothread_t co_frontend;
+static int engine_alive, engine_exit_status, requested_status;
+static unsigned entries;
+
+@STOP@
+
+static void run_engine(void)
+{
+    ++entries;
+    borExit(requested_status);
+    abort();
+}
+
+int main(void)
+{
+    co_frontend = co_active();
+    for (requested_status = 0; requested_status < 3; ++requested_status) {
+        engine_alive = 1;
+        engine_exit_status = -1;
+        entries = 0;
+        cothread_t engine = co_create(256 * 1024, run_engine);
+        assert(engine);
+        for (unsigned attempt = 0; attempt < 3; ++attempt) {
+            co_switch(engine);
+            assert(co_active() == co_frontend && entries == 1);
+            assert(!engine_alive && engine_exit_status == requested_status);
+        }
+        co_delete(engine);
+    }
+    return 0;
+}
+'''.replace('@STOP@', routine)
+        with tempfile.TemporaryDirectory(dir=self.work) as directory:
+            unit = Path(directory) / 'exit.c'
+            executable = Path(directory) / 'exit'
+            unit.write_text(code)
+            compiler = shlex.split(os.environ.get('HOST_CC', 'cc'))
+            result = subprocess.run(
+                [*compiler, '-std=gnu99', '-O1', '-I', str(port), str(unit),
+                 str(port / 'anybor_libco.c'), '-o', str(executable)],
+                capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            result = subprocess.run([str(executable)], capture_output=True, text=True, timeout=3)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_each_native_shutdown_captures_the_reason_before_cleanup(self):
         port = Path(os.environ.get('OBOR_CONTENT_ERROR_PORT', ROOT / 'src/port/libretro/libretroport.c')).read_text()
         callback = function(port, 'obor_content_reason_v')

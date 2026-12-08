@@ -1,0 +1,154 @@
+/* SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
+
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wignored-qualifiers"
+#if defined(__clang__)
+#pragma GCC diagnostic ignored "-Wdeprecated-non-prototype"
+#endif
+#include "scriptcommon.h"
+#pragma GCC diagnostic pop
+
+#undef printf
+void StrCache_Collect(int index) { (void)index; abort(); }
+void exitIfFalse(int value, const char *expression, const char *function,
+                 const char *file, int line)
+{
+    (void)expression;
+    (void)function;
+    (void)file;
+    (void)line;
+    if (!value) {
+        abort();
+    }
+}
+
+static unsigned diagnostics;
+static int observe_diagnostic(const char *message, ...)
+{
+    assert(message && *message);
+    ++diagnostics;
+    return 0;
+}
+
+#define printf observe_diagnostic
+@FUNCTIONS@
+#undef printf
+
+typedef HRESULT (*property_call)(ScriptVariant **, ScriptVariant **, int);
+static const struct {
+    unsigned revision;
+    property_call getter, setter;
+} profiles[] = {@PROFILES@};
+
+struct observations {
+    HRESULT status;
+    VARTYPE result_type;
+    LONG result_value;
+    int returned_pointer;
+    unsigned diagnostics;
+    LONG fields[7];
+};
+
+static void check(property_call callback, unsigned op, LONG index, unsigned mode, struct observations *out)
+{
+    s_colorset object = {.burn = 11, .frozen = 12, .hide_end = 13, .hide_start = 14,
+                         .ko = 15, .kotype = 0, .shock = 16};
+    ScriptVariant handle = {.vt = VT_PTR, .ptrVal = &object};
+    ScriptVariant property = {.vt = VT_INTEGER, .lVal = index};
+    ScriptVariant value = {.vt = VT_INTEGER, .lVal = index == COLORSET_PROPERTY_KO_CONFIG ? 1 : 42};
+    ScriptVariant result = {.vt = VT_INTEGER, .lVal = 311};
+    ScriptVariant *arguments[] = {&handle, &property, &value};
+    ScriptVariant *returned = &result;
+    int count = 2 + (int)op;
+    switch (mode) {
+    case 1:
+        value.vt = VT_DECIMAL;
+        value.dblVal = index == COLORSET_PROPERTY_KO_CONFIG ? 1.75 : -17.75;
+        break;
+    case 2:
+        value.vt = VT_EMPTY;
+        break;
+    case 3:
+        --count;
+        break;
+    case 4:
+        handle.vt = VT_INTEGER;
+        handle.lVal = 17;
+        break;
+    case 5:
+        property.vt = VT_DECIMAL;
+        property.dblVal = 1.5;
+        break;
+    case 6:
+        value.vt = VT_PTR;
+        value.ptrVal = &object;
+        break;
+    case 7:
+        value.lVal = index == COLORSET_PROPERTY_KO_CONFIG ? 1 : -55;
+        break;
+    }
+
+    diagnostics = 0;
+    out->status = callback(arguments, &returned, count);
+    assert(!returned || returned == &result);
+    out->returned_pointer = returned != NULL;
+    out->result_type = result.vt;
+    out->result_value = result.vt == VT_INTEGER ? result.lVal : 0;
+    out->diagnostics = diagnostics;
+    const LONG fields[] = {object.burn, object.frozen, object.hide_end, object.hide_start,
+                           object.ko, object.kotype, object.shock};
+    memcpy(out->fields, fields, sizeof(fields));
+}
+
+int main(void)
+{
+    @CONSTANT_CHECKS@
+    const LONG indices[] = {COLORSET_PROPERTY_BURN, COLORSET_PROPERTY_FROZEN, COLORSET_PROPERTY_HIDE_END,
+                           COLORSET_PROPERTY_HIDE_START, COLORSET_PROPERTY_KO, COLORSET_PROPERTY_KO_CONFIG,
+                           COLORSET_PROPERTY_SHOCK, COLORSET_PROPERTY_END, 99};
+    const LONG initial[] = {11, 12, 13, 14, 15, 0, 16};
+    unsigned comparisons = 0;
+    for (size_t profile = 0; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile) {
+        for (size_t field = 0; field < sizeof(indices) / sizeof(indices[0]); ++field) {
+            for (unsigned op = 0; op < 2; ++op) {
+                for (unsigned mode = 0; mode < 8; ++mode) {
+                    struct observations original, observed;
+                    check(op ? profiles[profile].setter : profiles[profile].getter, op, indices[field], mode, &original);
+                    check(op ? candidate_set_colorset : candidate_get_colorset, op, indices[field], mode, &observed);
+                    if (original.status != observed.status || original.result_type != observed.result_type ||
+                        original.result_value != observed.result_value || original.returned_pointer != observed.returned_pointer ||
+                        original.diagnostics != observed.diagnostics ||
+                        memcmp(original.fields, observed.fields, sizeof(original.fields)) != 0) {
+                        fprintf(stderr, "Colorset mismatch for %u, field %zu, operation %u, arguments %u\n",
+                                profiles[profile].revision, field, op, mode);
+                        return 1;
+                    }
+                    const int valid = field < sizeof(initial) / sizeof(initial[0]) && (mode < 3 || mode > 5);
+                    assert(observed.status == (valid ? S_OK : E_FAIL));
+                    if (valid && !op) {
+                        assert(observed.result_type == VT_INTEGER && observed.result_value == initial[field]);
+                    }
+                    if (!op || !valid || mode == 2 || mode == 6) {
+                        assert(memcmp(initial, observed.fields, sizeof(initial)) == 0);
+                    } else {
+                        LONG expected[7];
+                        memcpy(expected, initial, sizeof(initial));
+                        expected[field] = field == COLORSET_PROPERTY_KO_CONFIG ? 1 :
+                                          mode == 0 ? 42 : mode == 1 ? -17 : -55;
+                        assert(memcmp(expected, observed.fields, sizeof(expected)) == 0);
+                    }
+                    ++comparisons;
+                }
+            }
+        }
+    }
+    assert(comparisons == @COUNT@);
+    fprintf(stderr, "Colorset API comparisons: %u\n", comparisons);
+    return 0;
+}

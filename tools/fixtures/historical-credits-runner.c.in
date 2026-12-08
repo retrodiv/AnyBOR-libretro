@@ -22,6 +22,10 @@ int main(void)
                 videomodes.hRes = 320 + seed % 3 * 160;
                 videomodes.vRes = 240 + seed % 4 * 32;
                 videomodes.vShift = seed * 3;
+                videomodes.hShift = seed * 2;
+#ifdef OBOR_CREDITS_ENGINE_8023
+                global_config.game_speed = GAME_SPEED / (seed % 3 + 1);
+#endif
                 for(unsigned key = 0; key < sizeof(keys) / sizeof(*keys); ++key)
                 {
                     input = keys[key];

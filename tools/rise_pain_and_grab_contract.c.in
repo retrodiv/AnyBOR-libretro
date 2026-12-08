@@ -30,6 +30,7 @@ int *animbackrises = back, *animbackriseattacks = back, *animbackpains = back;
 int max_attack_types = 2;
 static int selected, reset_argument, drop_at_animation, attack_at_animation;
 static int resets, thaws, pains, pain_type, pain_state;
+static uint32_t timer_at_pain;
 
 struct recovery_profile
 {
@@ -37,7 +38,7 @@ struct recovery_profile
     int front_only, has_rising, has_riseattacking, rise_clears_backpain;
     int riseattack_clears_pain, riseattack_clears_edge, riseattack_clears_ducking;
     int pain_clears_rising, grabbed_pain_clears_rising, pain_clears_riseattacking;
-    int pain_clears_edge, pain_clears_ducking;
+    int pain_clears_edge, pain_clears_ducking, pain_clears_unfrozen_timer;
     int landing_clears_edge, landing_clears_ducking;
     int grab_clears_backpain, grab_clears_edge, grab_clears_ducking;
 };
@@ -66,6 +67,7 @@ void unfrozen(entity *ent)
 {
     assert(ent == &actor && ent->frozen);
     ent->frozen = 0;
+    ent->freezetime = 0;
     ++thaws;
 }
 #endif
@@ -75,6 +77,7 @@ void execute_onpain_script(entity *ent, int type, int reset)
     ++pains;
     pain_type = type;
     pain_state = ent->inpain;
+    timer_at_pain = ent->freezetime;
 }
 
 @PAIN_FLAGS@
@@ -207,16 +210,25 @@ static void check_pain(const struct recovery_profile *profile)
         const int type = mode == 1 ? -1 : 1;
         const int id = mode == 1 ? ANI_GRABBED : mode == 2 ? ANI_GUARDBREAK : ANI_RUN;
         slots[id] = &animation;
+        actor.freezetime = 250;
         if(mode == 2) actor.modeldata.guardpoints.max = 7;
         assert(set_pain(&actor, type, 1) == 1 && selected == id && drop_at_animation == 1);
         assert(pains == 1 && pain_type == type && pain_state == (mode != 1));
         assert(thaws == 1 && !actor.falling && !actor.attacking && !actor.drop && !actor.projectile);
+        assert(actor.freezetime == 0 && timer_at_pain == 0);
         assert(actor.inbackpain == (mode != 1));
         assert(actor.modeldata.guardpoints.current == (mode == 2 ? 7 : 0));
         const int clears_rising = mode == 1 ? profile->grabbed_pain_clears_rising : profile->pain_clears_rising;
         recovery_flags(!clears_rising, !profile->pain_clears_riseattacking, !profile->pain_clears_ducking);
         check_recovery_edge(profile->pain_clears_edge);
     }
+
+    initialize(15);
+    actor.frozen = 0;
+    actor.freezetime = 250;
+    assert(set_pain(&actor, 1, 1) == 1 && pains == 1 && thaws == 0);
+    const uint32_t expected_timer = profile->pain_clears_unfrozen_timer ? 0u : 250u;
+    assert(actor.freezetime == expected_timer && timer_at_pain == expected_timer);
 }
 
 static void jump_landing(void)

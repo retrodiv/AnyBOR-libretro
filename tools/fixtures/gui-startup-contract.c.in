@@ -1,0 +1,136 @@
+/* SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
+
+#include <assert.h>
+#include <setjmp.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <string.h>
+
+enum startup_event {
+    FONT_LOAD, TIMER_INIT, CONTROL_INIT, APPLY_CONTROLS, INIT_VIDEO_MODES,
+    SET_VIDEO_MODE, SHUTDOWN
+};
+
+struct video_mode {
+    int hRes;
+    int vRes;
+};
+
+struct event {
+    enum startup_event kind;
+    int first;
+    int second;
+    char text[96];
+};
+
+struct observation {
+    struct event events[9];
+    unsigned count;
+};
+
+static struct observation observed;
+static struct video_mode videomodes;
+static const char packfile[] = "fixture.pak";
+static unsigned char neontable[256];
+static jmp_buf startup_boundary;
+static int failing_service;
+
+static struct event *record(enum startup_event kind, int first, int second)
+{
+    assert(observed.count < sizeof(observed.events) / sizeof(observed.events[0]));
+    struct event *event = &observed.events[observed.count++];
+    event->kind = kind;
+    event->first = first;
+    event->second = second;
+    return event;
+}
+
+static int font_load(int index, const char *path, const char *package, int flags)
+{
+    assert(package == packfile);
+    struct event *event = record(FONT_LOAD, index, flags);
+    int length = snprintf(event->text, sizeof(event->text), "%s", path);
+    assert(length >= 0 && (size_t)length < sizeof(event->text));
+    return failing_service != index;
+}
+
+static void borTimerInit(void) { record(TIMER_INIT, 0, 0); }
+static void apply_controls(void) { record(APPLY_CONTROLS, 0, 0); }
+static void init_videomodes(int choice) { record(INIT_VIDEO_MODES, choice, 0); }
+
+static void device_control_init(void)
+{
+    record(CONTROL_INIT, 0, 0);
+}
+
+static void control_init(int mode)
+{
+    assert(mode == 2);
+    device_control_init();
+}
+
+static int video_set_mode(struct video_mode mode)
+{
+    record(SET_VIDEO_MODE, mode.hRes, mode.vRes);
+    return failing_service != 3;
+}
+
+static _Noreturn void observe_shutdown(int status, const char *format, ...)
+{
+    struct event *event = record(SHUTDOWN, status, 0);
+    va_list arguments;
+    va_start(arguments, format);
+    int length = vsnprintf(event->text, sizeof(event->text), format, arguments);
+    va_end(arguments);
+    assert(length >= 0 && (size_t)length < sizeof(event->text));
+    longjmp(startup_boundary, 1);
+}
+
+@FUNCTIONS@
+
+static void run(void (*startup)(void))
+{
+    memset(&observed, 0, sizeof(observed));
+    memset(neontable, 0xa5, sizeof(neontable));
+    if (setjmp(startup_boundary) == 0)
+        startup();
+
+    if (failing_service < 0) {
+        assert(observed.count == 8);
+        for (unsigned index = 0; index < sizeof(neontable); ++index)
+            assert(neontable[index] == index);
+    } else {
+        assert(observed.count == (unsigned)(failing_service == 3 ? 9 : failing_service + 2));
+        const struct event *last = &observed.events[observed.count - 1];
+        assert(last->kind == SHUTDOWN && last->first == 1);
+        for (unsigned index = 0; index < sizeof(neontable); ++index)
+            assert(neontable[index] == 0xa5);
+    }
+}
+
+int main(void)
+{
+    static const struct {
+        void (*original)(void);
+        void (*candidate)(void);
+    } profiles[] = {@PROFILES@};
+    unsigned comparisons = 0;
+    for (unsigned profile = 0; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile) {
+        for (int seed = 0; seed < 3; ++seed) {
+            videomodes.hRes = 320 + seed * 160;
+            videomodes.vRes = 240 + seed * 40;
+            for (failing_service = -1; failing_service < 4; ++failing_service) {
+                run(profiles[profile].original);
+                unsigned char expected[sizeof(observed)];
+                memcpy(expected, &observed, sizeof(expected));
+                run(profiles[profile].candidate);
+                assert(memcmp(expected, &observed, sizeof(expected)) == 0);
+                ++comparisons;
+            }
+        }
+    }
+    assert(comparisons == @COUNT@);
+    fprintf(stderr, "GUI startup comparisons: %u\n", comparisons);
+    return 0;
+}

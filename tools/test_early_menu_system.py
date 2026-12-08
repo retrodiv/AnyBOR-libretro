@@ -16,13 +16,53 @@ import unittest
 
 from contract_fixtures import contract_profiles,load_contract_fixture
 from native_sanitizers import sanitizer_environment
-from test_historical_player import function,switch_cases
+from test_historical_behavior import native
+from test_historical_player import function,rename_identifiers,switch_cases
 
 ROOT=Path(os.environ.get('OBOR_TEST_SOURCE',Path(__file__).resolve().parents[1]))
 FIXTURES=Path(__file__).parent/'fixtures'
 
 
 class EarlyMenuSystemTests(unittest.TestCase):
+    def test_gui_startup_callback_order_and_failure_boundaries(self):
+        fixture = load_contract_fixture(FIXTURES / 'profile-gui-startup-contracts.json')
+        profiles = json.loads((ROOT / 'src/pin.json').read_text())['profiles']
+        expected = {row['build']: row['engine'] for row in contract_profiles(fixture, profiles)
+                    if row['build'] not in fixture['unresolved_profiles']}
+        rows = fixture['sources']
+        self.assertEqual(len(rows), len(expected))
+        self.assertEqual({row['profile']: row['engine'] for row in rows}, expected)
+        self.assertTrue(set(fixture['boundary_controls']) <= {row['revision'] for row in rows})
+
+        def observed_startup(body, name):
+            body = re.sub(r'\bcontrol_init\(\s*\)', 'device_control_init()', body)
+            body = rename_identifiers(body, {'guistartup': name, 'shutdown': 'observe_shutdown'})
+            return rename_identifiers(body, {'borShutdown': 'observe_shutdown'})
+
+        code = []
+        engine_names = {}
+        for engine in sorted(set(expected.values())):
+            name = 'candidate_' + engine
+            engine_names[engine] = name
+            source = (ROOT / 'src/engines' / engine / 'openbor.c').read_text()
+            code.append(observed_startup(function(source, 'guistartup'), name))
+        originals = {}
+        for index, key in enumerate(sorted({row['contract'] for row in rows})):
+            contract = fixture['contracts'][key]
+            name = 'original_%d' % index
+            originals[key] = (name, contract['engine'])
+            code.append(observed_startup(contract['function'], name))
+        entries = []
+        for row in rows:
+            name, engine = originals[row['contract']]
+            self.assertEqual(row['engine'], engine)
+            entries.append('{%s,%s}' % (name, engine_names[engine]))
+
+        template = (FIXTURES / 'gui-startup-contract.c.in').read_text()
+        native(template.replace('@FUNCTIONS@', '\n'.join(code))
+               .replace('@PROFILES@', ',\n'.join(entries))
+               .replace('@COUNT@', str(len(entries) * 15)))
+
     def test_own_ids_menu_masks_and_lifecycle_windows(self):
         fixture=load_contract_fixture(FIXTURES/'profile-early-menu-system.json')
         rows=fixture['sources']; revisions={r['revision']for r in rows}

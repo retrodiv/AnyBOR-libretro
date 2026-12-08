@@ -1,0 +1,61 @@
+/* SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
+
+#include <assert.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static bool refuse_allocation;
+static int initial_byte;
+static size_t requested, calls;
+static uint32_t obor_profile_build;
+
+static void *table_allocate(size_t size)
+{
+    ++calls;
+    requested = size;
+    if (refuse_allocation) {
+        return NULL;
+    }
+    void *result = malloc(size);
+    assert(result);
+    memset(result, initial_byte, size);
+    return result;
+}
+
+@FUNCTIONS@
+
+int main(void)
+{
+    static const struct {
+        const char *name;
+        uint32_t revision;
+        size_t bytes;
+        unsigned char *(*make)(void);
+    } cases[] = {@CASES@};
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        obor_profile_build = cases[i].revision;
+        refuse_allocation = true;
+        calls = 0;
+        unsigned char *failed = cases[i].make();
+        if (failed || calls != 1 || requested != cases[i].bytes) {
+            fprintf(stderr, "Allocation refusal contract failed for %s\n", cases[i].name);
+            return 1;
+        }
+
+        refuse_allocation = false;
+        initial_byte = 0x53;
+        unsigned char *first = cases[i].make();
+        initial_byte = 0xae;
+        unsigned char *second = cases[i].make();
+        assert(first && second && first != second && calls == 3 && requested == cases[i].bytes);
+        assert(memcmp(first, second, cases[i].bytes) == 0);
+        free(first);
+        free(second);
+    }
+    fprintf(stderr, "Optional blend allocations checked: %zu\n", sizeof(cases) / sizeof(cases[0]));
+    return 0;
+}

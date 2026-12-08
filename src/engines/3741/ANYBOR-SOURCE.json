@@ -331,12 +331,13 @@
       "upstream_sha256": "e4b104120b927aa50e200f37729fc55d251dd9120c0962033ca1a00cdbe5d525"
     },
     "source/gamelib/pixelformat.c": {
-      "distributed_sha256": "e486b1c0bbcf6a328e27f081769ff1f05dec255a37f2461d854de92305677427",
+      "distributed_sha256": "592b154aa64d35f66435f0087767c79443a300b008898b6b4bd151c25a33c8f7",
       "modified": true,
-      "summary": "Bound clip endpoints without signed overflow while retaining native color and draw-method initialization. Preserve native colour-channel, tint and base-colour ordering across historical blend domains. Bound selected table and tint indices.",
+      "summary": "Bound clip endpoints without signed overflow while retaining native color and draw-method initialization. Preserve native colour-channel, tint and base-colour ordering across historical blend domains. Bound selected table and tint indices. Use native blend arithmetic when an optional lookup table cannot be allocated.",
       "topics": [
         "logical-profile-compatibility",
-        "record-dates-and-file-notices"
+        "record-dates-and-file-notices",
+        "screen-blend-bounds"
       ],
       "upstream_sha256": "43f47de33cf9654fc68987c6420f2cf2c48c3ab7fd3af7c37f40c0336d562a90"
     },

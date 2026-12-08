@@ -143,6 +143,96 @@ def damage_fall_death_program(data, engine):
 
 
 class ForwardAttackCallbackTests(unittest.TestCase):
+    def test_7142_attack_callbacks_use_historical_attack_type(self):
+        engine = Path(os.environ.get('OBOR_ATTACK_CALLBACKS_ENGINE', ROOT / 'src/engines' / '7142'))
+        core = (engine / 'openbor.c').read_text(encoding='latin-1')
+        variant = (engine / 'source/scriptlib/ScriptVariant.c').read_text(encoding='latin-1')
+        methods = '\n'.join(function(core, name) for name in (
+            '_execute_didhit_script', 'execute_didhit_script',
+            'execute_takedamage_script', 'execute_ondoattack_script',
+            'execute_ondeath_script', 'execute_didblock_script',
+            'execute_onfall_script', 'execute_onpain_script'))
+        variants = '\n'.join(function(variant, name) for name in (
+            'ScriptVariant_Init', 'ScriptVariant_Clear', 'ScriptVariant_ChangeType'))
+        template = r'''
+#include <assert.h>
+#include <stdlib.h>
+#include <string.h>
+#include "openbor.h"
+#include "source/openborscript/profile_ids.h"
+#undef assert
+#include <assert.h>
+uint32_t obor_profile_build;
+static Script actor;
+static s_scripts callbacks = {
+    .didhit_script=&actor, .takedamage_script=&actor,
+    .ondoattack_script=&actor, .ondeath_script=&actor, .didblock_script=&actor,
+    .onfall_script=&actor, .onpain_script=&actor
+};
+s_scripts *global_model_scripts;
+static LONG expected;
+static VARTYPE expected_variant;
+static ScriptVariant observed;
+static unsigned calls;
+
+void StrCache_Collect(int index) {(void)index; abort();}
+int StrCache_Pop(void) {abort();}
+int Script_IsInitialized(Script *script) {return script == &actor;}
+int Script_Execute(Script *script)
+{
+    assert(script == &actor);
+    assert(observed.vt == expected_variant && observed.lVal == expected);
+    ++calls;
+    return 1;
+}
+
+#undef Script_Set_Local_Variant
+#define Script_Set_Local_Variant(script, name, value) capture(script, name, value)
+static void capture(Script *script, const char *name, ScriptVariant *value)
+{
+    assert(script == &actor);
+    if(!strcmp(name, "attacktype")) observed = *value;
+}
+
+@VARIANTS@
+@METHODS@
+int main(void)
+{
+    const unsigned profiles[] = {6997, 7039, 7086, 7091, 7123, 7142};
+    entity subject = {.scripts=&callbacks}, target = {0};
+    s_collision_attack attack = {.attack_type=MAX_ATKS};
+    for(size_t i=0; i<sizeof(profiles)/sizeof(profiles[0]); ++i)
+    {
+        obor_profile_build = profiles[i];
+        expected = profiles[i] == 7142 ? 24 : 22;
+        expected_variant = VT_INTEGER;
+        execute_didhit_script(&subject, &target, &attack, 0);
+        assert(observed.vt == VT_EMPTY);
+        execute_takedamage_script(&subject, &target, &attack);
+        assert(observed.vt == VT_EMPTY);
+        execute_ondoattack_script(&subject, &target, &attack, EXCHANGE_RECIPIANT, 1);
+        assert(observed.vt == VT_EMPTY);
+        execute_ondoattack_script(&subject, &target, &attack, EXCHANGE_CONFERRER, 1);
+        assert(observed.vt == VT_EMPTY);
+        execute_ondeath_script(&subject, &target, &attack);
+        assert(observed.vt == VT_EMPTY);
+        execute_didblock_script(&subject, &target, &attack);
+        assert(observed.vt == VT_EMPTY);
+        execute_onfall_script(&subject, &target, &attack);
+        assert(observed.vt == VT_EMPTY);
+
+        /* The historical pain callback publishes an integer payload in VT_PTR. */
+        expected_variant = VT_PTR;
+        execute_onpain_script(&subject, attack.attack_type, 1);
+        assert(observed.vt == VT_PTR && observed.lVal == expected);
+        assert(calls == 8 * (i + 1));
+    }
+    return 0;
+}
+'''
+        code = template.replace('@METHODS@', methods).replace('@VARIANTS@', variants)
+        self.assertEqual(native_output(code, {'engine': '7142'}, engine_source=engine), '')
+
     def test_6391_original_unsummon_frame(self):
         data = load_contract_fixture(FIXTURE.with_name('profile-6391-unsummon-frame.json'))
         rows = data['sources']

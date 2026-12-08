@@ -33,7 +33,8 @@ def program(data, engine):
     setter = function(source, 'ent_set_anim')
     counter_start = attack.index('            else if(self->animation->counterrange')
     flash = attack.index('                    if(!attack->no_flash)', counter_start)
-    normal = re.search(r'(?m)^ {12}else if\([^{};]*self->takedamage\(e, attack\)\)', attack)
+    normal = re.search(r'(?m)(?:^ {12}else if\([^{};]*\)\s*\{(?:\s*//[^\n]*)*\s*\}\s*)?'
+                       r'^ {12}else if\([^{};]*self->takedamage\(e, attack\)\)', attack)
     follow = attack.index('            if((e->animation->followup.animation)')
     follow_end = attack.index('            self->hit_by_attack_id = current_attack_id;', follow)
     repeat = attack.index('            if(target->hit_by_attack_id == current_attack_id')
@@ -162,7 +163,8 @@ def recovery_program(data, engine):
         'revision', 'front_only', 'has_rising', 'has_riseattacking', 'rise_clears_backpain',
         'riseattack_clears_pain', 'riseattack_clears_edge', 'riseattack_clears_ducking',
         'pain_clears_rising', 'grabbed_pain_clears_rising', 'pain_clears_riseattacking',
-        'pain_clears_edge', 'pain_clears_ducking', 'landing_clears_edge', 'landing_clears_ducking',
+        'pain_clears_edge', 'pain_clears_ducking', 'pain_clears_unfrozen_timer',
+        'landing_clears_edge', 'landing_clears_ducking',
         'grab_clears_backpain', 'grab_clears_edge', 'grab_clears_ducking',
     )
     parts = {

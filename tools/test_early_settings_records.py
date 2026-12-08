@@ -17,13 +17,55 @@ import unittest
 
 from contract_fixtures import contract_profiles, load_contract_fixture
 from native_sanitizers import sanitizer_environment
-from test_historical_player import function
+from test_historical_common_think import native_output
+from test_historical_player import function, rename_identifiers
 
 ROOT = Path(os.environ.get('OBOR_TEST_SOURCE', Path(__file__).resolve().parents[1]))
 FIXTURE = Path(__file__).parent / 'fixtures/profile-early-settings-records.json'
 
 
 class EarlySettingsRecordTests(unittest.TestCase):
+    def test_selected_pack_and_default_configuration_files(self):
+        fixture = load_contract_fixture(FIXTURE.with_name('profile-early-settings-files.json'))
+        rows = fixture['sources']
+        engines = set(fixture['records'])
+        profiles = json.loads((ROOT / 'src/pin.json').read_text())['profiles']
+        expected = {(row['engine'], int(row.get('revision', row['build'])))
+                    for row in contract_profiles(fixture, profiles) if row['engine'] in engines}
+        expected.update((row['engine'], row['revision']) for row in fixture['source_controls'])
+        self.assertEqual(len(rows), len(expected))
+        self.assertEqual({(row['engine'], row['revision']) for row in rows}, expected)
+        template = (FIXTURE.parent / 'early-settings-file-contract.c.in').read_text()
+        names = ('clearsettings', 'savesettings', 'saveasdefault', 'loadsettings', 'loadfromdefault')
+
+        for engine in sorted(engines):
+            with self.subTest(engine=engine), tempfile.TemporaryDirectory(prefix='anybor-cfg-files-') as directory:
+                source = (ROOT / 'src/engines' / engine / 'openbor.c').read_text(
+                    encoding='utf-8', errors='surrogateescape')
+                selected = [row for row in rows if row['engine'] == engine]
+                candidate_names = {name: 'candidate_' + name for name in names}
+                methods = ['static ' + rename_identifiers(function(source, name), candidate_names) for name in names]
+                declarations = ['static void ' + name + '(void);' for name in candidate_names.values()]
+                original_groups = {}
+                for index, key in enumerate(sorted({row['contract'] for row in selected})):
+                    targets = {name: f'original_{index}_{name}' for name in names}
+                    replacements = targets | {'savedata': 'original_config', 'getPakName': 'original_pack_name'}
+                    declarations.extend('static void ' + name + '(void);' for name in targets.values())
+                    methods.extend('static ' + rename_identifiers(fixture['contracts'][key][name], replacements)
+                                   for name in names)
+                    original_groups[key] = ', '.join(targets.values()) + ', set_original, &original_config'
+                cases = ['{%du, {%s}}' % (row['revision'], original_groups[row['contract']]) for row in selected]
+                record = rename_identifiers(fixture['records'][engine], {'s_savedata': 'original_savedata'})
+                record = '#pragma pack(push, 4)\n' + record + '\n#pragma pack(pop)'
+                code = (template.replace('@ORIGINAL_RECORD@', record)
+                        .replace('@DIRECTORY@', json.dumps(Path(directory).as_posix() + '/'))
+                        .replace('@METHODS@', '\n'.join(declarations + methods))
+                        .replace('@CANDIDATE_CALLS@', ', '.join(candidate_names.values()))
+                        .replace('@ORIGINAL_PROFILES@', ',\n'.join(cases)))
+                flags = ('-fgnu89-inline', '-Wno-unused-but-set-variable', '-Wno-unused-result')
+                results = native_output(code, {'engine': engine}, extra_cflags=flags).splitlines()
+                self.assertEqual(results, [f"PASS {row['revision']}" for row in selected])
+
     def test_profile_file_bytes_and_partial_reads(self):
         fixture = load_contract_fixture(FIXTURE)
         rows = fixture['sources']

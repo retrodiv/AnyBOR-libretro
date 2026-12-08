@@ -263,6 +263,7 @@ static void check_idle(int mode, int resets_ducking)
         {EDGE_LEFT, DIRECTION_RIGHT, 0, 1, ANI_EDGE},
         {EDGE_LEFT | EDGE_RIGHT, DIRECTION_RIGHT, 1, 1, ANI_EDGE},
         {EDGE_LEFT, DIRECTION_RIGHT, 1, 0, ANI_IDLE},
+        {4, DIRECTION_RIGHT, 1, 1, -1}, // Script-set value with neither direction bit.
     };
     animations[ANI_IDLE] = animations[ANI_EDGE] = &idle;
     for(size_t i = 0; i < sizeof(cases) / sizeof(*cases); ++i)
@@ -272,16 +273,21 @@ static void check_idle(int mode, int resets_ducking)
                         .modeldata.animation_capacity = MAX_ANIS, .edge = cases[i].flags,
                         .direction = cases[i].direction, .idling = cases[i].active ? IDLING_PREPARED : 0,
                         .ducking = DUCK_ACTIVE};
-        chosen = -1;
+        chosen = chosen_duck = -1;
         assert(common_idle_anim(&actor) && self == &caller);
         int expected = mode ? cases[i].expected : ANI_IDLE;
         if(mode == 1 && cases[i].flags)
-            expected = (cases[i].flags & EDGE_RIGHT) || !cases[i].rear ? ANI_EDGE : ANI_BACKEDGE;
+        {
+            if(cases[i].flags & EDGE_RIGHT)
+                expected = ANI_EDGE;
+            else if(cases[i].flags & EDGE_LEFT)
+                expected = cases[i].rear ? ANI_BACKEDGE : ANI_EDGE;
+        }
         if(mode == 2 && !cases[i].active && cases[i].flags)
             expected = cases[i].rear ? ANI_BACKEDGE : ANI_EDGE;
         assert(chosen == expected);
         assert(actor.ducking == (resets_ducking ? DUCK_INACTIVE : DUCK_ACTIVE));
-        assert(chosen_duck == actor.ducking);
+        assert(chosen_duck == (expected == -1 ? -1 : actor.ducking));
         assert(actor.idling == (cases[i].active ? IDLING_PREPARED | 2 : 0));
     }
 }

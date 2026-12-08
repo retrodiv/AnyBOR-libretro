@@ -18951,8 +18951,10 @@ int common_idle_anim(entity *ent)
     {
         if(obor_profile_build >= 6292 && obor_profile_build < 6298)
         {
-            const int animation = (ent->edge & EDGE_RIGHT) || !validanim(ent, ANI_BACKEDGE) ? ANI_EDGE : ANI_BACKEDGE;
-            ent_set_anim(ent, animation, 0);
+            if(ent->edge & EDGE_RIGHT)
+                ent_set_anim(ent, ANI_EDGE, 0);
+            else if(ent->edge & EDGE_LEFT)
+                ent_set_anim(ent, validanim(ent, ANI_BACKEDGE) ? ANI_BACKEDGE : ANI_EDGE, 0);
         }
         else if ( (ent->edge & EDGE_RIGHT) && (ent->edge & EDGE_LEFT) )
         {
@@ -23818,7 +23820,7 @@ static void adjust_bind_6510(entity *e)
             {
                 // If we don't have the frame and frame kill flag is
                 // set, kill ourselves.
-                if(e->animation[e->animnum].numframes < frame)
+                if(e->animation->numframes < frame)
                 {
                     if(e->binding.ani_bind & BINDING_MATCHING_FRAME_REMOVE)
                     {
@@ -24052,8 +24054,8 @@ void adjust_bind(entity *e)
             if(e->animpos != e->binding.ent->animpos && e->binding.ani_bind & 2)
             {
                 if(obor_profile_build == 6412 &&
-                   e->animation[e->animnum].numframes <
-                   e->binding.ent->animation[e->binding.ent->animnum].numframes &&
+                   e->animation->numframes <
+                   e->binding.ent->animation->numframes &&
                    (e->binding.ani_bind & BINDING_ANI_FRAME_KILL))
                 {
                     kill_entity(e);
@@ -25406,6 +25408,11 @@ int set_pain(entity *iPain, int type, int reset)
 	iPain->blocking = 0;
 	iPain->inpain = 1;
 	if(iPain->frozen) unfrozen(iPain);
+	// Preserve the unconditional timer reset in older unfrozen macros.
+	else if(obor_profile_build && (obor_profile_build < 6185 || obor_profile_build == 6190))
+	{
+		iPain->freezetime = 0;
+	}
 
     if(pain == ANI_GRABBED)
     {
@@ -27942,12 +27949,12 @@ int common_try_duckattack(entity *other)
         return 0;
     }
 
-    if(recheck_nextattack(target) > _time)
+    if(!target || recheck_nextattack(target) > _time)
     {
         return 0;
     }
 
-    if(!target || !(target->ducking & DUCK_ACTIVE))
+    if(!(target->ducking & DUCK_ACTIVE))
     {
         return 0;
     }

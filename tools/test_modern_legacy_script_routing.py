@@ -1208,6 +1208,9 @@ uint32_t obor_profile_build;
 static Script onkill;
 static entity actor;
 s_player player[MAX_PLAYERS];
+entity *self;
+u32 _time;
+int level_completed, level_completed_defeating_boss;
 static ScriptVariant local_self, local_trigger;
 static unsigned callbacks, self_writes, trigger_writes;
 static LONG expected_trigger;
@@ -1259,6 +1262,37 @@ int Script_Execute(Script *script)
 void kill_entity(entity *victim, e_kill_entity_trigger trigger)
 {
     execute_onkill_script(victim, trigger);
+}
+
+@TIMED_REMOVAL@
+
+static void check_timed_removal(void)
+{
+    const int expose_trigger = obor_profile_build >= 7425u;
+    expected_trigger = expose_trigger ? (obor_profile_build < 7433u ? 37 : 38) : 123;
+    self = &actor;
+    actor.stalltime = 10;
+    active = 1;
+    for (unsigned boss = 0; boss <= 1; ++boss)
+    {
+        actor.boss = boss;
+        for (u32 tick = 9; tick <= 10; ++tick)
+        {
+            const int remove_actor = tick == 10;
+            _time = tick;
+            level_completed = level_completed_defeating_boss = 0;
+            callbacks = self_writes = trigger_writes = 0;
+            local_trigger = (ScriptVariant){.vt = VT_INTEGER, .lVal = 123};
+            suicide();
+            check(callbacks == (unsigned)remove_actor && self_writes == (unsigned)(2 * remove_actor),
+                  "Timed removal callback did not follow the stall boundary");
+            check(trigger_writes == (unsigned)(2 * remove_actor * expose_trigger),
+                  "Timed removal published a different trigger");
+            check(level_completed == (int)(boss * remove_actor) &&
+                  level_completed_defeating_boss == (int)(boss * remove_actor),
+                  "Timed removal set different completion flags");
+        }
+    }
 }
 
 static void remove_player_on_game_over(int i)
@@ -1346,11 +1380,13 @@ int main(void)
                             : local_trigger.vt == VT_INTEGER && local_trigger.lVal == 123,
               "Unexpected trigger after level end callback");
         check_script_removal();
+        check_timed_removal();
     }
     return 0;
 }
 '''
         code = code.replace('@REMOVAL_CALLBACK@', function(source, 'execute_onkill_script'))
+        code = code.replace('@TIMED_REMOVAL@', function(source, 'suicide'))
         code = code.replace('@SCRIPT_REMOVAL@', function(script, 'openbor_killentity'))
         game_over = braced_statement(function(source, 'playlevel'), 'if (level->force_gameover)')
         removal = re.search(r'kill_entity\(player\[i\]\.ent, [A-Z_]+\);', game_over)

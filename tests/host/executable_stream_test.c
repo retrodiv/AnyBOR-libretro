@@ -136,7 +136,9 @@ static void success(void)
     setup(&p, &exports, &external, &imported);
     values = p.valueStorage;
     removed = obor_script_compact_executable(&p, &exports);
-    assert(removed == (OBOR_ENGINE_BUILD == 3400 || OBOR_ENGINE_BUILD == 3842 ? 8 : 9));
+    /* 3400 restores each constant's working value on every execution, so its
+     * three constant instructions remain. */
+    assert(removed == (OBOR_ENGINE_BUILD == 3400 ? 5 : OBOR_ENGINE_BUILD == 3842 ? 8 : 9));
     assert(p.valueStorage == values);
     count = p.theInstructionList.size;
     ins = p.instructionStorage;
@@ -148,6 +150,11 @@ static void success(void)
         if (ins[i].OpCode == JUMPR) jump = i;
     }
     assert(load >= 0 && call >= 0 && branch >= 0 && jump >= 0);
+#if OBOR_ENGINE_BUILD == 3400
+    for (removed = 0, i = 0; i < count; ++i)
+        removed += ins[i].OpCode == CONSTINT || ins[i].OpCode == CONSTSTR;
+    assert(removed == 3);
+#endif
     assert(ins[load].theRef->lVal == 11 && ins[load].theRef2 == &external);
     assert(ins[call].ptheJumpTarget == &imported);
     assert(ins[call].callReferences->values[0] == ins[load].theRef);
@@ -193,6 +200,13 @@ static void failure(int scenario)
     /* Undo the deliberately malformed source tag before normal destruction. */
     p.instructionStorage[3].storageType = INSTRUCTION_COMPILED;
     teardown(&p, &exports);
+}
+
+/* List.c allocates through the profile allocator, which lives in utils.c. */
+void *obor_profile_malloc_named(const char *name, size_t bytes)
+{
+    (void)name;
+    return malloc(bytes);
 }
 
 int main(void)

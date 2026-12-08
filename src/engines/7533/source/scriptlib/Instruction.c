@@ -73,7 +73,7 @@ ScriptVariant **Instruction_FirstReferenceAddress(Instruction *pins)
     {
     case JUMPR: case Branch_FALSE: case Branch_TRUE: case Branch_EQUAL:
         return &pins->theVal;
-    case LOAD: case SAVE: case INC: case DEC: case POS: case NEG: case NOT:
+    case LOAD: case SAVE: case INC: case DEC: case POS: case NEG: case NOT: case BIT_NOT:
     case MUL: case DIV: case MOD: case ADD: case SUB: case SHL: case SHR:
     case GE: case LE: case LT: case GT: case EQ: case NE: case OR: case AND:
     case BIT_OR: case XOR: case BIT_AND:

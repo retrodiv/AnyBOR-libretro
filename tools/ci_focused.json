@@ -412,6 +412,16 @@
       "ci": "shared"
     },
     {
+      "id": "test_6391_ordinary_hall_of_fame",
+      "memory_mib": 512,
+      "seconds": 180,
+      "command": [
+        "python3",
+        "tools/test_6391_ordinary_hall_of_fame.py"
+      ],
+      "ci": "shared"
+    },
+    {
       "id": "test_early_pixel_blends",
       "memory_mib": 512,
       "seconds": 120,

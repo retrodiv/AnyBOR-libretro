@@ -1,0 +1,163 @@
+/* SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me>
+ */
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "openbor.h"
+#include "anybor_pak_name.h"
+#undef printf
+#undef assert
+#include <assert.h>
+
+@ORIGINAL_RECORD@
+_Static_assert(sizeof(original_savedata) == sizeof(s_savedata), "Settings record size");
+s_savedata savedata;
+static original_savedata original_config;
+
+static const char pack_config[] = @DIRECTORY@ "pack.cfg";
+static const char default_config[] = @DIRECTORY@ "default.cfg";
+
+static const char *storage_path(const char *path)
+{
+    if (!strcmp(path, "Saves/pack.cfg"))
+        return pack_config;
+    assert(!strcmp(path, "Saves/default.cfg"));
+    return default_config;
+}
+
+void getBasePath(char *destination, char *name, int type)
+{
+    assert(type == 0 && !strcmp(name, "Saves"));
+    strcpy(destination, "Saves/");
+}
+
+static void original_pack_name(char *name, int type)
+{
+    assert(type == 4);
+    strcpy(name, "pack.cfg");
+}
+
+void getPakName(char *name, size_t capacity, int type)
+{
+    assert(capacity >= sizeof("pack.cfg"));
+    original_pack_name(name, type);
+}
+
+int fileExists(char *path)
+{
+    FILE *file = fopen(storage_path(path), "rb");
+    if (!file)
+        return 0;
+    assert(fclose(file) == 0);
+    return 1;
+}
+
+static FILE *open_settings_file(const char *path, const char *mode)
+{
+    return fopen(storage_path(path), mode);
+}
+
+static char *append_default(char *path, const char *suffix, size_t limit)
+{
+    assert(!strcmp(path, "Saves/") && !strcmp(suffix, "default.cfg") && limit == 128);
+    return strncat(path, suffix, limit);
+}
+
+void borExit(int status) { abort(); }
+
+#undef fopen
+#undef strncat
+#define fopen open_settings_file
+#define strncat append_default
+@METHODS@
+#undef strncat
+#undef fopen
+
+struct calls {
+    void (*clear)(void);
+    void (*save_pack)(void);
+    void (*save_default)(void);
+    void (*load_pack)(void);
+    void (*load_default)(void);
+    void (*set_values)(unsigned);
+    void *record;
+};
+
+struct observations {
+    unsigned char file_pack[sizeof(s_savedata)];
+    unsigned char file_default[sizeof(s_savedata)];
+    unsigned char loaded_pack[sizeof(s_savedata)];
+    unsigned char loaded_default[sizeof(s_savedata)];
+    unsigned char fallback[sizeof(s_savedata)];
+    unsigned char defaults[sizeof(s_savedata)];
+};
+
+static void read_file(const char *path, unsigned char *output)
+{
+    FILE *file = fopen(path, "rb");
+    assert(file);
+    assert(fread(output, sizeof(s_savedata), 1, file) == 1);
+    assert(fgetc(file) == EOF && fclose(file) == 0);
+}
+
+static void observe(struct calls calls, struct observations *out)
+{
+    memset(calls.record, 0, sizeof(s_savedata));
+    calls.clear();
+    calls.set_values(1);
+    calls.save_pack();
+    read_file(pack_config, out->file_pack);
+    calls.set_values(2);
+    calls.save_default();
+    read_file(default_config, out->file_default);
+    assert(memcmp(out->file_pack, out->file_default, sizeof(s_savedata)));
+    calls.load_pack();
+    memcpy(out->loaded_pack, calls.record, sizeof(s_savedata));
+    calls.load_default();
+    memcpy(out->loaded_default, calls.record, sizeof(s_savedata));
+    assert(remove(pack_config) == 0);
+    calls.load_pack();
+    memcpy(out->fallback, calls.record, sizeof(s_savedata));
+    assert(remove(default_config) == 0);
+    calls.load_pack();
+    memcpy(out->defaults, calls.record, sizeof(s_savedata));
+    assert(!memcmp(out->file_pack, out->loaded_pack, sizeof(s_savedata)));
+    assert(!memcmp(out->file_default, out->loaded_default, sizeof(s_savedata)));
+    assert(!memcmp(out->file_default, out->fallback, sizeof(s_savedata)));
+    assert(memcmp(out->file_default, out->defaults, sizeof(s_savedata)));
+}
+
+static void set_candidate(unsigned value)
+{
+    savedata.gamma = value;
+    savedata.soundvol = 25 + value;
+}
+
+static void set_original(unsigned value)
+{
+    original_config.gamma = value;
+    original_config.soundvol = 25 + value;
+}
+
+int main(void)
+{
+    const struct calls candidate = {@CANDIDATE_CALLS@, set_candidate, &savedata};
+    const struct {
+        unsigned revision;
+        struct calls calls;
+    } profiles[] = {@ORIGINAL_PROFILES@};
+    for (size_t i = 0; i < sizeof(profiles) / sizeof(*profiles); ++i) {
+        struct observations original, observed;
+        observe(profiles[i].calls, &original);
+        observe(candidate, &observed);
+        if (memcmp(&original, &observed, sizeof(original))) {
+            fprintf(stderr, "Settings file mismatch for %u\n", profiles[i].revision);
+            return 1;
+        }
+        printf("PASS %u\n", profiles[i].revision);
+    }
+    return 0;
+}

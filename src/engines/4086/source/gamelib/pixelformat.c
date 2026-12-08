@@ -5,7 +5,8 @@
  * Upstream code retains its original license and notices.
  * Bound clip endpoints without signed overflow while retaining native color
  * and draw-method initialization. Bound blend and tint function selection
- * while preserving valid native operations.
+ * while preserving valid native operations. Use native blend arithmetic when
+ * an optional lookup table cannot be allocated.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/4086.md
  * at the source repository root. Original notices follow below.
@@ -189,6 +190,7 @@ unsigned char *create_multiply32_tbl()
 {
     unsigned i, j;
     unsigned char *tbl = (unsigned char *)malloc(256 * 256);
+    if(!tbl) return NULL;
     for(i = 0; i < 256; i++)
         for(j = 0; j < 256; j++)
         {
@@ -215,6 +217,7 @@ unsigned char *create_screen32_tbl()
 {
     unsigned i, j;
     unsigned char *tbl = (unsigned char *)malloc(256 * 256);
+    if(!tbl) return NULL;
     for(i = 0; i < 256; i++)
         for(j = 0; j < 256; j++)
         {
@@ -240,6 +243,7 @@ unsigned char *create_overlay32_tbl()
 {
     unsigned i, j;
     unsigned char *tbl = (unsigned char *)malloc(256 * 256);
+    if(!tbl) return NULL;
     for(i = 0; i < 256; i++)
         for(j = 0; j < 256; j++)
         {
@@ -269,6 +273,7 @@ unsigned char *create_hardlight32_tbl()
 {
     unsigned i, j;
     unsigned char *tbl = (unsigned char *)malloc(256 * 256);
+    if(!tbl) return NULL;
     for(i = 0; i < 256; i++)
         for(j = 0; j < 256; j++)
         {
@@ -298,6 +303,7 @@ unsigned char *create_dodge32_tbl()
 {
     unsigned i, j;
     unsigned char *tbl = (unsigned char *)malloc(256 * 256);
+    if(!tbl) return NULL;
     for(i = 0; i < 256; i++)
         for(j = 0; j < 256; j++)
         {
@@ -324,6 +330,7 @@ unsigned char *create_half32_tbl()
 {
     unsigned i, j;
     unsigned char *tbl = (unsigned char *)malloc(256 * 256);
+    if(!tbl) return NULL;
     for(i = 0; i < 256; i++)
         for(j = 0; j < 256; j++)
         {
@@ -398,6 +405,7 @@ unsigned char *create_multiply16_tbl()
 {
     unsigned i, j;
     unsigned char *tbl = (unsigned char *)malloc(32 * 32 + 64 * 64);
+    if(!tbl) return NULL;
     for(i = 0; i < 32; i++)
         for(j = 0; j < 32; j++)
         {
@@ -426,6 +434,7 @@ unsigned char *create_screen16_tbl()
 {
     unsigned i, j;
     unsigned char *tbl = (unsigned char *)malloc(32 * 32 + 64 * 64);
+    if(!tbl) return NULL;
     for(i = 0; i < 32; i++)
         for(j = 0; j < 32; j++)
         {
@@ -453,6 +462,7 @@ unsigned char *create_overlay16_tbl()
 {
     unsigned i, j;
     unsigned char *tbl = (unsigned char *)malloc(32 * 32 + 64 * 64);
+    if(!tbl) return NULL;
     for(i = 0; i < 32; i++)
         for(j = 0; j < 32; j++)
         {
@@ -484,6 +494,7 @@ unsigned char *create_hardlight16_tbl()
 {
     unsigned i, j;
     unsigned char *tbl = (unsigned char *)malloc(32 * 32 + 64 * 64);
+    if(!tbl) return NULL;
     for(i = 0; i < 32; i++)
         for(j = 0; j < 32; j++)
         {
@@ -515,6 +526,7 @@ unsigned char *create_dodge16_tbl()
 {
     unsigned i, j;
     unsigned char *tbl = (unsigned char *)malloc(32 * 32 + 64 * 64);
+    if(!tbl) return NULL;
     unsigned t;
     for(i = 0; i < 32; i++)
         for(j = 0; j < 32; j++)
@@ -569,6 +581,7 @@ unsigned char *create_half16_tbl()
 {
     unsigned i, j;
     unsigned char *tbl = (unsigned char *)malloc(32 * 32 + 64 * 64);
+    if(!tbl) return NULL;
     for(i = 0; i < 32; i++)
         for(j = 0; j < 32; j++)
         {

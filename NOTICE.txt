@@ -3627,6 +3627,21 @@ Source: src/deps/libvpx/vpx_ports/loongarch.h, src/deps/libvpx/vpx_ports/loongar
  * be found in the AUTHORS file in the root of the source tree.
  */
 
+Source: src/engines/8023/source/gamelib/pixelformat.c
+/* AnyBOR modification record: 2026-09-12.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Bound clip endpoints without signed overflow while retaining native color
+ * and draw-method initialization. Bound blend and tint function selection
+ * while preserving valid native operations. Use native blend arithmetic when
+ * an optional lookup table cannot be allocated.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8023.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/3400/source/gamelib/commands.h
 /* AnyBOR modification record: 2026-09-12.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -4054,20 +4069,6 @@ Source: src/deps/libarchive/libarchive_fe/passphrase.c
  * Sponsored in part by the Defense Advanced Research Projects
  * Agency (DARPA) and Air Force Research Laboratory, Air Force
  * Materiel Command, USAF, under agreement number F39502-99-1-0512.
- */
-
-Source: src/engines/7142/source/gamelib/pixelformat.c
-/* AnyBOR modification record: 2026-10-06.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Bound clip endpoints without signed overflow while retaining native color
- * and draw-method initialization. Bound blend and tint function selection
- * while preserving valid native operations.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/7142.md
- * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/4086/source/gamelib/filecache.c
@@ -4581,6 +4582,22 @@ Source: src/deps/zlib/inflate.c
 /* inflate.c -- zlib decompression
  * Copyright (C) 1995-2026 Mark Adler
  * For conditions of distribution and use, see copyright notice in zlib.h
+ */
+
+Source: src/engines/3842/source/gamelib/pixelformat.c
+/* AnyBOR modification record: 2026-10-20.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Bound clip endpoints without signed overflow while retaining native color
+ * and draw-method initialization. Select native red and blue blend channel
+ * assignment from 3860. Bound blend and tint function selection while
+ * preserving valid native operations. Use native blend arithmetic when an
+ * optional lookup table cannot be allocated.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3842.md
+ * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/7533/source/gamelib/transform.c, src/engines/7533/source/gamelib/transform.h, src/engines/7533/source/preprocessorlib/pp_expr.c, src/engines/8023/source/gamelib/transform.c, src/engines/8023/source/gamelib/transform.h, src/engines/8023/source/preprocessorlib/pp_expr.c
@@ -5828,6 +5845,21 @@ Source: src/deps/libpng/scripts/symbols.c
  * and license in png.h
  */
 
+Source: src/engines/6391/source/gamelib/pixelformat.c
+/* AnyBOR modification record: 2026-10-05.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Bound clip endpoints without signed overflow while retaining native color
+ * and draw-method initialization. Bound blend and tint function selection
+ * while preserving valid native operations. Use native blend arithmetic when
+ * an optional lookup table cannot be allocated.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/6391.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/deps/libpng/pngwrite.c
 /* pngwrite.c - general routines to write a PNG file
  *
@@ -6990,21 +7022,6 @@ Source: src/deps/libpng/png.h
  * jurisdiction where common-law trademark is recognized.
  */
 
-Source: src/engines/3842/source/gamelib/pixelformat.c
-/* AnyBOR modification record: 2026-10-20.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Bound clip endpoints without signed overflow while retaining native color
- * and draw-method initialization. Select native red and blue blend channel
- * assignment from 3860. Bound blend and tint function selection while
- * preserving valid native operations.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3842.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/3842/source/gamelib/bitmap.c
 /* AnyBOR modification record: 2026-10-08.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -7777,20 +7794,6 @@ Source: src/engines/3842/source/gamelib/commands.h
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/4432/source/gamelib/pixelformat.c
-/* AnyBOR modification record: 2026-09-30.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Bound clip endpoints without signed overflow while retaining native color
- * and draw-method initialization. Bound blend and tint function selection
- * while preserving valid native operations.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/4432.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/3400/source/ramlib/ram.c
 /* AnyBOR modification record: 2026-09-12.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -7990,20 +7993,6 @@ Source: src/deps/libvorbis/include/vorbis/vorbisenc.h
  function: vorbis encode-engine setup
 
  ********************************************************************/
-
-Source: src/engines/6391/source/gamelib/pixelformat.c
-/* AnyBOR modification record: 2026-10-05.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Bound clip endpoints without signed overflow while retaining native color
- * and draw-method initialization. Bound blend and tint function selection
- * while preserving valid native operations.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/6391.md
- * at the source repository root. Original notices follow below.
- */
 
 Source: src/engines/3741/source/scriptlib/ScriptVariant.h
 /* AnyBOR modification record: 2026-10-21.
@@ -9263,6 +9252,22 @@ Source: src/deps/libvpx/vp8/common/filter.h, src/deps/libvpx/vp8/common/rtcd.c, 
  *  be found in the AUTHORS file in the root of the source tree.
  */
 
+Source: src/engines/3741/source/gamelib/pixelformat.c
+/* AnyBOR modification record: 2026-10-23.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Bound clip endpoints without signed overflow while retaining native color
+ * and draw-method initialization. Preserve native colour-channel, tint and
+ * base-colour ordering across historical blend domains. Bound selected table
+ * and tint indices. Use native blend arithmetic when an optional lookup
+ * table cannot be allocated.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3741.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/8023/source/openborscript/collision_body.c
 /* AnyBOR modification record: 2026-09-12.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -10095,6 +10100,22 @@ Source: src/deps/libvpx/vp9/vp9_iface_common.c
  *  intellectual property  rights grant can  be found in the  file PATENTS.
  *  All contributing  project authors may be  found in the AUTHORS  file in
  *  the root of the source tree.
+ */
+
+Source: src/engines/7533/source/gamelib/pixelformat.c
+/* AnyBOR modification record: 2026-11-09.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Bound clip endpoints without signed overflow while retaining native color
+ * and draw-method initialization. Bound blend and tint function selection
+ * while preserving valid native operations. Use native blend arithmetic when
+ * an optional lookup table cannot be allocated. Select native drawing enable
+ * and transparency flags before deriving pixel blend operations.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7533.md
+ * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/6391/openbor.h
@@ -10941,6 +10962,21 @@ Source: src/engines/3842/source/scriptlib/ImportCache.c, src/engines/3842/source
  * Licensed under the BSD license, see LICENSE in OpenBOR root for details.
  *
  * Copyright (c) 2004 - 2013 OpenBOR Team
+ */
+
+Source: src/engines/7142/source/gamelib/pixelformat.c
+/* AnyBOR modification record: 2026-10-06.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Bound clip endpoints without signed overflow while retaining native color
+ * and draw-method initialization. Bound blend and tint function selection
+ * while preserving valid native operations. Use native blend arithmetic when
+ * an optional lookup table cannot be allocated.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7142.md
+ * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/3400/openbor.h, src/engines/3741/openbor.h, src/engines/3842/openbor.h
@@ -12051,6 +12087,21 @@ Source: src/engines/7142/source/openborscript/profile_ids.h
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/4086/source/gamelib/pixelformat.c
+/* AnyBOR modification record: 2026-10-19.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Bound clip endpoints without signed overflow while retaining native color
+ * and draw-method initialization. Bound blend and tint function selection
+ * while preserving valid native operations. Use native blend arithmetic when
+ * an optional lookup table cannot be allocated.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4086.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/deps/libpng/riscv/filter_rvv_intrinsics.c
 /* filter_rvv_intrinsics.c - RISC-V Vector optimized filter functions
  *
@@ -13073,21 +13124,6 @@ Source: src/engines/7533/source/scriptlib/ParserSet.c
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/7533/source/gamelib/pixelformat.c
-/* AnyBOR modification record: 2026-11-09.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Bound clip endpoints without signed overflow while retaining native color
- * and draw-method initialization. Bound blend and tint function selection
- * while preserving valid native operations. Select native drawing enable and
- * transparency flags before deriving pixel blend operations.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/7533.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/deps/zlib/gzlib.c
 /* gzlib.c -- zlib functions common to reading and writing gzip files
  * Copyright (C) 2004-2026 Mark Adler
@@ -13602,21 +13638,6 @@ Source: src/deps/libarchive/libarchive/archive_read.c, src/deps/libarchive/libar
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
-Source: src/engines/3741/source/gamelib/pixelformat.c
-/* AnyBOR modification record: 2026-10-23.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Bound clip endpoints without signed overflow while retaining native color
- * and draw-method initialization. Preserve native colour-channel, tint and
- * base-colour ordering across historical blend domains. Bound selected table
- * and tint indices.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3741.md
- * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/7533/source/openborscript/audio.h
@@ -14508,20 +14529,6 @@ Source: src/engines/7142/source/globals.h
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/8023/source/gamelib/pixelformat.c
-/* AnyBOR modification record: 2026-09-12.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Bound clip endpoints without signed overflow while retaining native color
- * and draw-method initialization. Bound blend and tint function selection
- * while preserving valid native operations.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/8023.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/6391/openborscript.c, src/engines/7142/openborscript.c, src/engines/7533/openborscript.c, src/engines/8023/openborscript.c
 /* Validate only at element use; raw level property stores stay independent.
  * SPDX-License-Identifier: BSD-3-Clause
@@ -14578,20 +14585,6 @@ Source: src/deps/zlib/zconf.h
   #pragma map(inflate_fast,"INFA")
   #pragma map(inflate_copyright,"INCOPY")
 #endif
-
-Source: src/engines/4086/source/gamelib/pixelformat.c
-/* AnyBOR modification record: 2026-10-19.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Bound clip endpoints without signed overflow while retaining native color
- * and draw-method initialization. Bound blend and tint function selection
- * while preserving valid native operations.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/4086.md
- * at the source repository root. Original notices follow below.
- */
 
 Source: src/engines/8023/source/gamelib/packfile.c
 /*
@@ -15005,6 +14998,21 @@ Source: src/engines/8023/source/preprocessorlib/pp_parser.c
  * nesting to 128 levels.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/8023.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/4432/source/gamelib/pixelformat.c
+/* AnyBOR modification record: 2026-09-30.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Bound clip endpoints without signed overflow while retaining native color
+ * and draw-method initialization. Bound blend and tint function selection
+ * while preserving valid native operations. Use native blend arithmetic when
+ * an optional lookup table cannot be allocated.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4432.md
  * at the source repository root. Original notices follow below.
  */
 

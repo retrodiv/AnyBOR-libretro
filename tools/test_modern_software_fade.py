@@ -37,7 +37,7 @@ def program(data):
 
 def colour_backend(video):
     start = video.index('static unsigned char colour_map[256];')
-    end = video.index('#endif', start)
+    end = video.index('\n', video.index('static int colour_gamma, colour_brightness;', start)) + 1
     return video[start:end] + function(video, 'video_set_color_correction')
 
 
@@ -77,9 +77,6 @@ int main(void)
     savedata.gamma = 256;
     int supported = set_color_correction(savedata.gamma, 0);
     assert(convert_screen(&src));
-#if OBOR_ENGINE_BUILD == 8023
-    assert(supported && buffer[0] == 0x00804020 && state_source == &src);
-#else
     assert(supported && buffer[0] == 0x00c0703c && state_source == NULL);
     assert(buffer[1] == 0x0000ff00);
     savedata.gamma = -256;
@@ -94,9 +91,13 @@ int main(void)
     assert(set_color_correction(0, -999));
     assert(convert_screen(&src) && !buffer[0]);
     savedata.brightness = 0;
+#if OBOR_ENGINE_BUILD == 8023
+    /* The 8023 originals report success for every request. */
+    assert(set_color_correction(0, 0));
+#else
     assert(!set_color_correction(0, 0));
-    assert(convert_screen(&src) && buffer[0] == 0x00804020 && state_source == &src);
 #endif
+    assert(convert_screen(&src) && buffer[0] == 0x00804020 && state_source == &src);
     assert(!memcmp(src.data, raw, sizeof(raw)));
     video_set_color_correction(256, -256);
     src.pixelformat = PIXEL_8;
@@ -112,7 +113,7 @@ int main(void)
 
 
 class ModernSoftwareFadeContracts(unittest.TestCase):
-    def test_colour_controls_reach_output_pixels_and_exclude_8023(self):
+    def test_colour_controls_reach_output_pixels(self):
         port = ROOT / 'src/port/libretro'
         for build in ('3400', '3741', '3842', '4086', '4432', '6391', '7142', '7533', '8023'):
             with self.subTest(build=build):

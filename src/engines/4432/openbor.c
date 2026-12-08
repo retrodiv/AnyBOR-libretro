@@ -20803,8 +20803,12 @@ void do_attack(entity *e)
                         }
                     }
             }
-            else if((obor_profile_build < 4283 || obor_profile_build >= 4385 ||
-                     !self->animation->counterrange || self->frozen) && self->takedamage(e, attack))
+            else if(obor_profile_build >= 4283 && obor_profile_build < 4385 &&
+                    self->animation->counterrange && !self->frozen)
+            {
+                // The originals consume the counter branch even without a match.
+            }
+            else if(self->takedamage(e, attack))
             {
                 // Didn't block so go ahead and take the damage
                 execute_didhit_script(e, self, force, attack->attack_drop, attack->attack_type, attack->no_block, attack->guardcost, attack->jugglecost, attack->pause_add, 0, attack->tag);
@@ -34310,7 +34314,7 @@ void display_credits()
         {
             font_printf(col1,  s + v * m, 0, 0, "Windows");
             font_printf(col2, s + v * m, 0, 0, "SX & Nazo"); ++m;
-            if(obor_profile_build < 4454)
+            if(obor_profile_build < 4453)
             {
                 font_printf(col1,  s + v * m, 0, 0, "GamePark");
                 font_printf(col2, s + v * m, 0, 0, "SX & Lemon"); ++m;
@@ -34330,7 +34334,7 @@ void display_credits()
         {
             font_printf(col2, s + v * m, 0, 0, "uTunnels & CRxTRDude"); ++m;
         }
-        if(obor_profile_build >= 4454)
+        if(obor_profile_build >= 4453)
         {
             font_printf(col1, s + v * m, 0, 0, "PS Vita");
             font_printf(col2, s + v * m, 0, 0, "Plombo"); ++m;

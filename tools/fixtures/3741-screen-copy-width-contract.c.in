@@ -1,0 +1,143 @@
+/* SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
+
+#include <assert.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef uint32_t u32;
+typedef struct { int width, height; unsigned char *data, *palette; } s_screen;
+typedef unsigned short (*mix16)(unsigned short, unsigned short);
+typedef u32 (*mix32)(u32, u32);
+typedef void (*copy16)(s_screen *, s_screen *, int, int, int, unsigned short *, mix16);
+typedef void (*copy32)(s_screen *, s_screen *, int, int, int, u32 *, mix32);
+static uint32_t obor_profile_build;
+static unsigned blend_calls;
+
+/* The source receipt checks every case of the original descending remap switch. */
+static void original_copy_16(unsigned short *dst, const unsigned char *src, unsigned short *palette, unsigned count)
+{
+    if (count > @LIMIT@) return;
+    while (count != 0) {
+        --count;
+        dst[count] = palette[src[count]];
+    }
+}
+
+static void original_copy_32(u32 *dst, const unsigned char *src, u32 *palette, unsigned count)
+{
+    if (count > @LIMIT@) return;
+    while (count != 0) {
+        --count;
+        dst[count] = palette[src[count]];
+    }
+}
+
+static unsigned short mix_16(unsigned short src, unsigned short dst)
+{
+    ++blend_calls;
+    return (src * 3u + dst * 7u) & 0x3fffu;
+}
+
+static u32 mix_32(u32 src, u32 dst)
+{
+    ++blend_calls;
+    return (src * 3u + dst * 7u) & 0xffffffu;
+}
+
+@FUNCTIONS@
+
+static const struct {
+    uint32_t revision;
+    bool limited;
+    copy16 original16;
+    copy32 original32;
+} profiles[] = {@PROFILES@};
+
+int main(void)
+{
+    static const struct {
+        int source, destination, x, y;
+        unsigned palette_mode;
+    } geometries[] = {
+        {959, 968, 0, 0, 0}, {960, 968, 0, 0, 0}, {961, 968, 0, 0, 0}, {962, 968, 0, 0, 0},
+        {964, 968, -4, 0, 1}, {964, 968, -3, 0, 1}, {968, 968, 8, 1, 0}, {968, 968, 7, 1, 1},
+        {965, 961, 0, -1, 1}, {965, 960, 0, -1, 0}, {961, 968, 0, 0, 2}, {961, 968, 968, 0, 1},
+    };
+    enum { SOURCE_ROWS = 2, DEST_ROWS = 3, MAX_WIDTH = 968 };
+    unsigned char input[SOURCE_ROWS * MAX_WIDTH], reference_input[sizeof(input)];
+    unsigned short palette16[256];
+    u32 palette32[256];
+    for (unsigned index = 0; index < 256; ++index) {
+        palette16[index] = (unsigned short)(index * 29u + 53u);
+        palette32[index] = index * 257u + 73u;
+    }
+    for (size_t index = 0; index < sizeof(input); ++index) input[index] = (unsigned char)(index * 13u);
+    memcpy(reference_input, input, sizeof(input));
+    const size_t capacity = DEST_ROWS * MAX_WIDTH * sizeof(u32);
+    unsigned char *actual = malloc(capacity);
+    unsigned char *expected = malloc(capacity);
+    unsigned char *untouched = malloc(capacity);
+    assert(actual && expected && untouched);
+    memset(untouched, 0xa7, capacity);
+
+    unsigned comparisons = 0;
+    for (size_t profile = 0; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile) {
+        obor_profile_build = profiles[profile].revision;
+        for (size_t g = 0; g < sizeof(geometries) / sizeof(geometries[0]); ++g) {
+            for (unsigned bytes = 2; bytes <= 4; bytes += 2) {
+                for (unsigned mode = 0; mode < 4; ++mode) {
+                    const size_t size = (size_t)geometries[g].destination * DEST_ROWS * bytes;
+                    const int key = (int)(mode & 1u);
+                    const bool blend = (mode & 2u) != 0;
+                    const unsigned palette_mode = geometries[g].palette_mode;
+                    unsigned char *palette = bytes == 2 ? (unsigned char *)palette16 : (unsigned char *)palette32;
+                    s_screen src = {geometries[g].source, SOURCE_ROWS, input, palette_mode == 1 ? palette : NULL};
+                    s_screen dst_actual = {geometries[g].destination, DEST_ROWS, actual, NULL};
+                    s_screen dst_expected = {geometries[g].destination, DEST_ROWS, expected, NULL};
+                    memcpy(expected, untouched, capacity);
+                    memcpy(actual, untouched, capacity);
+                    blend_calls = 0;
+                    if (bytes == 2) {
+                        profiles[profile].original16(&dst_expected, &src, geometries[g].x, geometries[g].y, key,
+                            palette_mode == 0 ? palette16 : NULL, blend ? mix_16 : NULL);
+                    } else {
+                        profiles[profile].original32(&dst_expected, &src, geometries[g].x, geometries[g].y, key,
+                            palette_mode == 0 ? palette32 : NULL, blend ? mix_32 : NULL);
+                    }
+                    assert(memcmp(input, reference_input, sizeof(input)) == 0);
+                    const unsigned expected_calls = blend_calls;
+                    blend_calls = 0;
+                    if (bytes == 2) {
+                        candidate_screen16(&dst_actual, &src, geometries[g].x, geometries[g].y, key,
+                            palette_mode == 0 ? palette16 : NULL, blend ? mix_16 : NULL);
+                    } else {
+                        candidate_screen32(&dst_actual, &src, geometries[g].x, geometries[g].y, key,
+                            palette_mode == 0 ? palette32 : NULL, blend ? mix_32 : NULL);
+                    }
+                    if (g < 4 && mode == 0) {
+                        const bool should_skip = profiles[profile].limited && geometries[g].source > @LIMIT@;
+                        assert((memcmp(expected, untouched, size) == 0) == should_skip);
+                    }
+                    if (memcmp(expected, actual, capacity) != 0 || expected_calls != blend_calls) {
+                        fprintf(stderr, "Screen copy differs for %u, geometry %zu, %u-bit pixels, mode %u\n",
+                                obor_profile_build, g, bytes * 8, mode);
+                        return 1;
+                    }
+                    assert(memcmp(actual + size, untouched + size, capacity - size) == 0);
+                    assert(memcmp(input, reference_input, sizeof(input)) == 0);
+                    ++comparisons;
+                }
+            }
+        }
+    }
+    free(untouched);
+    free(expected);
+    free(actual);
+    assert(comparisons == @COUNT@);
+    fprintf(stderr, "Screen copy width comparisons: %u\n", comparisons);
+    return 0;
+}

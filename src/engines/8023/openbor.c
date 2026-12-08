@@ -40131,7 +40131,6 @@ int common_try_upper(entity *target)
 
 int common_try_duckattack(entity *other)
 {
-    int indirect;
     entity *target = NULL;
 
     if(!validanim(self, ANI_DUCKATTACK) || !(self->ducking & DUCK_ACTIVE))
@@ -40144,25 +40143,21 @@ int common_try_duckattack(entity *other)
         return 0;
     }
 
-    if(self->projectile != BLAST_NONE)
-    {
-        indirect = 1;
-    }
-
     if(self->custom_target == NULL || !self->custom_target->exists ) target = normal_find_target(-1, 0);
     else target = self->custom_target;
 
-    if(target && !(faction_check_can_damage(self, target, indirect)))
+    /* AnyBOR: match the original builds' indirect damage check. */
+    if(target && !faction_check_can_damage(self, target, true))
     {
         return 0;
     }
 
-    if(recheck_nextattack(target) > _time)
+    if(!target || recheck_nextattack(target) > _time)
     {
         return 0;
     }
 
-    if(!target || !(target->ducking & DUCK_ACTIVE))
+    if(!(target->ducking & DUCK_ACTIVE))
     {
         return 0;
     }
@@ -43977,7 +43972,6 @@ int ai_check_busy()
 
 int ai_check_ducking()
 {
-    int indirect;
     entity *target = NULL;
     float t_rangex = 60.0f;
     float t_rangez = 30.0f;
@@ -43997,15 +43991,11 @@ int ai_check_ducking()
         return 0;
     }
 
-    if(self->projectile & BLAST_ATTACK)
-    {
-        indirect = 1;
-    }
-
     if(self->custom_target == NULL || !self->custom_target->exists ) target = normal_find_target(-1, 0);
     else target = self->custom_target;
 
-    if(target && !(faction_check_can_damage(self, target, indirect)))
+    /* AnyBOR: match the original builds' indirect damage check. */
+    if(target && !faction_check_can_damage(self, target, true))
     {
         return 0;
     }

@@ -24,6 +24,7 @@ static official_savescore official_score;
 static physical_savescore physical_score;
 static FILE *selected_file;
 static int missing_file;
+static unsigned score_file_opens;
 static jmp_buf source_end,invalid_input;
 static void borShutdown(int status,const char *format,...) {
  (void)format;assert(status==1);longjmp(invalid_input,1);
@@ -34,7 +35,8 @@ static void getPakName(char *out,size_t capacity,int score) {assert(capacity==MA
 static int obor_pak_path_append(char *out,size_t capacity,const char *name) {assert(capacity==MAX_BUFFER_LEN);assert(!name[0]);out[0]=0;return 1;}
 static void borExit(int status) {assert(status==1);abort();}
 static FILE *selected_open(const char *path,const char *mode) {
- (void)path;assert(!strcmp(mode,"rb") || !strcmp(mode,"wb"));return missing_file?NULL:selected_file;
+ (void)path;assert(!strcmp(mode,"rb") || !strcmp(mode,"wb"));++score_file_opens;
+ return missing_file?NULL:selected_file;
 }
 static int selected_close(FILE *file) {assert(file==selected_file);return 0;}
 /* The original consults an uninitialized/partial record after a short read.
@@ -95,6 +97,27 @@ static void configure_modes(void) {
  memcpy(original_modes,savescore_modes,6*sizeof(*savescore_modes));
 }
 static void release_modes(void) {free(savescore_modes);free(original_modes);savescore_modes=NULL;original_modes=NULL;}
+static void check_missing_mode_file(void) {
+ configure_modes();
+ s_savescore initial[6];
+ memcpy(initial,savescore_modes,sizeof(initial));
+ missing_file=1;
+ score_file_opens=0;
+ initHighScore();
+ assert(score_file_opens==1);
+ lns_initHighScore();
+ assert(score_file_opens==2);
+ missing_file=0;
+ assert(!memcmp(savescore_modes,initial,sizeof(initial)));
+ assert(!memcmp(original_modes,initial,sizeof(initial)));
+ for(unsigned i=0;i<2;++i) {
+  unsigned mode=initial[i*3].mode;
+  assert(levelsets[mode].savescore==&savescore_modes[i*3]);
+  assert(original_sets[mode].savescore==&original_modes[i*3]);
+ }
+ release_modes();
+}
+
 static void check_mode_records(void) {
  obor_profile_features=OBOR_PROFILE_LNS_6330;
  s_savescore records[10];memset(records,0,sizeof(records));
@@ -161,5 +184,5 @@ int main(void) {
  obor_profile_features=OBOR_PROFILE_LNS_6330;
  lns_savescore fallback={0};fallback.compatibleversion=CV_HIGH_SCORE;fallback.highsc[0]=73;
  selected_file=input(&fallback,sizeof(fallback));initHighScore();assert(savescore.highsc[0]==73);close_selected();
- check_mode_records();check_version_boundary();return 0;
+ check_mode_records();check_version_boundary();check_missing_mode_file();return 0;
 }

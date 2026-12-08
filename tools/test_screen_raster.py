@@ -4,9 +4,11 @@ SPDX-License-Identifier: BSD-3-Clause
 Copyright (c) 2026 retrodiv <retrodiv@proton.me>
 """
 from contract_fixtures import load_contract_fixture, contract_profiles
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import subprocess
 import sys
@@ -16,6 +18,8 @@ import unittest
 from historical_screen_raster import render_screen_raster
 from native_sanitizers import sanitizer_environment
 from test_color_blends import compile_checked
+from test_historical_behavior import native
+from test_historical_player import function, rename_identifiers
 
 SOURCE = Path(os.environ.get('OBOR_TEST_SOURCE', Path(__file__).resolve().parents[1]))
 FIXTURE = Path(__file__).parent / 'fixtures/screen-raster-contracts.json'
@@ -108,6 +112,44 @@ class ScreenRasterTests(unittest.TestCase):
         for row in self.contexts.values():
             with self.subTest(engine=row['engine'], revision=row['revision']):
                 self.check_context(row)
+
+
+class ScreenCopyWidthTests(unittest.TestCase):
+    def test_3741_copy_width_matches_own_source(self):
+        fixtures = FIXTURE.parent
+        fixture = load_contract_fixture(fixtures / 'profile-3741-screen-copy-width.json')
+        pin = json.loads((SOURCE / 'src/pin.json').read_text())['profiles']
+        expected = {int(row.get('revision', row['build'])) for row in contract_profiles(fixture, pin)
+                    if row['engine'] == '3741'} | set(fixture['nonselectable_controls'])
+        rows = fixture['sources']
+        self.assertEqual(len(rows), len(expected))
+        self.assertEqual({row['revision'] for row in rows if row['engine'] == '3741'}, expected)
+        self.assertTrue(set(fixture['boundary_controls']) <= expected)
+
+        engine = SOURCE / 'src/engines/3741/source/gamelib'
+        pixels = (engine / 'pixelformat.c').read_text(encoding='utf-8', errors='surrogateescape')
+        macro = re.search(r'^#define\s+_pcpy\s+([^\r\n]*)', pixels, re.M)[1]
+        cases = re.sub(r'\s+', '', macro).split(';')
+        self.assertEqual(len(cases) - 1, fixture['case_limit'])
+        self.assertEqual(sha256(''.join(cases).encode()).hexdigest(), fixture['case_sequence_sha256'])
+
+        code = []
+        for width in ('16', '32'):
+            source = (engine / f'screen{width}.c').read_text(encoding='utf-8', errors='surrogateescape')
+            name = 'putscreenx8p' + width
+            code.append(rename_identifiers(function(source, name), {name: 'candidate_screen' + width}))
+        originals = {}
+        for index, key in enumerate(sorted({row['contract'] for row in rows})):
+            contract = fixture['contracts'][key]
+            names = tuple(f'original_screen{width}_{index}' for width in ('16', '32'))
+            originals[key] = (int(contract['uses_960_cases']), *names)
+            for width, label in zip(('16', '32'), names):
+                code.append(rename_identifiers(contract['functions'][width],
+                    {'putscreenx8p' + width: label, 'u' + width + 'pcpy': 'original_copy_' + width}))
+        entries = ['{%du,%d,%s,%s}' % (row['revision'], *originals[row['contract']]) for row in rows]
+        template = (fixtures / '3741-screen-copy-width-contract.c.in').read_text()
+        native(template.replace('@FUNCTIONS@', '\n'.join(code)).replace('@PROFILES@', ',\n'.join(entries))
+               .replace('@LIMIT@', str(fixture['case_limit'])).replace('@COUNT@', str(len(entries) * 96)))
 
 
 if __name__ == '__main__':
