@@ -6440,6 +6440,99 @@ void cachesprite(int index, int load) {
 }
 
 /*
+* AnyBOR: an index of sprite_map by file name for loadsprite(). Its cache
+* lookup compared the name with every sprite loaded so far: O(n^2) string
+* compares while the models load (a mod with ~40,000 sprite frames spent
+* most of its start there). The index gives the entries of a name in the
+* order the scan met them; each candidate is still checked with stricmp().
+* It covers sprite_map[0 .. obor_spr_n): entries are only ever appended by
+* loadsprite(); when sprites_loaded falls below obor_spr_n the map was
+* cleared and the index starts again.
+*/
+#define OBOR_SPR_BUCKETS 65536
+static int *obor_spr_head = NULL;     /* first index of a bucket, -1 none */
+static int *obor_spr_tail = NULL;     /* last index of a bucket */
+static int *obor_spr_next = NULL;     /* next index in the same bucket */
+static size_t obor_spr_cap = 0;
+static uint64_t obor_spr_n = 0;
+
+static unsigned obor_spr_hash(const char *name)
+{
+    unsigned h = 2166136261u;
+
+    for(; *name; name++)
+    {
+        h = (h ^ (unsigned char)tolower((unsigned char)*name)) * 16777619u;
+    }
+    return h & (OBOR_SPR_BUCKETS - 1);
+}
+
+/* Bring the index up to sprites_loaded; 0 when it cannot be used. */
+static int obor_spr_sync(void)
+{
+    uint64_t i;
+
+    if(!obor_spr_head)
+    {
+        obor_spr_head = malloc(OBOR_SPR_BUCKETS * sizeof(int));
+        obor_spr_tail = malloc(OBOR_SPR_BUCKETS * sizeof(int));
+        if(!obor_spr_head || !obor_spr_tail)
+        {
+            free(obor_spr_head);
+            free(obor_spr_tail);
+            obor_spr_head = obor_spr_tail = NULL;
+            return 0;
+        }
+        memset(obor_spr_head, 0xff, OBOR_SPR_BUCKETS * sizeof(int));
+        obor_spr_n = 0;
+    }
+    if(obor_spr_n > sprites_loaded)
+    {
+        memset(obor_spr_head, 0xff, OBOR_SPR_BUCKETS * sizeof(int));
+        obor_spr_n = 0;
+    }
+    if(sprites_loaded > obor_spr_cap)
+    {
+        size_t cap = obor_spr_cap ? obor_spr_cap : 4096;
+        int *n;
+
+        while(cap < sprites_loaded)
+        {
+            cap *= 2;
+        }
+        n = realloc(obor_spr_next, cap * sizeof(int));
+        if(!n)
+        {
+            return 0;
+        }
+        obor_spr_next = n;
+        obor_spr_cap = cap;
+    }
+    for(i = obor_spr_n; i < sprites_loaded; i++)
+    {
+        unsigned b;
+
+        obor_spr_next[i] = -1;
+        if(!sprite_map || !sprite_map[i].node || !sprite_map[i].node->filename)
+        {
+            continue;
+        }
+        b = obor_spr_hash(sprite_map[i].node->filename);
+        if(obor_spr_head[b] < 0)
+        {
+            obor_spr_head[b] = (int)i;
+        }
+        else
+        {
+            obor_spr_next[obor_spr_tail[b]] = (int)i;
+        }
+        obor_spr_tail[b] = (int)i;
+    }
+    obor_spr_n = sprites_loaded;
+    return 1;
+}
+
+/*
 * Caskey, Damon V.
 * Original date and author unknown, reworked 2026-06-01.
 *
@@ -6471,7 +6564,11 @@ int loadsprite(char *filename, int offset_x, int offset_y, int bmpformat) {
     * but may still need separate sprite map entries if they use
     * different offsets.
     */
-    for(i = 0; i < sprites_loaded; i++) {
+    /* AnyBOR: the entries of this name from the index (obor_spr_sync), in
+       the order of the full scan, which stays as the fallback */
+    int obor_spr_ok = obor_spr_sync();
+    i = obor_spr_ok ? obor_spr_head[obor_spr_hash(filename)] : 0;
+    for(; obor_spr_ok ? i >= 0 : i < (ptrdiff_t)sprites_loaded; i = obor_spr_ok ? obor_spr_next[i] : i + 1) {
         if(sprite_map && sprite_map[i].node) {
             if(stricmp(sprite_map[i].node->filename, filename) == 0) {
 

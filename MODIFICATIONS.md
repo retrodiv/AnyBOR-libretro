@@ -103,6 +103,17 @@ the last reference ends. Local variables remain independent. Script replacement
 preserves the native callback order and retains an existing comment when the
 replacement supplies none.
 
+## Sprite lookup index
+
+In the 8023 engine, `loadsprite()` finds an already loaded sprite through a
+case-insensitive hash index of the sprite map instead of comparing the file
+name with every loaded sprite. The scan made start-up quadratic in the number
+of sprites: a mod with about 60,000 sprites spent minutes of CPU in it. The
+index only ever grows with the map and is rebuilt when the map shrinks. Each
+candidate is still checked with `stricmp()` and candidates come in load order,
+so the first match is the one returned; if the index cannot be allocated, the
+full scan is used.
+
 ## Record dates and file notices
 
 The port includes an independently authored RISC-V LP64D
