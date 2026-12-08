@@ -415,11 +415,28 @@ void control_setkey(s_playercontrols *pcontrols, unsigned int flag, int key)
     if (!pcontrols)
         return;
     pcontrols->settings[flag_to_index(flag)] = key;
+    pcontrols->keyflags = pcontrols->newkeyflags = 0;
 }
 
+#if OBOR_ENGINE_BUILD >= 6391
 #if OBOR_ENGINE_BUILD == 6391
 extern s_playercontrols default_control;
+#define OBOR_DEFAULT_CONTROLS (&default_control)
+#else
+/* The engine stores the address when it fills its default controls. */
+s_playercontrols *obor_default_controls;
+#define OBOR_DEFAULT_CONTROLS obor_default_controls
+#endif
+#if OBOR_ENGINE_BUILD == 6391
 extern int allow_default_keys(void);
+#define OBOR_DEFAULT_KEYS() ((obor_profile_features & OBOR_PROFILE_LNS_6330) ? allow_default_keys() : \
+                             (obor_profile_build >= 6250 && obor_profile_build <= 6510))
+#elif OBOR_ENGINE_BUILD == 7533
+/* Player one falls back to the default keys from 7420. */
+#define OBOR_DEFAULT_KEYS() (obor_default_controls && obor_profile_build >= 7420)
+#else
+#define OBOR_DEFAULT_KEYS() (obor_default_controls != 0)
+#endif
 #endif
 
 void control_update(s_playercontrols **playercontrols, int numplayers)
@@ -438,15 +455,15 @@ void control_update(s_playercontrols **playercontrols, int numplayers)
             if (key_down(pcontrols->settings[i]))
                 k |= ((u64)1 << i);
         }
-#if OBOR_ENGINE_BUILD == 6391
-        if (player == 0 && !k &&
-            ((obor_profile_features & OBOR_PROFILE_LNS_6330) ? allow_default_keys() :
-             (obor_profile_build >= 6250 && obor_profile_build <= 6391))) {
+#if OBOR_ENGINE_BUILD >= 6391
+        if (player == 0 && !k && OBOR_DEFAULT_KEYS()) {
             for (int i = 0; i < JOY_MAX_INPUTS; i++) {
-                if (key_down(default_control.settings[i]))
+                if (key_down(OBOR_DEFAULT_CONTROLS->settings[i]))
                     k |= ((u64)1 << i);
             }
         }
+#endif
+#if OBOR_ENGINE_BUILD == 6391
         if (obor_profile_build && obor_profile_build < 6173)
             k &= UINT32_MAX;
 #endif

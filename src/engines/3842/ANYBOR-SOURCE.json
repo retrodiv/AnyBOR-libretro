@@ -205,7 +205,7 @@
       "upstream_sha256": "05b6dfdf91d4ca5acb152fc4c3e7380385a34959b9e464fed59f7c36b9e3ecc7"
     },
     "source/gamelib/draw.c": {
-      "distributed_sha256": "b30598a755ae2c209e613a765cf05eb26528ed1c778619225566333df5dcf04d",
+      "distributed_sha256": "cc6ce06c483f6773ec6e6ae1da09a3234023c3e4b261de0f4f3f2d6916987bf3",
       "modified": true,
       "summary": "Route circle drawing through the port's integer rasterizer. Ignore point coordinates outside screen bounds while preserving valid pixels.",
       "topics": [

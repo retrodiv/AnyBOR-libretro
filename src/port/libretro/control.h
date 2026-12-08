@@ -157,6 +157,7 @@ void control_init(int joy_enable);
 int control_usejoy(int enable);
 int control_getjoyenabled(void);
 void control_setkey(s_playercontrols *pcontrols, unsigned int flag, int key);
+extern s_playercontrols *obor_default_controls;
 int control_scankey(void);
 char *control_getkeyname(unsigned int keycode);
 void control_update(s_playercontrols **playercontrols, int numplayers);

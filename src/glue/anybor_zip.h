@@ -183,6 +183,28 @@ static const obor_zip_content_entry *obor_zip_find_entry(
     return NULL;
 }
 
+/* Directories that differ only in case are one directory on the original
+ * case-insensitive file system. Give each the first spelling, so a
+ * case-sensitive host does not split them. Entries are sorted by lower. */
+static void obor_zip_unify_case(obor_zip_content_entry *entries, unsigned count)
+{
+    for (unsigned i = 0; i < count; ++i) {
+        obor_zip_content_entry *entry = entries + i;
+        const size_t length = strlen(entry->lower);
+        for (size_t end = 0; end <= length; ++end) {
+            if (entry->lower[end] != '/' && !(end == length && entry->directory)) continue;
+            char prefix[512];
+            memcpy(prefix, entry->lower, end);
+            prefix[end] = 0;
+            const obor_zip_content_entry *first = obor_zip_find_entry(entries, count, prefix);
+            if (!first && i && !strncmp(entries[i - 1].lower, entry->lower, end + 1))
+                first = entries + i - 1;
+            while (first && first > entries && !strcmp(first[-1].lower, first->lower)) --first;
+            if (first && first != entry) memcpy(entry->name, first->name, end);
+        }
+    }
+}
+
 /* Use miniz's 64-bit archive reader on every supported target. */
 static int obor_zip_hash_read(void *context, uint64_t offset, void *data, size_t size)
 {
@@ -265,6 +287,7 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
             if (parent && !parent->directory) return 0;
         }
     }
+    obor_zip_unify_case(entries.data, count);
     char parent[1200], cache[1400], marker[1500];
     if (!obor_storage_parent(save_dir, "zipcache", parent, sizeof(parent))) return 0;
     if (!obor_zip_cache_directory(parent, zip_path, digest, za->m_archive_size,

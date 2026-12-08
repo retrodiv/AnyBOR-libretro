@@ -94,8 +94,12 @@ static void legacy_domains(const char **reads,const int *read_lookup,const legac
    assert(result.vt==VT_INTEGER && result.lVal==911);
    for(int k=0;k<@LEGACY_COUNT@;++k)assert(legacy_bank(k)==(k==targets[i] && kind<2?(@LEGACY_NARROW@?65:321):before[k]));
    assert(canvas==(targets[i]==-1?(kind==1?NULL:legacy_screens+3):legacy_screens+1));
-   assert(smartbomber==(targets[i]==-2?(kind==1?NULL:player+3):player));
-   assert(textbox==(targets[i]==-3?(kind==1?NULL:player+3):player+1));
+   /* Before 3552 the variable's own address was stored: a non-null stand-in. */
+   if(targets[i]==-2 && obor_profile_build<3552)assert(smartbomber && smartbomber!=player+3);
+   else assert(smartbomber==(targets[i]==-2?(kind==1?NULL:player+3):player));
+   /* Before 3552 the variable's own address was stored: a non-null stand-in. */
+   if(targets[i]==-3 && obor_profile_build<3552)assert(textbox && textbox!=player+3);
+   else assert(textbox==(targets[i]==-3?(kind==1?NULL:player+3):player+1));
    if(targets[i]==-1) {
     name=text("canvas");out=&result;
     assert(openbor_systemvariant(args,&out,1)==S_OK && out==&result);

@@ -322,7 +322,7 @@ void circle(int x, int y, int rad, int col, s_screen *screen, int alpha)
     ctx.colour = col;
     ctx.alpha = alpha;
     ctx.screen = screen;
-    obor_circle_raster(x, y, rad, screen->width, screen->height,
+    obor_circle_raster(x, y, rad, screen->width + 1 /* x == width wraps, as in _putpixel */, screen->height,
                        obor_circle_emit, &ctx);
 }
 

@@ -167,8 +167,15 @@ static int obor_script_file32_write(FILE *stream, size_t variant_size)
     obor_script32_put_u32(bytes, (uint32_t)count);
     if(fwrite(bytes, 1, 4, stream) != 4) return 0;
     for(i = 0; i < active; ++i) if(!global_var_list[i]->owner) {
-        if(!obor_script32_pack_node(&node, global_var_list[i], 1) ||
-           !obor_script32_write_node(bytes, sizeof(bytes), variant_size, &node) ||
+        /* The original stores every record. One that cannot be kept safely is saved empty. */
+        if(!obor_script32_pack_node(&node, global_var_list[i], 1)) {
+            ScriptVariant empty;
+            s_variantnode copy = *global_var_list[i];
+            memset(&empty, 0, sizeof(empty));
+            copy.value = empty;
+            if(!obor_script32_pack_node(&node, &copy, 1)) return 0;
+        }
+        if(!obor_script32_write_node(bytes, sizeof(bytes), variant_size, &node) ||
            fwrite(bytes, 1, node_size, stream) != node_size) return 0;
     }
     if(!indexed) return 1;
@@ -177,8 +184,9 @@ static int obor_script_file32_write(FILE *stream, size_t variant_size)
     available = active < indexed ? indexed - active : 0;
     if(available > (size_t)max_indexed_vars) available = (size_t)max_indexed_vars;
     for(i = 0; i < available; ++i) {
-        if(!obor_script32_pack_variant(&value, indexed_var_list + active + i, 1) ||
-           !obor_script32_write_variant(bytes, sizeof(bytes), variant_size, &value) ||
+        if(!obor_script32_pack_variant(&value, indexed_var_list + active + i, 1))
+            memset(&value, 0, sizeof(value));
+        if(!obor_script32_write_variant(bytes, sizeof(bytes), variant_size, &value) ||
            fwrite(bytes, 1, variant_size, stream) != variant_size) return 0;
     }
     return available == (size_t)max_indexed_vars;
@@ -194,6 +202,7 @@ static int obor_script_file32_read(FILE *stream, size_t variant_size)
     size_t node_size = obor_script32_node_size(variant_size);
     uint32_t count, remaining;
     long position;
+    int refused = 0;
     if(!stream || !node_size || !obor_script32_tables(&named, &indexed)) return 0;
     if(fread(bytes, 1, 4, stream) != 4) return 0;
     count = obor_script32_u32(bytes);
@@ -205,11 +214,11 @@ static int obor_script_file32_read(FILE *stream, size_t variant_size)
         if(!global_var_list[i] || !obor_script32_pack_node(&node, global_var_list[i], 0) ||
            !obor_script32_write_node(bytes, sizeof(bytes), variant_size, &node)) return 0;
         received = fread(bytes, 1, node_size, stream);
-        if(received && (!obor_script32_read_node(&node, bytes, node_size, variant_size) ||
-                       !obor_script32_unpack_node(global_var_list[i], &node,
-                                                received <= variant_size + 24))) return 0;
+        if(received && !obor_script32_read_node(&node, bytes, node_size, variant_size)) return 0;
+        if(received && !obor_script32_unpack_node(global_var_list[i], &node,
+                                                  received <= variant_size + 24)) refused = 1;
     }
-    if(!indexed) return !ferror(stream);
+    if(!indexed) return !refused && !ferror(stream);
     position = ftell(stream);
     if(position < 0 || (unsigned long)position > UINT32_MAX ||
        (size_t)max_indexed_vars > UINT32_MAX / variant_size) return 0;
@@ -223,11 +232,14 @@ static int obor_script_file32_read(FILE *stream, size_t variant_size)
         if(!obor_script32_pack_variant(&wire, indexed_var_list + i, 0) ||
            !obor_script32_write_variant(bytes, sizeof(bytes), variant_size, &wire)) return 0;
         received = fread(bytes, 1, wanted, stream);
-        if(received && (!obor_script32_read_variant(&wire, bytes, variant_size, variant_size) ||
-                       !obor_script32_unpack_variant(&value, &wire))) return 0;
-        if(received) indexed_var_list[i] = value;
+        if(received && !obor_script32_read_variant(&wire, bytes, variant_size, variant_size)) return 0;
+        /* The original reads every record: keep the current value of a stale one and go on. */
+        if(received) {
+            if(obor_script32_unpack_variant(&value, &wire)) indexed_var_list[i] = value;
+            else refused = 1;
+        }
         remaining -= (uint32_t)wanted;
         if(received < wanted) break;
     }
-    return !ferror(stream);
+    return !refused && !ferror(stream);
 }

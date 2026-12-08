@@ -17,8 +17,16 @@ static void obor_circle_raster(int center_x, int center_y, int radius,
     int64_t cx = center_x, cy = center_y, r = radius;
     uint64_t squared;
     int64_t u, v;
-    if (r < 0 || width <= 0 || height <= 0 || !pixel)
+    if (width <= 0 || height <= 0 || !pixel)
         return;
+    if (r < 0) {
+        /* The original midpoint loop runs once: four axis pixels. */
+        const int64_t axis[4][2] = {{cx, cy + r}, {cx, cy - r}, {cx + r, cy}, {cx - r, cy}};
+        for (int i = 0; i < 4; ++i)
+            if (axis[i][0] >= 0 && axis[i][1] >= 0 && axis[i][0] < width && axis[i][1] < height)
+                pixel((int)axis[i][0], (int)axis[i][1], context);
+        return;
+    }
     if (cx + r < 0 || cy + r < 0 || cx - r >= width || cy - r >= height)
         return;
     squared = (uint64_t)r * (uint64_t)r;

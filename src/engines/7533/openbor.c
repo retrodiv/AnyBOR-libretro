@@ -2680,6 +2680,7 @@ void clearbuttons(int player)
         default_keys[SDID_START]     = CONTROL_DEFAULT1_START;
         default_keys[SDID_SCREENSHOT] = CONTROL_DEFAULT1_SCREENSHOT;
 
+        obor_default_controls = &default_control; /* player one fallback keys */
         control_setkey(&default_control, FLAG_ESC,        CONTROL_ESC);
         control_setkey(&default_control, FLAG_MOVEUP,     default_keys[SDID_MOVEUP]);
         control_setkey(&default_control, FLAG_MOVEDOWN,   default_keys[SDID_MOVEDOWN]);

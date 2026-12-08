@@ -530,6 +530,8 @@ void obor_port_assert(int value, const char *assertion, const char *func,
     }
 }
 
+void setSystemRam();
+
 static void engine_entry(void)
 {
     inject_test_fault(0);
@@ -539,6 +541,7 @@ static void engine_entry(void)
     static char *argv[2];
     argv[0] = arg0;
     argv[1] = NULL;
+    setSystemRam(); /* the original ports measure memory before the engine starts */
     openborMain(1, argv);
     borExit(0);
 }
@@ -879,6 +882,10 @@ void obor_set_button(int32_t player, int32_t button, int32_t down)
  * char name[len-12]}. */
 int obor_pak_has_prefix(const char *pakpath, const char *prefix)
 {
+    struct stat info;
+    /* Unpacked content has no directory to search: keep the override, as the original does. */
+    if (stat(pakpath, &info) != 0 || !S_ISREG(info.st_mode))
+        return 1;
     FILE *fp = fopen(pakpath, "rb");
     if (!fp)
         return 0;

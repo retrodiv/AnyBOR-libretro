@@ -1566,10 +1566,20 @@ int changesyspropertybyindex(int index, ScriptVariant* value)
 			lasthitt = (int)ltemp;
 		break;
 	case _sv_smartbomber:
-		smartbomber = (entity*)value->ptrVal;
+		{
+			/* Builds before 3552 stored the script variable's address here:
+			 * always non-null, never a usable entity. */
+			static entity stand_in;
+			smartbomber = obor_profile_build < 3552 ? &stand_in : (entity*)value->ptrVal;
+		}
 		break;
 	case _sv_textbox:
-		textbox = (entity*)value->ptrVal;
+		{
+			/* Builds before 3552 stored the script variable's address here:
+			 * always non-null, never a usable entity. */
+			static entity stand_in;
+			textbox = obor_profile_build < 3552 ? &stand_in : (entity*)value->ptrVal;
+		}
 		break;
 	case _sv_nofadeout:
 		if(SUCCEEDED(ScriptVariant_IntegerValue(value, &ltemp)))
@@ -24243,6 +24253,15 @@ void kill_all_enemies()
 
 
 
+static int obor_smartbomber_chargeable(void)
+{
+	int i;
+	if(obor_profile_build >= 3552) return 1;
+	/* A script may have left the stand-in rather than a live entity. */
+	for(i=0; i<ent_max; i++) if(ent_list[i] == smartbomber) return 1;
+	return 0;
+}
+
 void smart_bomb(entity* e, s_attack* attack)    // New method for smartbombs
 {
 	int i, hostile, hit=0;
@@ -24274,7 +24293,7 @@ void smart_bomb(entity* e, s_attack* attack)    // New method for smartbombs
 			}
 		}
 	}
-	if(nocost && hit && smartbomber) // don't use e, because this can be an item-bomb
+	if(nocost && hit && smartbomber && obor_smartbomber_chargeable()) // don't use e, because this can be an item-bomb
 	{
 		self = smartbomber;
 		if(check_energy(1, ANI_SPECIAL))
