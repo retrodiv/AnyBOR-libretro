@@ -103,6 +103,19 @@ the last reference ends. Local variables remain independent. Script replacement
 preserves the native callback order and retains an existing comment when the
 replacement supplies none.
 
+## Blocked pak reads under many open streams
+
+In the 8023 engine's pak file cache, a read call that needs a block which is
+not cached asks the cache for it and spins until it has arrived. With many
+open streamed files (a scene with dozens of simultaneous sound effects keeps
+one open each) the read-ahead of the streams exceeds the cache, every
+stream is "starving", and every cache block is protected by some open file.
+The starving streams were served before the blocked read, and after the
+demanded block was loaded another block was read in the same call into the
+same cache block (the only victim left), so the reader never saw its block
+and spun for ever. The blocked read is now served first, and the cache does
+not read another block in the call that completes it.
+
 ## Record dates and file notices
 
 The port includes an independently authored RISC-V LP64D

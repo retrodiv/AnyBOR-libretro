@@ -195,9 +195,9 @@
       "upstream_sha256": "d52b763bcfe74a656de28ef92b8f16da5f6f97465848991107758e97b5c68798"
     },
     "source/gamelib/filecache.c": {
-      "distributed_sha256": "f9cd7d4649ca30939dc92e470d40a7fec6d8bbe3181ca15a3516178c7728c3b8",
+      "distributed_sha256": "704b30c5f76a38b0122193bf2a69bafda119fd8f737bdfec0451a58537ed142c",
       "modified": true,
-      "summary": "Expose the cache descriptor for resource restoration and initialize it to -1.",
+      "summary": "Expose the cache descriptor for resource restoration and initialize it to -1. Serve a read call that is blocked on a pak block before stream read-ahead, and let it take that block before another block is read, so many open streams cannot starve it.",
       "topics": [
         "packfile-state-and-resource-lifecycle",
         "record-dates-and-file-notices"

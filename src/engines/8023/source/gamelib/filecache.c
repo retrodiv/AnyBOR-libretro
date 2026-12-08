@@ -371,6 +371,14 @@ int which_pakblock_to_read(int *suggested_min_run)
     // top priority: emergency stream reads
     //   any vfds with desired readahead > 0, and less than 1/4 blocks available
     //   the vfd with the least available blocks is serviced first
+    /* AnyBOR: a read call blocked on a block is served first. With streams
+       whose read-ahead together exceeds the cache they all stay below 25 %
+       and evict each other's blocks, so the emergency reads alone never let
+       the demanded block through and the blocked call spins forever. */
+    if(request_read_pakblock >= 0)
+    {
+        return request_read_pakblock;
+    }
     least_active_index = -1;
     least_percent_available = 100;
     for(active_index = 0; active_index < active_vfd_count; active_index++)
@@ -490,6 +498,13 @@ void filecache_process(void)
     if(request_read_pakblock >= 0 && where_is_this_pakblock_cached[request_read_pakblock] < filecache_blocks)
     {
         request_read_pakblock = -1;
+        /* AnyBOR: let the blocked reader take its block now. Reading another
+           block in this call could evict it again (with more open files than
+           the cache has blocks every block is protected and the same cache
+           block is always the victim), and the reader would wait for ever. */
+        last_pakblock_read = -1;
+        last_cacheblock_read = -1;
+        return;
     }
 
     // get the least useful cacheblock
@@ -504,7 +519,7 @@ void filecache_process(void)
     //
     // now decide what pakblock to read next
     //
-    if(pakblock_run_len >= pakblock_run_min)
+    if(pakblock_run_len >= pakblock_run_min || request_read_pakblock >= 0)
     {
         pakblock_run_len = 0;
     }
