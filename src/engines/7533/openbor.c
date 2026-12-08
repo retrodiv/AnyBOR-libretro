@@ -31709,7 +31709,17 @@ void display_ents(void)
 
                                 shadowmethod = plainmethod;
                                 shadowmethod.alpha = BLEND_MULTIPLY + 1;
-                                shadowmethod.flipx = obor_profile_build >= 7567 ? e->direction == DIRECTION_RIGHT : !e->direction;
+                                if(obor_profile_build >= 7567)
+                                {
+                                    /* These builds flip through the config bits, which the renderer reads. */
+                                    shadowmethod.config = e->direction == DIRECTION_RIGHT ?
+                                        (shadowmethod.config | DRAWMETHOD_CONFIG_FLIP_X) :
+                                        (shadowmethod.config & ~DRAWMETHOD_CONFIG_FLIP_X);
+                                }
+                                else
+                                {
+                                    shadowmethod.flipx = !e->direction;
+                                }
 
                                 spriteq_add_sprite(qx, qy, z, shadowsprites[useshadow - 1], &shadowmethod, 0);
                                 if (use_mirror)

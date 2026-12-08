@@ -13267,7 +13267,7 @@ int load_script_setting()
 
 static void obor_profile_attack_defaults(void)
 {
-    if(obor_profile_build != 6510) return;
+    if(obor_profile_build != 6453 && obor_profile_build != 6510) return;
     {
         static const int native[] = { ANI_FALL, ANI_FALL2, ANI_FALL3, ANI_FALL4, ANI_FALL, ANI_BURN, ANI_FALL, ANI_SHOCK, ANI_FALL, ANI_FALL5, ANI_FALL6, ANI_FALL7, ANI_FALL8, ANI_FALL9, ANI_FALL10, ANI_FALL, ANI_FALL, ANI_FALL, ANI_FALL, ANI_FALLLOSE, ANI_FALL };
         for(int i = 0; i < MAX_ATKS; ++i)

@@ -83,7 +83,8 @@ static int shadow_flip(int direction)
     entity *e = &actor;
     e->direction=direction;
     @SHADOW@
-    return !!shadowmethod.flipx;
+    /* Each build's renderer reads one of the two fields. */
+    return obor_profile_build >= 7567 ? !!(shadowmethod.config & DRAWMETHOD_CONFIG_FLIP_X) : !!shadowmethod.flipx;
 }
 static void initialize_model(s_model *newchar) { @MODEL_INITIALIZE@ }
 static void inherit_model(s_model *newmodel, s_model *model) { @MODEL_INHERIT@ }

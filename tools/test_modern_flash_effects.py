@@ -31,7 +31,8 @@ def program(data):
         declarations.append(core[match.start():core.index('\n};', match.end()) + 3])
     smart = re.findall(r'^[ \t]*spawn_attack_flash\([^;]+;',
                        function(core, 'smart_bomb'), re.M)
-    shadow = re.findall(r'^[ \t]*shadowmethod\.flipx\s*=\s*obor_profile_build[^;]+;',
+    shadow = re.findall(r'^[ \t]*if\(obor_profile_build >= 7567\)\s*\{[^{}]*e->direction[^{}]*\}'
+                        r'\s*else\s*\{\s*shadowmethod\.flipx\s*=[^;{}]+;\s*\}',
                         function(core, 'display_ents'), re.M)
     if len(smart) != 1 or len(shadow) != 1:
         raise ValueError('Expected the complete smartbomb and shadow effect expressions')
