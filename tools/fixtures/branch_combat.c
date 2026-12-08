@@ -116,8 +116,9 @@ int main(void) {
   assert(target.attack_id_incoming==43 && flash_incoming_id==43);
   assert(target.energy_state.health_current==10 && animation_calls==0 && flash_calls==1);
   next.numframes=1;t.followup.animation=0;target.animation=&t;
-  assert(!try_counter_action(&target,&attacker,&attack,45));
-  t.followup.animation=5;assert(!try_counter_action(&target,&attacker,&attack,45));
+  /* The legacy originals counter without a usable follow animation. */
+  assert(!!try_counter_action(&target,&attacker,&attack,45)==obor_profile_legacy_branch());
+  t.followup.animation=5;assert(!!try_counter_action(&target,&attacker,&attack,45)==obor_profile_legacy_branch());
   a.followup.animation=5;assert(!try_follow_up(&attacker,&target,&a,0));
  }
  obor_profile_build=7142;target.animation=&t;target.energy_state.health_current=30;

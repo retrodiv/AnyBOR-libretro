@@ -2741,7 +2741,10 @@ HRESULT openbor_strleft(ScriptVariant** varlist , ScriptVariant** pretvar, int p
 		printf("\n Error, strleft({string}, {characters}): Invalid or missing parameter. Strleft must be passed valid {string} and number of {characters}.\n");
 	}
 
-	strncpy(tempstr, (char*)StrCache_Get(varlist[0]->strVal), varlist[1]->lVal);
+	/* The originals copy and pad lVal bytes; keep the result inside the
+	 * 66-byte buffer, with its terminator. */
+	strncpy(tempstr, (char*)StrCache_Get(varlist[0]->strVal),
+	        (size_t)varlist[1]->lVal < sizeof(tempstr) ? (size_t)varlist[1]->lVal : sizeof(tempstr) - 1);
 	ScriptVariant_Clear(*pretvar);
 
 	if (tempstr != NULL)
@@ -2761,6 +2764,17 @@ HRESULT openbor_strleft(ScriptVariant** varlist , ScriptVariant** pretvar, int p
 //strlength(char string);
 HRESULT openbor_strlength(ScriptVariant** varlist , ScriptVariant** pretvar, int paramCount)
 {
+	if(obor_profile_build < 3678 && paramCount >= 1 && varlist[0]->vt != VT_STR)
+	{
+		/* These builds report the mistake and still measure whatever cache
+		 * slot the argument's word names; only a live slot is read here. */
+		const char *text = StrCache_GetIfPresent(varlist[0]->strVal);
+		ScriptVariant_Clear(*pretvar);
+		printf("Error, strlength({string}): Invalid or missing parameter. Strlength must be passed a valid {string}.\n");
+		ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+		(*pretvar)->lVal = text ? (LONG)strlen(text) : 0;
+		return S_OK;
+	}
 	if(paramCount < 1 || varlist[0]->vt!=VT_STR) goto strlength_error;
 
 	ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
@@ -7002,6 +7016,9 @@ HRESULT openbor_changeentityproperty(ScriptVariant** varlist , ScriptVariant** p
                         subject->colourmap = subject->modeldata.colourmap &&
                             (unsigned)ltemp <= subject->modeldata.colourmap_capacity ?
                             subject->modeldata.colourmap[ltemp - 1] : NULL;
+                    else if(ltemp == 0)
+                        /* colourmap[-1] is the model's own palette. */
+                        subject->colourmap = subject->modeldata.palette;
                 }
                 else if(obor_profile_build < 3742)
                     ent_set_colourmap(subject, ltemp);
@@ -7026,6 +7043,9 @@ HRESULT openbor_changeentityproperty(ScriptVariant** varlist , ScriptVariant** p
                         subject->colourmap = subject->modeldata.colourmap &&
                             (unsigned)ltemp <= subject->modeldata.colourmap_capacity ?
                             subject->modeldata.colourmap[ltemp - 1] : NULL;
+                    else if(ltemp == 0)
+                        /* colourmap[-1] is the model's own palette. */
+                        subject->colourmap = subject->modeldata.palette;
                 }
                 else if(obor_profile_build < 3742)
                     ent_set_colourmap(subject, ltemp);

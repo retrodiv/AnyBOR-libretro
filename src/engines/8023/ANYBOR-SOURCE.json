@@ -1106,7 +1106,7 @@
       "upstream_sha256": "e00dba361933bea5cca030f5ee8c9adbbe312b94ef6bc98ae6d0b78c3c91d923"
     },
     "source/scriptlib/ScriptVariant.c": {
-      "distributed_sha256": "ff137b0e708cc180b0b6ffe4475ad874d2ffcf1d0796047ea13b9d1aa95be044",
+      "distributed_sha256": "db53ece8e60e860cf0f3da8189012bce342ce28e3293d4451af9357fca513d51",
       "modified": true,
       "summary": "Select the native 6330 decimal negation fallthrough. Preserve native signed32 integer conversion and truncated decimal results; refuse unavailable arguments and non-representable decimal results before conversion without changing result storage.",
       "topics": [

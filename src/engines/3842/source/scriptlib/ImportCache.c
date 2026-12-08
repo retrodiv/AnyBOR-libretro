@@ -78,6 +78,7 @@ char* readscript(const char* path)
 
 error:
 	// ideally, this error message would include the name of the file that tried to import this file
+    if(obor_profile_build >= 3780)
 	printf("Script error: unable to open file '%s' for importing\n", path);
 	if(buffer) free(buffer);
 	if(handle >= 0) closepackfile(handle);

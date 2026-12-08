@@ -17,7 +17,7 @@
       "upstream_sha256": null
     },
     "openbor.c": {
-      "distributed_sha256": "f49f0744d9b885a60461c4bf9efbd6b24607f204cabca48b9088415c257d4829",
+      "distributed_sha256": "6672bf53ea4d8f30fd3ec156ffb2bfa38da1dffeb308d3ec24bebaab2b09c86e",
       "modified": true,
       "summary": "Apply the port's engine corrections and select the PC video configuration on macOS. Keep damage-over-time updates within the native effect arrays while retaining valid-slot tick and expiration calculations. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Leave multiplayer slots without a selected model available to join even if game scripts preassign lives to them. Let a missing basename-only PAK self-check read the active frontend content after it has been validated and prepared. Allocate each model's animation pointer table through the highest animation index that model uses, and bound cache, copy and cleanup paths to that capacity. Ignore optional defense and offense entries outside the configured attack-type range with a log warning before accessing their tables. Yield after each newly completed model during explicit model-list or level preparation, and defer states until that preparation has cleaned up its intermediate parsers and handles. Validate playable-model lookup before using the result and retain the missing-model diagnostic with controlled engine stop. Fall back when legacy content names missing model, level, scene or background overrides. Keep selected palette-conversion reads bounded and reject missing maps or flags, while preserving unselected slots and native allocation failure callbacks. Access script-container pointer slots with byte copies, preserving record layout, pointer values and native copy/cleanup order. Release each sprite owner once and complete cleanup independently of alias counts. Preserve native sprite-map capacity policies, check allocation extents and retain existing storage and capacity when growth is unavailable. Validate sprite-node allocations and release partial resources without changing existing owners. Retire only the released level's owned stream bytes and extent metadata. Preserve source-defined model-allocation failure feedback. Preserve script-save values with explicit 32-bit fields, owned names, live references and profile-defined indexed capacity. Preserve native session-save ordering, movie-menu availability, layer loading, water clocks, shadow predicates and camera progress for each profile. Capture explicit shutdown failure text before cleanup and bound legacy diagnostic formatting.",
       "topics": [
@@ -73,7 +73,7 @@
       "upstream_sha256": "47e3db32c70d173e16edf0dca15207a185d113cc09cca46685e6589c318bad23"
     },
     "openborscript.c": {
-      "distributed_sha256": "0dd27cc9b434c912a0a3acbeef981bdbee4c01bb909ce8f09e683377c15f2512",
+      "distributed_sha256": "fca6432bfdca44dc16a1300c7c689897ee3471f273f26d6d6784acf4710e7c56",
       "modified": true,
       "summary": "Keep the dormant constant-lowering diagnostic compatible with the single-value instruction layout, map string constants from direct contiguous instruction storage, and own complete dynamically allocated script variable names through slot reuse and shutdown. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Compact compiler-only instruction records after resolving value ownership, preserving branch and export anchors, all mutable values and exactly-once pool cleanup. Retain shared interpreters through the last script reference while preserving independent variables, replacement and native callbacks. Resolve text-property names within the actual table bounds while preserving native numeric selectors. Reject missing colourtable indices and keep selector arithmetic and table reads defined. Use the declared staydown name-table length for lookup. Transfer loaded stream buffers through aligned local outputs while preserving native record layout and results. Close owned input files after stream loading and on buffer allocation failure. Terminate fixed-cache stream line and argument results and preserve appended bytes with checked conversion and output allocation. Track initialized owned stream bytes independently of native size, bound cursor reads and preserve buffer-base append/save behavior and native slot policy.",
       "topics": [
@@ -84,6 +84,7 @@
         "logical-profile-compatibility",
         "player-property-inputs",
         "record-dates-and-file-notices",
+        "script-and-entity-index-bounds",
         "script-argument-offsets",
         "script-constructor-storage",
         "script-health-arithmetic",
@@ -430,7 +431,7 @@
       "upstream_sha256": "70131dce96e7981be0d0ab3a752b403fc759a74478258eaa28d184cf2fe9ea67"
     },
     "source/gamelib/screen16.c": {
-      "distributed_sha256": "a64af9346f2f1ba3c8a1e20794eae2df969da143b882f73df6694f579f241607",
+      "distributed_sha256": "96183bb194d5e9248cf9b82cd774f9a7102bfa0c509a759bdfe07d1e99a6096a",
       "modified": true,
       "summary": "Preserve native water palette fallback, row sampling, copy-case capacity and blend ordering in indexed 16-bit output.",
       "topics": [
@@ -440,7 +441,7 @@
       "upstream_sha256": "74e3e7de88b3f9c62a259e654a3a03b15a8ae23656ec92ded61dbfcb0f3e3955"
     },
     "source/gamelib/screen32.c": {
-      "distributed_sha256": "689184169aac7e5097d3f0325583d480d39637f1da42665132e883fe91d996e0",
+      "distributed_sha256": "a26b822ce9781b00ed1b42d4ac2397b49d161a83cad3602b087e2cacbacea0df",
       "modified": true,
       "summary": "Preserve native water palette fallback, row sampling, copy-case capacity and blend ordering in indexed 32-bit output.",
       "topics": [
@@ -875,7 +876,7 @@
       "upstream_sha256": "a0c803233d6104fe010a331b3f673ae7411405cb9d060f1b48594ed4a1117c18"
     },
     "source/scriptlib/ScriptVariant.c": {
-      "distributed_sha256": "f06449e52b33aafdb31ce04351f73d54924b374b12a97488705350dba2285dcb",
+      "distributed_sha256": "29740b6761cb84fda4affa6f552a872b736d4c30b6c7f41a5aa4b6ef9f794981",
       "modified": true,
       "summary": "Select the native 6330 decimal negation fallthrough. Preserve native signed32 integer conversion and truncated decimal results; refuse unavailable arguments and non-representable decimal results before conversion without changing result storage.",
       "topics": [

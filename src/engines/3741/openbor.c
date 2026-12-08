@@ -25889,8 +25889,9 @@ void inputrefresh()
 	int moviestop = 0;
 	if(movieplay)
 	{
-		control_update(playercontrolpointers, MAX_PLAYERS);
-		for(p=0; p<MAX_PLAYERS; p++)
+		const int replay_count = player_count;
+		control_update(playercontrolpointers, replay_count);
+		for(p=0; p<replay_count; p++)
 		{
 			if(playercontrolpointers[p]->newkeyflags & FLAG_ESC)
 			{
@@ -29862,6 +29863,7 @@ void openborMain(int argc, char** argv)
 			load_background(tmpBuff, 0);
 		}
 		else {
+			if(obor_profile_build < 3722) printf("use cached bg\n");
 			load_cached_background("data/bgs/logo", 0);
 		}
 

@@ -1792,7 +1792,8 @@ HRESULT openbor_set_entity_property(ScriptVariant** varlist, ScriptVariant** con
         }
         if (native_id == ENTITY_PROPERTY_PLATFORM_LAND)
         {
-            if (value->vt == VT_PTR || value->vt == VT_EMPTY)
+            if (value->vt == VT_PTR || value->vt == VT_EMPTY ||
+                (value->vt == VT_INTEGER && value->lVal == 0))
             {
                 ((entity *)acting_object)->parent = value->vt == VT_PTR ? value->ptrVal : NULL;
             }
@@ -1816,7 +1817,8 @@ HRESULT openbor_set_entity_property(ScriptVariant** varlist, ScriptVariant** con
         }
         if (property_map.type == VT_PTR && property_map.field != &acting_object->varlist)
         {
-            if (value->vt == VT_PTR || value->vt == VT_EMPTY)
+            if (value->vt == VT_PTR || value->vt == VT_EMPTY ||
+                (value->vt == VT_INTEGER && value->lVal == 0))
             {
                 void *pointer = value->vt == VT_PTR ? value->ptrVal : NULL;
                 memcpy((void *)property_map.field, &pointer, sizeof(pointer));

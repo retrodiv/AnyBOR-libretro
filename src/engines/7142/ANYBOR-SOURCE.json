@@ -17,7 +17,7 @@
       "upstream_sha256": null
     },
     "openbor.c": {
-      "distributed_sha256": "b2fa3b2e960b19574d5f64aaed7467cf5f7c1334da8237170077a19c26797d1c",
+      "distributed_sha256": "dd870c830132df0ce711ffd7df331f081d322531d01b8d237bfda1f515d366fc",
       "modified": true,
       "summary": "Apply the port's engine corrections and select the PC video configuration on macOS. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Leave multiplayer slots without a selected model available to join even if game scripts preassign lives to them. Let a missing basename-only PAK self-check read the active frontend content after it has been validated and prepared. Allocate each model's animation pointer table through the highest animation index that model uses, and bound cache, copy and cleanup paths to that capacity. Ignore optional defense and offense entries outside the configured attack-type range with a log warning before accessing their tables. Yield after each newly completed model during explicit model-list or level preparation, and defer states until that preparation has cleaned up its intermediate parsers and handles. Initialize all four RetroPads and repair legacy unbound player profiles without replacing custom bindings. Return a defined null result for absent colourmap models or tables while retaining valid palette fallback. Keep selected palette-conversion reads bounded and reject missing maps or flags, while preserving unselected slots and native allocation failure callbacks. Check destination animation capacity when retaining an animation across model changes, preserving the native fallback and timing. Preserve divergent 7086 and 2021 7123 animation, combat, model, script-selector and menu contracts by logical profile, retaining safe storage and additive APIs. Access script-container pointer slots with byte copies, preserving record layout, pointer values and native copy/cleanup order. Pointer-slot allocation and release accept byte storage without imposing pointer alignment on a packed field. Release each sprite owner once and complete cleanup independently of alias counts. Preserve native sprite-map capacity policies, check allocation extents and retain existing storage and capacity when growth is unavailable. Validate sprite-node allocations and release partial resources without changing existing owners. Check cached sprite availability before reading metadata and ignore cache requests for absent nodes. Capture explicit shutdown failure text before cleanup and bound legacy diagnostic formatting. Apply the standard palette at the original level and selection background stages for 6997 and 7039. Admit model defense and offense attack names according to the original source profile. Keep the 6997 and 7039 minimum animation ranges and read energy costs only for eligible animations. Preserve their horizontal binding offsets and block eligibility. Use their original grab drawing order and debug range coordinates. Preserve 6997's random grab attack order, credits and loading diagnostics. Apply the original startup palette and touchpad text placement in 6997 and 7039. Retain ACT level palette loading and script access to level blending collections for 6997 and 7039. Receive layer screen outputs in naturally aligned storage before assigning the packed member.",
       "topics": [
@@ -88,7 +88,7 @@
       "upstream_sha256": "06928e6765895d2d9f344a6bb9efd394c4fea0bef540f3fa061dee3da9c61f68"
     },
     "openborscript.c": {
-      "distributed_sha256": "c07d2a9f3be2968d67d3b9e51d5c6773763fa506ccf8a0a86fdf53407df4168f",
+      "distributed_sha256": "c1716d1ee4ac6e3d75258a94eb16d85c71c6ce2abe00683bae779aeb0789d58a",
       "modified": true,
       "summary": "Keep the dormant constant-lowering diagnostic compatible with the single-value instruction layout. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Compact compiler-only instruction records after resolving value ownership, preserving branch and export anchors, all mutable values and exactly-once pool cleanup. Retain shared interpreters through the last script reference while preserving independent variables, replacement and native callbacks. Track diagnostic comments independently so interpreter replacement can retain them. Resolve text-property names within the actual table bounds while preserving native numeric selectors. Reuse each text object's owned buffer when replacing its contents. Reject missing colourtable indices and keep selector arithmetic and table reads defined. Preserve divergent 7086 and 2021 7123 animation, combat, model, script-selector and menu contracts by logical profile, retaining safe storage and additive APIs. Transfer loaded stream buffers through aligned local outputs while preserving native record layout and results. Close owned input files after stream loading and on buffer allocation failure. Preserve the original optional animation property results and energy selector diagnostics.",
       "topics": [
@@ -602,7 +602,7 @@
       "upstream_sha256": "00b20cfbeafeae622464b8ce62b68514dc5387ca758c2316f18888e4f5b9a2cc"
     },
     "source/openborscript/constants.c": {
-      "distributed_sha256": "1e69feb27f3722aad9083c4fd8bce9276bd1b8cefa3b0f204bb0e34f700c9ea9",
+      "distributed_sha256": "c262b349a83adfed3f31918f3b3ab85510503abc5c93896a102e866e3c7dd713",
       "modified": true,
       "summary": "Expose each logical profile's native constants and translate shared selectors to native values. Preserve divergent 7086 and 2021 7123 animation, combat, model, script-selector and menu contracts by logical profile, retaining safe storage and additive APIs. Preserve numeric animation properties and the original script property conversion routes for 6997, 7039 and 7091. Respect the original script constant vocabulary and binding flag values.",
       "topics": [
@@ -966,7 +966,7 @@
       "upstream_sha256": "1d66448d1f58d03690abf08980ca24e5f02e7ff6b7003273829d7e08f026cc49"
     },
     "source/scriptlib/ScriptVariant.c": {
-      "distributed_sha256": "0353678bd38c477156489897f4b25d83100c37cc5169fd08d1ab42f2549bf400",
+      "distributed_sha256": "293e7bd269c23173bd006d9355d08bb810ef3ee7224026c5bd21cb9835bdedfc",
       "modified": true,
       "summary": "Select the native 6330 decimal negation fallthrough. Preserve native signed32 integer conversion and truncated decimal results; refuse unavailable arguments and non-representable decimal results before conversion without changing result storage.",
       "topics": [

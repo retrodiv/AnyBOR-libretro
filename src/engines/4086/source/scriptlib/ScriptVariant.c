@@ -255,9 +255,9 @@ HRESULT ScriptVariant_IntegerValue(ScriptVariant *var, LONG *pVal)
     }
     else if(var->vt == VT_DECIMAL)
     {
-        /* Preserve truncation only when the native signed32 result is representable. */
-        if(!(var->dblVal > -2147483649.0 && var->dblVal < 2147483648.0)) return E_FAIL;
-        *pVal = (LONG)var->dblVal;
+        /* The x86 originals give INT_MIN for NaN and values outside signed32. */
+        *pVal = var->dblVal > -2147483649.0 && var->dblVal < 2147483648.0
+            ? (LONG)var->dblVal : -2147483647 - 1;
     }
     else
     {

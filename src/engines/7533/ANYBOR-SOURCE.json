@@ -17,7 +17,7 @@
       "upstream_sha256": null
     },
     "openbor.c": {
-      "distributed_sha256": "118ba1c84f115978238c3882dddc1caccd2a3fae313ecf118840df470fd4af01",
+      "distributed_sha256": "a6b6fbb8c0bf3f1988f78a62bf7ee8e64bdf07926f977990d9a704dc85dd34d0",
       "modified": true,
       "summary": "Apply the port's engine corrections and select the PC video configuration on macOS. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Leave multiplayer slots without a selected model available to join even if game scripts preassign lives to them. Let a missing basename-only PAK self-check read the active frontend content after it has been validated and prepared. Allocate each model's animation pointer table through the highest animation index that model uses, and bound cache, copy and cleanup paths to that capacity. Ignore optional defense and offense entries outside the configured attack-type range with a log warning before accessing their tables. Yield after each newly completed model during explicit model-list or level preparation, and defer states until that preparation has cleaned up its intermediate parsers and handles. Initialize all four RetroPads and repair legacy unbound player profiles without replacing custom bindings. Return a defined null result for absent colourmap models or tables while retaining valid palette fallback. Keep selected palette-conversion reads bounded and reject missing maps or flags, while preserving unselected slots and native allocation failure callbacks. Check destination animation capacity when retaining an animation across model changes, preserving the native fallback and timing. Access script-container pointer slots with byte copies, preserving record layout, pointer values and native copy/cleanup order. Pointer-slot allocation and release accept byte storage without imposing pointer alignment on a packed field. Release each sprite owner once and complete cleanup independently of alias counts. Preserve native sprite-map capacity policies, check allocation extents and retain existing storage and capacity when growth is unavailable. Validate sprite-node allocations and release partial resources without changing existing owners. Check cached sprite availability before reading metadata and ignore cache requests for absent nodes. Select source-defined combat, drawing, palette, music, startup/menu/default and saved-record behavior for profiles 7530, 7555, 7556 and 7735. Preserve native binding animation selection, direction adjustments, position recipient, authored body-box depth, collision and wall placement, entity-removal script arguments, volume defaults and settings record sizes for earlier profiles. Preserve native cheat selection, menu labels, default flags, hit factors, blocking, model directives, shadow settings and drawing, reaction settings and death sequences. Restore original running model values, player movement, NPC chase and follow, combat target checks, and model type-mask defaults and inheritance. Preserve historical HUD bar options, alignment and per-actor positions. Capture explicit shutdown failure text before cleanup and bound legacy diagnostic formatting. Receive layer screen outputs in naturally aligned storage before assigning the packed member.",
       "topics": [
@@ -628,7 +628,7 @@
       "upstream_sha256": "c4e98bd87c81e2941474a09ab0e0c95eb283717e46489df1442f9dfee3f900a8"
     },
     "source/openborscript/commands.c": {
-      "distributed_sha256": "7855418474e5c053f122a32881e83ac9e491ac04745519e72a608d2fe509d7eb",
+      "distributed_sha256": "cbaa6eb1ae11f7d2e4d111fb836b34ccd194988e55259ec2a09a852e41608583",
       "modified": true,
       "summary": "Convert the command-list lookup result to its command enumeration explicitly instead of through a plain pointer cast.",
       "topics": [
@@ -701,7 +701,7 @@
       "upstream_sha256": "d4f91c9c2f34c091e384d4f930922bac60bef6264942ab1f1cbb7ee110a5762a"
     },
     "source/openborscript/entity.c": {
-      "distributed_sha256": "121ccd95b3e631c06894b81ee59f0684ce08b627d15204af92f98e8bb5f4bb6e",
+      "distributed_sha256": "f7dc0db062a181f12f487a0c0270c714c908fb34549b55613b73bbf312a36400",
       "modified": true,
       "summary": "Translate native entity property names, numeric IDs and animation values for each logical profile.",
       "topics": [
@@ -1162,7 +1162,7 @@
       "upstream_sha256": "e00dba361933bea5cca030f5ee8c9adbbe312b94ef6bc98ae6d0b78c3c91d923"
     },
     "source/scriptlib/ScriptVariant.c": {
-      "distributed_sha256": "305ee722f140eb34482bb93b7080c7f5ea7f685c08a8510fb88f51af3e7d6d64",
+      "distributed_sha256": "86aaef582be44e07b9f3812c2b22d61c751b5971b09dfef662485f08ad90a9a7",
       "modified": true,
       "summary": "Select the native 6330 decimal negation fallthrough. Preserve native signed32 integer conversion and truncated decimal results; refuse unavailable arguments and non-representable decimal results before conversion without changing result storage.",
       "topics": [

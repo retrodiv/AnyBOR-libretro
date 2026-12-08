@@ -80,7 +80,7 @@
       "upstream_sha256": "19888c33f34b9cb80222de1439a1745461b8353d99ef40dc0a8184f081b45ed9"
     },
     "openborscript.c": {
-      "distributed_sha256": "c8ff63c9de9ca35483e4ae8e897df59cd89bd05141d9d09e124d2154d3a6429d",
+      "distributed_sha256": "b8c9cc9e64826de18cd3e29cb0849e987b1c458c7bdc05f3522a5a39554f2bd4",
       "modified": true,
       "summary": "Map constants from direct contiguous instructions; select fixed animation names, suffix resolution, player and AI-flag properties by profile; bound historical suffix reads and own complete script variable names through slot reuse and shutdown. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Compact compiler-only instruction records after resolving value ownership, preserving branch and export anchors, all mutable values and exactly-once pool cleanup. Select the native player, entity and level selectors, sort IDs, terrain commands, type constants and script math functions by profile. Select historical attack domains, environmental damage, camera and scroll behavior, model-save loading, weapon and idle order, nested scripts and numeric script selectors. Retain bounded storage, safe ownership and the selected rejected-value contracts. Validate coordinate query arguments and animation/frame indices; retain each profile's native coordinate extent and defined empty results outside it. Preserve source-defined argument counts, line capacities and script constants for each historical profile. Select each profile's native callback names, creation dispatch and post-compilation reset state. Preserve native script-owner initialization and capacity-collection boundaries, with safe handling of internal context labels. Retain shared interpreters through the last script reference while preserving independent variables, replacement and native callbacks. Track diagnostic comments independently so interpreter replacement can retain them. Resolve text-property names within the actual table bounds while preserving native numeric selectors. Reuse each text object's owned buffer when replacing its contents. Reject missing colourtable indices and keep selector arithmetic and table reads defined. Validate coordinate query arguments and animation/frame indices; retain each profile's native coordinate extent and defined empty results outside it. Use the declared staydown name-table length for lookup. Select historical level/text setter tolerance and pre-3826 empty-success unknown textual constants without changing later strict contracts. Select the original level runtime mapper before the getter repair in 3820 and setter repair in 3821, preserving literal preconversion, second-argument mutation and bounded dispatch through the variant's native integer union member. Preserve numeric model-cache selectors and diagnostics before name lookup begins, retaining bounded cache indices and native switch results. Transfer loaded stream buffers through aligned local outputs while preserving native record layout and results. Close owned input files after stream loading and on buffer allocation failure. Terminate fixed-cache stream line and argument results and preserve appended bytes with checked conversion and output allocation. Track initialized owned stream bytes independently of native size, bound cursor reads and preserve buffer-base append/save behavior and native slot policy. Preserve source-defined attack-property APIs, shared attack values, entity-query diagnostics, graphics-query results, numeric attack constants and omitted text lifetimes by profile. Group coordinate-index arithmetic before forming pointers into the graphics query's value table.",
       "topics": [
@@ -92,6 +92,7 @@
         "logical-profile-compatibility",
         "player-property-inputs",
         "record-dates-and-file-notices",
+        "script-and-entity-index-bounds",
         "script-argument-offsets",
         "script-array-storage",
         "script-constructor-storage",
@@ -461,7 +462,7 @@
       "upstream_sha256": "3d6178293aaec327311528ab0ada0b8cad4443d4c703803a05b189105c86e861"
     },
     "source/gamelib/transform.c": {
-      "distributed_sha256": "513171b4d9d8fae6a10bb53ea6cff56a179bd7f6146bde856eafbd6ab58771a5",
+      "distributed_sha256": "ce76d6e621069b2e63595a296c826c2b31427db3cf20df633f03d1bd5a524116",
       "modified": true,
       "summary": "Drop comma expressions that read the variables they were meant to declare. Share the original trigonometric tables and inverse-square-root calculation with the script engine.",
       "topics": [
@@ -631,7 +632,7 @@
       "upstream_sha256": "b7ef11c9a212d277e8e0740c374be82e044eeb66326527a708ef2f7f14f98805"
     },
     "source/scriptlib/ImportCache.c": {
-      "distributed_sha256": "ea0bb23949fa303670304858a8a549f22130ef1b5bf7bd7a43c8b6ce4e9b24a7",
+      "distributed_sha256": "1a352cecd3536383c3272e2595e6064a8a1937e08850c3d73905211f7046ee3d",
       "modified": true,
       "summary": "Retain imported entry points as direct instruction pointers. Compact compiler-only instruction records after resolving value ownership, preserving branch and export anchors, all mutable values and exactly-once pool cleanup. Bound active import nesting and refuse active import cycles before recursive compilation.",
       "topics": [
@@ -779,7 +780,7 @@
       "upstream_sha256": null
     },
     "source/scriptlib/ScriptVariant.c": {
-      "distributed_sha256": "eeb926f08277a239410de69aa88d9cefca47bf5e745ff0671cf196daba111401",
+      "distributed_sha256": "66010347e8aed9b2d03e551fc379abb1205cf375e850fcf7be0178d819c43c36",
       "modified": true,
       "summary": "Select the earlier unary operand contract with defined integer wrapping and owned-value cleanup. Preserve native signed32 integer conversion and truncated decimal results; refuse unavailable arguments and non-representable decimal results before conversion without changing result storage.",
       "topics": [

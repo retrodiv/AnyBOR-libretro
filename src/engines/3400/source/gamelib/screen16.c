@@ -40,13 +40,12 @@ void putscreenx8p16_water(s_screen * dest, s_screen * src, int x, int y, int key
         if(!obor_water_span(&w, row, &sx, &dx, &count)) continue;
         sp = src->data + (size_t)(w.sy + row) * w.sw + sx;
         dp = ((unsigned short*)dest->data) + (size_t)(w.dy + row) * w.dw + dx;
+        if((size_t)count > (size_t)w.dw * w.dh - ((size_t)(w.dy + row) * w.dw + dx))
+            count = (int)((size_t)w.dw * w.dh - ((size_t)(w.dy + row) * w.dw + dx));
         if(obor_profile_build < 3390 && !key && !blendfp) {
-            if((size_t)count > (size_t)w.dw * w.dh - ((size_t)(w.dy + row) * w.dw + dx)) continue;
             u16pcpy(dp, sp, remap, (unsigned)count);
             continue;
         }
-        if((size_t)count > (size_t)w.dw * w.dh - ((size_t)(w.dy + row) * w.dw + dx))
-            count = (int)((size_t)w.dw * w.dh - ((size_t)(w.dy + row) * w.dw + dx));
         for(j = 0; j < count; ++j) {
             int i = obor_profile_build < 3390 ? count - 1 - j : j;
             if(!key || sp[i]) {

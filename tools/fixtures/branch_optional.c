@@ -77,6 +77,6 @@ int main(void) {
   value[2].lVal=3;result=&out;diagnostic[0]=0;
   assert(set(&ent,_ep_energy_cost,args,&result,5)==E_FAIL && result==NULL);
   int early=profiles[p]==6997||profiles[p]==7039||profiles[p]==7091;
-  assert(strcmp(diagnostic,early?"Unknown Energycost flag.\n":"Unknown energy_cost flag.\n")==0);
+  assert(strcmp(diagnostic,profiles[p]<7142?"Unknown Energycost flag.\n":"Unknown energy_cost flag.\n")==0);
  }
 }

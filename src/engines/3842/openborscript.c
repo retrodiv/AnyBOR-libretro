@@ -2837,7 +2837,10 @@ HRESULT openbor_strleft(ScriptVariant** varlist , ScriptVariant** pretvar, int p
 		printf("\n Error, strleft({string}, {characters}): Invalid or missing parameter. Strleft must be passed valid {string} and number of {characters}.\n");
 	}
 
-	strncpy(tempstr, (char*)StrCache_Get(varlist[0]->strVal), varlist[1]->lVal);
+	/* The originals copy and pad lVal bytes; keep the result inside the
+	 * 66-byte buffer, with its terminator. */
+	strncpy(tempstr, (char*)StrCache_Get(varlist[0]->strVal),
+	        (size_t)varlist[1]->lVal < sizeof(tempstr) ? (size_t)varlist[1]->lVal : sizeof(tempstr) - 1);
 	ScriptVariant_Clear(*pretvar);
 
 	ScriptVariant_ChangeType(*pretvar, VT_STR);
@@ -11082,7 +11085,11 @@ HRESULT openbor_playsample(ScriptVariant** varlist , ScriptVariant** pretvar, in
     if(obor_profile_build < 3838)
     {
         *pretvar = NULL;
-        if((int)value[0] < 0) return E_FAIL;
+        if((int)value[0] < 0)
+        {
+            printf("Invalid Id for playsample(id=%d, priority=%d, lvolume=%d, rvolume=%d, speed=%d, loop=%d)\n", (int)value[0], (unsigned int)value[1], (int)value[2], (int)value[3], (unsigned int)value[4], (int)value[5]);
+            return E_FAIL;
+        }
     }
     else ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
 	if((int)value[5]) result = sound_loop_sample((int)value[0], (unsigned int)value[1], (int)value[2], (int)value[3], (unsigned int)value[4]);

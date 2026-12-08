@@ -2646,11 +2646,11 @@ HRESULT math_trunc(ScriptVariant **varlist , ScriptVariant **pretvar, int paramC
 
     DOUBLE dbltemp;
 
-    if(SUCCEEDED(ScriptVariant_DecimalValue(varlist[0], &dbltemp)) &&
-       dbltemp > -2147483649.0 && dbltemp < 2147483648.0)
+    if(SUCCEEDED(ScriptVariant_DecimalValue(varlist[0], &dbltemp)))
     {
         ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
-        (*pretvar)->lVal = (LONG)(trunc(dbltemp));
+        (*pretvar)->lVal = dbltemp > -2147483649.0 && dbltemp < 2147483648.0 ?
+            (LONG)(trunc(dbltemp)) : -2147483647 - 1;
         return S_OK;
     }
     *pretvar = NULL;
@@ -7967,6 +7967,8 @@ HRESULT openbor_getentityproperty(ScriptVariant **varlist , ScriptVariant **pret
         {
         case _ep_energycost_cost:
             ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+            /* Embedded-record builds report zero without an energycost command. */
+            if(obor_profile_build < 4374 || obor_profile_build == 4375) (*pretvar)->lVal = 0;
             if(ent->modeldata.animation[i]->energycost)
             {
                 (*pretvar)->lVal = ent->modeldata.animation[i]->energycost->cost;
@@ -7975,6 +7977,8 @@ HRESULT openbor_getentityproperty(ScriptVariant **varlist , ScriptVariant **pret
             break;
         case _ep_energycost_disable:
             ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+            /* Embedded-record builds report zero without an energycost command. */
+            if(obor_profile_build < 4374 || obor_profile_build == 4375) (*pretvar)->lVal = 0;
             if(ent->modeldata.animation[i]->energycost)
             {
                 (*pretvar)->lVal = ent->modeldata.animation[i]->energycost->disable;
@@ -7982,6 +7986,8 @@ HRESULT openbor_getentityproperty(ScriptVariant **varlist , ScriptVariant **pret
             break;
         case _ep_energycost_mponly:
             ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+            /* Embedded-record builds report zero without an energycost command. */
+            if(obor_profile_build < 4374 || obor_profile_build == 4375) (*pretvar)->lVal = 0;
             if(ent->modeldata.animation[i]->energycost)
             {
                 (*pretvar)->lVal = ent->modeldata.animation[i]->energycost->mponly;

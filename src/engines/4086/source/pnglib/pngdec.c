@@ -98,9 +98,8 @@ s_screen *pngToScreenSized(const void *data, size_t size)
         png_set_expand_gray_1_2_4_to_8(png_ptr);
     }
     const int grayscale = color_type == PNG_COLOR_TYPE_GRAY || color_type == PNG_COLOR_TYPE_GRAY_ALPHA;
-    const int original_gray_rows = obor_profile_build == 4097u && grayscale;
-    if(grayscale && !original_gray_rows)
-        png_set_gray_to_rgb(png_ptr);
+    /* No selectable original expands grayscale to RGB. */
+    const int original_gray_rows = grayscale;
     if(png_get_valid(png_ptr, info_ptr, PNG_INFO_tRNS))
     {
         png_set_tRNS_to_alpha(png_ptr);

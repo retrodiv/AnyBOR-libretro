@@ -998,7 +998,10 @@ int mapstrings_transconst(ScriptVariant **varlist, int paramCount)
 
         if(found)
         {
-            if(strnicmp(constname, "ATK_", 4) == 0) v.lVal = obor_attack_to_native(v.lVal);
+            if(obor_profile_legacy_branch() && !strnicmp(constname, "ATK_NORMAL", 10) &&
+               atoi(constname + 10) > 0 && v.lVal == atoi(constname + 10) + STA_ATKS - 1)
+                v.lVal -= 2; /* these revisions have two fewer built-in types */
+            else if(strnicmp(constname, "ATK_", 4) == 0) v.lVal = obor_attack_to_native(v.lVal);
             else if(strnicmp(constname, "SPAWN_TYPE_", 11) == 0) v.lVal = obor_spawn_type_to_native(v.lVal);
             else if(obor_profile_legacy_branch() && !stricmp(constname, "TYPE_MAX")) v.lVal = TYPE_PANEL;
 

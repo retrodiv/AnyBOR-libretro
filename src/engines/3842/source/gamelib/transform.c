@@ -720,7 +720,7 @@ void gfx_draw_rotate(s_screen* dest, gfx_entry* src, int x, int y, int centerx, 
 	angle = drawmethod->rotate;
     if(obor_profile_build >= 3886u)
     {
-        if(zoomx <= 0 || zoomy <= 0) return;
+        if(zoomx == 0 || zoomy == 0) return;
         angle = (drawmethod->rotate % 360 + 360) % 360;
     }
     sina = sin_table[(int)angle];

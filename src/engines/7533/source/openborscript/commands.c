@@ -245,7 +245,15 @@ List *createModelCommandList(void)
     LIST_ADD(CMD_MODEL_COLLISIONONE, "attackone");
     LIST_ADD(CMD_MODEL_ATTACKTHROTTLE, "attackthrottle");
     LIST_ADD(CMD_MODEL_COLLISIONZ, "attackz");
-    LIST_ADD(CMD_MODEL_NOHITHEAD, "nohithead");
+    /* 7369-7420 list this name on the back pain handler. */
+    if(obor_profile_build <= 7420u)
+    {
+        LIST_ADD(CMD_MODEL_PAIN_BACK, "nohithead");
+    }
+    else
+    {
+        LIST_ADD(CMD_MODEL_NOHITHEAD, "nohithead");
+    }
     LIST_ADD(CMD_MODEL_BBOX, "bbox");
     LIST_ADD(CMD_MODEL_BBOX_EFFECT_HIT_FLASH_LAYER_ADJUST, "bbox.effect.hit.flash.layer.adjust");
     LIST_ADD(CMD_MODEL_BBOX_EFFECT_HIT_FLASH_LAYER_SOURCE, "bbox.effect.hit.flash.layer.source");

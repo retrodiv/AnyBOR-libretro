@@ -10629,7 +10629,16 @@ static HRESULT obor_forward_animation_dispatch(ScriptVariant **varlist,
     ScriptVariant *local[16], **translated = local;
     ScriptVariant primary, attack_property;
     HRESULT result;
-    if(!pretvar || !*pretvar || paramCount < 3 || !varlist) return E_FAIL;
+    if(!pretvar || !*pretvar) return E_FAIL;
+    if(paramCount < 3)
+    {
+        ScriptVariant_Clear(*pretvar);
+        printf(writing ?
+               "You must provide an animation ID and property: changeanimationproperty({ent}, {animation id}, {property}, {frame}, {value})\n" :
+               "You must provide an animation ID and property: getanimationproperty({ent}, {animation id}, {property}, {frame_index})\n");
+        return E_FAIL;
+    }
+    if(!varlist) return E_FAIL;
     if(!varlist[1] || !varlist[2]) return E_FAIL;
     ScriptVariant_Clear(*pretvar);
     obor_forward_mapstrings_animationproperty(varlist, paramCount);
@@ -11733,7 +11742,7 @@ HRESULT openbor_getentityproperty(ScriptVariant **varlist , ScriptVariant **pret
             (*pretvar)->lVal = (LONG)ent->dead;
             break;
         case _ep_aiflag_jumpid:
-            (*pretvar)->lVal = (LONG)ent->jump.id;
+            (*pretvar)->lVal = (LONG)obor_animation_public(ent->jump.id, obor_profile_build);
             break;
         case _ep_aiflag_jumping:
             (*pretvar)->lVal = (LONG)ent->jumping;
@@ -14040,7 +14049,7 @@ HRESULT openbor_changeentityproperty(ScriptVariant **varlist , ScriptVariant **p
                 ent->dead = (int)ltemp;
                 break;
             case _ep_aiflag_jumpid:
-                ent->jump.id = (int)ltemp;
+                ent->jump.id = obor_animation_native((int)ltemp, obor_profile_build);
                 break;
             case _ep_aiflag_jumping:
                 ent->jumping = (int)ltemp;

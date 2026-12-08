@@ -21066,7 +21066,8 @@ bool try_counter_action(entity* target, entity* attacker, s_collision_attack* at
 
 	// If we don't have a follow animation to use 
 	// for counter, get out.
-	if (!target->animation->followup.animation || target->animation->followup.animation > max_follows)
+	if (!obor_profile_legacy_branch() &&
+	    (!target->animation->followup.animation || target->animation->followup.animation > max_follows))
 	{
 		return FALSE;
 	}
@@ -21096,8 +21097,10 @@ bool try_counter_action(entity* target, entity* attacker, s_collision_attack* at
 	}
 
 	// Set counter animation if we can. 
-	current_follow_id = animfollows[target->animation->followup.animation - 1];
-	if (validanim(self, current_follow_id))
+	// The legacy originals counter even without a follow animation.
+	current_follow_id = target->animation->followup.animation > 0 && target->animation->followup.animation <= max_follows ?
+		animfollows[target->animation->followup.animation - 1] : -1;
+	if (current_follow_id >= 0 && validanim(self, current_follow_id))
 	{
 		if (!target->modeldata.animation[current_follow_id]->attack_one)
 		{

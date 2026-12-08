@@ -2558,7 +2558,10 @@ HRESULT openbor_strleft(ScriptVariant** varlist , ScriptVariant** pretvar, int p
 		printf("\n Error, strleft({string}, {characters}): Invalid or missing parameter. Strleft must be passed valid {string} and number of {characters}.\n");
 	}
 
-	strncpy(tempstr, (char*)StrCache_Get(varlist[0]->strVal), varlist[1]->lVal);
+	/* The originals copy and pad lVal bytes; keep the result inside the
+	 * 66-byte buffer, with its terminator. */
+	strncpy(tempstr, (char*)StrCache_Get(varlist[0]->strVal),
+	        (size_t)varlist[1]->lVal < sizeof(tempstr) ? (size_t)varlist[1]->lVal : sizeof(tempstr) - 1);
 	ScriptVariant_Clear(*pretvar);
 
 	ScriptVariant_ChangeType(*pretvar, VT_STR);
@@ -6682,7 +6685,7 @@ void mapstrings_changeentityproperty(ScriptVariant** varlist, int paramCount)
 		{
 			if(!varlist[i]) continue;
 			MAPSTRINGS(varlist[i], proplist_hostile_candamage, _cep_hcd_the_end,
-				(obor_profile_build == 3185
+				(obor_profile_build < 3288
 				 ? "Entity type '%s' is not supported by 'hostile' or 'candamage'\n"
 				 : "Entity type '%s' is not supported by 'hostile', 'candamage', or 'projectilehit'\n"));
 		}
@@ -7118,7 +7121,7 @@ HRESULT openbor_changeentityproperty(ScriptVariant** varlist , ScriptVariant** p
 				/* AnyBOR: validate collision selector extent. */
 				if((unsigned int)(int)ltemp >= sizeof(entitytypes) / sizeof(*entitytypes))
 				{
-					printf("%s", obor_profile_build == 3185
+					printf("%s", obor_profile_build < 3288
 					 ? "You must give a string for entity type.\n"
 					 : "You must pass one or more string constants for entity type.\n");
 					goto changeentityproperty_error;
@@ -7132,7 +7135,7 @@ HRESULT openbor_changeentityproperty(ScriptVariant** varlist , ScriptVariant** p
 			}
 			else
 			{
-				printf("%s", obor_profile_build == 3185
+				printf("%s", obor_profile_build < 3288
 					 ? "You must give a string for entity type.\n"
 					 : "You must pass one or more string constants for entity type.\n");
 				goto changeentityproperty_error;
@@ -7546,7 +7549,7 @@ HRESULT openbor_changeentityproperty(ScriptVariant** varlist , ScriptVariant** p
 				/* AnyBOR: validate collision selector extent. */
 				if((unsigned int)(int)ltemp >= sizeof(entitytypes) / sizeof(*entitytypes))
 				{
-					printf("%s", obor_profile_build == 3185
+					printf("%s", obor_profile_build < 3288
 					 ? "You must give a string for entity type.\n"
 					 : "You must pass one or more string constants for entity type.\n");
 					goto changeentityproperty_error;
@@ -7557,7 +7560,7 @@ HRESULT openbor_changeentityproperty(ScriptVariant** varlist , ScriptVariant** p
 			}
 			else
 			{
-				printf("%s", obor_profile_build == 3185
+				printf("%s", obor_profile_build < 3288
 					 ? "You must give a string for entity type.\n"
 					 : "You must pass one or more string constants for entity type.\n");
 				goto changeentityproperty_error;

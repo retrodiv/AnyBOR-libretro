@@ -37270,7 +37270,6 @@ static bool obor_read_replay(FILE *file, a_playrecstatus *replay, size_t size, b
     const size_t fixed = sizeof(signature) + sizeof(timing) + sizeof(ticks);
     if(size < fixed ||
        fread(signature, 1, sizeof(signature), file) != sizeof(signature) ||
-       memcmp(signature, "INP10", sizeof(signature)) != 0 ||
        fread(timing, sizeof(timing), 1, file) != 1)
         return false;
 

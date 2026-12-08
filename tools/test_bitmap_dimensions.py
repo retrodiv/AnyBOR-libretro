@@ -254,7 +254,7 @@ class DirectBackgroundPngTests(unittest.TestCase):
         components = {2: 3, 0: 1, 4: 2}[color]
         rows = [list(range(start, start + width * components)) for start in (9, 51)]
         path.write_bytes(direct_png(width, color, rows))
-        legacy_gray = revision == 4097 and color in (0, 4)
+        legacy_gray = color in (0, 4)
         expected = []
         for row in rows:
             for index in range(0, len(row), components):

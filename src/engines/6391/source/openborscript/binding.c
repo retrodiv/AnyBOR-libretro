@@ -180,7 +180,7 @@ HRESULT openbor_get_binding_property(ScriptVariant **varlist , ScriptVariant **p
     }
 
     const bool boolean_axes = obor_profile_boolean_binding_axes();
-    if(obor_profile_build != 6412 && obor_profile_build != 6453)
+    if(obor_profile_build != 6412 && obor_profile_build != 6453 && obor_profile_build != 6510)
     {
         /* The original diagnostics report the selected profile's record layout. */
         const size_t entity_bytes = boolean_axes ? (sizeof(void *) == 4 ? 2100 : 2304) : sizeof(entity);

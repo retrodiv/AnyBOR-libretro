@@ -6224,7 +6224,7 @@ HRESULT openbor_changeentityproperty(ScriptVariant **varlist , ScriptVariant **p
             break;
         }
         default:
-            printf("%s", obor_profile_has_numeric_script_properties() ?
+            printf("%s", obor_profile_build < 7142 ?
                    "Unknown Energycost flag.\n" : "Unknown energy_cost flag.\n");
             goto changeentityproperty_error;
         }

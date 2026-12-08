@@ -14079,15 +14079,6 @@ void display_ents(void)
 					{
 						if(drawmethod->remap<0) drawmethod->table = e->colourmap;
 					}
-					if(obor_profile_build >= 3473 && e->dying)
-					{
-						if((e->health <= e->per1 && e->health > e->per2 && (time %(GAME_SPEED / 5)) < (GAME_SPEED / 10)) ||
-							(e->health <= e->per2 && (time %(GAME_SPEED / 10)) < (GAME_SPEED / 20)))
-						{
-							if(e->health > 0) drawmethod->table = e->modeldata.colourmap[e->dying - 1];
-						}
-					}
-
 					if(e->modeldata.alpha >=1 && e->modeldata.alpha <= MAX_BLENDINGS)
 					{
 						if(drawmethod->alpha<0)
@@ -14101,6 +14092,15 @@ void display_ents(void)
 						if(level&&current_palette)
 							drawmethod->table = level->palettes[current_palette-1];
 						else drawmethod->table = pal;
+					}
+
+					if(obor_profile_build >= 3473 && e->dying)
+					{
+						if((e->health <= e->per1 && e->health > e->per2 && (time %(GAME_SPEED / 5)) < (GAME_SPEED / 10)) ||
+							(e->health <= e->per2 && (time %(GAME_SPEED / 10)) < (GAME_SPEED / 20)))
+						{
+							if(e->health > 0) drawmethod->table = e->modeldata.colourmap[e->dying - 1];
+						}
 					}
 
 					if(!e->direction)
