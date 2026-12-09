@@ -112,11 +112,12 @@ def program(engine, profiles, *, reject_last_slot=False, history=None, name_capa
     for profile in profiles:
         own = oracle['profiles'][profile['build']]
         name_limit = own['name_limit'] - ('+' not in own['name_declaration'])
-        contexts.append('{%du,%d,%d,%d}' % (
-            own['revision'], own['getter_requires_actor'], own['setter_integer_result'], name_limit))
+        contexts.append('{%du,%d,%d,%d,%du}' % (
+            own['revision'], own['getter_requires_actor'], own['setter_integer_result'], name_limit,
+            8 if 'ncc_8023' in profile.get('features', []) else 0))
     history_code = ''
     if history:
-        contexts = ['{%du,0,0,0}' % row['revision'] for row in history['sources']]
+        contexts = ['{%du,0,0,0,0u}' % row['revision'] for row in history['sources']]
         contracts = []
         numbers = []
         for case in history['contracts']:
@@ -140,12 +141,12 @@ def program(engine, profiles, *, reject_last_slot=False, history=None, name_capa
             'obor_profile_has_player_status_property(' in profile_calls):
         profile_support += '#include "source/openborscript/profile_ids.h"\n'
     if name_capacity is not None:
-        contexts = ['{%du,0,0,0}' % row['revision'] for row in name_capacity]
+        contexts = ['{%du,0,0,0,0u}' % row['revision'] for row in name_capacity]
         limits = ','.join(str(row['name_bytes']) for row in name_capacity)
         profile_support += ('#define NAME_CAPACITY_CONTRACT 1\n'
                             f'static const size_t expected_name_limits[] = {{{limits}}};\n')
     if player_status is not None:
-        contexts = ['{%du,0,0,0}' % row['revision'] for row in player_status]
+        contexts = ['{%du,0,0,0,0u}' % row['revision'] for row in player_status]
         records = ',\n'.join('{%d,%d,%d}' % (row['status_ordinal'], row['weapnum_ordinal'], row['weapon_ordinal'])
                               for row in player_status)
         history_code = (HERE / 'player_status_property_contract.c.in').read_text().replace('@ROWS@', records)

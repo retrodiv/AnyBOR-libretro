@@ -15,7 +15,7 @@ static u32 _time,bothnewkeys,input;
 static int fade,frames,exit_after;
 static struct {int hRes,vRes,vShift,hShift;} videomodes;
 static struct {int logo;} savedata;
-#ifdef OBOR_CREDITS_ENGINE_8023
+#ifdef OBOR_CREDITS_ENGINE_8028
 static struct {uint64_t game_speed;} global_config;
 #define CREDITS_TIMER_SPEED global_config.game_speed
 #else

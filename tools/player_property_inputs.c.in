@@ -20,6 +20,7 @@
 #error Player input assertions must remain enabled
 #endif
 uint32_t obor_profile_build;
+uint32_t obor_profile_features;
 @PROFILE_SUPPORT@
 static unsigned cases;
 static int own_requires_actor,own_integer_result,own_name_limit;
@@ -97,7 +98,7 @@ HRESULT ScriptVariant_GetStringView(const ScriptVariant *arg,CHAR *buffer,size_t
 @BASELINE@
 @METHODS@
 #undef printf
-static const struct {uint32_t revision;int requires_actor,integer_result,name_limit;} contexts[]={@CONTEXTS@};
+static const struct {uint32_t revision;int requires_actor,integer_result,name_limit;uint32_t features;} contexts[]={@CONTEXTS@};
 static ScriptVariant integer(LONG n){ScriptVariant v={0};v.vt=VT_INTEGER;v.lVal=n;return v;}
 static ScriptVariant text(const char *s)
 {
@@ -277,7 +278,7 @@ int main(void)
 {
     for(unsigned c=0;c<sizeof(contexts)/sizeof(*contexts);++c)
     {
-        obor_profile_build=contexts[c].revision;
+        obor_profile_build=contexts[c].revision;obor_profile_features=contexts[c].features;
         own_requires_actor=contexts[c].requires_actor;own_integer_result=contexts[c].integer_result;
         own_name_limit=contexts[c].name_limit;
 #ifdef ENDPOINT_ONLY
