@@ -90,7 +90,7 @@
     "NOTICE.txt": "ab6bef7d9c6912286f6546f8d056ffcfbe327efa3a214a35098611f69705a5c4",
     "PROVENANCE.md": "780c5b3846148ade2a6d2989c62e72a94ba3629288cbb6538fe2363efbefedaf",
     "README.md": "5cc3dee7fca1f7b3aba676d857423e89d55591359eb8a533bff2bee3649bfdb5",
-    "SBOM.spdx.json": "20e6ef1f6da520a047b2ede110ea98a6590ca1475da6714e2a848823df1bec10",
+    "SBOM.spdx.json": "881e463e544d7526fc0bd11c276caff4ac64c8ce28878dea2666210be915118f",
     "SECURITY.md": "3aaf7f8f89ef7abc1cac8d4f25f358a5529410673fa04d97ddc123ae21f96f4b",
     "anybor_libretro.info": "083a01051f0c5a610372ffe4d6f45b23cb94c6b652c4e17b556da59de7a19f95",
     "docs/ANYBOR.md": "18482408fde0efa2b1306e824b2d9eed8b89f4db19c402cf6d2beed4e9c37cae",
@@ -2979,7 +2979,7 @@
     "src/glue/anybor_engine_executables.h": "7614b46be69675b8213800e3e7da388a7c37c1cffb57d3f1cb5fb7bcc2163805",
     "src/glue/anybor_engine_identity.h": "bfb8da7038d2ccc517373f76ae7bb1953a993e2a8086fd936dba7ea7c4d8ec28",
     "src/glue/anybor_engine_resources.h": "8196f17ba5110e51c4b71388f005e3beb26c2cc72aaf0fb559a255c10842223b",
-    "src/glue/anybor_engines.h": "0818e1482cb075625f4bedf0c5f43d766fe9f17508c17d5bac3e52482752e49f",
+    "src/glue/anybor_engines.h": "85564d61193e16f1eac21b4201de307389983ed5c01bd7f11053f3c6f3cd0516",
     "src/glue/anybor_error_screen.h": "8db0c375fc7e5f090d5207efcb419d5ee35faabb566a5d2f0f043b98d1f5ced7",
     "src/glue/anybor_file64.h": "cc85ee17c861670ba08272bbd80495c34fb262f7be31f711b769af4ee210780a",
     "src/glue/anybor_file_io.h": "575e074bbc6b99075200042c3579a580276320c7f6c32cf189539acec29dd68d",
@@ -3031,7 +3031,7 @@
     "src/glue/exports.macho": "97150280ad24c4636b55e7fa760bbb3060bd9b200716547c5b939899751fde31",
     "src/glue/exports.map": "6313cbda366a9d3f60c42ace4a660baf39b6037f40a92bf486741a424c754c50",
     "src/glue/libretro.cpp": "53cf43af2b4f947a545454f62a7a148c5aa82773b184f245012f80ea1a6be17d",
-    "src/pin.json": "3b7fa0afd28b12bf6e63e2a24647bb75ef3a78be509f3c39c6adb5a2af470e06",
+    "src/pin.json": "62f74ef3be941fb31789bb5bcc597e04f4854ce50b8e4067ff49b81351ce140a",
     "src/port/libretro/anybor_abi.h": "7116d1f9be84d7e97eb9337da8946a1047c2efa7b414e113e43c12802f1f3982",
     "src/port/libretro/anybor_adpcm.c": "40eed9f1f6f51f7b3a8d06083b7033945c014d763b896e6319e5e637b475ccc6",
     "src/port/libretro/anybor_alloc.c": "cd4632a00f3ec1e880f085fb2ec7c26c9616412975fca6bed5388ed280d1d135",
@@ -3344,7 +3344,7 @@
     "tools/draw_method_bounds.c.in": "bf03718034027b1e71902a342eda1b664ee7111cfe2c4a27d370665625775d73",
     "tools/draw_repeat_render_contract.c.in": "0d529d70eb6704e001847e8afe04c7952ecbf6a696b136f58fe316142cf01b21",
     "tools/draw_repeat_script_contract.c.in": "c42c61617b1da4a88495c7101e55b95cb3ba7db374d3dd81151080bca5ceaba5",
-    "tools/duck_attack_target_contract.c.in": "ea7c4b7ee19ca40b6c267c85834af80750fa27ac223d8c743e0d3f686a7f012a",
+    "tools/duck_attack_target_contract.c.in": "584c9ef0784030d4579c45b20496250f65a3cd5be352e94f9fa3f53732ede816",
     "tools/early-v3-profile-contracts.json": "fcea876671bd3de72a7453dcc0a6e7e77a0907e2d75bc4f5e960a49c7002b219",
     "tools/early_grab_contract.c.in": "6663434af6d6b3f09e1720bda2f208bbfef8ff1f0f1a80b4e9c13e59cfcec8c0",
     "tools/early_jump_contract.c.in": "1bc38e5559cacd2ce8498ed9c8a3f53b2c7b8c248168dc5417f5b8c6e9e6cb1c",
@@ -5438,5 +5438,5 @@
     "tools/zoom_pixels.c.in": "b1964154c7ee6eb28300e75a8cfff5bc7cc59d1e8f544e42bfa7f1fd3ba21763"
   },
   "schema": 1,
-  "version": "0.3.15"
+  "version": "0.3.16"
 }

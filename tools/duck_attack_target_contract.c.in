@@ -7,7 +7,7 @@
 
 uint32_t obor_profile_build = OBOR_ENGINE_BUILD;
 float min_noatk_chance = 0.25f;
-#if OBOR_ENGINE_BUILD == 8023
+#if OBOR_ENGINE_BUILD == 8028
 uint64_t _time = 10;
 s_global_config global_config = {.game_speed = 200};
 typedef animation_id_t probe_animation_id;
@@ -28,7 +28,7 @@ entity *normal_find_target(int animation, int adjustment)
     return search_result;
 }
 
-#if OBOR_ENGINE_BUILD == 7533 || OBOR_ENGINE_BUILD == 8023
+#if OBOR_ENGINE_BUILD == 7533 || OBOR_ENGINE_BUILD == 8028
 static bool expected_indirect = true;
 static bool damage_allowed = true;
 static unsigned faction_checks;
@@ -118,14 +118,14 @@ int main(void)
     assert(common_try_duckattack(NULL) == 1 && animations == 1 && chances == 1);
     assert(actor.takeaction == common_attack_proc && actor.velocity.x == 0 && actor.velocity.z == 0);
 
-#if OBOR_ENGINE_BUILD == 7533 || OBOR_ENGINE_BUILD == 8023
+#if OBOR_ENGINE_BUILD == 7533 || OBOR_ENGINE_BUILD == 8028
     available[ANI_DUCK] = &attack;
     actor.animnum = ANI_DUCKATTACK;
     const e_blasted_state states[] = {BLAST_NONE, BLAST_ATTACK, BLAST_TOSS};
 #if OBOR_ENGINE_BUILD == 7533
     const unsigned profiles[] = {7369, 7391, 7420, 7530, 7533, 7555, 7556, 7612, 7735};
 #else
-    const unsigned profiles[] = {8020, 8023};
+    const unsigned profiles[] = {8020, 8023, 8025, 8028};
 #endif
     for (unsigned profile = 0; profile < sizeof(profiles) / sizeof(*profiles); ++profile)
     {
