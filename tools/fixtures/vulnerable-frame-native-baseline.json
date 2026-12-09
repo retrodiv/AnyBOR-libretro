@@ -1433,6 +1433,10 @@
     "8023-ncc-dev": {
       "present": true,
       "clear_result_on_error": true
+    },
+    "8025": {
+      "present": true,
+      "clear_result_on_error": true
     }
   },
   "engines": {

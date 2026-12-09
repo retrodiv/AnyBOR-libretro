@@ -2196,6 +2196,12 @@
       "engine": "8028",
       "null_handle_is_nonfatal_false": false,
       "failed_numeric_conversion_is_nonfatal_false": false
+    },
+    "8025": {
+      "revision": 8025,
+      "engine": "8028",
+      "null_handle_is_nonfatal_false": false,
+      "failed_numeric_conversion_is_nonfatal_false": false
     }
   }
 }

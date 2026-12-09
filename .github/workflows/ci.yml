@@ -769,7 +769,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile_group: ["macos-intel:1/10", "macos-intel:2/10", "macos-intel:3/10", "macos-intel:4/10", "macos-intel:5/10", "macos-intel:6/10", "macos-intel:7/10", "macos-intel:8/10", "macos-intel:9/10", "macos-intel:10/10"]
+        profile_group: ["macos-intel:1/11", "macos-intel:2/11", "macos-intel:3/11", "macos-intel:4/11", "macos-intel:5/11", "macos-intel:6/11", "macos-intel:7/11", "macos-intel:8/11", "macos-intel:9/11", "macos-intel:10/11", "macos-intel:11/11"]
         platform:
           - runner: macos-15-intel
             target: macos-x86_64

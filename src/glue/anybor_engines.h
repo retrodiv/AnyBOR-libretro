@@ -3,7 +3,7 @@
 /* Engine ABI table generated from src/pin.json. */
 #include "anybor_abi.h"
 
-#define OBOR_CORE_VERSION "0.3.14"
+#define OBOR_CORE_VERSION "0.3.15"
 #define OBOR_FALLBACK_BUILD 6391
 
 typedef struct {
@@ -613,5 +613,6 @@ static const obor_profile_def kProfiles[] = {
     { 8020, "8020", "v4.0 8020-dev", 8028, 8020, 0, 1, 0, "dev", 0u },
     { 8023, "8023", "v4.0 8023-dev", 8028, 8023, 1, 1, 1, "dev", 0u },
     { 8023, "8023-ncc-dev", "v4.0 8023-ncc-dev", 8028, 8023, 0, 1, 0, "ncc-dev", 8u },
+    { 8025, "8025", "v4.0 8025-dev", 8028, 8025, 1, 1, 1, "dev", 0u },
     { 8028, "8028", "v4.0 8028-dev", 8028, 8028, 1, 1, 1, "dev", 0u },
 };

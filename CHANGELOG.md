@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.15
+
+- Add selectable OpenBOR profile v4.0 8025-dev, the upstream master build 8025.
+- Select v4.0 8025-dev for builds 8024 and 8025 and v4.0 8028-dev for builds 8026 and later.
+
 ## 0.3.11
 
 - Add selectable OpenBOR profiles v4.0 8023-ncc-dev and v4.0 8028-dev.

@@ -2905,6 +2905,14 @@
       "name_limit": 50,
       "setter_integer_result": false,
       "getter_requires_actor": false
+    },
+    "8025": {
+      "revision": 8025,
+      "engine": "8028",
+      "name_declaration": "char name[MAX_NAME_LEN]",
+      "name_limit": 50,
+      "setter_integer_result": false,
+      "getter_requires_actor": false
     }
   }
 }

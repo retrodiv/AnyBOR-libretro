@@ -1,7 +1,7 @@
 {
   "core_name": "AnyBOR",
   "core_basename": "anybor_libretro",
-  "version": "0.3.14",
+  "version": "0.3.15",
   "fallback_build": "6391",
   "profiles": [
     {
@@ -4192,7 +4192,7 @@
     {
       "build": "8023",
       "engine": "8028",
-      "covers": "7736-8023; newer builds up to the 8028 profile automatically",
+      "covers": "7736-8023; newer builds up to the 8025 profile automatically",
       "major": "v4.0",
       "stage": "dev",
       "upstream_commit": "d88ed2267c2e8dcc753b141174d362ae213e0eea",
@@ -4227,9 +4227,20 @@
       }
     },
     {
+      "build": "8025",
+      "engine": "8028",
+      "covers": "8024-8025; newer builds up to the 8028 profile automatically",
+      "major": "v4.0",
+      "stage": "dev",
+      "upstream_commit": "787b6770409935137579715febf80cf7a529b748",
+      "upstream_date": "2026-09-22",
+      "upstream_branch": "master",
+      "automatic": true
+    },
+    {
       "build": "8028",
       "engine": "8028",
-      "covers": "8024-8028; newer builds best effort via latest pinned v4 anchor",
+      "covers": "8026-8028; newer builds best effort via latest pinned v4 anchor",
       "major": "v4.0",
       "stage": "dev",
       "upstream_commit": "541e59c5525b22f706c2d0260831fe07b7ab8b2e",
@@ -4482,6 +4493,12 @@
     {
       "build": "8023",
       "commit": "d88ed2267c2e8dcc753b141174d362ae213e0eea",
+      "license_file": "LICENSES/OpenBOR-profile-7735-BSD-3-Clause.txt",
+      "license_sha256": "b8f3916944f0b5aee216ef7a494820d17ae658336a4680992dc244ebedecf3ea"
+    },
+    {
+      "build": "8025",
+      "commit": "787b6770409935137579715febf80cf7a529b748",
       "license_file": "LICENSES/OpenBOR-profile-7735-BSD-3-Clause.txt",
       "license_sha256": "b8f3916944f0b5aee216ef7a494820d17ae658336a4680992dc244ebedecf3ea"
     }
