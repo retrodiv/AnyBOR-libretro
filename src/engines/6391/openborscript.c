@@ -398,27 +398,8 @@ int Varlist_DeleteByName(Varlist *array, char *theName)
     }
     if(List_FindByName(array->list, theName))
     {
-        Node* node;
-        Node* prev_node;
-        Node* next_node;
-
-        node = array->list->current;
-        prev_node = node->prev;
-        next_node = node->next;
-
-        if ( prev_node ) prev_node->next = next_node;
-        if ( next_node ) next_node->prev = prev_node;
-
-        if ( array->list->last == node ) array->list->last = prev_node;
-        if ( array->list->first == node ) array->list->first = next_node;
-        if ( array->list->first == array->list->last && array->list->first == node ) {
-            array->list->last = NULL;
-            array->list->first = NULL;
-        }
-
-        --array->list->size;
-
-        free(node);
+        /* Unlink through the list: the name index must not keep the freed node. */
+        List_Remove(array->list);
     } else return 0;
 
     return 1;
