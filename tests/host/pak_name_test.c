@@ -28,11 +28,19 @@ int main(void)
     assert(!strcmp(result, "fixture"));
     assert(obor_pak_name(result, sizeof(result), "/root/fixture.PAK", 99));
     assert(!strcmp(result, "fixture"));
-    assert(obor_pak_name(result, sizeof(result), "x", 4));
-    assert(!strcmp(result, "x.cfg"));
+    /* Inputs the originals handled are reproduced exactly: a separator only at offset zero keeps the
+     * whole name, an empty stem leaves the bare suffix. A path shorter than four characters made the
+     * original copy a wrapped length, so it is refused. */
+    assert(!obor_pak_name(result, sizeof(result), "x", 4));
     assert(!obor_pak_name(result, sizeof(result), "", 0));
-    assert(!obor_pak_name(result, sizeof(result), "/root/", 0));
-    assert(!obor_pak_name(result, sizeof(result), ".pak", 0));
+    assert(obor_pak_name(result, sizeof(result), "/root/", 0));
+    assert(!strcmp(result, "/r.sav"));
+    assert(obor_pak_name(result, sizeof(result), "/x.pak", 0));
+    assert(!strcmp(result, "/x.sav"));
+    assert(obor_pak_name(result, sizeof(result), ".pak", 0));
+    assert(!strcmp(result, ".sav"));
+    assert(obor_pak_name(result, sizeof(result), "dir/abcd", 99));
+    assert(!*result);
     assert(!obor_pak_name(result, 0, "fixture.pak", 0));
     assert(!obor_pak_name(NULL, 0, "fixture.pak", 0));
     memset(path, 'x', 300); strcpy(path + 300, ".pak");

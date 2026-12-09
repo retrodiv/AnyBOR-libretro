@@ -37,6 +37,16 @@ def program(engine, profiles, *, reject_last_slot=False, history=None, name_capa
     baseline = rename_identifiers(data['getter'] + '\n' + data['setter'], {
         'openbor_getplayerproperty': 'original_get',
         'openbor_changeplayerproperty': 'original_set'})
+    if engine.name == '8028':
+        # The frozen source is the controller branch's own text, with its own
+        # selector namespace and name mapper; master profiles share the names
+        # both namespaces define.
+        baseline = baseline.replace('mapstrings_playerproperty(', 'obor_ncc_mapstrings_playerproperty(')
+        baseline = re.sub(r'\b_pp_', '_ncc_pp_', baseline)
+        master = rename_identifiers(data['master_getter'] + '\n' + data['master_setter'], {
+            'openbor_getplayerproperty': 'master_get',
+            'openbor_changeplayerproperty': 'master_set'})
+        baseline = baseline + '\n#define MASTER_BASELINE 1\n' + master
     if engine.name == '6391':
         # Before 6302 the original getter falls through for an unhandled
         # numeric property and leaves its cleared result available.
@@ -58,7 +68,7 @@ def program(engine, profiles, *, reject_last_slot=False, history=None, name_capa
     if(obor_profile_build >= 4283 && obor_profile_build < 4400 && prop >= _pp_numweapons) ++prop;
 ''')
     enums = '\n'.join(re.findall(
-        r'enum (?:get|change)?playerproperty_enum\s*\{.*?\};', core, re.S))
+        r'enum (?:obor_ncc_)?(?:get|change)?playerproperty_enum\s*\{.*?\};', core, re.S))
     if not enums:
         raise ValueError('Native player namespaces required')
     if 'obor_playerproperty_order(' in core:
@@ -76,7 +86,9 @@ def program(engine, profiles, *, reject_last_slot=False, history=None, name_capa
             if baseline.count(assignment) == 1:
                 baseline = baseline.replace(assignment, assignment + '\n    prop = obor_player_property_index(prop);')
     support = []
-    names = ['obor_uses_early_player_properties', 'obor_player_property_native',
+    names = ['obor_ncc_mapstrings_playerproperty', 'obor_ncc_openbor_getplayerproperty',
+                 'obor_ncc_openbor_changeplayerproperty',
+                 'obor_uses_early_player_properties', 'obor_player_property_native',
                  'obor_player_get_property_native', 'obor_player_set_property_native',
                  'obor_playerproperty_order', 'obor_playerproperty_native',
                  'obor_legacy_player_properties', 'obor_player_property_index',
@@ -136,6 +148,8 @@ def program(engine, profiles, *, reject_last_slot=False, history=None, name_capa
         profile_support += 'int models_cached;\n'
     if engine.name == '4086' and 'models_cached' in methods:
         profile_support += 'unsigned int models_cached;\n'
+    if 'obor_profile_is_ncc(' in methods:
+        profile_support += 'static int obor_profile_is_ncc(void){return (obor_profile_features & 8u) != 0;}\n'
     profile_calls = methods + '\n'.join(support)
     if ('obor_profile_uses_5134_script_ids(' in profile_calls or
             'obor_profile_has_player_status_property(' in profile_calls):

@@ -134,11 +134,16 @@ static void observe(struct observation *out,entry_fn fn,const char *property,int
     memcpy(out->cache,strings,sizeof(strings));memcpy(out->slots,used,sizeof(used));
     memcpy(out->log,diagnostic,sizeof(diagnostic));out->calls=weapon_calls;out->number=weapon_number;out->flag=weapon_flag;out->shared_credits=credits;
 }
+#ifdef MASTER_BASELINE
+#define ORIGINAL_ENTRY(setter) ((obor_profile_features & 8u) ? ((setter) ? original_set : original_get) : ((setter) ? master_set : master_get))
+#else
+#define ORIGINAL_ENTRY(setter) ((setter) ? original_set : original_get)
+#endif
 static void compare_valid(const char *property,int index,int index_kind,int spawned,int setter,int length,int optional)
 {
     struct observation native={0},original={0};
     observe(&native,setter?openbor_changeplayerproperty:openbor_getplayerproperty,property,index,index_kind,spawned,setter,length,optional);
-    observe(&original,setter?original_set:original_get,property,index,index_kind,spawned,setter,length,optional);
+    observe(&original,ORIGINAL_ENTRY(setter),property,index,index_kind,spawned,setter,length,optional);
     int native_result=native.status,original_result=original.status;
     if(native_result!=original_result)
         fprintf(stderr,"property=%s index=%d index_kind=%d spawned=%d setter=%d length=%d optional=%d results=%d/%d\n",

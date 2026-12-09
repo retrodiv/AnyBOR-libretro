@@ -67,6 +67,7 @@
 #include "commands.h"
 #include "models.h"
 #include "translation.h"
+#include "anybor_master_revision.h"
 #include "soundmix.h"
 #include "source/bitmask.h" // Inline bitmask utility functions.
 #include <inttypes.h>
@@ -2855,27 +2856,65 @@ void execute_pdie_script(int index)
 
 // ------------------------ Save/load -----------------------------
 
-static bool obor_uses_master_controls(void)
+void clearbuttons(int player)
 {
-    return control_uses_master_controls();
+    savedata.joyrumble[player] = 0;
+    control_legacy_default_keys(player, savedata.keys[player]);
 }
 
-static bool obor_menu_has_confirm(int keys)
-{
-    if (obor_uses_master_controls())
-        return (keys & FLAG_ANYBUTTON) != 0;
-    return any_button_except_esc(keys);
-}
-
-static bool obor_menu_has_action(int keys)
-{
-    return obor_menu_has_confirm(keys) ||
-        (obor_uses_master_controls() && (keys & (FLAG_MOVELEFT | FLAG_MOVERIGHT)));
-}
+static void obor_ncc_clearsettings(void);
 
 void clearsettings()
 {
-    const bool legacy = obor_uses_master_controls();
+    if (obor_profile_is_ncc())
+    {
+        obor_ncc_clearsettings();
+        return;
+    }
+    int i = 0;
+
+    savedata.compatibleversion = COMPATIBLEVERSION;
+    savedata.gamma = 0;
+    savedata.brightness = 0;
+    global_config.cheats = CHEAT_OPTIONS_ALL_MENU;
+    savedata.soundvol = 100; //Kratus (02-2023) Changed the default master volume
+    savedata.usemusic = 1;
+    savedata.musicvol = 100; //Kratus (02-2023) Changed the default music volume
+    savedata.effectvol = 100; //Kratus (02-2023) Changed the default effect volume
+    savedata.usejoy = 1;
+    savedata.mode = 0;
+    savedata.showtitles = 0;
+    savedata.windowpos = 0;
+    savedata.logo = 1;
+    savedata.uselog = 1;
+    savedata.debuginfo = 0;
+    savedata.fullscreen = 0;
+    savedata.fpslimit = 1; // default to vsync
+    savedata.stretch = 0;
+    savedata.swfilter = 0;
+
+    #ifdef SDL
+    savedata.usegl = 1;
+    savedata.hwfilter = 1;
+        #ifdef ANDROID
+        savedata.hwscale = 0.0;
+        #else
+        savedata.hwscale = 1.0;
+        #endif
+    #endif
+
+    #ifdef ANDROID
+    savedata.is_touchpad_vibration_enabled = 0;
+    #endif
+
+    for (i = 0; i < MAX_PLAYERS; i++)
+    {
+        clearbuttons(i);
+    }
+}
+
+static void obor_ncc_clearsettings()
+{
     int i = 0;
 
     savedata.compatibleversion = COMPATIBLEVERSION;
@@ -2915,15 +2954,36 @@ void clearsettings()
     for (i = 0; i < MAX_PLAYERS; i++)
     {
         savedata.joyrumble[i] = 0;
-        if (legacy)
-            control_legacy_default_keys(i, savedata.keys[i]);
     }
-    if (!legacy)
-        control_clearmappings();
+    control_clearmappings();
 }
 
 
+static void obor_ncc_savesettings(void);
+
 void savesettings()
+{
+    if (obor_profile_is_ncc())
+    {
+        obor_ncc_savesettings();
+        return;
+    }
+    FILE *handle = NULL;
+    char path[MAX_BUFFER_LEN] = {""};
+    char tmpname[MAX_BUFFER_LEN] = {""};
+    getBasePath(path, "Saves", 0);
+    getPakName(tmpname, sizeof(tmpname), 4);
+    if(!obor_pak_path_append(path, sizeof(path), tmpname)) borExit(1);
+    handle = fopen(path, "wb");
+    if(handle == NULL)
+    {
+        return;
+    }
+    fwrite(&savedata, 1, sizeof(savedata), handle);
+    fclose(handle);
+}
+
+static void obor_ncc_savesettings()
 {
     FILE *handle = NULL;
     char path[MAX_BUFFER_LEN] = {""};
@@ -2939,9 +2999,6 @@ void savesettings()
     fwrite(&savedata, 1, sizeof(savedata), handle);
     fclose(handle);
 
-    if (obor_uses_master_controls())
-        return;
-
     // save controls
     getBasePath(path, "Saves", 0);
     getPakName(tmpname, sizeof(tmpname), 5);
@@ -2952,7 +3009,29 @@ void savesettings()
     }
 }
 
+static void obor_ncc_saveasdefault(void);
+
 void saveasdefault()
+{
+    if (obor_profile_is_ncc())
+    {
+        obor_ncc_saveasdefault();
+        return;
+    }
+    FILE *handle = NULL;
+    char path[MAX_BUFFER_LEN] = {""};
+    getBasePath(path, "Saves", 0);
+    strcat(path, "default.cfg");
+    handle = fopen(path, "wb");
+    if(handle == NULL)
+    {
+        return;
+    }
+    fwrite(&savedata, 1, sizeof(savedata), handle);
+    fclose(handle);
+}
+
+static void obor_ncc_saveasdefault()
 {
     FILE *handle = NULL;
     char path[MAX_BUFFER_LEN] = {""};
@@ -2966,9 +3045,6 @@ void saveasdefault()
     fwrite(&savedata, 1, sizeof(savedata), handle);
     fclose(handle);
 
-    if (obor_uses_master_controls())
-        return;
-
     // save controls
     getBasePath(path, "Saves", 0);
     strcat(path, "default.controls");
@@ -2979,7 +3055,41 @@ void saveasdefault()
 }
 
 
+static void obor_ncc_loadsettings(void);
+
 void loadsettings()
+{
+    if (obor_profile_is_ncc())
+    {
+        obor_ncc_loadsettings();
+        return;
+    }
+    FILE *handle = NULL;
+    char path[MAX_BUFFER_LEN] = {""};
+    char tmpname[MAX_BUFFER_LEN] = {""};
+    getBasePath(path, "Saves", 0);
+    getPakName(tmpname, sizeof(tmpname), 4);
+    if(!obor_pak_path_append(path, sizeof(path), tmpname)) borExit(1);
+    if(!(fileExists(path)))
+    {
+        loadfromdefault();
+        return;
+    }
+    clearsettings();
+    handle = fopen(path, "rb");
+    if(handle == NULL)
+    {
+        return;
+    }
+    fread(&savedata, 1, sizeof(savedata), handle);
+    fclose(handle);
+    if(savedata.compatibleversion != COMPATIBLEVERSION)
+    {
+        clearsettings();
+    }
+}
+
+static void obor_ncc_loadsettings()
 {
     FILE *handle = NULL;
     char path[MAX_BUFFER_LEN] = {""};
@@ -3005,9 +3115,6 @@ void loadsettings()
         clearsettings();
     }
 
-    if (obor_uses_master_controls())
-        return;
-
     // load controls
     getBasePath(path, "Saves", 0);
     getPakName(tmpname, sizeof(tmpname), 5);
@@ -3018,7 +3125,34 @@ void loadsettings()
     }
 }
 
+static void obor_ncc_loadfromdefault(void);
+
 void loadfromdefault()
+{
+    if (obor_profile_is_ncc())
+    {
+        obor_ncc_loadfromdefault();
+        return;
+    }
+    FILE *handle = NULL;
+    char path[MAX_BUFFER_LEN] = {""};
+    getBasePath(path, "Saves", 0);
+    strcat(path, "default.cfg");
+    clearsettings();
+    handle = fopen(path, "rb");
+    if(handle == NULL)
+    {
+        return;
+    }
+    fread(&savedata, 1, sizeof(savedata), handle);
+    fclose(handle);
+    if(savedata.compatibleversion != COMPATIBLEVERSION)
+    {
+        clearsettings();
+    }
+}
+
+static void obor_ncc_loadfromdefault()
 {
     FILE *handle = NULL;
     char path[MAX_BUFFER_LEN] = {""};
@@ -3036,9 +3170,6 @@ void loadfromdefault()
     {
         clearsettings();
     }
-
-    if (obor_uses_master_controls())
-        return;
 
     // load controls
     getBasePath(path, "Saves", 0);
@@ -52045,14 +52176,42 @@ void fade_out(int type, int speed)
 
 
 
+static void obor_ncc_apply_controls(void);
+
 void apply_controls()
 {
-    if (obor_uses_master_controls())
+    if (obor_profile_is_ncc())
     {
-        control_legacy_usejoy(savedata.usejoy);
-        for (int player = 0; player < MAX_PLAYERS; ++player)
-            control_legacy_apply_keys(player, savedata.keys[player]);
+        obor_ncc_apply_controls();
+        return;
     }
+    control_legacy_usejoy(savedata.usejoy);
+    for (int player = 0; player < MAX_PLAYERS; ++player)
+        control_legacy_apply_keys(player, savedata.keys[player]);
+}
+
+static void obor_ncc_apply_controls()
+{
+#if 0 // TODO
+    int p;
+
+    for(p = 0; p < MAX_PLAYERS; p++)
+    {
+        control_setkey(playercontrolpointers[p], FLAG_ESC,        CONTROL_ESC);
+        control_setkey(playercontrolpointers[p], FLAG_MOVEUP,     savedata.keys[p][SDID_MOVEUP]);
+        control_setkey(playercontrolpointers[p], FLAG_MOVEDOWN,   savedata.keys[p][SDID_MOVEDOWN]);
+        control_setkey(playercontrolpointers[p], FLAG_MOVELEFT,   savedata.keys[p][SDID_MOVELEFT]);
+        control_setkey(playercontrolpointers[p], FLAG_MOVERIGHT,  savedata.keys[p][SDID_MOVERIGHT]);
+        control_setkey(playercontrolpointers[p], FLAG_ATTACK,     savedata.keys[p][SDID_ATTACK]);
+        control_setkey(playercontrolpointers[p], FLAG_ATTACK2,    savedata.keys[p][SDID_ATTACK2]);
+        control_setkey(playercontrolpointers[p], FLAG_ATTACK3,    savedata.keys[p][SDID_ATTACK3]);
+        control_setkey(playercontrolpointers[p], FLAG_ATTACK4,    savedata.keys[p][SDID_ATTACK4]);
+        control_setkey(playercontrolpointers[p], FLAG_JUMP,       savedata.keys[p][SDID_JUMP]);
+        control_setkey(playercontrolpointers[p], FLAG_SPECIAL,    savedata.keys[p][SDID_SPECIAL]);
+        control_setkey(playercontrolpointers[p], FLAG_START,      savedata.keys[p][SDID_START]);
+        control_setkey(playercontrolpointers[p], FLAG_SCREENSHOT, savedata.keys[p][SDID_SCREENSHOT]);
+    }
+#endif
 }
 
 
@@ -52445,21 +52604,151 @@ void guistartup()
 }
 
 
-static void obor_load_startup_fonts(void)
+static void obor_ncc_startup(void);
+
+void startup()
 {
+    if (obor_profile_is_ncc())
+    {
+        obor_ncc_startup();
+        return;
+    }
+    int i;
+
+    printf("FileCaching System Init.......\t");
+    if(pak_init())
+    {
+        printf("Enabled\n");
+    }
+    else
+    {
+        printf("Disabled\n");
+    }
+
+    loadHighScoreFile();
+    clearSavedGame();
+
+    init_videomodes(1);
+    if(!video_set_mode(videomodes))
+    {
+        borShutdown(1, "Unable to set video mode: %d x %d!\n", videomodes.hRes, videomodes.vRes);
+    }
+
+    printf("Timer init...................\t");
+    borTimerInit();
+    printf("Done!\n");
+
+    printf("Initialize Sound.............\t");
+    if(sound_init())
+    {
+        if(load_special_sounds())
+        {
+            printf("Done!\n");
+        }
+        else
+        {
+            printf("\n");
+        }
+        if(!sound_start_playback())
+        {
+            printf("Warning: can't play sound!\n");
+        }
+        SB_setvolume(SB_MASTERVOL, savedata.soundvol);
+        SB_setvolume(SB_VOICEVOL, savedata.soundvol);
+    }
+    else
+    {
+        borShutdown(1, "Unable to Initialize Sound.\n");
+    }
+
+    // init. input recorder
+    init_input_recorder();
+
     printf("Loading fonts................\t");
     load_all_fonts();
     printf("Done!\n");
-}
 
-static void obor_load_startup_menu(void)
-{
+    printf("Loading sprites..............\t");
+    load_special_sprites();
+    printf("Done!\n");
+
+    printf("Loading level order..........\t");
+    load_levelorder();
+    printf("Done!\n");
+
+    printf("Loading model constants......\t");
+    load_model_constants();
+    printf("Done!\n");
+
+    printf("Loading script settings......\t");
+    load_script_setting();
+    printf("Done!\n");
+
+    printf("Loading scripts..............\t");
+    load_scripts();
+    printf("Done!\n");
+
+    printf("Loading models...............\n\n");
+    load_models();
+
+    printf("Object engine init...........\t");
+    if(!alloc_ents())
+    {
+        borShutdown(1, "Not enough memory for game objects!\n");
+    }
+    printf("Done!\n");
+
     printf("Loading menu.txt.............\t");
     load_menu_txt();
     printf("Done!\n");
+
+    /*
+        Kratus (01-2024) Moved the translation and menu functions to the end of the engine "startup" function,
+        but before the "control init" function (reverted the font function to load before scripts)
+    */
+    printf("Loading translation..........\t");
+    ob_inittrans();
+    printf("Done!\n");
+
+    printf("Input init...................\t");
+    control_init();
+    apply_controls();
+    printf("Done!\n");
+
+#ifdef CACHE_BACKGROUNDS
+    printf("Caching backgrounds..........\t");
+    cache_all_backgrounds();
+    printf("Done!\n");
+#endif
+
+    printf("Create blending tables.......\t");
+    if(pixelformat == PIXEL_x8)
+    {
+        create_blend_tables_x8(blendtables);
+    }
+
+    for(i = 0; i < MAX_PAL_SIZE / 4; i++)
+    {
+        neontable[i] = i;
+    }
+    printf("Done!\n");
+
+    if(savedata.logo++ > 10)
+    {
+        savedata.logo = 0;
+    }
+
+    printf("Save settings so far.........\t");
+    savesettings();
+    printf("Done!\n");
+
+    startup_done = 1;
+
+    printf("\n\n");
+
 }
 
-void startup()
+static void obor_ncc_startup()
 {
     int i;
 
@@ -52511,9 +52800,6 @@ void startup()
 
     // init. input recorder
     init_input_recorder();
-    const bool legacy = obor_uses_master_controls();
-    if (legacy)
-        obor_load_startup_fonts();
 
     printf("Loading sprites..............\t");
     load_special_sprites();
@@ -52527,11 +52813,13 @@ void startup()
     load_model_constants();
     printf("Done!\n");
 
-    if (!legacy)
-    {
-        obor_load_startup_menu();
-        obor_load_startup_fonts();
-    }
+    printf("Loading menu.txt.............\t");
+    load_menu_txt();
+    printf("Done!\n");
+
+    printf("Loading fonts................\t");
+    load_all_fonts();
+    printf("Done!\n");
 
     printf("Loading script settings......\t");
     load_script_setting();
@@ -52550,9 +52838,6 @@ void startup()
         borShutdown(1, "Not enough memory for game objects!\n");
     }
     printf("Done!\n");
-
-    if (legacy)
-        obor_load_startup_menu();
 
     /*
         Kratus (01-2024) Moved the translation and menu functions to the end of the engine "startup" function,
@@ -52587,7 +52872,7 @@ void startup()
 
     if(savedata.logo++ > 10)
     {
-        savedata.logo = legacy ? 0 : 1;
+        savedata.logo = 1;
     }
 
     printf("Save settings so far.........\t");
@@ -53209,11 +53494,34 @@ void savelevelinfo()
     set_saved_allowselect_arguments(current_set, allowselect_args);
 }
 
+static void obor_ncc_tryvictorypose(entity *ent);
+
 void tryvictorypose(entity *ent)
 {
+    if (obor_profile_is_ncc())
+    {
+        obor_ncc_tryvictorypose(ent);
+        return;
+    }
     if( ent &&
-       (obor_uses_master_controls() ? (ent->inpain & ~IN_PAIN_NONE) != 0
-                                 : !(ent->inpain & ~IN_PAIN_NONE)) &&
+       ent->inpain & ~IN_PAIN_NONE &&
+       !ent->falling &&
+       !(ent->death_state & DEATH_STATE_DEAD) &&
+       !ent->rising &&
+       (ent->idling & IDLING_ACTIVE) &&
+       ent->position.y <= ent->base )
+    {
+        ent->takeaction = NULL;
+        ent->velocity.x = ent->velocity.z = 0;
+        ent->idling = IDLING_NONE;
+        ent_set_anim(ent, ANI_VICTORY, 0);
+    }
+}
+
+static void obor_ncc_tryvictorypose(entity *ent)
+{
+    if( ent &&
+       !(ent->inpain & ~IN_PAIN_NONE) &&
        !ent->falling &&
        !(ent->death_state & DEATH_STATE_DEAD) &&
        !ent->rising &&
@@ -53484,7 +53792,547 @@ static void load_select_screen_info(s_savelevel *save)
     return;
 }
 
+static int obor_ncc_selectplayer(int *players, char *filename, int useSavedGame);
+
 int selectplayer(int *players, char *filename, int useSavedGame)
+{
+    if (obor_profile_is_ncc())
+        return obor_ncc_selectplayer(players, filename, useSavedGame);
+	s_model *tempmodel;
+	s_model *model_new[MAX_PLAYERS] = { NULL };
+	int i;
+	int exit = 0;
+	int escape = 0;
+	int defaultselect = 0;
+	unsigned exitdelay = 0;
+	int players_busy = 0;
+	int players_ready = 0;
+	char string[MAX_BUFFER_LEN] = { "" };
+	char *buf, *command;
+	size_t size = 0;
+	ptrdiff_t pos = 0;
+	ArgList arglist;
+	char argbuf[MAX_ARG_LEN + 1] = "";
+	s_set_entry *set = levelsets + current_set;
+	s_savelevel *save = savelevel + current_set;
+	int load_count = 0;
+	int saved_select_screen = 0;
+	int is_first_select = 1;
+
+	savelevelinfo();
+
+    screen_status |= IN_SCREEN_SELECT;
+
+    kill_all();
+
+	// Initialize player sized arrays.
+	entity *example[set->maxplayers];
+	int ready[set->maxplayers];
+
+	// Initialize 
+	for (i = 0; i < set->maxplayers; i++)
+	{
+		example[i] = NULL;
+		ready[i] = 0;
+	}
+
+	// Allow select? 'a' is the first char of allowselect,
+	// if there's 'a' then there is allowselect.
+	if (!allowselect_args
+		|| (allowselect_args[0] != 'a'
+			&& allowselect_args[0] != 'A'))
+	{
+		reset_playable_list(1);
+	}
+
+	// Reset memory for player array.
+	memset(player, 0, sizeof(*player) * MAX_PLAYERS);
+
+	// Load game selected and a save game available?
+	if (useSavedGame && save)
+	{
+		if (save->selectFlag)
+		{
+			load_select_screen_info(save);
+			load_playable_list(
+				get_saved_allowselect_arguments(current_set)
+			);
+			saved_select_screen = 1;
+		}
+	}
+
+	// Mark "hasplayed" for all players.
+	for (i = 0; i < set->maxplayers; i++)
+	{
+		player[i].hasplayed = players[i];
+	}
+
+	for (i = 0; i < set->maxplayers; i++)
+	{
+		if (savelevel[current_set].pLives[i] > 0)
+		{
+			is_first_select = 0;
+			break;
+		}
+	}
+
+	// Load and apply selection text file.
+	if (filename && filename[0])
+	{
+		if (buffer_pakfile(filename, &buf, &size) != 1)
+		{
+			borShutdown(1, "Failed to load player select file '%s'", filename);
+		}
+		while (pos < size)
+		{
+			ParseArgs(&arglist, buf + pos, argbuf);
+			command = GET_ARG(0);
+			if (command && command[0])
+			{
+				if (stricmp(command, "music") == 0)
+				{
+					music(GET_ARG(1), GET_INT_ARG(2), atol(GET_ARG(3)));
+					// SAVE
+					multistrcatsp(save->selectMusic, command, GET_ARG(1), GET_ARG(2), GET_ARG(3), NULL);
+				}
+				else if (stricmp(command, "allowselect") == 0)
+				{
+					load_playable_list(buf + pos);
+					set_saved_allowselect_arguments(
+						current_set,
+						allowselect_args
+					);
+				}
+				else if (stricmp(command, "background") == 0)
+				{
+					load_background(GET_ARG(1));
+					// SAVE
+					multistrcatsp(save->selectBackground, command, GET_ARG(1), NULL);
+				}
+				else if (stricmp(command, "load") == 0)
+				{
+					tempmodel = findmodel(GET_ARG(1));
+					if (!tempmodel)
+					{
+						load_cached_model(GET_ARG(1), filename, GET_INT_ARG(2));
+					}
+					else
+					{
+						update_model_loadflag(tempmodel, GET_INT_ARG(2));
+					}
+					// SAVE
+					if (load_count < MAX_SELECT_LOADS)
+					{
+						multistrcatsp(save->selectLoad[load_count], command, GET_ARG(1), GET_ARG(2), NULL);
+						load_count++;
+					}
+				}
+				else if (command && command[0])
+				{
+					printf("Command '%s' is not understood in file '%s'\n", command, filename);
+				}
+			}
+
+			pos += getNewLineStart(buf + pos);
+		}
+		save->selectLoadCount = load_count; // SAVE number of LOAD command
+		save->selectFlag = 1;
+
+		if (buf != NULL)
+		{
+			free(buf);
+			buf = NULL;
+		}
+	}
+	else // without select.txt
+	{
+		if (is_first_select || (!skipselect[0][0] && !set->noselect)) // no select is skipselect without names
+		{
+			defaultselect = 1; // normal select or skipselect/noselect? 1 == normal select
+		}
+
+		if (!noshare)
+		{
+			credits = CONTINUES;
+		}
+		else for (i = 0; i < set->maxplayers; i++)
+		{
+			if (players[i])
+			{
+				player[i].credits = CONTINUES;
+			}
+		}
+
+		if (skipselect[0][0] || set->noselect)
+		{
+			for (i = 0; i < set->maxplayers; i++)
+			{
+				if (!players[i])
+				{
+					continue;
+				}
+				strncpy(player[i].name, skipselect[i], MAX_NAME_LEN);
+
+				if (defaultselect)
+				{
+					player[i].lives = PLAYER_LIVES;
+					if (!(global_config.cheats & CHEAT_OPTIONS_CREDITS_ACTIVE))
+					{
+						if (noshare)
+						{
+							--player[i].credits;
+						}
+						else
+						{
+							--credits;
+						}
+					}
+				}
+				else
+				{
+					player[i].lives = savelevel[current_set].pLives[i];
+					player[i].score = savelevel[current_set].pScores[i];
+					if (noshare) player[i].credits = savelevel[current_set].pCredits[i];
+					else credits = savelevel[current_set].credits;
+				}
+			}
+
+			screen_status &= ~IN_SCREEN_SELECT;
+
+			return 1;
+		}
+
+		if (!saved_select_screen)
+		{
+			if (unlockbg && bonus)
+			{
+				// New alternative background path.
+				if (custBkgrds != NULL)
+				{
+					strcpy(string, custBkgrds);
+					strcat(string, "unlockbg");
+					load_background(string);
+				}
+				else
+				{
+					load_cached_background("data/bgs/unlockbg");
+				}
+			}
+			else
+			{
+				// New alternative background path.
+				if (custBkgrds != NULL)
+				{
+					strcpy(string, custBkgrds);
+					strcat(string, "select");
+					load_background(string);
+				}
+				else
+				{
+					load_cached_background("data/bgs/select");
+				}
+			}
+			if (!music("data/music/menu", 1, 0))
+			{
+				music("data/music/remix", 1, 0);
+			}
+		}
+	}
+
+	for (i = 0; i < set->maxplayers; i++)
+	{
+		if (players[i])
+		{
+			example[i] = spawnexample(i);
+			player[i].playkeys = 0;
+			if (defaultselect)
+			{
+				player[i].lives = PLAYER_LIVES;
+				if (!(global_config.cheats & CHEAT_OPTIONS_CREDITS_ACTIVE))
+				{
+					if (noshare)
+					{
+						--player[i].credits;
+					}
+					else
+					{
+						--credits;
+					}
+				}
+			}
+			else
+			{
+				player[i].lives = savelevel[current_set].pLives[i];
+				player[i].score = savelevel[current_set].pScores[i];
+				if (noshare) player[i].credits = savelevel[current_set].pCredits[i];
+				else credits = savelevel[current_set].credits;
+			}
+		}
+	}
+
+	_time = 0;
+
+	// Stay in selection until escape or exit.
+	// 
+	// exit = all players ready (selected) and exit delay expired.
+	// escape = Escape key pressed.
+	while (!(exit || escape))
+	{
+		players_busy = 0;
+		players_ready = 0;
+
+		// Loop through players.
+		for (i = 0; i < set->maxplayers; i++)
+		{
+			// Current player index not yet selected?
+			if (!ready[i])
+			{
+				
+				// This is where we present player selections. The logic is long
+				// and a little messy, so buckle up! Basically, we want to spawn
+				// an example entity to get started, and that example entity
+				// is what player sees on the selection screen. Then we switch
+				// its model/color/animation based on the situation and player
+				// input.
+				//
+				// 1. If an example entity exists and is playing a transition 
+				//  then we...
+				//
+				// a) do nothing if the animation isn't finished.
+				//
+				// b) If it IS finished...
+				//
+				// -- 1. If the animation is ANI_SELECTIN, then play ANI_SELECT.
+				// 
+				// -- 2. If aniamton is ANI_SELECTOUT, then we switch to new 
+				// model (if available).
+				//
+				// 2. If player hasn't played yet, has some credits or 
+				// can draw from credit pool and pressed any action button,
+				// then we'll deal with their credit pool and spawn the
+				// first example (selectable model preview). Having an 
+				// example spawned also tells us the player has completed 
+				// this step, and so it's OK to run actions from any of 
+				// the others.
+				//
+				// 3. If the player pressed Left or Right instead and there's
+				// an example spawned, then we find the previous/next 
+				// character in line, and record it to a variable. Then we
+				// see if example has ANI_SELECTIN. if it doesn't we switch
+				// to new model. If it does, play ANI_SELECT.
+				//
+				// 4. If the player presses Up or Down, we have an example 
+				// spawned and colourselect is enabled, then cycle to the
+				// model's previous/next color set choice.
+				//
+				// 5. If the player presses any action button and we have
+				// an example spawned, then we mark the player's ready delay 
+				// flag, and stalltime. See the parent logic block for 
+				// selection delay & exit details. This is the player
+				// making their selection choice.
+
+				// Example exists and select transition animation?
+				if (example[i] 
+					&& (example[i]->animnum == ANI_SELECTIN || example[i]->animnum == ANI_SELECTOUT))
+				{
+					// If still animating than do nothing. Let the transition finish.
+					if (example[i]->animating)
+					{
+					}
+					else
+					{
+						// Transition to select animation.
+						if (example[i]->animnum == ANI_SELECTIN)
+						{
+							ent_set_anim(example[i], ANI_SELECT, 0);
+						}
+
+						// Transition from select (player selected another model, and the
+						// select out transition is now finished). Repeat of left/right key 
+						// logic below and probably needs consolidation.
+						if (example[i]->animnum == ANI_SELECTOUT && model_new[i])
+						{
+							// Apply new model.
+							ent_set_model(example[i], model_new[i]->name, 0);
+							model_new[i] = NULL;
+
+							// Copy example model name to player name variable.
+							strcpy(player[i].name, example[i]->model->name);
+
+							// If colorselect is enabled and nosame 2 is enabled, skip to
+							// start at next avaialble color cycle. Otherwise just start 
+							// with default color set (0).
+							if (colourselect && (set->nosame & 2))
+							{
+								player[i].colourmap = nextcolourmapn(example[i]->model, -1, i);
+							}
+							else
+							{
+								player[i].colourmap = 0;
+							}
+
+							//  Apply color set.
+							ent_set_colourmap(example[i], player[i].colourmap);
+						}
+					}
+				}
+				else if (!player[i].hasplayed
+					&& (noshare || credits > 0)
+					&& (player[i].newkeys & FLAG_ANYBUTTON))
+				{
+
+					//  Now this player has played.
+					players[i] = player[i].hasplayed = 1;
+					//printf("%d %d %d\n", i, player[i].lives, immediate[i]);
+
+					// Noshare means each player has their own credit pool.
+					if (noshare)
+					{
+						player[i].credits = CONTINUES;
+					}
+
+					// Credits cheat = infinite credits. If that's not enabled,
+					// then deduct a credit.
+					if (!(global_config.cheats & CHEAT_OPTIONS_CREDITS_ACTIVE))
+					{
+						if (noshare)
+						{
+							--player[i].credits;
+						}
+						else
+						{
+							--credits;
+						}
+					}
+
+					// Give player default number of lives, spawn
+					// example model and cancel the key flag.
+					player[i].lives = PLAYER_LIVES;
+					example[i] = spawnexample(i);
+					player[i].playkeys = 0;
+
+					// Play sound effect.
+					if (global_sample_list.beep >= 0)
+					{
+						sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+					}
+				}
+				else if ((player[i].newkeys & FLAG_ANYBUTTON) && example[i]) //Kratus (01-05-21) Moved the "anybutton" code to before of the "left/right" code to fix a bug that makes no character chosen when both are pressed together
+				{
+					if (global_sample_list.beep_2 >= 0)
+					{
+						sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 100);
+					}
+					// yay you picked me!
+					if (validanim(example[i], ANI_PICK))
+					{
+						ent_set_anim(example[i], ANI_PICK, 0);
+					}
+					example[i]->stalltime = _time + global_config.game_speed * 2;
+					ready[i] = 1;
+				}
+				else if (player[i].newkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT) && example[i])
+				{
+					// Give player a feedback sound.
+					if (global_sample_list.beep >= 0)
+					{
+						sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+					}
+
+					// Get model in use right now.
+					// Let's get the new model. Left key = previous model 
+					// in cycle. Right key = next.
+					if ((player[i].newkeys & FLAG_MOVELEFT))
+					{
+						model_new[i] = prevplayermodeln(example[i]->model, i);
+					}
+					else
+					{
+						model_new[i] = nextplayermodeln(example[i]->model, i);
+					}
+
+					// Do we have a select out transition? If so play it here. 
+					// Otherwise switch to new model. 
+					if (validanim(example[i], ANI_SELECTOUT))
+					{						
+						ent_set_anim(example[i], ANI_SELECTOUT, 0);				
+					}
+					else
+					{
+						// Apply new model.
+						ent_set_model(example[i], model_new[i]->name, 0);
+						model_new[i] = NULL;
+
+						// Copy example model name to player name variable.
+						strcpy(player[i].name, example[i]->model->name);
+
+						// If colorselect is enabled and nosame 2 is enabled, skip to
+						// start at next avaialble color cycle. Otherwise just start 
+						// with default color set (0).
+						if (colourselect && (set->nosame & 2))
+						{
+							player[i].colourmap = nextcolourmapn(example[i]->model, -1, i);
+						}
+						else
+						{
+							player[i].colourmap = 0;
+						}
+
+						//  Apply color set.
+						ent_set_colourmap(example[i], player[i].colourmap);
+					}					
+				}
+				else if (player[i].newkeys & (FLAG_MOVEUP | FLAG_MOVEDOWN) && colourselect && example[i])
+				{
+					player[i].colourmap = ((player[i].newkeys & FLAG_MOVEUP) ? nextcolourmapn : prevcolourmapn)(example[i]->model, player[i].colourmap, i);
+					ent_set_colourmap(example[i], player[i].colourmap);
+				}
+			}
+			else if (ready[i] == 1)
+			{
+				if (((!validanim(example[i], ANI_PICK) || example[i]->modeldata.animation[ANI_PICK]->loop.mode) && _time > example[i]->stalltime) || !example[i]->animating)
+				{
+					ready[i] = 2;
+					exitdelay = _time + global_config.game_speed;
+				}
+			}
+			else if (ready[i] == 2)
+			{
+				font_printf(psmenu[i][2], psmenu[i][3], 0, 0, Tr("Ready!"));
+			}
+
+			if (example[i] != NULL)
+			{
+				players_busy++;
+			}
+			if (ready[i] == 2)
+			{
+				players_ready++;
+			}
+		}
+
+		if (players_busy && players_busy == players_ready && exitdelay && _time > exitdelay)
+		{
+			exit = 1;
+		}
+		update(0, 0);
+
+		if (bothnewkeys & FLAG_ESC || escape_flag == 11) //Kratus (20-04-21) Added the new "escape" flag in the select screen by using the "gotomainmenu" function and the flag "11"
+		{
+			escape = 1;
+            escape_flag = 0;
+		}
+	}
+
+	// No longer at the select screen
+	kill_all();
+	sound_close_music();
+	screen_status &= ~IN_SCREEN_SELECT;
+
+	return (!escape);
+}
+
+static int obor_ncc_selectplayer(int *players, char *filename, int useSavedGame)
 {
 	s_model *tempmodel;
 	s_model *model_new[MAX_PLAYERS] = { NULL };
@@ -53866,7 +54714,7 @@ int selectplayer(int *players, char *filename, int useSavedGame)
 				}
 				else if (!player[i].hasplayed
 					&& (noshare || credits > 0)
-					&& obor_menu_has_confirm(player[i].newkeys))
+					&& any_button_except_esc(player[i].newkeys))
 				{
 
 					//  Now this player has played.
@@ -53905,7 +54753,7 @@ int selectplayer(int *players, char *filename, int useSavedGame)
 						sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
 					}
 				}
-				else if (obor_menu_has_confirm(player[i].newkeys) && example[i]) //Kratus (01-05-21) Moved the "anybutton" code to before of the "left/right" code to fix a bug that makes no character chosen when both are pressed together
+				else if (any_button_except_esc(player[i].newkeys) && example[i]) //Kratus (01-05-21) Moved the "anybutton" code to before of the "left/right" code to fix a bug that makes no character chosen when both are pressed together
 				{
 					if (global_sample_list.beep_2 >= 0)
 					{
@@ -54263,7 +55111,153 @@ endgame:
     sound_close_music();
 }
 
+static int obor_ncc_menu_difficulty(void);
+
 int menu_difficulty()
+{
+    if (obor_profile_is_ncc())
+        return obor_ncc_menu_difficulty();
+    int quit = 0;
+    int selector = 0;
+    int maxdisplay = 5;
+    int i, j, t;
+    //float slider = 0;
+    int barx, bary, barw, barh;
+    s_drawmethod drawmethod = plainmethod;
+    drawmethod.alpha = BLEND_MODE_ALPHA;
+
+    barx = videomodes.hRes / 5;
+    bary = _liney(0, 0) - 2;
+    barw = videomodes.hRes * 3 / 5;
+    barh = 5 * (fontheight(0) + 1) + 4;
+    screen_status |= IN_SCREEN_NEW_GAME_MENU;
+    bothnewkeys = 0;
+
+    loadGameFile();
+
+    while(!quit)
+    {
+        if(num_difficulties > 1)
+        {
+            _menutextm(2, -2, 0, Tr("Game Mode"));
+            t = (selector - (selector == num_difficulties)) / maxdisplay * maxdisplay;
+            for(j = 0, i = t; i < maxdisplay + t && i < num_difficulties; j++, i++)
+            {
+                if(j < maxdisplay)
+                {
+                    // Kratus (10-2021) Added translation feature to the "set" name
+                    // It will get the "set" name in the "levels.txt" file and translate it
+                    // You need to add a new "msgid/msgstr" instance in your "translation.txt" file and put
+                    // the same names as used by all level sets
+                    if(bonus >= levelsets[i].ifcomplete)
+                    {
+                        _menutextm((selector == i), j, 0, "%s", Tr(levelsets[i].name));
+                    }
+                    else
+                    {
+                        if(levelsets[i].ifcomplete > 1)
+                        {
+                            _menutextm((selector == i), j, 0, Tr("%s - Finish Game %i Times To UnLock"), Tr(levelsets[i].name), levelsets[i].ifcomplete);
+                        }
+                        else
+                        {
+                            _menutextm((selector == i), j, 0, Tr("%s - Finish Game To UnLock"), Tr(levelsets[i].name));
+                        }
+                    }
+                }
+                else
+                {
+                    break;
+                }
+            }
+            _menutextm((selector == i), 6, 0, Tr("Back"));
+
+            //draw the scroll bar
+            if(num_difficulties > maxdisplay)
+            {
+                spriteq_add_box(barx,  bary,        barw,     barh,   0, color_black, &drawmethod); //outerbox
+                spriteq_add_line(barx, bary,  barx + 8, bary, 1, color_white, NULL);
+                spriteq_add_line(barx, bary, barx, bary + barh, 1, color_white, NULL);
+                spriteq_add_line(barx + 8, bary, barx + 8, bary + barh,  1, color_white, NULL);
+                spriteq_add_line(barx, bary + barh, barx + 8, bary + barh,  1, color_white, NULL);
+                spriteq_add_box(barx + 1,  bary + selector * (barh - 3) / num_difficulties, 7,             3,            2, color_white, NULL); //slider
+            }
+        }
+
+        update(0, 0);
+
+        if(num_difficulties == 1) // OX. Mods with only one set will auto load that difficulty.
+        {
+            if(selector == num_difficulties)
+            {
+                quit = 1;
+            }
+            else if(bonus >= levelsets[selector].ifcomplete)
+            {
+                saveslot = selector;
+                strncpy(savelevel[saveslot].dName, levelsets[saveslot].name, MAX_NAME_LEN - 1);
+                screen_status &= ~IN_SCREEN_NEW_GAME_MENU;
+                return saveslot;
+            }
+        }
+
+        if(bothnewkeys & FLAG_ESC)
+        {
+            quit = 1;
+        }
+        if(bothnewkeys & FLAG_MOVEUP)
+        {
+            --selector;
+            if(global_sample_list.beep >= 0)
+            {
+                sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+        }
+        if(bothnewkeys & FLAG_MOVEDOWN)
+        {
+            ++selector;
+            if(global_sample_list.beep >= 0)
+            {
+                sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+        }
+        if(selector < 0)
+        {
+            selector = num_difficulties;
+        }
+        if(selector > num_difficulties)
+        {
+            selector = 0;
+        }
+        //if(selector<num_difficulties) slider = selector * 4.5;
+
+        if(bothnewkeys & FLAG_ANYBUTTON)
+        {
+
+            if(global_sample_list.beep_2 >= 0)
+            {
+                sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+
+            if(selector == num_difficulties)
+            {
+                quit = 1;
+            }
+            else if(bonus >= levelsets[selector].ifcomplete)
+            {
+                saveslot = selector;
+                strncpy(savelevel[saveslot].dName, levelsets[saveslot].name, MAX_NAME_LEN - 1);
+                screen_status &= ~IN_SCREEN_NEW_GAME_MENU;
+                return saveslot;
+            }
+        }
+    }
+    bothnewkeys = 0;
+    screen_status &= ~IN_SCREEN_NEW_GAME_MENU;
+    return -1;
+}
+
+static int obor_ncc_menu_difficulty()
 {
     int quit = 0;
     int selector = 0;
@@ -54379,7 +55373,7 @@ int menu_difficulty()
         }
         //if(selector<num_difficulties) slider = selector * 4.5;
 
-        if(obor_menu_has_confirm(bothnewkeys))
+        if(any_button_except_esc(bothnewkeys))
         {
 
             if(global_sample_list.beep_2 >= 0)
@@ -54563,7 +55557,96 @@ int load_saved_game()
     return -1;
 }
 
+static int obor_ncc_choose_mode(int *players);
+
 int choose_mode(int *players)
+{
+    if (obor_profile_is_ncc())
+        return obor_ncc_choose_mode(players);
+    int quit = 0;
+    int relback = 0;
+    int selector = 0;
+    int status = 0;
+
+    screen_status |= IN_SCREEN_GAME_START_MENU;
+    bothnewkeys = 0;
+
+    while(!quit)
+    {
+        _menutextm(2, 1, 0, Tr("Choose Mode"));
+        _menutextm((selector == 0), 3, 0, Tr("New Game"));
+        _menutextm((selector == 1), 4, 0, Tr("Load Game"));
+        _menutextm((selector == 2), 6, 0, Tr("Back"));
+
+        update(0, 0);
+
+        if(bothnewkeys & FLAG_ESC)
+        {
+            quit = 1;
+        }
+        if(bothnewkeys & FLAG_MOVEUP)
+        {
+            --selector;
+            if(global_sample_list.beep >= 0)
+            {
+                sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+        }
+        if(bothnewkeys & FLAG_MOVEDOWN)
+        {
+            ++selector;
+            if(global_sample_list.beep >= 0)
+            {
+                sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+        }
+        if(selector < 0)
+        {
+            selector = 2;
+        }
+        if(selector > 2)
+        {
+            selector = 0;
+        }
+
+        if(bothnewkeys & FLAG_ANYBUTTON)
+        {
+            if(global_sample_list.beep_2 >= 0)
+            {
+                sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+            switch(selector)
+            {
+            case 0:
+                status = menu_difficulty();
+                if(status != -1)
+                {
+                    playgame(players, status, 0);
+                    relback = 1;
+                    quit = 1;
+                }
+                break;
+            case 1:
+                status = load_saved_game();
+                if(status != -1)
+                {
+                    playgame(players, status, 1);
+                    relback = 1;
+                    quit = 1;
+                }
+                break;
+            default:
+                quit = 1;
+                break;
+            }
+        }
+    }
+    bothnewkeys = 0;
+    screen_status &= ~IN_SCREEN_GAME_START_MENU;
+    return relback;
+}
+
+static int obor_ncc_choose_mode(int *players)
 {
     int quit = 0;
     int relback = 0;
@@ -54611,7 +55694,7 @@ int choose_mode(int *players)
             selector = 0;
         }
 
-        if(obor_menu_has_confirm(bothnewkeys))
+        if(any_button_except_esc(bothnewkeys))
         {
             if(global_sample_list.beep_2 >= 0)
             {
@@ -54939,126 +56022,28 @@ void safe_set(int *arr, int index, int newkey, int oldkey)
     arr[index] = newkey;
 }
 
-static int obor_edit_player_bindings_master(int player, char buttonnames[MAX_BTN_NUM][32],
-                                          const int disabledkey[MAX_BTN_NUM])
+static void safe_set_device(int player, int newdevice, int olddevice)
 {
-    const int OPTIONS_NUM = MAX_BTN_NUM + 2;
-    const int col1 = -8, col2 = 6;
-    int quit = 0, selector = 0, setting = -1, ok = 0;
-    int i, k;
-    ptrdiff_t voffset;
-
-    while(disabledkey[selector]) if(++selector > MAX_BTN_NUM - 1) break;
-
-    while(!quit)
+    int i;
+    for (i = 0; i < levelsets[current_set].maxplayers; i++)
     {
-        voffset = -6;
-        _menutextm(2, -8, 0, Tr("Player %i"), player + 1);
-        for(i = 0; i < MAX_BTN_NUM; i++)
+        if (playercontrolpointers[i]->deviceID == newdevice)
         {
-            if(!disabledkey[i])
-            {
-                _menutext((selector == i), col1, voffset, "%s", buttonnames[i]);
-                _menutext((selector == i), col2, voffset, "%s", control_legacy_key_name(savedata.keys[player][i]));
-                voffset++;
-            }
-        }
-
-        _menutextm((selector == OPTIONS_NUM - 2), ++voffset, 0, Tr("OK"));
-        _menutextm((selector == OPTIONS_NUM - 1), ++voffset, 0, Tr("Cancel"));
-        _menutextm((selector == OPTIONS_NUM), ++voffset, 0, Tr("Default"));
-        update((level != NULL), 0);
-
-        if(setting > -1)
-        {
-            if(bothnewkeys & FLAG_ESC)
-            {
-                savedata.keys[player][setting] = ok;
-                sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 50);
-                setting = -1;
-            }
-            if(setting > -1)
-            {
-                k = control_legacy_scan_key();
-                if(k)
-                {
-                    safe_set(savedata.keys[player], setting, k, ok);
-                    sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 100);
-                    setting = -1;
-                    // Prevent accidental screenshot
-                    bothnewkeys = 0;
-                }
-            }
-        }
-        else
-        {
-            if(bothnewkeys & FLAG_ESC)
-            {
-                quit = 1;
-            }
-            if(bothnewkeys & FLAG_MOVEUP)
-            {
-                do
-                {
-                    if(--selector < 0)
-                    {
-                        break;
-                    }
-                }
-                while(selector < MAX_BTN_NUM && disabledkey[selector]);
-                sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
-            }
-            if(bothnewkeys & FLAG_MOVEDOWN)
-            {
-                do
-                {
-                    if(++selector > MAX_BTN_NUM - 1) break;
-                }
-                while(disabledkey[selector]);
-                sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
-            }
-            if(selector < 0)
-            {
-                selector = OPTIONS_NUM;
-            }
-            if(selector > OPTIONS_NUM)
-            {
-                selector = 0;
-                while(disabledkey[selector]) if(++selector > MAX_BTN_NUM - 1) break;
-            }
-
-            if(bothnewkeys & FLAG_ANYBUTTON)
-            {
-                sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 100);
-
-                if(selector == OPTIONS_NUM - 2) // OK
-                {
-                    quit = 2;
-                }
-                else if(selector == OPTIONS_NUM - 1) // cancel
-                {
-                    quit = 1;
-                }
-                else if(selector == OPTIONS_NUM) // default
-                {
-                    control_legacy_default_keys(player, savedata.keys[player]);
-                }
-                else
-                {
-                    setting = selector;
-                    ok = savedata.keys[player][setting];
-                    savedata.keys[player][setting] = 0;
-                    control_legacy_begin_scan();
-                }
-            }
+            playercontrolpointers[i]->deviceID = olddevice;
         }
     }
-
-    return quit;
+    playercontrolpointers[player]->deviceID = newdevice;
 }
+
+static void obor_ncc_keyboard_setup(int player);
 
 void keyboard_setup(int player)
 {
+    if (obor_profile_is_ncc())
+    {
+        obor_ncc_keyboard_setup(player);
+        return;
+    }
     int quit = 0; 
     int sdid = 0;
     int selector = 0;
@@ -55176,11 +56161,249 @@ proceed:
     }
 
 finish:
-    if (obor_uses_master_controls())
+
+    while(disabledkey[selector]) if(++selector > MAX_BTN_NUM - 1) break;
+
+    while(!quit)
     {
-        quit = obor_edit_player_bindings_master(player, buttonnames, disabledkey);
-        goto finish_binding;
+        voffset = -6;
+        _menutextm(2, -8, 0, Tr("Player %i"), player + 1);
+        for(i = 0; i < MAX_BTN_NUM; i++)
+        {
+            if(!disabledkey[i])
+            {
+                _menutext((selector == i), col1, voffset, "%s", buttonnames[i]);
+                _menutext((selector == i), col2, voffset, "%s", control_legacy_key_name(savedata.keys[player][i]));
+                voffset++;
+            }
+        }
+
+        _menutextm((selector == OPTIONS_NUM - 2), ++voffset, 0, Tr("OK"));
+        _menutextm((selector == OPTIONS_NUM - 1), ++voffset, 0, Tr("Cancel"));
+        _menutextm((selector == OPTIONS_NUM), ++voffset, 0, Tr("Default"));
+        update((level != NULL), 0);
+
+        if(setting > -1)
+        {
+            if(bothnewkeys & FLAG_ESC)
+            {
+                savedata.keys[player][setting] = ok;
+                sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 50);
+                setting = -1;
+            }
+            if(setting > -1)
+            {
+                k = control_legacy_scan_key();
+                if(k)
+                {
+                    safe_set(savedata.keys[player], setting, k, ok);
+                    sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 100);
+                    setting = -1;
+                    // Prevent accidental screenshot
+                    bothnewkeys = 0;
+                }
+            }
+        }
+        else
+        {
+            if(bothnewkeys & FLAG_ESC)
+            {
+                quit = 1;
+            }
+            if(bothnewkeys & FLAG_MOVEUP)
+            {
+                do
+                {
+                    if(--selector < 0)
+                    {
+                        break;
+                    }
+                }
+                while(selector < MAX_BTN_NUM && disabledkey[selector]);
+                sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+            if(bothnewkeys & FLAG_MOVEDOWN)
+            {
+                do
+                {
+                    if(++selector > MAX_BTN_NUM - 1) break;
+                }
+                while(disabledkey[selector]);
+                sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+            if(selector < 0)
+            {
+                selector = OPTIONS_NUM;
+            }
+            if(selector > OPTIONS_NUM)
+            {
+                selector = 0;
+                while(disabledkey[selector]) if(++selector > MAX_BTN_NUM - 1) break;
+            }
+
+            if(bothnewkeys & FLAG_ANYBUTTON)
+            {
+                sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 100);
+
+                if(selector == OPTIONS_NUM - 2) // OK
+                {
+                    quit = 2;
+                }
+                else if(selector == OPTIONS_NUM - 1) // cancel
+                {
+                    quit = 1;
+                }
+                else if(selector == OPTIONS_NUM) // default
+                {
+                    clearbuttons(player);
+                }
+                else
+                {
+                    setting = selector;
+                    ok = savedata.keys[player][setting];
+                    savedata.keys[player][setting] = 0;
+                    control_legacy_begin_scan();
+                }
+            }
+        }
     }
+
+    if(quit == 2)
+    {
+        apply_controls();
+        savesettings();
+    }
+    else
+    {
+        loadsettings();
+    }
+
+    screen_status &= ~IN_SCREEN_BUTTON_CONFIG_MENU;
+
+    update(0, 0);
+    bothnewkeys = 0;
+    printf("Done!\n");
+}
+
+static void obor_ncc_keyboard_setup(int player)
+{
+    int quit = 0; 
+    int sdid = 0;
+    int selector = 0;
+    int setting = -1;
+    int i = 0;
+    int k = 0;
+    int ok = 0;
+    int disabledkey[MAX_BTN_NUM] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 };
+    int col1 = -8;
+    int col2 = 6;
+
+    ptrdiff_t voffset; 
+    ptrdiff_t pos;
+
+    char* buf;
+    char* command;
+    char* filename = "translation/menu.txt";
+    
+    char  buttonnames[MAX_BTN_NUM][32];
+    
+    size_t size;
+    ArgList arglist;
+    
+    char argbuf[MAX_ARG_LEN + 1] = "";
+    int OPTIONS_NUM = MAX_BTN_NUM + 2;
+
+    screen_status |= IN_SCREEN_BUTTON_CONFIG_MENU;
+
+    printf("Loading control settings.......\t");
+
+    strcpy(buttonnames[SDID_MOVEUP], "Move Up");
+    strcpy(buttonnames[SDID_MOVEDOWN], "Move Down");
+    strcpy(buttonnames[SDID_MOVELEFT], "Move Left");
+    strcpy(buttonnames[SDID_MOVERIGHT], "Move Right");
+    strcpy(buttonnames[SDID_ATTACK], "Attack 1");
+    strcpy(buttonnames[SDID_ATTACK2], "Attack 2");
+    strcpy(buttonnames[SDID_ATTACK3], "Attack 3");
+    strcpy(buttonnames[SDID_ATTACK4], "Attack 4");
+    strcpy(buttonnames[SDID_JUMP], "Jump");
+    strcpy(buttonnames[SDID_SPECIAL], "Special");
+    strcpy(buttonnames[SDID_START], "Start");
+    strcpy(buttonnames[SDID_SCREENSHOT], "Screenshot");
+    strcpy(buttonnames[SDID_ESC], "Exit");
+
+    savesettings();
+    bothnewkeys = 0;
+
+    /*
+        Kratus (10-2021) Added an alternative location for the translation file, now it's possible to use in an external folder
+        Now the modder can load exported translation files by using "filestream" script functions
+        Useful for creating custom translations without unpack the game
+        The default engine translation location will be maintained for backward compatibility
+
+        Kratus (11-2021) Inverted the path priority, now the external file will override the internal file
+        Useful to maintain the english translation intact inside the pak file if no other language file is found in the external path
+        Otherwise you will need to rollback the english file every time another language is used and then removed
+        This operation is needed only if the english translation file uses some custom menu texts for english language too
+    */
+    if(buffer_pakfile(filename, &buf, &size) != 1)
+    {
+        goto default_file;
+    }
+    else
+    {
+        goto proceed;
+    }
+
+default_file:
+
+    if(buffer_pakfile("data/menu.txt", &buf, &size) != 1)
+    {
+        goto finish;
+    }
+    else
+    {
+        goto proceed;
+    }
+
+proceed:
+
+    // Read file
+    // Now interpret the contents of buf line by line
+    pos = 0;
+    while(pos < size)
+    {
+        ParseArgs(&arglist, buf + pos, argbuf);
+        command = GET_ARG(0);
+        if(command[0])
+        {
+            if(stricmp(command, "disablekey") == 0)
+            {
+                sdid = translate_SDID(GET_ARG(1));
+                if(sdid >= 0)
+                {
+                    disabledkey[sdid] = 1;
+                }
+            }
+            else if(stricmp(command, "renamekey") == 0)
+            {
+                sdid = translate_SDID(GET_ARG(1));
+                if(sdid >= 0)
+                {
+                    strcpy(buttonnames[sdid], GET_ARG(2));
+                }
+            }
+
+        }
+        // Go to next line
+        pos += getNewLineStart(buf + pos);
+    }
+    if(buf != NULL)
+    {
+        free(buf);
+        buf = NULL;
+    }
+
+finish:
 
     while(disabledkey[selector]) if(++selector > MAX_BTN_NUM - 1) break;
 
@@ -55298,7 +56521,6 @@ finish:
         }
     }
 
-finish_binding:
     if(quit == 2)
     {
         apply_controls();
@@ -55316,22 +56538,15 @@ finish_binding:
     printf("Done!\n");
 }
 
-// Set device safely (with switching)
-static void safe_set_device(int player, int newdevice, int olddevice)
-{
-    int i;
-    for (i = 0; i < levelsets[current_set].maxplayers; i++)
-    {
-        if (playercontrolpointers[i]->deviceID == newdevice)
-        {
-            playercontrolpointers[i]->deviceID = olddevice;
-        }
-    }
-    playercontrolpointers[player]->deviceID = newdevice;
-}
+static void obor_ncc_menu_options_input(void);
 
-static void obor_control_options_master(void)
+void menu_options_input()
 {
+    if (obor_profile_is_ncc())
+    {
+        obor_ncc_menu_options_input();
+        return;
+    }
     int quit = 0;
     int selector = 1; // 0
     int x_pos = -6;
@@ -55423,7 +56638,7 @@ static void obor_control_options_master(void)
             switch(selector)
             {
             case 0:
-                control_legacy_usejoy(savedata.usejoy ^= 1);
+                control_legacy_usejoy((savedata.usejoy ^= 1));
                 break;
             case 1:
                 keyboard_setup(0);
@@ -55452,13 +56667,8 @@ static void obor_control_options_master(void)
     screen_status &= ~IN_SCREEN_CONTROL_OPTIONS_MENU;
 }
 
-void menu_options_input()
+static void obor_ncc_menu_options_input()
 {
-    if (obor_uses_master_controls())
-    {
-        obor_control_options_master();
-        return;
-    }
     int quit = 0;
     int selector = 0;
     const int col1 = -8;
@@ -55675,8 +56885,15 @@ void menu_options_input()
     Effects (samples) now goes from 0 to 100 and default to 100
     Music now goes from 0 to 200 and default to 100
 */
+static void obor_ncc_menu_options_sound(void);
+
 void menu_options_sound()
 {
+    if (obor_profile_is_ncc())
+    {
+        obor_ncc_menu_options_sound();
+        return;
+    }
     int quit = 0;
     int selector = 0;
     int dir;
@@ -55734,7 +56951,7 @@ void menu_options_sound()
             selector = 0;
         }
 
-        if(bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT) || obor_menu_has_confirm(bothnewkeys))
+        if(bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT | FLAG_ANYBUTTON))
         {
             dir = 0;
 
@@ -55823,7 +57040,288 @@ void menu_options_sound()
     screen_status &= ~IN_SCREEN_SOUND_OPTIONS_MENU;
 }
 
+static void obor_ncc_menu_options_sound()
+{
+    int quit = 0;
+    int selector = 0;
+    int dir;
+    int col1 = -8;
+    int col2 = 6;
+
+    screen_status |= IN_SCREEN_SOUND_OPTIONS_MENU;
+    bothnewkeys = 0;
+
+    while(!quit)
+    {
+        _menutextm(2, -5, 0, Tr("Sound Options"));
+        _menutext((selector == 0), col1, -2, Tr("Master Volume:")); // Kratus (02-2023) Renamed from Sound to Master volume
+        _menutext((selector == 0), col2, -2, "%i", savedata.soundvol);
+        _menutext((selector == 1), col1, -1, Tr("Effects Volume:")); // Kratus (02-2023) Renamed from SFX to Effects volume
+        _menutext((selector == 1), col2, -1, "%i", savedata.effectvol);
+        _menutext((selector == 2), col1, 0, Tr("Music Volume:"));
+        _menutext((selector == 2), col2, 0, "%i", savedata.musicvol);
+        _menutext((selector == 3), col1, 1, Tr("BGM:"));
+        _menutext((selector == 3), col2, 1, (savedata.usemusic ? Tr("Enabled") : Tr("Disabled")));
+        _menutext((selector == 4), col1, 2, Tr("Show Titles:"));
+        _menutext((selector == 4), col2, 2, (savedata.showtitles ? Tr("Yes") : Tr("No")));
+        _menutextm((selector == 5), 5, 0, Tr("Back"));
+
+        update((level != NULL), 0);
+
+        if(bothnewkeys & FLAG_ESC)
+        {
+            quit = 1;
+        }
+        if(bothnewkeys & FLAG_MOVEUP)
+        {
+            --selector;
+
+            if(global_sample_list.beep >= 0)
+            {
+                sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+        }
+        if(bothnewkeys & FLAG_MOVEDOWN)
+        {
+            ++selector;
+
+            if(global_sample_list.beep >= 0)
+            {
+                sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+        }
+        if(selector < 0)
+        {
+            selector = 5;
+        }
+        if(selector > 5)
+        {
+            selector = 0;
+        }
+
+        if(bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT) || any_button_except_esc(bothnewkeys))
+        {
+            dir = 0;
+
+            if(bothnewkeys & FLAG_MOVELEFT)
+            {
+                dir = -1;
+            }
+            else if(bothnewkeys & FLAG_MOVERIGHT)
+            {
+                dir = 1;
+            }
+
+            if(global_sample_list.beep_2 >= 0)
+            {
+                sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+
+            // Kratus (02-2023) Reworked the old and unuseful "soundvol" to act as the Master Volume for both sound/music
+            switch(selector)
+            {
+            case 0:
+                savedata.soundvol += 5 * dir;
+                if(savedata.soundvol < 0)
+                {
+                    savedata.soundvol = 0;
+                }
+                if(savedata.soundvol > 100)
+                {
+                    savedata.soundvol = 100;
+                }
+                SB_setvolume(SB_VOICEVOL, savedata.soundvol);
+
+                // Kratus (02-2023) Synchronize sound/music volumes to master
+                savedata.effectvol = savedata.soundvol;
+                savedata.musicvol = savedata.soundvol;
+                break;
+            case 1:
+                savedata.effectvol += 5 * dir;
+                if(savedata.effectvol < 0)
+                {
+                    savedata.effectvol = 0;
+                }
+                if(savedata.effectvol > 100)
+                {
+                    savedata.effectvol = 100;
+                }
+                break;
+            case 3:
+                if(!dir)
+                {
+                    break;
+                }
+                if(!savedata.usemusic)
+                {
+                    savedata.usemusic = 1;
+                    music("data/music/remix", 1, 0);
+                }
+                else
+                {
+                    savedata.usemusic = 0;
+                    sound_close_music();
+                }
+                break;
+            case 2:
+                savedata.musicvol += 5 * dir;
+                if(savedata.musicvol < 0)
+                {
+                    savedata.musicvol = 0;
+                }
+                if(savedata.musicvol > 200)
+                {
+                    savedata.musicvol = 200;
+                }
+                sound_volume_music(savedata.musicvol, savedata.musicvol);
+                break;
+            case 4:
+                savedata.showtitles = !savedata.showtitles;
+                break;
+            default:
+                quit = 1;
+            }
+        }
+    }
+    savesettings();
+    bothnewkeys = 0;
+    screen_status &= ~IN_SCREEN_SOUND_OPTIONS_MENU;
+}
+
+static void obor_ncc_menu_options_config(void);
+
 void menu_options_config()     //  OX. Load from / save to default.cfg. Restore OpenBoR "factory" settings.
+{
+    if (obor_profile_is_ncc())
+    {
+        obor_ncc_menu_options_config();
+        return;
+    }
+    int quit = 0;
+    int selector = 0;
+    int saved = 0;
+    int loaded = 0;
+    int restored = 0;
+
+    bothnewkeys = 0;
+
+    // Kratus (11-2021) Removed spaces on the " Done!" text to fix translation
+    while(!quit)
+    {
+        _menutextm(2, -5, 0, Tr("Configuration Settings"));
+
+        if(saved == 1)
+        {
+            _menutextm((selector == 0), -3, 0, Tr("Save Settings To Default.cfg%s"), Tr(" Done!"));
+        }
+        else
+        {
+            _menutextm((selector == 0), -3, 0, Tr("Save Settings To Default.cfg%s"), "");
+        }
+
+        if(loaded == 1)
+        {
+            _menutextm((selector == 1), -2, 0, Tr("Load Settings From Default.cfg%s"), Tr(" Done!"));
+        }
+        else
+        {
+            _menutextm((selector == 1), -2, 0, Tr("Load Settings From Default.cfg%s"), "");
+        }
+
+        if(restored == 1)
+        {
+            _menutextm((selector == 2), -1, 0, Tr("Restore OpenBoR Defaults%s"), Tr(" Done!"));
+        }
+        else
+        {
+            _menutextm((selector == 2), -1, 0, Tr("Restore OpenBoR Defaults%s"), "");
+        }
+
+        _menutextm((selector == 3), 6, 0, Tr("Back"));
+
+        update((level != NULL), 0);
+
+        if(bothnewkeys & FLAG_ESC)
+        {
+            quit = 1;
+        }
+        if(bothnewkeys & FLAG_MOVEUP)
+        {
+            --selector;
+
+            if(global_sample_list.beep >= 0)
+            {
+                sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+        }
+        if(bothnewkeys & FLAG_MOVEDOWN)
+        {
+            ++selector;
+
+            if(global_sample_list.beep >= 0)
+            {
+                sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+        }
+
+        if(selector < 0)
+        {
+            selector = 3;
+        }
+        if(selector > 3)
+        {
+            selector = 0;
+        }
+
+        if(bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT | FLAG_ANYBUTTON))
+        {
+
+            if(global_sample_list.beep_2 >= 0)
+            {
+                sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+
+            switch(selector)
+            {
+            case 0:
+                saveasdefault();
+                saved = 1;
+                break;
+
+            case 1:
+                loadfromdefault();
+                //borShutdown(2, "\nSettings Loaded From Default.cfg. Restart Required.\n\n");
+                init_videomodes(0);
+                if(!video_set_mode(videomodes))
+                {
+                    borShutdown(1, "Unable to set video mode: %d x %d!\n", videomodes.hRes, videomodes.vRes);
+                }
+                SB_setvolume(SB_VOICEVOL, savedata.soundvol);
+                sound_volume_music(savedata.musicvol, savedata.musicvol);
+                loaded = 1;
+                break;
+            case 2:
+                clearsettings();
+                //borShutdown(2, "\nSettings Loaded From Default.cfg. Restart Required.\n\n");
+                init_videomodes(0);
+                if(!video_set_mode(videomodes))
+                {
+                    borShutdown(1, "Unable to set video mode: %d x %d!\n", videomodes.hRes, videomodes.vRes);
+                }
+                SB_setvolume(SB_VOICEVOL, savedata.soundvol);
+                sound_volume_music(savedata.musicvol, savedata.musicvol);
+                restored = 1;
+                break;
+            default:
+                quit = 1;
+            }
+        }
+    }
+    savesettings();
+    bothnewkeys = 0;
+}
+
+static void obor_ncc_menu_options_config()     //  OX. Load from / save to default.cfg. Restore OpenBoR "factory" settings.
 {
     int quit = 0;
     int selector = 0;
@@ -55901,7 +57399,7 @@ void menu_options_config()     //  OX. Load from / save to default.cfg. Restore 
             selector = 0;
         }
 
-        if(obor_menu_has_action(bothnewkeys))
+        if(any_button_except_esc(bothnewkeys))
         {
 
             if(global_sample_list.beep_2 >= 0)
@@ -56095,7 +57593,14 @@ static e_debug_display collision_debug_type_cycle(const e_debug_display debug_fi
     #undef COLLISION_DEBUG_DISPLAY_BOTH
 }
 
+static void obor_ncc_menu_options_debug(void);
+
 void menu_options_debug() {
+    if (obor_profile_is_ncc())
+    {
+        obor_ncc_menu_options_debug();
+        return;
+    }
     #define MENU_POS_Y              -4
     #define MENU_ITEMS_MARGIN_Y     2
     #define COLUMN_1_POS_X          -11
@@ -56231,7 +57736,187 @@ void menu_options_debug() {
 
         // Toggle selection value on left/right or
         // trigger button press.
-        if(bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT) || obor_menu_has_confirm(bothnewkeys))
+        if(bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT | FLAG_ANYBUTTON)) {
+            
+            if(global_sample_list.beep_2 >= 0) {
+                sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+
+            toggle_direction = (bothnewkeys & FLAG_MOVELEFT) ? TOGGLE_DIRECTION_BACKWARD : TOGGLE_DIRECTION_FORWARD;
+                    
+            // This is where menu items are executed.
+            switch(selector) {
+                case ITEM_PERFORMANCE:
+                    savedata.debuginfo ^= DEBUG_DISPLAY_PERFORMANCE;
+                    break;
+                case ITEM_POSITION:
+                    savedata.debuginfo ^= DEBUG_DISPLAY_PROPERTIES;
+                    break;                
+                case ITEM_COL_ATTACK:
+                    savedata.debuginfo = collision_debug_type_cycle(savedata.debuginfo, DEBUG_DISPLAY_COLLISION_ATTACK_2D, DEBUG_DISPLAY_COLLISION_ATTACK_3D, toggle_direction);
+                    break;
+                case ITEM_COL_BODY:
+                    savedata.debuginfo = collision_debug_type_cycle(savedata.debuginfo, DEBUG_DISPLAY_COLLISION_BODY_2D, DEBUG_DISPLAY_COLLISION_BODY_3D, toggle_direction);
+                    break;
+                case ITEM_COL_SPACE:
+                    savedata.debuginfo = collision_debug_type_cycle(savedata.debuginfo, DEBUG_DISPLAY_COLLISION_SPACE_2D, DEBUG_DISPLAY_COLLISION_SPACE_3D, toggle_direction);
+                    break;
+                case ITEM_COL_RANGE:
+                    savedata.debuginfo ^= DEBUG_DISPLAY_RANGE;
+                    break;
+                case ITEM_EXIT:
+                    quit = 1;
+            }
+        }
+    }
+
+    savesettings();
+    bothnewkeys = 0;
+
+    #undef MENU_POS_Y
+    #undef MENU_ITEMS_MARGIN_Y
+    #undef COLUMN_1_POS_X
+    #undef COLUMN_2_POS_X
+    #undef MENU_ITEM_FIRST_INDEX
+}
+
+static void obor_ncc_menu_options_debug() {
+    #define MENU_POS_Y              -4
+    #define MENU_ITEMS_MARGIN_Y     2
+    #define COLUMN_1_POS_X          -11
+    #define COLUMN_2_POS_X          COLUMN_1_POS_X + 14
+    #define MENU_ITEM_FIRST_INDEX   0
+
+    // Selections enumerator. All
+    // selection items should be placed
+    // here first.
+    typedef enum {
+
+        // First item can be
+        // whatever we like,
+        // but it must be set
+        // to the MENU_ITEM_FIRST_INDEX
+        // constant.
+        ITEM_PERFORMANCE = MENU_ITEM_FIRST_INDEX,
+
+        // Items between the first
+        // and last can go in any
+        // order.
+        ITEM_POSITION,
+        ITEM_COL_ATTACK,
+        ITEM_COL_BODY,
+        ITEM_COL_SPACE,
+        ITEM_COL_RANGE,
+
+        // This is the "Back"
+        // selection and should
+        // always be last.
+        ITEM_EXIT
+    } e_selections;
+
+    int pos_y;
+    int quit                = 0;
+    e_selections selector   = 0;
+    bothnewkeys             = 0;
+    
+    e_menu_toggle_direction toggle_direction = TOGGLE_DIRECTION_FORWARD;
+
+    while(!quit) {
+
+        // Display menu title.
+        _menutextm(2, MENU_POS_Y, 0, Tr("Debug Settings"));
+
+        // Menu items.
+        // Y position is controlled by a incremented integer.
+        // Integer has a base value of the Menu title Y
+        // plus static offset. Below each item, this Y value
+        // increments by one. We can then add or remove
+        // menu items here and the on screen position will
+        // take care of itself without us needing to mess
+        // with a bunch of hard constants.
+
+        // Reset menu item position Y.
+        pos_y = MENU_POS_Y + MENU_ITEMS_MARGIN_Y;
+
+        _menutext((selector == ITEM_PERFORMANCE),    COLUMN_1_POS_X, pos_y, Tr("Performance:"));
+        _menutext((selector == ITEM_PERFORMANCE),    COLUMN_2_POS_X, pos_y, (savedata.debuginfo & DEBUG_DISPLAY_PERFORMANCE ? Tr("Enabled") : Tr("Disabled")));
+        pos_y++;
+
+        _menutext((selector == ITEM_POSITION),       COLUMN_1_POS_X, pos_y, Tr("Basic Properties:"));
+        _menutext((selector == ITEM_POSITION),       COLUMN_2_POS_X, pos_y, (savedata.debuginfo & DEBUG_DISPLAY_PROPERTIES ? Tr("Enabled") : Tr("Disabled")));
+        pos_y++;        
+
+        _menutext((selector == ITEM_COL_ATTACK), COLUMN_1_POS_X, pos_y, Tr("Collision Attack:"));
+        _menutext((selector == ITEM_COL_ATTACK), COLUMN_2_POS_X, pos_y, collision_debug_type_string(savedata.debuginfo, DEBUG_DISPLAY_COLLISION_ATTACK_2D, DEBUG_DISPLAY_COLLISION_ATTACK_3D));
+        pos_y++;
+
+        _menutext((selector == ITEM_COL_BODY),       COLUMN_1_POS_X, pos_y, Tr("Collision Body:"));
+        _menutext((selector == ITEM_COL_BODY),       COLUMN_2_POS_X, pos_y, collision_debug_type_string(savedata.debuginfo, DEBUG_DISPLAY_COLLISION_BODY_2D, DEBUG_DISPLAY_COLLISION_BODY_3D));
+        pos_y++;
+
+        _menutext((selector == ITEM_COL_SPACE),       COLUMN_1_POS_X, pos_y, Tr("Collision Space:"));
+        _menutext((selector == ITEM_COL_SPACE),       COLUMN_2_POS_X, pos_y, collision_debug_type_string(savedata.debuginfo, DEBUG_DISPLAY_COLLISION_SPACE_2D, DEBUG_DISPLAY_COLLISION_SPACE_3D));
+        pos_y++;
+
+        _menutext((selector == ITEM_COL_RANGE),      COLUMN_1_POS_X, pos_y, Tr("Range:"));
+        _menutext((selector == ITEM_COL_RANGE),      COLUMN_2_POS_X, pos_y, (savedata.debuginfo & DEBUG_DISPLAY_RANGE ? Tr("Enabled") : Tr("Disabled")));
+        pos_y++;
+
+        // Display exit title
+        _menutextm((selector == ITEM_EXIT), pos_y + (MENU_ITEMS_MARGIN_Y), 0, Tr("Back"));
+
+        // Run an engine update.
+        update((level != NULL), 0);
+
+        // If user presses up/down or esc, let's act accordingly.
+        if(bothnewkeys & (FLAG_MOVEUP | FLAG_MOVEDOWN | FLAG_ESC)) {
+
+            // If user presses escape, then set quit
+            // flag immediately. Else wise, increment
+            // or decrement selector as needed.
+            if(bothnewkeys & FLAG_ESC) {
+                quit = 1;
+            
+            } else if(bothnewkeys & FLAG_MOVEUP) {
+                // Play beep if available.
+                // Kratus (04-2022) Moved the BEEP sound to work only with UP/DOWN keys
+                if(global_sample_list.beep >= 0) {
+                    sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+                }
+
+                // If we are at the top item, loop
+                // to last. Otherwise, move one up.
+                if(selector <= MENU_ITEM_FIRST_INDEX) {
+                    selector = ITEM_EXIT;
+                } else {
+                    --selector;
+                }
+
+            } else if(bothnewkeys & FLAG_MOVEDOWN) {
+
+                // Play beep if available.
+                // Kratus (04-2022) Moved the BEEP sound to work only with UP/DOWN keys
+                if(global_sample_list.beep >= 0) {
+                    sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+                }
+
+                // If we are at the last item
+                // (which should be "back"), then
+                // loop back to first. Otherwise
+                // move one down.
+                if(selector >= ITEM_EXIT) {
+                    selector = MENU_ITEM_FIRST_INDEX;
+                
+                } else {
+                    ++selector;
+                }
+            }
+        }
+
+
+        // Toggle selection value on left/right or
+        // trigger button press.
+        if(bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT) || any_button_except_esc(bothnewkeys))
         {
             if(global_sample_list.beep_2 >= 0) {
                 sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 100);
@@ -56282,7 +57967,229 @@ void menu_options_debug() {
 * Display cheat options menu and
 * apply player selections.
 */
+static void obor_ncc_menu_options_cheats(void);
+
 void menu_options_cheats()
+{
+    if (obor_profile_is_ncc())
+    {
+        obor_ncc_menu_options_cheats();
+        return;
+    }
+#define MENU_POS_Y              -4
+#define MENU_ITEMS_MARGIN_Y     2
+#define COLUMN_1_POS_X          -11
+#define COLUMN_2_POS_X          COLUMN_1_POS_X + 14
+
+    typedef struct s_option_list
+    {
+        e_cheat_options active;
+        e_cheat_options menu;
+        char label[20];
+    } s_option_list;
+
+    int option_list_count = 7;
+    s_option_list option_list[] = {
+            {.active = CHEAT_OPTIONS_IMPLACABLE_ACTIVE,     .menu = CHEAT_OPTIONS_IMPLACABLE_MENU,      .label = "Implacable March:" },
+            {.active = CHEAT_OPTIONS_CREDITS_ACTIVE,        .menu = CHEAT_OPTIONS_CREDITS_MENU,         .label = "Infinite Credits:" },
+            {.active = CHEAT_OPTIONS_ENERGY_ACTIVE,         .menu = CHEAT_OPTIONS_ENERGY_MENU,          .label = "Infinite Energy:" },
+            {.active = CHEAT_OPTIONS_HEALTH_ACTIVE,         .menu = CHEAT_OPTIONS_HEALTH_MENU,          .label = "Infinite Health:" },
+            {.active = CHEAT_OPTIONS_LIVES_ACTIVE,          .menu = CHEAT_OPTIONS_LIVES_MENU,           .label = "Infinite Lives:" },
+            {.active = CHEAT_OPTIONS_MULTIHIT_ACTIVE,       .menu = CHEAT_OPTIONS_MULTIHIT_MENU,        .label = "Multihit Glitch:" },
+            {.active = CHEAT_OPTIONS_TOD_ACTIVE,            .menu = CHEAT_OPTIONS_TOD_MENU,             .label = "Touch of Death:" }
+    };
+    
+    int option_list_cursor = 0;
+    int option_available_count = 0;
+    int option_available_first = 0;
+    int pos_y = 0;
+    int quit = 0;
+    int selector = 0;
+    
+    bothnewkeys = 0;
+
+    screen_status |= IN_SCREEN_CHEAT_OPTIONS_MENU;    
+
+    //printf("\n\n menu_options_cheats()");
+
+    while (!quit)
+    {
+        /* Display menu title. */
+        _menutextm(2, MENU_POS_Y, 0, Tr("Cheat Options"));
+                
+        /*
+        * Reset menu item position Y and
+        * valid menu item count.
+        */
+        option_available_count = 0;
+        option_available_first = 0;
+        pos_y = MENU_POS_Y + MENU_ITEMS_MARGIN_Y;
+
+        /*
+        * Iterate through the option list
+        * array and display available items.
+        * 
+        * At each valid option, increment
+        * option count and Y position.
+        */
+
+        for (option_list_cursor = 0; option_list_cursor < option_list_count; option_list_cursor++)
+        {            
+            if (global_config.cheats & option_list[option_list_cursor].menu)
+            {   
+                /* 
+                * If option available count is still 0, this
+                * is the first available option. Record the
+                * index for use downstream.
+                */
+
+                if (!option_available_count)
+                {
+                    option_available_first = option_list_cursor;
+                }
+                
+                /* Print the menu text and on/off status. */
+                _menutext((selector == option_list_cursor), COLUMN_1_POS_X, pos_y, Tr(option_list[option_list_cursor].label));
+                _menutext((selector == option_list_cursor), COLUMN_2_POS_X, pos_y, (global_config.cheats & option_list[option_list_cursor].active ? Tr("On") : Tr("Off")));
+            
+                option_available_count++;
+                pos_y++;
+            }            
+        }
+
+        /* No items avaialble. Alert player.  */
+        if (!option_available_count)
+        {
+            _menutextm(0, pos_y, 0, Tr("No cheats available."));
+        }        
+
+        /*
+        * Add the exit option. We can use the array size 
+        * for a selector index due to 0 indexing.
+        */
+                
+        pos_y++;        
+        _menutextm((selector == option_list_count), pos_y, 0, Tr("Back"));
+
+        /* Run an engine update. */
+        update((level != NULL), 0);
+                
+        /* 
+        * Handle user input and populate selector to
+        * appropriate value. 
+        * 
+        * First we set selector to first item in case 
+        * the first available's index is not 0.
+        * 
+        * Next, handle buttons. ESC quits the menu 
+        * instantly. Up/Down select target item.
+        * Left/Right/Action buttons toggle value.
+        */
+
+        if (!selector && option_available_first)
+        {
+            selector = option_available_first;
+        }
+
+        if (bothnewkeys & FLAG_ESC)
+        {
+            quit = 1;
+        }
+
+        if (bothnewkeys & FLAG_MOVEUP)
+        {
+            /* Play beep if available. */
+            if (global_sample_list.beep >= 0)
+            {
+                sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+
+            /* Wrap around if needed. */
+            if (selector <= option_available_first)
+            {
+                selector = option_list_count;
+            }
+            else
+            {
+                selector--;
+            }
+
+            /* Skip disabled items. */
+            while (!(global_config.cheats & option_list[selector].menu) && selector > option_available_first)
+            {               
+                selector--;
+            }            
+        }
+            
+        if (bothnewkeys & FLAG_MOVEDOWN)
+        {
+            /* Play beep if available. */
+            if (global_sample_list.beep >= 0)
+            {
+                sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+
+            /* Wrap around if needed. */
+            if (selector >= option_list_count)
+            {
+                selector = option_available_first;
+            }
+            else
+            {
+                selector++;
+            }
+
+            /* Skip disabled items. */
+            while (!(global_config.cheats & option_list[selector].menu) && selector < option_list_count)
+            {
+                selector++;
+            }
+        }        
+
+        /* 
+        * Toggle selection value on left/right or
+        * trigger button press.
+        */
+        if (bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT | FLAG_ANYBUTTON))
+        {
+            if (global_sample_list.beep_2 >= 0)
+            {
+                sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+
+            /*
+            * Take action based on selector.
+            * 
+            * The last option is the exit item, so if that's
+            * our selector value we exit this menu. 
+            *
+            * Otherwise use selector as array key to get the 
+            * bit we want to toggle in our target value.
+            */
+
+            if (selector < option_list_count)
+            {
+                global_config.cheats ^= option_list[selector].active;
+            }
+            else
+            {
+                quit = 1;
+            }        
+        }
+    }
+    
+    //savesettings();
+    
+    bothnewkeys = 0;
+    screen_status &= ~IN_SCREEN_CHEAT_OPTIONS_MENU;
+
+#undef MENU_POS_Y
+#undef MENU_ITEMS_MARGIN_Y
+#undef COLUMN_1_POS_X
+#undef COLUMN_2_POS_X
+}
+
+static void obor_ncc_menu_options_cheats()
 {
 #define MENU_POS_Y              -4
 #define MENU_ITEMS_MARGIN_Y     2
@@ -56458,7 +58365,7 @@ void menu_options_cheats()
         * Toggle selection value on left/right or
         * trigger button press.
         */
-        if (bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT) || obor_menu_has_confirm(bothnewkeys))
+        if (bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT) || any_button_except_esc(bothnewkeys))
         {
             if (global_sample_list.beep_2 >= 0)
             {
@@ -56497,7 +58404,201 @@ void menu_options_cheats()
 #undef COLUMN_2_POS_X
 }
 
+static void obor_ncc_menu_options_system(void);
+
 void menu_options_system()
+{
+    if (obor_profile_is_ncc())
+    {
+        obor_ncc_menu_options_system();
+        return;
+    }
+    #define SYS_OPT_Y_POS -4
+
+    enum {
+        SYS_OPT_LOG,
+        SYS_OPT_VSDAMAGE,
+        SYS_OPT_CHEATS,
+        SYS_OPT_DEBUG,
+        SYS_OPT_CONFIG,
+        SYS_OPT_BACK
+    };
+
+    int quit = 0;
+    int selector = 0;
+    int col1 = -11;
+    int col2 = col1+14;
+    int ex_labels = 0;
+    int RET = SYS_OPT_BACK;
+    int line = 0;
+
+    screen_status |= IN_SCREEN_SYSTEM_OPTIONS_MENU;
+    bothnewkeys = 0;
+    if (nodebugoptions) ex_labels = 1;
+    RET -= ex_labels;
+       
+    while(!quit)
+    {
+        line = 0;
+
+        _menutextm(2, SYS_OPT_Y_POS-2, 0, Tr("System Options"));
+
+        _menutext(0, col1, SYS_OPT_Y_POS + line, Tr("Total RAM:"));
+        _menutext(0, col2, SYS_OPT_Y_POS + line, Tr("%s KB"), commaprint(getSystemRam(KBYTES)));
+        line++;
+        
+        _menutext(0, col1, SYS_OPT_Y_POS + line, Tr("Used RAM:"));
+        _menutext(0, col2, SYS_OPT_Y_POS + line, Tr("%s KB"), commaprint(getUsedRam(KBYTES)));
+        line++;
+
+        _menutext(0, col1, SYS_OPT_Y_POS + line, Tr("Max Players:"));
+        _menutext(0, col2, SYS_OPT_Y_POS + line, Tr("%i"), levelsets[current_set].maxplayers);
+        line++;
+
+        _menutext((selector == SYS_OPT_LOG), col1, SYS_OPT_Y_POS + line, Tr("File Logging:"));
+        _menutext((selector == SYS_OPT_LOG), col2, SYS_OPT_Y_POS + line, (savedata.uselog ? Tr("Enabled") : Tr("Disabled")));
+        line++;
+
+        _menutext((selector == SYS_OPT_VSDAMAGE), col1, SYS_OPT_Y_POS + line, Tr("Versus Damage:"), 0);
+        if(versusdamage == 0)
+        {
+            _menutext((selector == SYS_OPT_VSDAMAGE), col2, SYS_OPT_Y_POS + line, Tr("Disabled by Module"));
+        }
+        else if(versusdamage == 1)
+        {
+            _menutext((selector == SYS_OPT_VSDAMAGE), col2, SYS_OPT_Y_POS + line, Tr("Enabled by Module"));
+        }
+        else
+        {
+            if(savedata.mode)
+            {
+                _menutext((selector == SYS_OPT_VSDAMAGE), col2, SYS_OPT_Y_POS + line, Tr("Disabled"));    //Mode 1 - Players CAN'T attack each other
+            }
+            else
+            {
+                _menutext((selector == SYS_OPT_VSDAMAGE), col2, SYS_OPT_Y_POS + line, Tr("Enabled"));    //Mode 2 - Players CAN attack each other
+            }
+        }
+        line++;
+                    
+        if (global_config.cheats & CHEAT_OPTIONS_MASTER_MENU)
+        {
+            _menutext((selector == SYS_OPT_CHEATS), col1, SYS_OPT_Y_POS + line, Tr("Cheat Options..."));
+            line++;
+        }
+
+        if (!nodebugoptions)
+        {
+            _menutext((selector == SYS_OPT_DEBUG), col1, SYS_OPT_Y_POS + line, Tr("Debug Settings..."));
+            line++;
+        }
+
+        _menutext((selector == SYS_OPT_CONFIG), col1, SYS_OPT_Y_POS + line, Tr("Config Settings..."));
+
+        /* Extra lines for spacing. */
+        line += 2;
+
+        _menutextm((selector == RET), SYS_OPT_Y_POS + line, 0, Tr("Back"));
+
+        update((level != NULL), 0);
+
+        if(bothnewkeys & FLAG_ESC)
+        {
+            quit = 1;
+        }
+
+        if(bothnewkeys & FLAG_MOVEUP)
+        {
+            --selector;
+
+            /* Skip disabled items. */
+
+            if (selector == SYS_OPT_CHEATS && !(global_config.cheats & CHEAT_OPTIONS_MASTER_MENU))
+            {
+                --selector;
+            }
+
+            if (selector == SYS_OPT_DEBUG && nodebugoptions)
+            {
+                --selector;
+            }
+
+            sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+        }
+
+        if(bothnewkeys & FLAG_MOVEDOWN)
+        {
+            ++selector;
+
+            /* Skip disabled items. */
+
+            if (selector == SYS_OPT_CHEATS && !(global_config.cheats & CHEAT_OPTIONS_MASTER_MENU))
+            {
+                ++selector;
+            }
+
+            if (selector == SYS_OPT_DEBUG && nodebugoptions)
+            {
+                ++selector;
+            }                        
+
+            sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+        }
+
+        if(selector < 0)
+        {
+            selector = RET;
+        }
+        if(selector > RET)
+        {
+            selector = 0;
+        }
+
+        if(bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT | FLAG_ANYBUTTON))
+        {
+            sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 100);
+
+            if (selector == RET) quit = 1;
+            else if (selector == SYS_OPT_LOG) savedata.uselog = !savedata.uselog;
+            else if (selector == SYS_OPT_VSDAMAGE)
+            {
+                if (versusdamage > 1)
+                {
+                    if (savedata.mode)
+                    {
+                        savedata.mode = 0;
+                    }
+                    else
+                    {
+                        savedata.mode = 1;
+                    }
+                }
+            }
+            else if (selector == SYS_OPT_CHEATS)
+            {
+                menu_options_cheats();
+            }
+            else if (selector == SYS_OPT_DEBUG && !nodebugoptions)
+            {
+                menu_options_debug();
+            }
+            else if (selector == SYS_OPT_CHEATS)
+            {
+                menu_options_cheats();
+            }
+            else if (selector == SYS_OPT_DEBUG && !nodebugoptions) menu_options_debug();
+            else if (selector==SYS_OPT_CONFIG) menu_options_config();
+            else quit = 1;
+        }
+    }
+    savesettings();
+    bothnewkeys = 0;
+    screen_status &= ~IN_SCREEN_SYSTEM_OPTIONS_MENU;
+
+    #undef SYS_OPT_Y_POS
+}
+
+static void obor_ncc_menu_options_system()
 {
     #define SYS_OPT_Y_POS -4
 
@@ -56640,7 +58741,7 @@ void menu_options_system()
             selector = 0;
         }
 
-        if(obor_menu_has_action(bothnewkeys))
+        if(any_button_except_esc(bothnewkeys))
         {
             sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 100);
 
@@ -56685,9 +58786,15 @@ void menu_options_system()
 }
 
 
+static void obor_ncc_menu_options_video(void);
+
 void menu_options_video()
 {
-    const int row_shift = obor_uses_master_controls() ? 2 : 0;
+    if (obor_profile_is_ncc())
+    {
+        obor_ncc_menu_options_video();
+        return;
+    }
     int quit = 0;
     int selector = 0;
     int dir;
@@ -56698,36 +58805,36 @@ void menu_options_video()
 
     while(!quit)
     {
-        _menutextm(2, -7 + row_shift, 0, Tr("Video Options"));
-        _menutext((selector == 0), col1, -5 + row_shift, Tr("Brightness:"));
-        _menutext((selector == 0), col2, -5 + row_shift, "%i", savedata.brightness);
-        _menutext((selector == 1), col1, -4 + row_shift, Tr("Gamma:"));
-        _menutext((selector == 1), col2, -4 + row_shift, "%i", savedata.gamma);
-        _menutext((selector == 2), col1, -3 + row_shift, Tr("Window Offset:"));
-        _menutext((selector == 2), col2, -3 + row_shift, "%i", savedata.windowpos);
+        _menutextm(2, -5, 0, Tr("Video Options"));
+        _menutext((selector == 0), col1, -3, Tr("Brightness:"));
+        _menutext((selector == 0), col2, -3, "%i", savedata.brightness);
+        _menutext((selector == 1), col1, -2, Tr("Gamma:"));
+        _menutext((selector == 1), col2, -2, "%i", savedata.gamma);
+        _menutext((selector == 2), col1, -1, Tr("Window Offset:"));
+        _menutext((selector == 2), col2, -1, "%i", savedata.windowpos);
 
 #if SDL
-        _menutext((selector == 3), col1, -2 + row_shift, Tr("Display Mode:"));
-        _menutext((selector == 3), col2, -2 + row_shift, savedata.fullscreen ? Tr("Full") : Tr("Window"));
+        _menutext((selector == 3), col1, 0, Tr("Display Mode:"));
+        _menutext((selector == 3), col2, 0, savedata.fullscreen ? Tr("Full") : Tr("Window"));
 
-        _menutext((selector == 4), col1, -1 + row_shift, Tr("Video Backend:"));
-        _menutext((selector == 4), col2, -1 + row_shift, (opengl ? Tr("OpenGL") : Tr("SDL")));
+        _menutext((selector == 4), col1, 1, Tr("Video Backend:"));
+        _menutext((selector == 4), col2, 1, (opengl ? Tr("OpenGL") : Tr("SDL")));
 
-        _menutext((selector == 5), col1, 0 + row_shift, Tr("Scale:"));
+        _menutext((selector == 5), col1, 2, Tr("Scale:"));
 #ifdef ANDROID
         if(savedata.hwscale == 0)
 #else
 		if(savedata.fullscreen)
 #endif
         {
-            _menutext((selector == 5), col2, 0 + row_shift, Tr("Automatic"));
+            _menutext((selector == 5), col2, 2, Tr("Automatic"));
         }
         else
         {
-            _menutext((selector == 5), col2, 0 + row_shift, "%4.2fx - %ix%i", savedata.hwscale, (int)(videomodes.hRes * savedata.hwscale), (int)(videomodes.vRes * savedata.hwscale));
+            _menutext((selector == 5), col2, 2, "%4.2fx - %ix%i", savedata.hwscale, (int)(videomodes.hRes * savedata.hwscale), (int)(videomodes.vRes * savedata.hwscale));
         }
 
-        _menutext((selector == 6), col1, 1 + row_shift, Tr("Hardware Filter:"));
+        _menutext((selector == 6), col1, 3, Tr("Hardware Filter:"));
         {
             char *filterName;
             if (savedata.hwscale == 1.0 && !savedata.fullscreen)
@@ -56738,11 +58845,11 @@ void menu_options_video()
                 filterName = "Simple";
             else
                 filterName = "Bilinear";
-            _menutext((selector == 6), col2, 1 + row_shift, Tr(filterName));
+            _menutext((selector == 6), col2, 3, Tr(filterName));
         }
 
-        _menutext((selector == 7), col1, 2 + row_shift, Tr("Software Filter:"));
-        _menutext((selector == 7), col2, 2 + row_shift, ((savedata.hwscale >= 2.0 || savedata.fullscreen) ? Tr(GfxBlitterNames[savedata.swfilter]) : Tr("Disabled")));
+        _menutext((selector == 7), col1, 4, Tr("Software Filter:"));
+        _menutext((selector == 7), col2, 4, ((savedata.hwscale >= 2.0 || savedata.fullscreen) ? Tr(GfxBlitterNames[savedata.swfilter]) : Tr("Disabled")));
 
         char fpslimit_text[32];
         switch (savedata.fpslimit)
@@ -56764,20 +58871,20 @@ void menu_options_video()
                 break;
         }
 
-        _menutext((selector == 8), col1, 3 + row_shift, Tr("FPS Limit:"));
-        _menutext((selector == 8), col2, 3 + row_shift, fpslimit_text);
+        _menutext((selector == 8), col1, 5, Tr("FPS Limit:"));
+        _menutext((selector == 8), col2, 5, fpslimit_text);
 
         if(savedata.fullscreen)
         {
-            _menutext((selector == 9), col1, 4 + row_shift, Tr("Fullscreen Type:"));
-            _menutext((selector == 9), col2, 4 + row_shift, (savedata.stretch ? Tr("Stretch to Screen") : Tr("Preserve Aspect Ratio")));
+            _menutext((selector == 9), col1, 6, Tr("Fullscreen Type:"));
+            _menutext((selector == 9), col2, 6, (savedata.stretch ? Tr("Stretch to Screen") : Tr("Preserve Aspect Ratio")));
         }
         else if(selector == 9)
         {
             selector = (bothnewkeys & FLAG_MOVEUP) ? 8 : 10;
         }
 
-        _menutextm((selector == 10), 7 + row_shift, 0, Tr("Back"));
+        _menutextm((selector == 10), 9, 0, Tr("Back"));
         if(selector < 0)
         {
             selector = 10;
@@ -56810,7 +58917,279 @@ void menu_options_video()
                 sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
             }
         }
-        if(bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT) || obor_menu_has_confirm(bothnewkeys))
+        if(bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT | FLAG_ANYBUTTON))
+        {
+            dir = 0;
+
+            if(bothnewkeys & FLAG_MOVELEFT)
+            {
+                dir = -1;
+            }
+            else if(bothnewkeys & FLAG_MOVERIGHT)
+            {
+                dir = 1;
+            }
+
+            if(global_sample_list.beep_2 >= 0)
+            {
+                sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+
+            switch(selector)
+            {
+            case 0:
+                savedata.brightness += 8 * dir;
+                if(savedata.brightness < -256)
+                {
+                    savedata.brightness = -256;
+                }
+                if(savedata.brightness > 256)
+                {
+                    savedata.brightness = 256;
+                }
+                vga_vwait();
+                set_color_correction(savedata.gamma, savedata.brightness);
+                break;
+            case 1:
+                savedata.gamma += 8 * dir;
+                if(savedata.gamma < -256)
+                {
+                    savedata.gamma = -256;
+                }
+                if(savedata.gamma > 256)
+                {
+                    savedata.gamma = 256;
+                }
+                vga_vwait();
+                set_color_correction(savedata.gamma, savedata.brightness);
+                break;
+            case 2:
+                savedata.windowpos += dir;
+                if(savedata.windowpos < -2)
+                {
+                    savedata.windowpos = -2;
+                }
+                if(savedata.windowpos > 20)
+                {
+                    savedata.windowpos = 20;
+                }
+                break;
+#if SDL
+            case 3:
+                video_fullscreen_flip();
+                break;
+            case 4:
+                savedata.usegl = !savedata.usegl;
+                video_set_mode(videomodes);
+                set_color_correction(savedata.gamma, savedata.brightness);
+                break;
+            case 5:
+#ifndef ANDROID
+                if(savedata.fullscreen)
+                {
+                    break;
+                }
+                savedata.hwscale += dir * 0.25;
+                if(savedata.hwscale < 0.25)
+                {
+                    savedata.hwscale = 0.25;
+                }
+                if(savedata.hwscale > 4.00)
+                {
+                    savedata.hwscale = 4.00;
+                }
+                video_set_mode(videomodes);
+#else
+                savedata.hwscale += dir * 0.25;
+                if(savedata.hwscale < 0.0)
+                {
+                    savedata.hwscale = 0.0;
+                }
+                if(savedata.hwscale > 4.00)
+                {
+                    savedata.hwscale = 4.00;
+                }
+#endif
+            case 6:
+#ifndef ANDROID
+                if (opengl || (!savedata.fullscreen && savedata.hwscale == 1.0))
+                {
+                    break;
+                }
+#endif
+                savedata.hwfilter += dir;
+                if(savedata.hwfilter < 0)
+                {
+                    savedata.hwfilter = 1;
+                }
+                if(savedata.hwfilter > 1)
+                {
+                    savedata.hwfilter = 0;
+                }
+                video_set_mode(videomodes);
+				break;
+            case 7:
+                if(!savedata.fullscreen && savedata.hwscale < 2.0)
+                {
+                    break;
+                }
+                videomodes.filter += dir;
+                if(videomodes.filter > BLITTER_MAX - 1)
+                {
+                    videomodes.filter = 0;
+                }
+                if(videomodes.filter < 0)
+                {
+                    videomodes.filter = BLITTER_MAX - 1;
+                }
+                savedata.swfilter = videomodes.filter;
+                memset(pDeltaBuffer, 0x00, 1244160);
+				video_set_mode(videomodes);
+                break;
+            case 8:
+                savedata.fpslimit = (savedata.fpslimit + dir) % 4;
+                if (savedata.fpslimit < 0) savedata.fpslimit += 4;
+                video_set_mode(videomodes);
+                break;
+            case 9:
+                video_stretch((savedata.stretch ^= 1));
+                break;
+#endif
+            default:
+                quit = 1;
+            }
+        }
+    }
+    savesettings();
+    bothnewkeys = 0;
+    screen_status &= ~IN_SCREEN_VIDEO_OPTIONS_MENU;
+}
+
+static void obor_ncc_menu_options_video()
+{
+    int quit = 0;
+    int selector = 0;
+    int dir;
+    int col1 = -15, col2 = 1;
+
+    screen_status |= IN_SCREEN_VIDEO_OPTIONS_MENU;
+    bothnewkeys = 0;
+
+    while(!quit)
+    {
+        _menutextm(2, -7, 0, Tr("Video Options"));
+        _menutext((selector == 0), col1, -5, Tr("Brightness:"));
+        _menutext((selector == 0), col2, -5, "%i", savedata.brightness);
+        _menutext((selector == 1), col1, -4, Tr("Gamma:"));
+        _menutext((selector == 1), col2, -4, "%i", savedata.gamma);
+        _menutext((selector == 2), col1, -3, Tr("Window Offset:"));
+        _menutext((selector == 2), col2, -3, "%i", savedata.windowpos);
+
+#if SDL
+        _menutext((selector == 3), col1, -2, Tr("Display Mode:"));
+        _menutext((selector == 3), col2, -2, savedata.fullscreen ? Tr("Full") : Tr("Window"));
+
+        _menutext((selector == 4), col1, -1, Tr("Video Backend:"));
+        _menutext((selector == 4), col2, -1, (opengl ? Tr("OpenGL") : Tr("SDL")));
+
+        _menutext((selector == 5), col1, 0, Tr("Scale:"));
+#ifdef ANDROID
+        if(savedata.hwscale == 0)
+#else
+		if(savedata.fullscreen)
+#endif
+        {
+            _menutext((selector == 5), col2, 0, Tr("Automatic"));
+        }
+        else
+        {
+            _menutext((selector == 5), col2, 0, "%4.2fx - %ix%i", savedata.hwscale, (int)(videomodes.hRes * savedata.hwscale), (int)(videomodes.vRes * savedata.hwscale));
+        }
+
+        _menutext((selector == 6), col1, 1, Tr("Hardware Filter:"));
+        {
+            char *filterName;
+            if (savedata.hwscale == 1.0 && !savedata.fullscreen)
+                filterName = "Disabled";
+            else if (opengl)
+                filterName = "High Quality";
+            else if (savedata.hwfilter)
+                filterName = "Simple";
+            else
+                filterName = "Bilinear";
+            _menutext((selector == 6), col2, 1, Tr(filterName));
+        }
+
+        _menutext((selector == 7), col1, 2, Tr("Software Filter:"));
+        _menutext((selector == 7), col2, 2, ((savedata.hwscale >= 2.0 || savedata.fullscreen) ? Tr(GfxBlitterNames[savedata.swfilter]) : Tr("Disabled")));
+
+        char fpslimit_text[32];
+        switch (savedata.fpslimit)
+        {
+            case 0:
+                snprintf(fpslimit_text, sizeof(fpslimit_text), "%s", Tr("Disabled"));
+                break;
+            case 1:
+                snprintf(fpslimit_text, sizeof(fpslimit_text), "%i (VSync)", video_current_refresh_rate());
+                break;
+            case 2:
+                snprintf(fpslimit_text, sizeof(fpslimit_text), "%i", 200);
+                break;
+            case 3:
+                snprintf(fpslimit_text, sizeof(fpslimit_text), "%i", 500);
+                break;
+            default:
+                snprintf(fpslimit_text, sizeof(fpslimit_text), "%s", Tr("Unknown"));
+                break;
+        }
+
+        _menutext((selector == 8), col1, 3, Tr("FPS Limit:"));
+        _menutext((selector == 8), col2, 3, fpslimit_text);
+
+        if(savedata.fullscreen)
+        {
+            _menutext((selector == 9), col1, 4, Tr("Fullscreen Type:"));
+            _menutext((selector == 9), col2, 4, (savedata.stretch ? Tr("Stretch to Screen") : Tr("Preserve Aspect Ratio")));
+        }
+        else if(selector == 9)
+        {
+            selector = (bothnewkeys & FLAG_MOVEUP) ? 8 : 10;
+        }
+
+        _menutextm((selector == 10), 7, 0, Tr("Back"));
+        if(selector < 0)
+        {
+            selector = 10;
+        }
+        if(selector > 10)
+        {
+            selector = 0;
+        }
+#endif
+
+        update((level != NULL), 0);
+
+        if(bothnewkeys & FLAG_ESC)
+        {
+            quit = 1;
+        }
+        if(bothnewkeys & FLAG_MOVEUP)
+        {
+            --selector;
+            if(global_sample_list.beep >= 0)
+            {
+                sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+        }
+        if(bothnewkeys & FLAG_MOVEDOWN)
+        {
+            ++selector;
+            if(global_sample_list.beep >= 0)
+            {
+                sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+        }
+        if(bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT) || any_button_except_esc(bothnewkeys))
         {
             dir = 0;
 
@@ -56959,7 +59338,111 @@ void menu_options_video()
 }
 
 
+static void obor_ncc_menu_options(void);
+
 void menu_options()
+{
+    if (obor_profile_is_ncc())
+    {
+        obor_ncc_menu_options();
+        return;
+    }
+    #define OPT_Y_POS          -1
+    #define OPT_X_POS          -7
+    
+    typedef enum {
+        VIDEO_OPTION,
+        SOUND_OPTION,
+        CONTROL_OPTION,
+        SYSTEM_OPTION,
+
+        END_OPTION
+    } e_selector;
+
+    int quit = 0;
+    int y_offset = OPT_Y_POS;
+    int BACK_OPTION = END_OPTION;
+    e_selector selector = VIDEO_OPTION;
+
+    screen_status |= IN_SCREEN_OPTIONS_MENU;
+    bothnewkeys = 0;    
+    
+    while(!quit)
+    {        
+        _menutextm((selector == VIDEO_OPTION), y_offset+VIDEO_OPTION, 0, Tr("Video Options..."));
+        _menutextm((selector == SOUND_OPTION), y_offset+SOUND_OPTION, 0, Tr("Sound Options..."));
+        _menutextm((selector == CONTROL_OPTION), y_offset+CONTROL_OPTION, 0, Tr("Control Options..."));
+        _menutextm((selector == SYSTEM_OPTION), y_offset+SYSTEM_OPTION, 0, Tr("System Options..."));
+               
+        _menutextm((selector == BACK_OPTION), y_offset+BACK_OPTION+2, 0, Tr("Back"));
+
+        update((level != NULL), 0);
+
+        if(bothnewkeys & FLAG_ESC)
+        {
+            quit = 1;
+        }
+        if(bothnewkeys & FLAG_MOVEUP)
+        {
+            if(selector <= VIDEO_OPTION)
+            {
+                selector = BACK_OPTION;
+            }
+            else --selector;
+
+            if(global_sample_list.beep >= 0)
+            {
+                sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+        }
+        if(bothnewkeys & FLAG_MOVEDOWN)
+        {
+            ++selector;
+            if(selector > BACK_OPTION)
+            {
+                selector = VIDEO_OPTION;
+            }
+
+            if(global_sample_list.beep >= 0)
+            {
+                sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+        }
+        if(bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT | FLAG_ANYBUTTON))
+        {
+
+            if(global_sample_list.beep_2 >= 0)
+            {
+                sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 100);
+            }
+
+                if(selector==BACK_OPTION) quit = 1;
+            else if(selector==VIDEO_OPTION) menu_options_video();
+            else if(selector==SOUND_OPTION) menu_options_sound();
+            else if(selector==CONTROL_OPTION) menu_options_input();
+            else if(selector==SYSTEM_OPTION)
+            {
+                menu_options_system();                
+            }
+            
+            else quit = 1;
+        }
+    }
+    savesettings();
+    if(_pause == 1)
+    {
+        _pause = 2;
+    }
+    bothnewkeys = 0;
+    screen_status &= ~IN_SCREEN_OPTIONS_MENU;
+
+    #undef TOT_CHEATS
+    #undef OPT_Y_POS
+    #undef OPT_X_POS
+    #undef CHEAT_PAUSE_POSY
+}
+
+static void obor_ncc_menu_options()
 {
     #define OPT_Y_POS          -1
     #define OPT_X_POS          -7
@@ -56996,7 +59479,7 @@ void menu_options()
         {
             quit = 1;
         }
-        if((bothnewkeys & FLAG_MOVEUP) && (obor_uses_master_controls() || !(bothnewkeys & FLAG_ESC)))
+        else if(bothnewkeys & FLAG_MOVEUP)
         {
             if(selector <= VIDEO_OPTION)
             {
@@ -57009,8 +59492,7 @@ void menu_options()
                 sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
             }
         }
-        if((bothnewkeys & FLAG_MOVEDOWN) &&
-           (obor_uses_master_controls() || !(bothnewkeys & (FLAG_ESC | FLAG_MOVEUP))))
+        else if(bothnewkeys & FLAG_MOVEDOWN)
         {
             ++selector;
             if(selector > BACK_OPTION)
@@ -57023,8 +59505,7 @@ void menu_options()
                 sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
             }
         }
-        if(obor_menu_has_action(bothnewkeys) &&
-           (obor_uses_master_controls() || !(bothnewkeys & (FLAG_MOVEUP | FLAG_MOVEDOWN))))
+        else if(any_button_except_esc(bothnewkeys))
         {
 
             if(global_sample_list.beep_2 >= 0)
@@ -57061,7 +59542,294 @@ void menu_options()
 // ----------------------------------------------------------------------------
 
 
+static void obor_ncc_openborMain(int argc, char **argv);
+
 void openborMain(int argc, char **argv)
+{
+    if (obor_profile_is_ncc())
+    {
+        obor_ncc_openborMain(argc, argv);
+        return;
+    }
+    sprite_map = NULL;
+    int quit = 0;
+    int relback = 1;
+    int selector = 0;
+    u32 introtime = 0;
+    int started = 0;
+    char tmpBuff[MAX_BUFFER_LEN] = {""};
+    int players[MAX_PLAYERS] = {0, 0, 0, 0};
+    int i;
+    int argl;
+
+    printf("OpenBoR %s, Compile Date: " __DATE__ "\n\n", VERSION);
+
+    if(argc > 1)
+    {
+        argl = strlen(argv[1]);
+        if(argl > 14 && !memcmp(argv[1], "offscreenkill=", 14))
+        {
+            DEFAULT_OFFSCREEN_KILL = getValidInt((char *)argv[1] + 14, "", "");
+        }
+        if(argl > 14 && !memcmp(argv[1], "showfilesused=", 14))
+        {
+            printFileUsageStatistics = getValidInt((char *)argv[1] + 14, "", "");
+        }
+    }
+
+
+    modelcmdlist = createModelCommandList();
+    modelstxtcmdlist = createModelstxtCommandList();
+    levelcmdlist = createLevelCommandList();
+    levelordercmdlist = createLevelOrderCommandList();
+    createModelList();
+
+    // Load necessary components.
+    printf("Game Selected: %s\n\n", packfile);
+    loadsettings();
+    startup();
+	bothnewkeys = 0;
+
+    if(skiptoset < 0)
+    {
+
+        // New alternative background path.
+        if(custBkgrds != NULL)
+        {
+            strcpy(tmpBuff, custBkgrds);
+            strcat(tmpBuff, "logo");
+            load_background(tmpBuff);
+        }
+        else
+        {
+            load_cached_background("data/bgs/logo");
+        }
+
+        while(_time < global_config.game_speed * 6 && !(bothnewkeys & (FLAG_ANYBUTTON | FLAG_ESC)))
+        {
+            update(0, 0);
+        }
+
+        music("data/music/remix", 1, 0);
+
+        // New alternative scene path.
+        if(custScenes != NULL)
+        {
+            strcpy(tmpBuff, custScenes);
+            strcat(tmpBuff, "logo.txt");
+            playscene(tmpBuff);
+        }
+        else
+        {
+            playscene("data/scenes/logo.txt");
+        }
+    }
+    clearscreen(background);
+
+    while(!quit)
+    {
+        if(skiptoset < 0 && !(goto_mainmenu_flag&8))
+        {
+            if(_time >= introtime)
+            {
+                // New alternative scene path.
+                if(custScenes != NULL)
+                {
+                    strcpy(tmpBuff, custScenes);
+                    strcat(tmpBuff, "intro.txt");
+                    playscene(tmpBuff);
+                }
+                else
+                {
+                    playscene("data/scenes/intro.txt");
+                }
+                update(0, 0);
+                introtime = _time + global_config.game_speed * 20;
+                relback = 1;
+                started = 0;
+            }
+
+            if(bothnewkeys & FLAG_ESC)
+            {
+                quit = 1;
+            }
+        }
+        else
+        {
+            started = 1;
+            relback = 0;
+        }
+
+        if (goto_mainmenu_flag != 0) goto_mainmenu_flag = 0;
+        if(!started)
+        {
+            if((_time % global_config.game_speed) < (global_config.game_speed / 2))
+            {
+                _menutextm(0, 0, 0, Tr("PRESS START"));
+            }
+            if(bothnewkeys & (FLAG_ANYBUTTON))
+            {
+                started = 1;
+                relback = 1;
+            }
+        }
+        else if(skiptoset >= 0)
+        {
+            loadGameFile();
+            playgame(players, useSet >= 0 ? useSet : skiptoset, useSave);
+        }
+        else
+        {
+            _menutextm((selector == 0), 2, 0, Tr("Start Game"));
+            _menutextm((selector == 1), 3, 0, Tr("Options"));
+            _menutextm((selector == 2), 4, 0, Tr("How To Play"));
+            _menutextm((selector == 3), 5, 0, Tr("Hall Of Fame"));
+            _menutextm((selector == 4), 6, 0, Tr("Quit"));
+            if(selector < 0)
+            {
+                selector = 4;
+            }
+            if(selector > 4)
+            {
+                selector = 0;
+            }
+
+            if(bothnewkeys)
+            {
+                introtime = _time + global_config.game_speed * 20;
+            }
+
+            if(bothnewkeys & FLAG_MOVEUP)
+            {
+                --selector;
+                if(global_sample_list.beep >= 0)
+                {
+                    sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+                }
+            }
+            if(bothnewkeys & FLAG_MOVEDOWN)
+            {
+                ++selector;
+                if(global_sample_list.beep >= 0)
+                {
+                    sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
+                }
+            }
+            if(bothnewkeys & (FLAG_ANYBUTTON))
+            {
+                if(global_sample_list.beep_2 >= 0)
+                {
+                    sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 100);
+                }
+                switch(selector)
+                {
+                case 0:
+                    for(i = 0; i < MAX_PLAYERS; i++)
+                    {
+                        players[i] = player[i].newkeys & (FLAG_ANYBUTTON);
+                    }
+                    relback = choose_mode(players);
+                    if(relback)
+                    {
+                        started = 0;
+                    }
+                    break;
+                case 1:
+                    menu_options();
+                    break;
+                case 2:
+                {
+                    int previousLoop = musicloop;
+                    char previousMusic[sizeof(currentmusic)];
+
+                    memset(previousMusic, 0, sizeof(previousMusic));
+                    strcpy(previousMusic, currentmusic);
+
+                    if(custScenes != NULL)
+                    {
+                        strcpy(tmpBuff, custScenes);
+                        strcat(tmpBuff, "howto.txt");
+                        playscene(tmpBuff);
+                    }
+                    else
+                    {
+                        playscene("data/scenes/howto.txt");
+                    }
+                    if(stricmp(previousMusic, currentmusic) != 0)
+                    {
+                        music(previousMusic, previousLoop, 0);
+                    }
+                    relback = 1;
+                    break;
+                }
+                case 3:
+                    hallfame(0);
+                    relback = 1;
+                    break;
+                default:
+                    quit = 1;
+                    break;
+                }
+                introtime = _time + global_config.game_speed * 20;
+            }
+        }
+        if(relback)
+        {
+            if(started)
+            {
+                /* 
+                    Kratus (10-2021) Added an additional instance of the translation function at menu screen
+                    Used to refresh all text without close and reopen the engine
+
+                    Kratus (02-2023) Added an additional instance of the video_mode function at menu screen
+                    Used to refresh the touchscreen properties on Android without restarting
+                */
+                video_set_mode(videomodes);
+                ob_inittrans();
+                
+                screen_status |= IN_SCREEN_MENU;
+                screen_status &= ~IN_SCREEN_TITLE;
+
+                if(custBkgrds != NULL)
+                {
+                    strcpy(tmpBuff, custBkgrds);
+                    strcat(tmpBuff, "titleb");
+                    load_background(tmpBuff);
+                }
+                else
+                {
+                    load_cached_background("data/bgs/titleb");
+                }
+            }
+            else
+            {
+                screen_status &= ~IN_SCREEN_MENU;
+                screen_status |= IN_SCREEN_TITLE;
+
+                if(custBkgrds != NULL)
+                {
+                    strcpy(tmpBuff, custBkgrds);
+                    strcat(tmpBuff, "title");
+                    load_background(tmpBuff);
+                }
+                else
+                {
+                    load_cached_background("data/bgs/title");
+                }
+            }
+
+            if(!sound_query_music(NULL, NULL))
+            {
+                music("data/music/remix", 1, 0);
+            }
+            relback = 0;
+        }
+        update(0, 0);
+    }
+    borShutdown(0, DEFAULT_SHUTDOWN_MESSAGE);
+}
+
+static void obor_ncc_openborMain(int argc, char **argv)
 {
     sprite_map = NULL;
     int quit = 0;
@@ -57227,7 +59995,7 @@ void openborMain(int argc, char **argv)
                     sound_play_sample(global_sample_list.beep, 0, savedata.effectvol, savedata.effectvol, 100);
                 }
             }
-            if(obor_menu_has_confirm(bothnewkeys))
+            if(any_button_except_esc(bothnewkeys))
             {
                 if(global_sample_list.beep_2 >= 0)
                 {

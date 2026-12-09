@@ -18,4 +18,10 @@ static inline int obor_master_revision_below(uint32_t revision)
            (obor_profile_build != 0 && obor_profile_build < revision);
 }
 
+/* The controller-branch profile runs the code added by its profile patches. */
+static inline int obor_profile_is_ncc(void)
+{
+    return (obor_profile_features & OBOR_PROFILE_NCC_8023) != 0;
+}
+
 #endif

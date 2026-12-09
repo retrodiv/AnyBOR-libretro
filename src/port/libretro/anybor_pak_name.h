@@ -31,21 +31,29 @@ static inline int obor_pak_label(char *out, size_t capacity, const char *path)
     return 1;
 }
 
-/* Engine output names come from the basename, never from a copy of the
- * entire content path. Keep the engines' four-character extension convention
- * for normal archive names. Reject insufficient destinations without silently
- * changing the name (and therefore possibly opening another save file). */
+/* Engine output names, exactly as every original getPakName produced them: the
+ * path loses its last four characters, takes the suffix of the file kind, and
+ * keeps what follows its last separator. A separator at offset zero (or none)
+ * keeps the whole name, an empty stem leaves the bare suffix. The originals
+ * overflowed their 256-byte scratch buffer on long paths and wrapped the copy
+ * length on paths shorter than four characters; only those inputs, and a
+ * destination that is too small, are refused, without changing the name
+ * (and therefore possibly opening another save file). */
 static inline int obor_pak_name(char *out, size_t capacity,
                                 const char *path, int type)
 {
-    const char *base, *p, *suffix = "";
-    size_t length, extra;
+    const char *suffix = "";
+    size_t stem, start = 0, length, extra, i;
     if (!out || !capacity || !path) return 0;
-    base = path;
-    for (p = path; *p; ++p)
-        if (*p == '/' || *p == '\\') base = p + 1;
-    length = (size_t)(p - base);
-    if (length >= 4) length -= 4;
+    stem = strlen(path);
+    if (stem < 4) {
+        out[0] = '\0';
+        return 0;
+    }
+    stem -= 4;
+    for (i = 0; i < stem; ++i)
+        if (path[i] == '/' || path[i] == '\\') start = i ? i + 1 : 0;
+    length = stem - start;
     switch (type) {
     case 0: suffix = ".sav"; break;
     case 1: suffix = ".hi"; break;
@@ -56,11 +64,11 @@ static inline int obor_pak_name(char *out, size_t capacity,
     default: break;
     }
     extra = strlen(suffix);
-    if (!length || length >= capacity || extra >= capacity - length) {
+    if (length >= capacity || extra >= capacity - length) {
         out[0] = '\0';
         return 0;
     }
-    memmove(out, base, length);
+    memmove(out, path + start, length);
     memcpy(out + length, suffix, extra + 1);
     return 1;
 }

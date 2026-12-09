@@ -8106,23 +8106,10 @@ toss_error:
 // ===== getplayerproperty =====
 enum playerproperty_enum
 {
-    _pp_button_attack1,
-    _pp_button_attack2,
-    _pp_button_attack3,
-    _pp_button_attack4,
-    _pp_button_jump,
-    _pp_button_movedown,
-    _pp_button_moveleft,
-    _pp_button_moveright,
-    _pp_button_moveup,
-    _pp_button_screenshot,
-    _pp_button_special,
-    _pp_button_start,
     _pp_colourmap,
     _pp_combokey,
     _pp_combostep,
     _pp_credits,
-    _pp_device_name,
     _pp_disablekeys,
     _pp_ent,
     _pp_entity,
@@ -8147,36 +8134,60 @@ enum playerproperty_enum
     _pp_the_end
 };
 
-enum
+/* Property selectors of the controller branch. */
+enum obor_ncc_playerproperty_enum
 {
-    OBOR_LEGACY_PLAYER_PROPERTY_COUNT = _pp_the_end - _pp_colourmap - 1,
-    OBOR_LEGACY_PLAYER_PROPERTY_DEVICE_SLOT = _pp_device_name - _pp_colourmap
+    _ncc_pp_button_attack1,
+    _ncc_pp_button_attack2,
+    _ncc_pp_button_attack3,
+    _ncc_pp_button_attack4,
+    _ncc_pp_button_jump,
+    _ncc_pp_button_movedown,
+    _ncc_pp_button_moveleft,
+    _ncc_pp_button_moveright,
+    _ncc_pp_button_moveup,
+    _ncc_pp_button_screenshot,
+    _ncc_pp_button_special,
+    _ncc_pp_button_start,
+    _ncc_pp_colourmap,
+    _ncc_pp_combokey,
+    _ncc_pp_combostep,
+    _ncc_pp_credits,
+    _ncc_pp_device_name,
+    _ncc_pp_disablekeys,
+    _ncc_pp_ent,
+    _ncc_pp_entity,
+    _ncc_pp_hasplayed,
+    _ncc_pp_hmapl,
+    _ncc_pp_hmapu,
+    _ncc_pp_inputtime,
+    _ncc_pp_joining,
+    _ncc_pp_keys,
+    _ncc_pp_lives,
+    _ncc_pp_mapcount,
+    _ncc_pp_name,
+    _ncc_pp_newkeys,
+    _ncc_pp_numweapons,
+    _ncc_pp_playkeys,
+    _ncc_pp_releasekeys,
+    _ncc_pp_score,
+    _ncc_pp_spawnhealth,
+    _ncc_pp_spawnmp,
+    _ncc_pp_weapnum,
+    _ncc_pp_weapon,
+    _ncc_pp_the_end
 };
 
-static int obor_legacy_player_properties(void)
-{
-    return control_uses_master_controls();
-}
-
-static int obor_player_property_index(int property)
-{
-    if (!obor_legacy_player_properties())
-    {
-        return property;
-    }
-    if (property < 0 || property >= OBOR_LEGACY_PLAYER_PROPERTY_COUNT)
-    {
-        return _pp_the_end;
-    }
-    return _pp_colourmap + property + (property >= OBOR_LEGACY_PLAYER_PROPERTY_DEVICE_SLOT);
-}
+static int obor_ncc_mapstrings_playerproperty(ScriptVariant **varlist, int paramCount);
 
 int mapstrings_playerproperty(ScriptVariant **varlist, int paramCount)
 {
+    if (obor_profile_is_ncc())
+        return obor_ncc_mapstrings_playerproperty(varlist, paramCount);
     char *propname;
     int prop;
 
-    static const char *legacy_properties[] =
+    static const char *proplist[] =
     {
         "colourmap",
         "combokey",
@@ -8204,6 +8215,24 @@ int mapstrings_playerproperty(ScriptVariant **varlist, int paramCount)
         "weapnum",
         "weapon",
     };
+
+    if(paramCount < 2)
+    {
+        return 1;
+    }
+
+    // property name
+    MAPSTRINGS(varlist[1], proplist, _pp_the_end,
+               "Player property name '%s' is not supported yet.\n");
+
+    return 1;
+}
+
+static int obor_ncc_mapstrings_playerproperty(ScriptVariant **varlist, int paramCount)
+{
+    char *propname;
+    int prop;
+
     static const char *proplist[] =
     {
         "button_attack1",
@@ -8252,21 +8281,19 @@ int mapstrings_playerproperty(ScriptVariant **varlist, int paramCount)
     }
 
     // property name
-    if (obor_legacy_player_properties())
-    {
-        MAPSTRINGS(varlist[1], legacy_properties, OBOR_LEGACY_PLAYER_PROPERTY_COUNT,
-                   "Player property name '%s' is not supported yet.\n");
-        return 1;
-    }
-    MAPSTRINGS(varlist[1], proplist, _pp_the_end,
+    MAPSTRINGS(varlist[1], proplist, _ncc_pp_the_end,
                "Player property name '%s' is not supported yet.\n");
 
     return 1;
 }
 
 //getplayerproperty(index, propname);
+static HRESULT obor_ncc_openbor_getplayerproperty(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount);
+
 HRESULT openbor_getplayerproperty(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount)
 {
+    if (obor_profile_is_ncc())
+        return obor_ncc_openbor_getplayerproperty(varlist, pretvar, paramCount);
     LONG ltemp;
     int index;
     entity *ent = NULL;
@@ -8317,82 +8344,10 @@ HRESULT openbor_getplayerproperty(ScriptVariant **varlist , ScriptVariant **pret
         *pretvar = NULL;
         return E_FAIL;
     }
-    prop = obor_player_property_index(arg->lVal);
+    prop = arg->lVal;
 
     switch(prop)
     {
-    case _pp_button_attack1: //Kratus (2026), allow button name detection via "getplayerproperty"
-    {
-        ScriptVariant_ChangeType(*pretvar, VT_STR);
-        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_ATTACK));
-        break;
-    }
-    case _pp_button_attack2:
-    {
-        ScriptVariant_ChangeType(*pretvar, VT_STR);
-        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_ATTACK2));
-        break;
-    }
-    case _pp_button_attack3:
-    {
-        ScriptVariant_ChangeType(*pretvar, VT_STR);
-        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_ATTACK3));
-        break;
-    }
-    case _pp_button_attack4:
-    {
-        ScriptVariant_ChangeType(*pretvar, VT_STR);
-        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_ATTACK4));
-        break;
-    }
-    case _pp_button_jump:
-    {
-        ScriptVariant_ChangeType(*pretvar, VT_STR);
-        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_JUMP));
-        break;
-    }
-    case _pp_button_movedown:
-    {
-        ScriptVariant_ChangeType(*pretvar, VT_STR);
-        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_MOVEDOWN));
-        break;
-    }
-    case _pp_button_moveleft:
-    {
-        ScriptVariant_ChangeType(*pretvar, VT_STR);
-        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_MOVELEFT));
-        break;
-    }
-    case _pp_button_moveright:
-    {
-        ScriptVariant_ChangeType(*pretvar, VT_STR);
-        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_MOVERIGHT));
-        break;
-    }
-    case _pp_button_moveup:
-    {
-        ScriptVariant_ChangeType(*pretvar, VT_STR);
-        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_MOVEUP));
-        break;
-    }
-    case _pp_button_screenshot:
-    {
-        ScriptVariant_ChangeType(*pretvar, VT_STR);
-        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_SCREENSHOT));
-        break;
-    }
-    case _pp_button_special:
-    {
-        ScriptVariant_ChangeType(*pretvar, VT_STR);
-        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_SPECIAL));
-        break;
-    }
-    case _pp_button_start:
-    {
-        ScriptVariant_ChangeType(*pretvar, VT_STR);
-        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_START));
-        break;
-    }
     case _pp_ent:
     case _pp_entity:
     {
@@ -8452,12 +8407,6 @@ HRESULT openbor_getplayerproperty(ScriptVariant **varlist , ScriptVariant **pret
     {
         ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
         (*pretvar)->lVal = (LONG)player[index].lives;
-        break;
-    }
-    case _pp_device_name: //Kratus (2026), allow device name detection via "getplayerproperty"
-    {
-        ScriptVariant_ChangeType(*pretvar, VT_STR);
-        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getdevicename(playercontrolpointers[index]->deviceID));
         break;
     }
     case _pp_disablekeys:
@@ -8636,10 +8585,385 @@ HRESULT openbor_getplayerproperty(ScriptVariant **varlist , ScriptVariant **pret
     return S_OK;
 }
 
+static HRESULT obor_ncc_openbor_getplayerproperty(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount)
+{
+    LONG ltemp;
+    int index;
+    entity *ent = NULL;
+    int prop = -1;
+    ScriptVariant *arg = NULL;
+
+    if(!pretvar) return E_FAIL;
+    if(paramCount < 2)
+    {
+        *pretvar = NULL;
+        return E_FAIL;
+    }
+
+    if(!varlist || !varlist[0] || !varlist[1] || !*pretvar ||
+       (varlist[1]->vt == VT_STR && !StrCache_GetIfPresent(varlist[1]->strVal)))
+    {
+        *pretvar = NULL;
+        return E_FAIL;
+    }
+    mapstrings_playerproperty(varlist, paramCount);
+    ScriptVariant_Clear(*pretvar);
+
+    arg = varlist[0];
+    if(FAILED(ScriptVariant_IntegerValue(arg, &ltemp)))
+    {
+        index = 0;
+    }
+    else
+    {
+        index = (LONG)ltemp;
+    }
+
+
+    if(index < 0 || index >= MAX_PLAYERS)
+    {
+        *pretvar = NULL;
+        return E_FAIL;
+    }
+    ent = player[index].ent;
+
+    arg = varlist[1];
+    if(arg->vt != VT_INTEGER)
+    {
+        if(arg->vt != VT_STR)
+        {
+            printf("Function call getplayerproperty has invalid propery name parameter, it must be a string value.\n");
+        }
+        *pretvar = NULL;
+        return E_FAIL;
+    }
+    prop = arg->lVal;
+
+    switch(prop)
+    {
+    case _ncc_pp_button_attack1: //Kratus (2026), allow button name detection via "getplayerproperty"
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_STR);
+        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_ATTACK));
+        break;
+    }
+    case _ncc_pp_button_attack2:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_STR);
+        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_ATTACK2));
+        break;
+    }
+    case _ncc_pp_button_attack3:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_STR);
+        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_ATTACK3));
+        break;
+    }
+    case _ncc_pp_button_attack4:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_STR);
+        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_ATTACK4));
+        break;
+    }
+    case _ncc_pp_button_jump:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_STR);
+        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_JUMP));
+        break;
+    }
+    case _ncc_pp_button_movedown:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_STR);
+        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_MOVEDOWN));
+        break;
+    }
+    case _ncc_pp_button_moveleft:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_STR);
+        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_MOVELEFT));
+        break;
+    }
+    case _ncc_pp_button_moveright:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_STR);
+        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_MOVERIGHT));
+        break;
+    }
+    case _ncc_pp_button_moveup:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_STR);
+        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_MOVEUP));
+        break;
+    }
+    case _ncc_pp_button_screenshot:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_STR);
+        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_SCREENSHOT));
+        break;
+    }
+    case _ncc_pp_button_special:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_STR);
+        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_SPECIAL));
+        break;
+    }
+    case _ncc_pp_button_start:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_STR);
+        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getmappedkeyname(playercontrolpointers[index]->deviceID, SDID_START));
+        break;
+    }
+    case _ncc_pp_ent:
+    case _ncc_pp_entity:
+    {
+        if(!ent)
+        {
+            ScriptVariant_Clear(*pretvar);    // player not spawned
+        }
+        else
+        {
+            ScriptVariant_ChangeType(*pretvar, VT_PTR);
+            (*pretvar)->ptrVal = (VOID *)ent;
+        }
+        break;
+    }
+    case _ncc_pp_name:
+    {
+        if(!memchr(player[index].name, 0, sizeof(player[index].name)))
+        {
+            *pretvar = NULL;
+            return E_FAIL;
+        }
+        ScriptVariant_ChangeType(*pretvar, VT_STR);
+        (*pretvar)->strVal = StrCache_CreateNewFrom(player[index].name);
+        break;
+    }
+    case _ncc_pp_colourmap:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+        (*pretvar)->lVal = (LONG)player[index].colourmap;
+        break;
+    }
+    case _ncc_pp_score:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+        (*pretvar)->lVal = (LONG)player[index].score;
+        break;
+    }
+    case _ncc_pp_hasplayed:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+        (*pretvar)->lVal = (LONG)player[index].hasplayed;
+        break;
+    }
+    case _ncc_pp_spawnhealth:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+        (*pretvar)->lVal = (LONG)player[index].spawnhealth;
+        break;
+    }
+    case _ncc_pp_spawnmp:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+        (*pretvar)->lVal = (LONG)player[index].spawnmp;
+        break;
+    }
+    case _ncc_pp_lives:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+        (*pretvar)->lVal = (LONG)player[index].lives;
+        break;
+    }
+    case _ncc_pp_device_name: //Kratus (2026), allow device name detection via "getplayerproperty"
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_STR);
+        (*pretvar)->strVal = StrCache_CreateNewFrom(control_getdevicename(playercontrolpointers[index]->deviceID));
+        break;
+    }
+    case _ncc_pp_disablekeys:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+        (*pretvar)->lVal = (LONG)player[index].disablekeys;
+        break;
+    }
+    case _ncc_pp_playkeys:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+        (*pretvar)->lVal = (LONG)player[index].playkeys;
+        break;
+    }
+    case _ncc_pp_keys:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+        (*pretvar)->lVal = (LONG)player[index].keys;
+        break;
+    }
+    case _ncc_pp_newkeys:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+        (*pretvar)->lVal = (LONG)player[index].newkeys;
+        break;
+    }
+    case _ncc_pp_releasekeys:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+        (*pretvar)->lVal = (LONG)player[index].releasekeys;
+        break;
+    }
+    case _ncc_pp_credits:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+        if(noshare)
+        {
+            (*pretvar)->lVal = (LONG)player[index].credits;
+        }
+        else
+        {
+            (*pretvar)->lVal = credits;
+        }
+        break;
+    }
+    case _ncc_pp_weapnum:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+        (*pretvar)->lVal = (LONG)player[index].weapnum;
+        break;
+    }
+    case _ncc_pp_numweapons:
+    {
+        int cacheindex;
+
+        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+
+        if ( stricmp(player[index].name,"") != 0 ) {
+            cacheindex = get_cached_model_index(player[index].name);
+            if ( cacheindex == -1 )
+            {
+               (*pretvar)->lVal = (LONG)0;
+               break;
+            }
+        } else
+        {
+           (*pretvar)->lVal = (LONG)0;
+           break;
+        }
+
+        (*pretvar)->lVal = (LONG)model_cache[cacheindex].model->weapon_properties.weapon_count;
+        break;
+    }
+    case _ncc_pp_joining:
+    {
+        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+        (*pretvar)->lVal = (LONG)player[index].joining;
+        break;
+    }
+    case _ncc_pp_combokey:
+    {
+        printf("Combokey is deprecated.\n");
+        *pretvar = NULL;
+        return E_FAIL;
+    }
+    case _ncc_pp_combostep:
+    {
+        printf("Combostep is deprecated.\n");
+        *pretvar = NULL;
+        return E_FAIL;
+    }
+    case _ncc_pp_inputtime:
+    {
+        printf("Inputtime is deprecated.\n");
+        *pretvar = NULL;
+        return E_FAIL;
+    }
+    case _ncc_pp_hmapl:
+    {
+        int cacheindex;
+
+        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+
+        if ( stricmp(player[index].name,"") != 0 ) {
+            cacheindex = get_cached_model_index(player[index].name);
+            if ( cacheindex == -1 )
+            {
+               (*pretvar)->lVal = (LONG)0;
+               break;
+            }
+        } else
+        {
+           (*pretvar)->lVal = (LONG)0;
+           break;
+        }
+
+        (*pretvar)->lVal = (LONG)model_cache[cacheindex].model->colorsets.hide_start;
+        break;
+    }
+    case _ncc_pp_hmapu:
+    {
+        int cacheindex;
+
+        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+
+        if ( stricmp(player[index].name,"") != 0 ) {
+            cacheindex = get_cached_model_index(player[index].name);
+            if ( cacheindex == -1 )
+            {
+               (*pretvar)->lVal = (LONG)0;
+               break;
+            }
+        } else
+        {
+           (*pretvar)->lVal = (LONG)0;
+           break;
+        }
+
+        (*pretvar)->lVal = (LONG)model_cache[cacheindex].model->colorsets.hide_end;
+        break;
+    }
+    case _ncc_pp_mapcount:
+    {
+        int cacheindex;
+
+        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+
+        if ( stricmp(player[index].name,"") != 0 ) {
+            cacheindex = get_cached_model_index(player[index].name);
+            if ( cacheindex == -1 )
+            {
+               (*pretvar)->lVal = (LONG)0;
+               break;
+            }
+        } else
+        {
+           (*pretvar)->lVal = (LONG)0;
+           break;
+        }
+
+        (*pretvar)->lVal = (LONG)(model_cache[cacheindex].model->maps_loaded + 1);
+        break;
+    }
+    default:
+    {
+        //printf("Property name '%s' is not supported by function getplayerproperty.\n", propname);
+        *pretvar = NULL;
+        return E_FAIL;
+        break;
+    }
+    //this property is not known
+    //default:{
+    //  .....
+    //}
+    }
+    return S_OK;
+}
+
 
 //changeplayerproperty(index, propname, value[, value2, value3,...]);
+static HRESULT obor_ncc_openbor_changeplayerproperty(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount);
+
 HRESULT openbor_changeplayerproperty(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount)
 {
+    if (obor_profile_is_ncc())
+        return obor_ncc_openbor_changeplayerproperty(varlist, pretvar, paramCount);
     ScriptVariantStringView string_view;
     char conversion_buffer[SCRIPT_VARIANT_CONVERSION_BUFFER_LENGTH];
     LONG ltemp, ltemp2;
@@ -8690,7 +9014,7 @@ HRESULT openbor_changeplayerproperty(ScriptVariant **varlist , ScriptVariant **p
         }
         return E_FAIL;
     }
-    prop = obor_player_property_index(varlist[1]->lVal);
+    prop = varlist[1]->lVal;
 
     arg = varlist[2];
     if(!arg)
@@ -8955,6 +9279,357 @@ HRESULT openbor_changeplayerproperty(ScriptVariant **varlist , ScriptVariant **p
         break;
     }
     case _pp_inputtime:
+    {
+        
+        printf("Inputtime is deprecated.\n");
+        goto cpperror;
+        
+        break;
+    }
+    default:
+        printf("Invalid property name for function changeplayerproperty.\n");
+        return E_FAIL;
+    }
+
+    return S_OK;
+cpperror:
+    if(SUCCEEDED(ScriptVariant_GetStringView(
+        arg,
+        conversion_buffer,
+        sizeof(conversion_buffer),
+        &string_view
+    )))
+    {
+        printf(
+            "Function changeplayerproperty receives an invalid value: %.*s.\n",
+            (int)string_view.length,
+            string_view.string
+        );
+    }
+    else
+    {
+        printf("Function changeplayerproperty receives an invalid or oversized value.\n");
+    }
+    return E_FAIL;
+}
+
+static HRESULT obor_ncc_openbor_changeplayerproperty(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount)
+{
+    ScriptVariantStringView string_view;
+    char conversion_buffer[SCRIPT_VARIANT_CONVERSION_BUFFER_LENGTH];
+    LONG ltemp, ltemp2;
+    int index;
+    entity *ent = NULL;
+    int prop = -1;
+    char *tempstr = NULL;
+    ScriptVariant *arg = NULL;
+
+    if(!pretvar) return E_FAIL;
+    *pretvar = NULL;
+    if(paramCount < 3)
+    {
+        printf("Function changeplayerproperty must have at least 3 arguments.\n");
+        return E_FAIL;
+    }
+
+    if(!varlist || !varlist[0] || !varlist[1] ||
+       (varlist[1]->vt == VT_STR && !StrCache_GetIfPresent(varlist[1]->strVal)))
+    {
+        *pretvar = NULL;
+        return E_FAIL;
+    }
+    mapstrings_playerproperty(varlist, paramCount);
+    arg = varlist[0];
+
+    if(FAILED(ScriptVariant_IntegerValue(arg, &ltemp)))
+    {
+        index = 0;
+    }
+    else
+    {
+        index = (LONG)ltemp;
+    }
+
+    if(index < 0 || index >= MAX_PLAYERS)
+    {
+        *pretvar = NULL;
+        return E_FAIL;
+    }
+    ent = player[index].ent;
+
+    if(varlist[1]->vt != VT_INTEGER)
+    {
+        if(varlist[1]->vt != VT_STR)
+        {
+            printf("You must give a string value for player property name.\n");
+        }
+        return E_FAIL;
+    }
+    prop = varlist[1]->lVal;
+
+    arg = varlist[2];
+    if(!arg)
+    {
+        *pretvar = NULL;
+        return E_FAIL;
+    }
+
+    //change the model
+    switch(prop)
+    {
+    case _ncc_pp_ent:
+    case _ncc_pp_entity:
+    {
+        if(arg->vt == VT_PTR || arg->vt == VT_EMPTY)
+        {
+            player[index].ent = (entity *)arg->ptrVal;
+        }
+        else
+        {
+            goto cpperror;
+        }
+        break;
+    }
+    case _ncc_pp_weapon:
+    {
+        if(ent)
+        {
+            if(SUCCEEDED(ScriptVariant_IntegerValue(arg, &ltemp)))
+            {
+                if(paramCount > 3)
+                {
+                    if(!varlist[3] || FAILED(ScriptVariant_IntegerValue(varlist[3], &ltemp2)))
+                    {
+                        goto cpperror;
+                    }
+                }
+                else
+                {
+                    ltemp2 = (LONG)0;
+                }
+                set_weapon(player[index].ent, (LONG)ltemp, (LONG)ltemp2);
+            }
+            else
+            {
+                goto cpperror;
+            }
+        }
+        break;
+    }
+    case _ncc_pp_weapnum:
+    {
+        if(SUCCEEDED(ScriptVariant_IntegerValue(arg, &ltemp)))
+        {
+            player[index].weapnum = (LONG)ltemp;
+        }
+        else
+        {
+            goto cpperror;
+        }
+        break;
+    }
+    case _ncc_pp_name:
+    {
+        if(arg->vt != VT_STR)
+        {
+            goto cpperror;
+        }
+        tempstr = (char *)StrCache_GetIfPresent(arg->strVal);
+        if(!tempstr || strlen(tempstr) >= sizeof(player[index].name))
+        {
+            *pretvar = NULL;
+            return E_FAIL;
+        }
+        strcpy(player[index].name, tempstr);
+        break;
+    }
+    case _ncc_pp_colourmap:
+    {
+        if(SUCCEEDED(ScriptVariant_IntegerValue(arg, &ltemp)))
+        {
+            player[index].colourmap = (LONG)ltemp;
+        }
+        else
+        {
+            goto cpperror;
+        }
+        break;
+    }
+    case _ncc_pp_score:
+    {
+        if(SUCCEEDED(ScriptVariant_IntegerValue(arg, &ltemp)))
+        {
+            if(ltemp < 0)
+            {
+                ltemp = 0;
+            }
+            else if(ltemp > 999999999)
+            {
+                ltemp = 999999999;
+            }
+            player[index].score = (unsigned int)ltemp;
+        }
+        else
+        {
+            goto cpperror;
+        }
+        break;
+    }
+    case _ncc_pp_hasplayed:
+    {
+        if(SUCCEEDED(ScriptVariant_IntegerValue(arg, &ltemp)))
+        {
+            player[index].hasplayed = (LONG)ltemp;
+        }
+        else
+        {
+            goto cpperror;
+        }
+        break;
+    }
+    case _ncc_pp_spawnhealth:
+    {
+        if(SUCCEEDED(ScriptVariant_IntegerValue(arg, &ltemp)))
+        {
+            player[index].spawnhealth = (LONG)ltemp;
+        }
+        else
+        {
+            goto cpperror;
+        }
+        break;
+    }
+    case _ncc_pp_spawnmp:
+    {
+        if(SUCCEEDED(ScriptVariant_IntegerValue(arg, &ltemp)))
+        {
+            player[index].spawnmp = (LONG)ltemp;
+        }
+        else
+        {
+            goto cpperror;
+        }
+        break;
+    }
+    case _ncc_pp_lives:
+    {
+        if(SUCCEEDED(ScriptVariant_IntegerValue(arg, &ltemp)))
+        {
+            player[index].lives = (LONG)ltemp;
+        }
+        else
+        {
+            goto cpperror;
+        }
+        break;
+    }
+    case _ncc_pp_disablekeys:
+    {
+        if(SUCCEEDED(ScriptVariant_IntegerValue(arg, &ltemp)))
+        {
+            player[index].disablekeys = (LONG)ltemp;
+        }
+        else
+        {
+            goto cpperror;
+        }
+        break;
+    }
+    case _ncc_pp_playkeys:
+    {
+        if(SUCCEEDED(ScriptVariant_IntegerValue(arg, &ltemp)))
+        {
+            player[index].playkeys = (LONG)ltemp;
+        }
+        else
+        {
+            goto cpperror;
+        }
+        break;
+    }
+    case _ncc_pp_keys:
+    {
+        if(SUCCEEDED(ScriptVariant_IntegerValue(arg, &ltemp)))
+        {
+            player[index].keys = (LONG)ltemp;
+        }
+        else
+        {
+            goto cpperror;
+        }
+        break;
+    }
+    case _ncc_pp_newkeys:
+    {
+        if(SUCCEEDED(ScriptVariant_IntegerValue(arg,&ltemp)))
+        {
+            player[index].newkeys = (LONG)ltemp;
+        }
+        else
+        {
+            goto cpperror;
+        }
+        break;
+    }
+    case _ncc_pp_credits:
+    {
+        if(SUCCEEDED(ScriptVariant_IntegerValue(arg, &ltemp)))
+        {
+            if(noshare)
+            {
+                player[index].credits = (LONG)ltemp;
+            }
+            else
+            {
+                credits = (LONG)ltemp;
+            }
+        }
+        else
+        {
+            goto cpperror;
+        }
+        break;
+    }
+    case _ncc_pp_joining:
+    {
+        if(SUCCEEDED(ScriptVariant_IntegerValue(arg,&ltemp)))
+        {
+            player[index].joining = (LONG)ltemp;
+        }
+        else
+        {
+            goto cpperror;
+        }
+        break;
+    }
+    case _ncc_pp_releasekeys:
+    {
+        if(SUCCEEDED(ScriptVariant_IntegerValue(arg,&ltemp)))
+        {
+            player[index].releasekeys = (LONG)ltemp;
+        }
+        else
+        {
+            goto cpperror;
+        }
+        break;
+    }
+    case _ncc_pp_combokey:
+    {
+        
+        printf("Combokey is deprecated.\n");
+        goto cpperror;
+       
+        break;
+    }
+    case _ncc_pp_combostep:
+    {
+        printf("Combostep is deprecated.\n");
+        goto cpperror;
+
+        break;
+    }
+    case _ncc_pp_inputtime:
     {
         
         printf("Inputtime is deprecated.\n");
