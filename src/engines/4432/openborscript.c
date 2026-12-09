@@ -3723,7 +3723,14 @@ HRESULT openbor_strleft(ScriptVariant **varlist , ScriptVariant **pretvar, int p
         goto sl_error;
     }
     ScriptVariant_ChangeType(*pretvar, VT_STR);
-    StrCache_NCopy((*pretvar)->strVal, (char *)StrCache_Get(varlist[0]->strVal), varlist[1]->lVal);
+    {
+        /* The original builds from 4574 copy at most the source length; keep the count in range. */
+        int length = (int)strlen(StrCache_Get(varlist[0]->strVal));
+        int count = varlist[1]->lVal;
+        if(count > length) count = length;
+        if(count < 0) count = 0;
+        StrCache_NCopy((*pretvar)->strVal, (char *)StrCache_Get(varlist[0]->strVal), count);
+    }
 
     return S_OK;
 sl_error:
