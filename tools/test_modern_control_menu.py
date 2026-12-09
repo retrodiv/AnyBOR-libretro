@@ -32,7 +32,7 @@ def program(data):
 
 class ModernControlMenuContracts(unittest.TestCase):
     def test_8020_menu_action_and_navigation_order(self):
-        data = {'engine': '8023'}
+        data = {'engine': '8028'}
         engine = Path(os.environ.get('OBOR_HISTORICAL_ENGINE', ROOT / 'src/engines' / data['engine']))
         source = (engine / 'openbor.c').read_text()
         main_options = function(source, 'menu_options')
@@ -133,7 +133,7 @@ int main(void)
         self.assertEqual(native_output(code, data, engine_source=engine), '')
 
     def test_8020_settings_use_player_keys_in_the_main_record(self):
-        data = {'engine': '8023'}
+        data = {'engine': '8028'}
         engine = Path(os.environ.get('OBOR_HISTORICAL_ENGINE', ROOT / 'src/engines' / data['engine']))
         source = (engine / 'openbor.c').read_text()
         settings_cases = []
@@ -239,7 +239,7 @@ int main(void)
         self.assertEqual(native_output(code, data, engine_source=engine), '')
 
     def test_8020_player_binding_editor_confirmation_and_cancellation(self):
-        data = {'engine': '8023'}
+        data = {'engine': '8028'}
         engine = Path(os.environ.get('OBOR_HISTORICAL_ENGINE', ROOT / 'src/engines' / data['engine']))
         source = (engine / 'openbor.c').read_text()
         editor = function(source, 'keyboard_setup')
@@ -259,7 +259,7 @@ int main(void)
         self.assertEqual(native_output(code, data, engine_source=engine), '')
 
     def test_8020_startup_victory_and_video_rows(self):
-        data = {'engine': '8023'}
+        data = {'engine': '8028'}
         engine = Path(os.environ.get('OBOR_HISTORICAL_ENGINE', ROOT / 'src/engines' / data['engine']))
         source = (engine / 'openbor.c').read_text()
         startup = function(source, 'startup')
@@ -681,9 +681,9 @@ int main(void)
     return 0;
 }
 """
-        for build in ('4432', '6391', '7142', '7533', '8023'):
+        for build in ('4432', '6391', '7142', '7533', '8028'):
             with self.subTest(build=build):
-                if build == '8023':
+                if build == '8028':
                     events = port[first:port.index('\n#else\n', first)]
                 else:
                     events = port[last:port.rindex('#endif /* OBOR_ENGINE_BUILD')]

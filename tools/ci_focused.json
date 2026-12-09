@@ -1882,6 +1882,16 @@
       "ci": "shared"
     },
     {
+      "id": "test_master_revision_profiles",
+      "memory_mib": 1024,
+      "seconds": 180,
+      "command": [
+        "python3",
+        "tools/test_master_revision_profiles.py"
+      ],
+      "ci": "shared"
+    },
+    {
       "id": "test_profile_palettes",
       "memory_mib": 1024,
       "seconds": 180,

@@ -16,7 +16,7 @@ from native_sanitizers import sanitizer_environment
 
 ROOT=Path(__file__).resolve().parents[1]
 SOURCE=Path(os.environ.get('OBOR_TEST_SOURCE',ROOT))
-ENGINES=('3400','3741','3842','4086','4432','6391','7142','7533','8023')
+ENGINES=('3400','3741','3842','4086','4432','6391','7142','7533','8028')
 
 class PreprocessorStringTests(unittest.TestCase):
     def test_real_lexers_across_every_physical_engine(self):
@@ -46,7 +46,7 @@ int main(void) {
  char *s=malloc(MAX_TOKEN_LENGTH*2+4);assert(s);
  memset(s,'x',MAX_TOKEN_LENGTH*2+3);s[0]='"';s[MAX_TOKEN_LENGTH*2+2]='"';s[MAX_TOKEN_LENGTH*2+3]=0;
  /* The dynamic-string engine accepts a complete long literal by source view. */
- check(s,OBOR_ENGINE_BUILD==8023);
+ check(s,OBOR_ENGINE_BUILD==8028);
  s[MAX_TOKEN_LENGTH*2+2]=0;check(s,0);
  memset(s,'x',MAX_TOKEN_LENGTH);s[0]='"';s[MAX_TOKEN_LENGTH-2]='"';s[MAX_TOKEN_LENGTH-1]=0;check(s,1);
  free(s);puts("string_bounds=1 unterminated=1 trailing_escape=1 valid_escapes=1");return 0;
@@ -57,7 +57,7 @@ int main(void) {
                 work=Path(name);src=work/'test.c';src.write_text(program);binary=work/'test'
                 e=SOURCE/'src/engines'/engine;pp=e/'source/preprocessorlib';script=e/'source/scriptlib'
                 lexer=pp/'pp_lexer.c'
-                if 'OBOR_TOLERANCE_DRAFT'in os.environ and engine!='8023':lexer=Path(os.environ['OBOR_TOLERANCE_DRAFT'])/'lexers'/engine/'pp_lexer.c'
+                if 'OBOR_TOLERANCE_DRAFT'in os.environ and engine!='8028':lexer=Path(os.environ['OBOR_TOLERANCE_DRAFT'])/'lexers'/engine/'pp_lexer.c'
                 links=['-Wl,-dead_strip'] if sys.platform=='darwin' else ['-no-pie','-Wl,--gc-sections']
                 command=shlex.split(os.environ.get('CC','cc'))+['-std=gnu99','-O1','-g','-fcommon','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined','-fno-omit-frame-pointer','-DPP_TEST=1','-DSAFEALLOC_H=1',f'-DOBOR_ENGINE_BUILD={engine}','-Dstricmp=strcasecmp','-Dstrnicmp=strncasecmp','-I',str(pp),'-I',str(script),'-I',str(e/'source'),'-I',str(e/'source/gamelib'),'-I',str(SOURCE/'src/port/libretro'),str(src),str(lexer),*links,'-o',str(binary)]
                 build=subprocess.run(command,text=True,capture_output=True,timeout=45);self.assertEqual(build.returncode,0,build.stdout+build.stderr)

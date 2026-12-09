@@ -19,7 +19,7 @@ def program(source, profiles, engine):
     selects = '1' if engine == '3400' else 'obor_profile_build < 3536u' if engine == '3741' else '0'
     return code.replace('@FUNCTION@', function(source, 'Script_IsInitialized')).replace(
         '@PROFILES@', revisions).replace('@SELECTS_CURRENT@', selects).replace(
-        '@BOOLEAN_RESULT@', str(int(engine == '8023')))
+        '@BOOLEAN_RESULT@', str(int(engine == '8028')))
 
 
 class ScriptInitializationTests(unittest.TestCase):

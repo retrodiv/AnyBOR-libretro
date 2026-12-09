@@ -125,7 +125,7 @@ class DrawmethodAlignmentTests(unittest.TestCase):
             source=work/(engine+'.c');executable=source.with_suffix('')
             source.write_text(program(cls.fixture['shapes'][engine],
                                       cls.fixture.get('extra_owners',{}).get(engine,()),
-                                      owned_variable_table=engine in ('7142','7533','8023')))
+                                      owned_variable_table=engine in ('7142','7533','8028')))
             result=subprocess.run(compiler+['-I'+str(p) for p in includes]+[
                 '-std=gnu11','-Wall','-Wextra','-Werror','-Wno-error=deprecated-declarations',
                 '-Wno-unused-function','-Wno-unused-variable','-Wno-unused-parameter',*warnings,

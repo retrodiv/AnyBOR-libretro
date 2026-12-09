@@ -163,8 +163,8 @@ def program(engine, profiles, *, reject_last_slot=False, history=None, name_capa
         HISTORY_FLAG='#define PLAYER_PROPERTY_HISTORY 1' if history else '',
         HISTORICAL_CASES=history_code,
         HAS_HISTORY=str(int(engine.name in ['4432', '6391', '7142', '7533'])),
-        CONTROL_UNDEF='#undef control_getmappedkeyname\n#undef control_getdevicename\n' if engine.name == '8023' else '',
-        MODERN_VIEW=str(int(engine.name == '8023')))
+        CONTROL_UNDEF='#undef control_getmappedkeyname\n#undef control_getdevicename\n' if engine.name == '8028' else '',
+        MODERN_VIEW=str(int(engine.name == '8028')))
     text = (HERE / 'player_property_inputs.c.in').read_text()
     for key, value in values.items():
         text = text.replace('@' + key + '@', value)

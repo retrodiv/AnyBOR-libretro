@@ -69,7 +69,7 @@ def program(engine, profiles, *, wrong_query=False):
                             rename_identifiers(parent['declaration'], replacements) + '\n#pragma pack(pop)')
         # Script bytes remain frozen. These inline owners gain exactly one
         # separate text-table ownership pointer ahead of their Script members.
-        text_owner = name == 's_level' and engine.name in ('6391','7142','7533','8023')
+        text_owner = name == 's_level' and engine.name in ('6391','7142','7533','8028')
         position_delta = 8 if text_owner else 0
         tail_delta = 0
         if engine.name == '3842' and name == 's_level':

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.11
+
+- Add selectable OpenBOR profiles v4.0 8023-ncc-dev and v4.0 8028-dev.
+- Run v4.0 8020-dev and v4.0 8023-dev as the upstream master builds. The
+  controller-branch behavior moves to v4.0 8023-ncc-dev, which scripts that
+  read the player device and button names select when no build tag is present.
+- Select v4.0 8028-dev for builds 8024 and later.
+
 ## 0.2.66
 
 - Reuse prepared PACKs and loose files when the input, recipe, core version,

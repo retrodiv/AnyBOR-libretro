@@ -2,7 +2,7 @@
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me>
  * Earlier incorporated material retains its original authorship notices. */
 /* token -> minimum engine build that defines it (lower bound).
- * 801 entries. */
+ * 788 entries. */
 typedef struct { const char *tok; int build; } obor_marker;
 static const obor_marker kMarkers[] = {
     { "active", 7533 },
@@ -100,18 +100,6 @@ static const obor_marker kMarkers[] = {
     { "bounce_factor", 7533 },
     { "bound", 3842 },
     { "buffer", 4086 },
-    { "button_attack1", 8023 },
-    { "button_attack2", 8023 },
-    { "button_attack3", 8023 },
-    { "button_attack4", 8023 },
-    { "button_jump", 8023 },
-    { "button_movedown", 8023 },
-    { "button_moveleft", 8023 },
-    { "button_moveright", 8023 },
-    { "button_moveup", 8023 },
-    { "button_screenshot", 8023 },
-    { "button_special", 8023 },
-    { "button_start", 8023 },
     { "cache", 8023 },
     { "centisecond", 8023 },
     { "changedrawmethod", 3842 },
@@ -226,7 +214,6 @@ static const obor_marker kMarkers[] = {
     { "depth", 4086 },
     { "destx", 4432 },
     { "destz", 4432 },
-    { "device_name", 8023 },
     { "die_on_landing", 6391 },
     { "dieall", 8023 },
     { "disabled", 7533 },

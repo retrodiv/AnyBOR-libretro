@@ -85,7 +85,7 @@ class ProfileGroupsTests(unittest.TestCase):
 
     def test_model_warning_preserves_historical_spare_slot(self):
         from regression import model_attack_warning
-        for engine in ("3400", "3741", "3842", "4086", "4432", "6391", "7142", "7533", "8023"):
+        for engine in ("3400", "3741", "3842", "4086", "4432", "6391", "7142", "7533", "8028"):
             profile = dict(engine=engine)
             spare = engine in ("3741", "3842")
             for declared in (None, 12):

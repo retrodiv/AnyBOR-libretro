@@ -88,7 +88,7 @@ def program(data, engine):
 
 class ModernLegacyScriptRoutingContracts(unittest.TestCase):
     def test_8020_player_property_names_and_numeric_ids(self):
-        engine = Path(os.environ.get('OBOR_HISTORICAL_ENGINE', ROOT / 'src/engines/8023'))
+        engine = Path(os.environ.get('OBOR_HISTORICAL_ENGINE', ROOT / 'src/engines/8028'))
         source = (engine / 'openborscript.c').read_text()
         utility = (engine / 'source/utils.c').read_text()
         # The 8020 getter and setter share this original sorted name table.
@@ -189,7 +189,7 @@ int main(void)
         }
         for key, value in inputs.items():
             program = program.replace('@' + key + '@', value)
-        result = native_output(program, {'engine': '8023'}, engine_source=engine)
+        result = native_output(program, {'engine': '8028'}, engine_source=engine)
         self.assertEqual(tuple(line.strip() for line in result.split('Available properties:')[1].splitlines()
                                if line.strip()), legacy)
 

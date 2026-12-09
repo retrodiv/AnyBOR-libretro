@@ -310,7 +310,7 @@ void control_exit(void)
 
 void control_update(s_playercontrols **players, int count)
 {
-    if (control_uses_legacy_8020(obor_profile_build))
+    if (control_uses_master_controls())
         update_legacy_input(players, count);
     else
         update_device_input(players, count);

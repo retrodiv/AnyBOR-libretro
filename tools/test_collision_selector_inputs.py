@@ -137,7 +137,7 @@ class CollisionSelectorInputTests(unittest.TestCase):
         self._check_profiles({'3741'})
 
     def test_shared_header_collision_mappers_by_profile(self):
-        self._check_profiles({'6391', '7142', '7533', '8023'})
+        self._check_profiles({'6391', '7142', '7533', '8028'})
 
     def test_rejecting_a_valid_last_type_fails_a_logical_control(self):
         pin = json.loads((ROOT / 'src/pin.json').read_text())

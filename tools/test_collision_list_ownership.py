@@ -83,7 +83,7 @@ class CollisionListOwnershipTests(unittest.TestCase):
 
     def test_native_linked_and_collection_frames_release_owned_entries(self):
         pin = json.loads((ROOT / 'src/pin.json').read_text())
-        for engine in ('7533', '8023'):
+        for engine in ('7533', '8028'):
             source = (ROOT / 'src/engines' / engine / 'openbor.c').read_text(encoding='latin1')
             profiles = [p for p in pin['profiles'] if p['engine'] == engine]
             collection = 'void collision_collection_free(' in source

@@ -50,7 +50,7 @@
       "kind": "signed-record",
       "unsigned_before": 0
     },
-    "8023": {
+    "8028": {
       "declaration": "s_slow_motion       slowmotion          = { .toggle     = SLOW_MOTION_OFF,\n                                            .counter    = 0,\n                                            .duration   = 2};",
       "section": "if((level_completed && level->boss_slow == BOSS_SLOW_ON && !tospeedup) || slowmotion.toggle > SLOW_MOTION_OFF)\n        {\n            if(slowmotion.duration == slowmotion.counter)\n            {\n                newtime = _time + interval;\n            }\n        }\n        else\n        {\n            newtime = _time + interval;\n        }\n\n        slowmotion.counter++;\n        if(slowmotion.counter == (slowmotion.duration + 1))\n        {\n            slowmotion.counter = 0;\n            if(slowmotion.toggle > SLOW_MOTION_ON)\n            {\n                slowmotion.duration = slowmotion.toggle;\n            }\n        }\n        ",
       "kind": "signed-record",

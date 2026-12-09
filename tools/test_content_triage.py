@@ -245,10 +245,10 @@ class ContentTriageTests(unittest.TestCase):
 
     def test_unlabelled_modern_requirements_use_available_official_profiles(self):
         for source, expected in (
-                ('void main(){get_global_config_property(0);}', 8023),
-                ('void main(){log(openborconstant("GLOBAL_CONFIG_PROPERTY_AJSPECIAL"));}', 8023),
-                ('void main(){load_palette(0,"x");}', 8023),
-                ('void main(){get_flash_property(0);}', 8023),
+                ('void main(){get_global_config_property(0);}', 8028),
+                ('void main(){log(openborconstant("GLOBAL_CONFIG_PROPERTY_AJSPECIAL"));}', 8028),
+                ('void main(){load_palette(0,"x");}', 8028),
+                ('void main(){get_flash_property(0);}', 8028),
                 ('void main(){get_music_channel_property(0);}', 7735)):
             self.assertEqual(self.script('', source)[0], expected, source)
 
@@ -312,7 +312,7 @@ class ContentTriageTests(unittest.TestCase):
 
     def test_unlabelled_entity_getter_and_system_query_require_literal_properties(self):
         profile, log = self.script('', 'void main(){getentityproperty(self,"grabdistance");}')
-        self.assertEqual(profile, 8023, log)
+        self.assertEqual(profile, 8028, log)
         self.assertIn('bound native entity getter grabdistance', log)
         profile, log = self.script('', 'void main(){openborvariant("cheats");}')
         self.assertEqual(profile, 7142, log)

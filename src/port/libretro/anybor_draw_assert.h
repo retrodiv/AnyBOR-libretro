@@ -290,8 +290,9 @@ static const obor_draw_assert_location obor_draw_assert_locations[] = {
     {7533u, 7556u, {839u, 840u, 841u, 842u, 848u, 849u, 850u}},
     {7533u, 7612u, {847u, 848u, 849u, 850u, 856u, 857u, 858u}},
     {7533u, 7735u, {847u, 848u, 849u, 850u, 856u, 857u, 858u}},
-    {8023u, 8020u, {880u, 881u, 882u, 883u, 889u, 890u, 891u}},
-    {8023u, 8023u, {880u, 881u, 882u, 883u, 889u, 890u, 891u}},
+    {8028u, 8020u, {880u, 881u, 882u, 883u, 889u, 890u, 891u}},
+    {8028u, 8023u, {880u, 881u, 882u, 883u, 889u, 890u, 891u}},
+    {8028u, 8028u, {880u, 881u, 882u, 883u, 889u, 890u, 891u}},
 };
 static inline void obor_draw_assert(int value, const char *expression,
                                     const char *function, const char *file, int line)

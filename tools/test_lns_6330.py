@@ -268,7 +268,7 @@ int main(void) {
                    '6391': ENGINE,
                    '7142': ROOT / 'src/engines/7142',
                    '7533': ROOT / 'src/engines/7533',
-                   '8023': ROOT / 'src/engines/8023'}
+                   '8028': ROOT / 'src/engines/8028'}
         for engine, source_dir in engines.items():
             with self.subTest(engine=engine):
                 cases = [row for row in rows if row['engine'] == engine]
@@ -295,7 +295,7 @@ int main(void) {
                     .replace('@GAME_SPEED@', f'#define GAME_SPEED {speed}').replace('@MACRO@', macro)
                     .replace('@CODE@', '\n'.join(code)) + '\n' + runner.replace('@RECORDS@', records))
                 definitions = ''.join('#define %s %du\n' % (name, value) for name, value in keys.items())
-                if engine in ('3400', '3741', '3842', '8023'):
+                if engine in ('3400', '3741', '3842', '8028'):
                     definitions += f'#define OBOR_CREDITS_ENGINE_{engine} 1\n'
                 native(definitions + program)
 

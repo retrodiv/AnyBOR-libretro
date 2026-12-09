@@ -89,7 +89,7 @@ def program(engine, profiles):
         GET_SPRITE='_gep_spritea_sprite' if old_offsets else '_ep_spritea_sprite',
         SET_SPRITE='_cep_spritea_sprite' if old_offsets else '_ep_spritea_sprite',
         SET_OFFSETY='_cep_spritea_offsety' if old_offsets else '_ep_spritea_offsety',
-        LOADED_TYPE='uint64_t' if engine.name == '8023' else 'unsigned int',
+        LOADED_TYPE='uint64_t' if engine.name == '8028' else 'unsigned int',
         NODE_DECL='' if flat else 'static s_sprite_list node;',
         POP_ARGUMENTS='int length' if 'StrCache_Pop(int length)' in (engine / 'source/scriptlib/ScriptVariant.h').read_text() else 'void',
         OFFSET_FIELDS='1' if old_offsets else '0',

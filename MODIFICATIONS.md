@@ -263,7 +263,7 @@ pointer-guessing rebase path has been removed.
 
 ## Repeated weapon lists
 
-The 8023 anchor already includes upstream's dynamically sized, ownership-aware weapon-list replacement; it requires no corresponding modification.
+The 8028 anchor already includes upstream's dynamically sized, ownership-aware weapon-list replacement; it requires no corresponding modification.
 
 Builds 3842, 4086, 4432 and 6391 resize the model's weapon list
 to fit each replacement `weapons` declaration. Borrowed lists are copied
@@ -299,7 +299,7 @@ integer widths so each instruction occupies a smaller allocator class on
 without changing script values, execution order or the state restoration
 contract.
 
-Build 8023 stores parser-only token and label pointers in the same slot as
+Build 8028 stores parser-only token and label pointers in the same slot as
 the compiled call or jump target, and stores the mutually exclusive second
 operand and call-parameter list in one slot. Its opcode and target kind also
 use their bounded widths. This reduces each compiled instruction from 76 to 40
@@ -351,7 +351,7 @@ frame data is stored. Allocation refusal follows the controlled engine stop.
 Frame cleanup releases owned tables after their records. Partially constructed
 frames keep absent tables explicit, so cleanup skips unavailable entries.
 
-Build 8023 keeps the 64 author-facing collision indexes and their active
+Build 8028 keeps the 64 author-facing collision indexes and their active
 bitmask, but allocates each collection's pointer table only through its highest
 used index. Lookup, cloning, mutation and cleanup retain the same indexed
 behavior, including sparse indexes. This avoids reserving 64 native pointers
@@ -535,13 +535,15 @@ path.
 
 ## Four player controls
 
-All engines receive four independent RetroPads through the shared port.
-The upstream 7533 engine leaves players 2-4 without default bindings; the
+Profiles other than 8020-dev, 8023-dev and 8028-dev receive four independent RetroPads
+through the shared port. The upstream 7533 engine leaves players 2-4 without default bindings; the
 port initializes those rows and repairs wholly empty older profiles. The
-8023 controller branch uses four independent RetroPad devices and persists
+8023-ncc-dev controller branch uses four independent RetroPad devices and persists
 per-device button mappings in `.controls` files. Its in-game control menu can
 reassign devices and buttons. The frontend can remap each RetroPad as usual.
-See [`openbor.c`](src/engines/8023/openbor.c).
+The 8020-dev, 8023-dev and 8028-dev profiles keep the per-player binding editor,
+settings record and gamepad toggle of upstream master: the first RetroPad plays
+by default and the other ports follow the toggle. See [`openbor.c`](src/engines/8028/openbor.c).
 
 The multiplayer regression uses four independent frontend input timelines
 and an original diagnostic game that reports each player's held, newly pressed
@@ -582,7 +584,7 @@ Builds **4432, 6391, 7142 and 7533** change `source/webmlib/vidplay.c`:
   mutex. This lets the frontend consume audio while demux/video workers make
   progress, avoiding a blocking video wait with a full audio queue.
 
-Build **8023** uses upstream's asynchronous movie layer. Its worker sleeps and timeout clocks use wall time, SDL atomics and CPU queries use the native port, and reset joins the entire movie pool. Persistent native synchronization is rebuilt after a state restore.
+Build **8028** uses upstream's asynchronous movie layer. Its worker sleeps and timeout clocks use wall time, SDL atomics and CPU queries use the native port, and reset joins the entire movie pool. Persistent native synchronization is rebuilt after a state restore.
 
 The explicitly enabled reproducible-media diagnostic uses a shared bounded
 readiness policy and engine adapters for the classic mixer and newer movie
@@ -607,7 +609,7 @@ during threaded playback. This remains a limitation of save/load/rewind.
 | Circle drawing, all engines | Replace the inherited circle routine with the port's integer geometry rasterizer, keeping each engine's pixel-writing interface, clipping and alpha handling. | `source/gamelib/draw.c`, `circle` / `obor_circle_emit`; [`anybor_circle.h`](src/port/libretro/anybor_circle.h). |
 | Endian helpers, all engines | Replace the historical SDL-derived endian implementation with fixed-width types; 64-bit conversions use explicit widths independently of the Windows `long` type. | `source/gamelib/borendian.h`; [`anybor_endian.h`](src/port/libretro/anybor_endian.h). |
 | ADPCM, shared replacement | Compile the port's IMA ADPCM encoder/decoder for the existing OpenBOR audio API. The inherited `adpcm.c` implementation is omitted from the export; the required upstream interface header is retained. | [`anybor_adpcm.c`](src/port/libretro/anybor_adpcm.c); [`Makefile.libretro`](src/engines/6391/Makefile.libretro); [provenance](PROVENANCE.md). |
-| halloc terms, WebM engines | Add a local `source/webmlib/halloc/LICENSE` containing the terms referenced by the original headers. This is a notice addition. | The 4432, 6391, 7533 and 8023 inventories; [provenance](PROVENANCE.md). |
+| halloc terms, WebM engines | Add a local `source/webmlib/halloc/LICENSE` containing the terms referenced by the original headers. This is a notice addition. | The 4432, 6391, 7533 and 8028 inventories; [provenance](PROVENANCE.md). |
 
 ## Source selection and pruning
 
@@ -855,7 +857,7 @@ in their respective files.
 |---|---|
 | Selectable engine profiles | Core Options offers v3.0 3020-dev, v3.0 3057, v3.0 3062, v3.0 3073, v3.0 3081, v3.0 3109, v3.0 3117, v3.0 3143, v3.0 3160, v3.0 3173, v3.0 3185-dev, v3.0 3192, v3.0 3208, v3.0 3273, v3.0 3288, v3.0 3303, v3.0 3307, v3.0 3310, v3.0 3311, v3.0 3316, v3.0 3317, v3.0 3318, v3.0 3327, v3.0 3328, v3.0 3330, v3.0 3332, v3.0 3335, v3.0 3337, v3.0 3340, v3.0 3341, v3.0 3342, v3.0 3350, v3.0 3351, v3.0 3352, v3.0 3353, v3.0 3354, v3.0 3355, v3.0 3356, v3.0 3357, v3.0 3360, v3.0 3361, v3.0 3362, v3.0 3365, v3.0 3366, v3.0 3367, v3.0 3371, v3.0 3372, v3.0 3373, v3.0 3375, v3.0 3379, v3.0 3380, v3.0 3381, v3.0 3383, v3.0 3385, v3.0 3388, v3.0 3391, v3.0 3394, v3.0 3397, v3.0 3400, v3.0 3406, v3.0 3411, v3.0 3415, v3.0 3416, v3.0 3420, v3.0 3422, v3.0 3427, v3.0 3428, v3.0 3431, v3.0 3434, v3.0 3436, v3.0 3441, v3.0 3445, v3.0 3446, v3.0 3449, v3.0 3454, v3.0 3458, v3.0 3461, v3.0 3463, v3.0 3465, v3.0 3467, v3.0 3469, v3.0 3472, v3.0 3477, v3.0 3482, v3.0 3500, v3.0 3509, v3.0 3511, v3.0 3515, v3.0 3517, v3.0 3520, v3.0 3526, v3.0 3549, v3.0 3550, v3.0 3551, v3.0 3552, v3.0 3553, v3.0 3554, v3.0 3557, v3.0 3559, v3.0 3562, v3.0 3565, v3.0 3567, v3.0 3568, v3.0 3581, v3.0 3583, v3.0 3585, v3.0 3586, v3.0 3587, v3.0 3591, v3.0 3594, v3.0 3596, v3.0 3597, v3.0 3602, v3.0 3604, v3.0 3605, v3.0 3608, v3.0 3609, v3.0 3611, v3.0 3614, v3.0 3618, v3.0 3619, v3.0 3623, v3.0 3624, v3.0 3626, v3.0 3629, v3.0 3631, v3.0 3633, v3.0 3635, v3.0 3638, v3.0 3639, v3.0 3640, v3.0 3644, v3.0 3646, v3.0 3647, v3.0 3649, v3.0 3650, v3.0 3651, v3.0 3655, v3.0 3656, v3.0 3657, v3.0 3660, v3.0 3661, v3.0 3663, v3.0 3664, v3.0 3665, v3.0 3666, v3.0 3667, v3.0 3669, v3.0 3670, v3.0 3671, v3.0 3672, v3.0 3673, v3.0 3674, v3.0 3675, v3.0 3677, v3.0 3678, v3.0 3679, v3.0 3680, v3.0 3682, v3.0 3685, v3.0 3686, v3.0 3689, v3.0 3690, v3.0 3691, v3.0 3692, v3.0 3693, v3.0 3694, v3.0 3697, v3.0 3699, v3.0 3701, v3.0 3703, v3.0 3704, v3.0 3707, v3.0 3708, v3.0 3709, v3.0 3710, v3.0 3711, v3.0 3713, v3.0 3714, v3.0 3715, v3.0 3716, v3.0 3722, v3.0 3725, v3.0 3726, v3.0 3727, v3.0 3728, v3.0 3729, v3.0 3730, v3.0 3732, v3.0 3738, v3.0 3740, v3.0 3741, v3.0 3742-dev, v3.0 3761-dev, v3.0 3769, v3.0 3773, v3.0 3780, v3.0 3783, v3.0 3787-dev, v3.0 3789, v3.0 3792-dev, v3.0 3793, v3.0 3797, v3.0 3805, v3.0 3814, v3.0 3818, v3.0 3822, v3.0 3824, v3.0 3826-dev, v3.0 3829, v3.0 3831, v3.0 3837, v3.0 3839, v3.0 3842, v3.0 3846, v3.0 3847-dev, v3.0 3849, v3.0 3854, v3.0 3880-dev, v3.0 3896-dev, v3.0 3968-dev, v3.0 3970-dev, v3.0 3978, v3.0 3984, v3.0 3993, v3.0 3994, v3.0 4011, v3.0 4046, v3.0 4051, v3.0 4054, v3.0 4055, v3.0 4077-dev, v3.0 4079, v3.0 4080, v3.0 4082, v3.0 4085, v3.0 4086, v3.0 4088-dev, v3.0 4097-dev, v3.0 4107, v3.0 4111, v3.0 4129, v3.0 4153, v3.0 4161-dev, v3.0 4183-dev, v3.0 4213, v3.0 4283-dev, v3.0 4287, v3.0 4316, v3.0 4317, v3.0 4320, v3.0 4321, v3.0 4328, v3.0 4330, v3.0 4332, v3.0 4334, v3.0 4336, v3.0 4342, v3.0 4343, v3.0 4344, v3.0 4346, v3.0 4349, v3.0 4352, v3.0 4366, v3.0 4367-dev, v3.0 4377, v3.0 4379, v3.0 4383, v3.0 4385, v3.0 4387, v3.0 4389, v3.0 4390, v3.0 4393, v3.0 4394, v3.0 4396, v3.0 4400, v3.0 4401, v3.0 4403, v3.0 4404-dev, v3.0 4406, v3.0 4411, v3.0 4412, v3.0 4413, v3.0 4414, v3.0 4417, v3.0 4419, v3.0 4420, v3.0 4421-dev, v3.0 4423, v3.0 4424, v3.0 4426, v3.0 4429, v3.0 4430, v3.0 4431, v3.0 4432, v3.0 4453, v3.0 4454-dev, v3.0 4456, v3.0 4510-dev, v3.0 4574, v3.0 4580, v3.0 4583, v3.0 4596,
 v3.0 4624, v3.0 4626, v3.0 4642, v3.0 4665, v3.0 4682, v3.0 4701, v3.0 4742, v3.0 4750,
-v3.0 4905, v3.0 5134, v3.0 6119, v3.0 6175, v3.0 6196, v3.0 6203, v3.0 6212, v3.0 6223, v3.0 6240, v3.0 6245, v3.0 6258, v3.0 6271, v3.0 6276, v3.0 6291, v3.0 6297, v3.0 6301-dev, v3.0 6315, v3.0 6325, v3.0 6330, v3.0 6330-lns-010g, v3.0 6385, v3.0 6390, v3.0 6391, v3.0 6391-mod, v3.0 6392-dev, v3.0 6412-dev, v3.0 6453-dev, v3.0 6510-dev, v3.0 6997-dev, v3.0 7039-dev, v3.0 7086-dev, v3.0 7091-dev, v3.0 7123-dev, v4.0 7142-alpha, v3.0 7369-dev, v3.0 7391-dev, v3.0 7420-dev, v4.0 7530, v4.0 7533, v4.0 7555, v4.0 7556, v4.0 7612-dev, v4.0 7735, v4.0 8020-dev and v4.0 8023-dev. Auto uses build tags and content clues. Each profile retains its compatibility behavior and save directory. [`anybor_abi.h`](src/glue/anybor_abi.h), [`anybor_engines.h`](src/glue/anybor_engines.h), [`tools/build.py`](tools/build.py). |
+v3.0 4905, v3.0 5134, v3.0 6119, v3.0 6175, v3.0 6196, v3.0 6203, v3.0 6212, v3.0 6223, v3.0 6240, v3.0 6245, v3.0 6258, v3.0 6271, v3.0 6276, v3.0 6291, v3.0 6297, v3.0 6301-dev, v3.0 6315, v3.0 6325, v3.0 6330, v3.0 6330-lns-010g, v3.0 6385, v3.0 6390, v3.0 6391, v3.0 6391-mod, v3.0 6392-dev, v3.0 6412-dev, v3.0 6453-dev, v3.0 6510-dev, v3.0 6997-dev, v3.0 7039-dev, v3.0 7086-dev, v3.0 7091-dev, v3.0 7123-dev, v4.0 7142-alpha, v3.0 7369-dev, v3.0 7391-dev, v3.0 7420-dev, v4.0 7530, v4.0 7533, v4.0 7555, v4.0 7556, v4.0 7612-dev, v4.0 7735, v4.0 8020-dev, v4.0 8023-dev, v4.0 8023-ncc-dev and v4.0 8028-dev. Auto uses build tags and content clues. Each profile retains its compatibility behavior and save directory. [`anybor_abi.h`](src/glue/anybor_abi.h), [`anybor_engines.h`](src/glue/anybor_engines.h), [`tools/build.py`](tools/build.py). |
 | Automatic engine selection | An explicit core option takes precedence; otherwise inspect legacy script API requirements, filename tags, nearby executables as data, and PAK content tokens, then use the pinned fallback. Selection is rerun on Reset. [`libretro.cpp`](src/glue/libretro.cpp), `decide_engine`, `pick_anchor`, `build_from_content`; [`anybor_markers.h`](src/glue/anybor_markers.h). |
 | Frontend-owned frame delivery | Run the engine main loop on a libco coroutine, yield at video submission, and advance an emulated microsecond clock. Sleep/input-wait paths also yield so frontend input remains live. [`libretroport.c`](src/port/libretro/libretroport.c), [`libretroport.h`](src/port/libretro/libretroport.h), [`timer.c`](src/port/libretro/timer.c). |
 | Video and audio backends | Convert engine video to XRGB8888, publish geometry, and pull engine audio through the frontend. [`video.c`](src/port/libretro/video.c), [`video.h`](src/port/libretro/video.h), [`vga.h`](src/port/libretro/vga.h), [`sblaster.c`](src/port/libretro/sblaster.c), [`sblaster.h`](src/port/libretro/sblaster.h). |
@@ -911,9 +913,9 @@ contracts](docs/HISTORICAL_PROFILES.md#modern-source-contracts) identify their
 source revisions and the authored regression coverage. Host allocator
 statistics are queried only when the corresponding libc interface is available.
 
-The 8023 anchor is upstream `new_controller_code` branch commit
-`16aae1a30b81063778f21977ae20b849bd1c76f9` (2026-09-28), verified on
-2026-09-29. It provides the latest selectable engine;
+The 8028 anchor is upstream master commit
+`541e59c5525b22f706c2d0260831fe07b7ab8b2e` (2026-11-11), verified on
+2026-12-09. It provides the latest selectable engine;
 6391 remains the default fallback. Content markers are updated for this set.
 
 The shared audio backend converts upstream's signed 32-bit transport for
@@ -963,7 +965,7 @@ it does not change state contents or the frontend's rewind history.
 
 The resource-state path receives explicit resolved image-member
 names, bitmap dimensions, crop coordinates and initialized sprite-body ranges
-from engines 3842, 4086, 4432, 6391, 7142, 7533 and 8023. Older engines
+from engines 3842, 4086, 4432, 6391, 7142, 7533 and 8028. Older engines
 also report physical bitmap compaction; consecutive crops compose within the
 original source rectangle and invalid provenance falls back to ordinary bytes.
 Engine 3400's different sprite encoding remains represented as ordinary state.
@@ -1657,7 +1659,7 @@ The 3741 and 3842 trees validate text-table indices and growth arithmetic.
 Unavailable growth preserves the table and existing objects. Out-of-range
 queries and integer or void results follow the selected profile.
 
-The 6391, 7142, 7533 and 8023 trees check element alignment and capacity at
+The 6391, 7142, 7533 and 8028 trees check element alignment and capacity at
 table use. Drawing and level cleanup bound their local loop counts without
 changing the declared count. Interior table views cannot be resized or freed
 as allocation bases. Independent collection/count updates and valid callback
@@ -1950,7 +1952,7 @@ objects return without changing state; valid movement and animation are retained
 
 The AI skips the duck attack when its target search returns no entity.
 When a target is available, the usual cooldown update precedes the stance check.
-Profiles 8020 and 8023 use the indirect damage permission for the AI's duck
+Profiles 8020, 8023, 8023-ncc-dev and 8028 use the indirect damage permission for the AI's duck
 decision and duck attack, matching their original compiled engines.
 
 ## Toss inputs

@@ -70,11 +70,11 @@
     "source": "src/engines/7533/LICENSE"
   },
   {
-    "file": "LICENSES/OpenBOR-8023.txt",
+    "file": "LICENSES/OpenBOR-8028.txt",
     "license": "BSD-3-Clause",
     "scope": "source and binary",
     "sha256": "b8f3916944f0b5aee216ef7a494820d17ae658336a4680992dc244ebedecf3ea",
-    "source": "src/engines/8023/LICENSE"
+    "source": "src/engines/8028/LICENSE"
   },
   {
     "file": "LICENSES/zlib.txt",
@@ -357,24 +357,24 @@
     "source": "src/engines/7533/source/webmlib/nestegg/LICENSE"
   },
   {
-    "file": "LICENSES/WebM-8023-halloc.txt",
+    "file": "LICENSES/WebM-8028-halloc.txt",
     "license": "see notice",
     "scope": "source and binary",
     "sha256": "ae4b9e1073a9579c0ac13d406d66c01c3a941ed072af7a70091dc153b8c903d5",
-    "source": "src/engines/8023/source/webmlib/halloc/LICENSE"
+    "source": "src/engines/8028/source/webmlib/halloc/LICENSE"
   },
   {
-    "file": "LICENSES/WebM-8023-nestegg.txt",
+    "file": "LICENSES/WebM-8028-nestegg.txt",
     "license": "see notice",
     "scope": "source and binary",
     "sha256": "505ee8e018326f36bb4070f69c6eb3caa6079b8fb796cd53a8d1bb168337e5ae",
-    "source": "src/engines/8023/source/webmlib/nestegg/LICENSE"
+    "source": "src/engines/8028/source/webmlib/nestegg/LICENSE"
   },
   {
     "file": "LICENSES/Embedded-source-notices.txt",
     "license": "see each notice",
     "scope": "source and binary",
-    "sha256": "e4e5ca764dff3d0aa0a20838ae8f480ed007bab9895782a51f96c549e319a578",
+    "sha256": "71c89a8a10c379b76d76470326e4f56b90a4c6a6673bdad95fde90cb71608aae",
     "source": "Individual source headers listed in this document"
   },
   {

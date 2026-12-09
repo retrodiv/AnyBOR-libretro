@@ -42,7 +42,7 @@
       "null_factory": "HRESULT system_NULL(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount)\n{\n    ScriptVariant_Clear(*pretvar);\n\n    return S_OK;\n}\n",
       "decimal": "HRESULT ScriptVariant_DecimalValue(ScriptVariant *var, DOUBLE *pVal)\n{\n    if(var->vt == VT_INTEGER)\n    {\n        *pVal = (DOUBLE)var->lVal;\n    }\n    else if(var->vt == VT_DECIMAL)\n    {\n        *pVal = var->dblVal;\n    }\n    else\n    {\n        return E_FAIL;\n    }\n\n    return S_OK;\n}\n"
     },
-    "8023": {
+    "8028": {
       "toss": "HRESULT openbor_tossentity(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount)\n{\n    entity *ent = NULL;\n    DOUBLE height = 0, speedx = 0, speedz = 0;\n\n    if(paramCount < 1)\n    {\n        goto toss_error;\n    }\n\n    ent = (entity *)varlist[0]->ptrVal; //retrieve the entity\n    if(!ent)\n    {\n        goto toss_error;\n    }\n\n    ScriptVariant_ChangeType(*pretvar, VT_INTEGER);\n    (*pretvar)->lVal = (LONG)1;\n\n    if(paramCount >= 2)\n    {\n        ScriptVariant_DecimalValue(varlist[1], &height);\n    }\n    if(paramCount >= 3)\n    {\n        ScriptVariant_DecimalValue(varlist[2], &speedx);\n    }\n    if(paramCount >= 4)\n    {\n        ScriptVariant_DecimalValue(varlist[3], &speedz);\n    }\n\n    ent->velocity.x = (float)speedx;\n    ent->velocity.z = (float)speedz;   \n\n    toss(ent, (float)height);\n    return S_OK;\n\ntoss_error:\n    printf(\"Function tossentity(entity,height, speedx, speedz) requires at least a valid entity handle.\\n\");\n    *pretvar = NULL;\n    return E_FAIL;\n}\n",
       "null_factory": "HRESULT system_NULL(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount)\n{\n    ScriptVariant_Clear(*pretvar);\n\n    return S_OK;\n}\n",
       "decimal": "HRESULT ScriptVariant_DecimalValue(ScriptVariant *var, DOUBLE *pVal)\n{\n    if (!var || !pVal) {\n        return E_FAIL;\n    }\n\n    switch (var->vt) {\n    case VT_INTEGER:\n        *pVal = (DOUBLE)var->lVal;\n        return S_OK;\n\n    case VT_INTEGER64:\n        *pVal = (DOUBLE)var->llVal;\n        return S_OK;\n\n    case VT_UINTEGER64:\n        *pVal = (DOUBLE)var->ullVal;\n        return S_OK;\n\n    case VT_DECIMAL:\n        *pVal = var->dblVal;\n        return S_OK;\n\n    default:\n        return E_FAIL;\n    }\n}\n"
@@ -2175,13 +2175,25 @@
     },
     "8020": {
       "revision": 8020,
-      "engine": "8023",
+      "engine": "8028",
       "null_handle_is_nonfatal_false": false,
       "failed_numeric_conversion_is_nonfatal_false": false
     },
     "8023": {
       "revision": 8023,
-      "engine": "8023",
+      "engine": "8028",
+      "null_handle_is_nonfatal_false": false,
+      "failed_numeric_conversion_is_nonfatal_false": false
+    },
+    "8028": {
+      "revision": 8028,
+      "engine": "8028",
+      "null_handle_is_nonfatal_false": false,
+      "failed_numeric_conversion_is_nonfatal_false": false
+    },
+    "8023-ncc-dev": {
+      "revision": 8023,
+      "engine": "8028",
       "null_handle_is_nonfatal_false": false,
       "failed_numeric_conversion_is_nonfatal_false": false
     }

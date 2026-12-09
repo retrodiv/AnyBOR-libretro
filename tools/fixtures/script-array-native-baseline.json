@@ -33,7 +33,7 @@
       "array": "HRESULT openbor_array(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount)\n{\n    LONG size;\n    Varlist *array;\n\n    if(paramCount < 1 || FAILED(ScriptVariant_IntegerValue(varlist[0], &size)) || size < 0)\n    {\n        printf(\"Function requires 1 positive int value: array(int size)\\n\");\n        goto array_error;\n    }\n\n    ScriptVariant_ChangeType(*pretvar, VT_PTR);\n    array = malloc(sizeof(*array));\n    (*pretvar)->ptrVal = (VOID *)array;\n\n    if((*pretvar)->ptrVal == NULL)\n    {\n        printf(\"Not enough memory: array(%d)\\n\", (int)size);\n        goto array_error;\n    }\n\n    Varlist_Init(array, size);\n\n    List_InsertAfter(&scriptheap, (void *)(array), \"openbor_array\");\n    return S_OK;\n\narray_error:\n    (*pretvar) = NULL;\n    return E_FAIL;\n}",
       "varlist_init": "void Varlist_Init(Varlist *varlist, int size)\n{\n    int i;\n\n    varlist->magic = varlist_magic;\n    varlist->list = calloc(1, sizeof(*varlist->list));\n    List_Init(varlist->list);\n    varlist->vars = calloc(size + 1, sizeof(*varlist->vars));\n    for(i = 0; i <= size; i++)\n    {\n        ScriptVariant_Init(varlist->vars + i);\n        ScriptVariant_ChangeType(varlist->vars, VT_INTEGER);\n        varlist->vars->lVal = (LONG)size;\n    }\n}"
     },
-    "8023": {
+    "8028": {
       "array": "HRESULT openbor_array(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount)\n{\n    LONG size;\n    Varlist *array;\n\n    if(paramCount < 1 || FAILED(ScriptVariant_IntegerValue(varlist[0], &size)) || size < 0)\n    {\n        printf(\"Function requires 1 positive int value: array(int size)\\n\");\n        goto array_error;\n    }\n\n    ScriptVariant_ChangeType(*pretvar, VT_PTR);\n    array = malloc(sizeof(*array));\n    (*pretvar)->ptrVal = (VOID *)array;\n\n    if((*pretvar)->ptrVal == NULL)\n    {\n        printf(\"Not enough memory: array(%d)\\n\", (int)size);\n        goto array_error;\n    }\n\n    Varlist_Init(array, size);\n\n    List_InsertAfter(&scriptheap, (void *)(array), \"openbor_array\");\n    return S_OK;\n\narray_error:\n    (*pretvar) = NULL;\n    return E_FAIL;\n}",
       "varlist_init": "void Varlist_Init(Varlist *varlist, int size)\n{\n    int i;\n\n    varlist->magic = varlist_magic;\n    varlist->list = calloc(1, sizeof(*varlist->list));\n    List_Init(varlist->list);\n    varlist->vars = calloc(size + 1, sizeof(*varlist->vars));\n    for(i = 0; i <= size; i++)\n    {\n        ScriptVariant_Init(varlist->vars + i);\n        ScriptVariant_ChangeType(varlist->vars, VT_INTEGER);\n        varlist->vars->lVal = (LONG)size;\n    }\n}"
     }
@@ -1457,11 +1457,19 @@
     },
     "8020": {
       "revision": 8020,
-      "engine": "8023"
+      "engine": "8028"
     },
     "8023": {
       "revision": 8023,
-      "engine": "8023"
+      "engine": "8028"
+    },
+    "8028": {
+      "revision": 8028,
+      "engine": "8028"
+    },
+    "8023-ncc-dev": {
+      "revision": 8023,
+      "engine": "8028"
     }
   }
 }

@@ -180,7 +180,7 @@ class UpdateFlowContracts(unittest.TestCase):
         data = fixture_data()
         late = data['late_handoffs']
         rows = late['sources']
-        engines = {'6391', '7142', '7533', '8023'}
+        engines = {'6391', '7142', '7533', '8028'}
         pin = json.loads((ROOT / 'src/pin.json').read_text())['profiles']
         expected = {row['build']: row['engine'] for row in contract_profiles(data, pin)
                     if row['engine'] in engines and row['build'] not in late['unresolved_profiles']}

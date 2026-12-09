@@ -98,7 +98,7 @@
       "buffer_offset": 4,
       "size_offset": 12
     },
-    "8023": {
+    "8028": {
       "header_includes": [
         "config.h",
         "openbor.h"

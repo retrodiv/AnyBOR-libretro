@@ -78,7 +78,7 @@ def program(engine, profiles, *, remove_bound=False):
             (engine / 'source/scriptlib/ScriptVariant.h').read_text() else 'void',
         FLAT='1' if engine.name == '3400' else '0',
         MODEL='1' if engine.name == '3400' else 'obor_profile_build<3715' if engine.name == '3741' else '0',
-        EXTRA='1' if engine.name in ('3400', '7533', '8023') else 'obor_profile_build<3715' if engine.name == '3741' else '0',
+        EXTRA='1' if engine.name in ('3400', '7533', '8028') else 'obor_profile_build<3715' if engine.name == '3741' else '0',
         OLD='obor_profile_build<3441' if engine.name == '3400' else '0',
         CLASSIC='1' if engine.name == '3400' else '0',
         TRANSLATED='1' if engine.name in ('6391', '7142') else '0',

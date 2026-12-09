@@ -3,7 +3,7 @@
 /* Engine ABI table generated from src/pin.json. */
 #include "anybor_abi.h"
 
-#define OBOR_CORE_VERSION "0.3.10"
+#define OBOR_CORE_VERSION "0.3.11"
 #define OBOR_FALLBACK_BUILD 6391
 
 typedef struct {
@@ -216,29 +216,29 @@ int32_t obor_owned_begin_7533(void *, void *, uint32_t);
 uint32_t obor_owned_serialize_7533(void *, uint32_t, obor_state_ranges *);
 int32_t obor_owned_end_7533(void);
 uint32_t obor_prepare_state_7533(void);
-extern char __obor_bss_begin_8023[], __obor_bss_end_8023[];
-uint32_t obor_abi_version_8023(void);
-int32_t obor_boot_8023(const obor_boot_info *);
-int32_t obor_run_frame_8023(void);
-int32_t obor_startup_complete_8023(void);
-int32_t obor_get_exit_status_8023(void);
-int32_t obor_get_fault_message_8023(char *, uint32_t);
-int32_t obor_abandon_8023(void);
-void obor_get_video_8023(const uint32_t **, int32_t *, int32_t *, int32_t *);
-int32_t obor_get_content_number_8023(const char *, double *);
-void obor_set_button_8023(int32_t, int32_t, int32_t);
-int32_t obor_get_audio_8023(int16_t *, int32_t);
-uint32_t obor_serialize_size_8023(void);
-uint32_t obor_serialize_8023(void *, uint32_t);
-int32_t obor_unserialize_8023(const void *, uint32_t);
-void obor_shutdown_8023(void);
-void obor_get_rumble_8023(int32_t, int32_t *, int32_t *);
-void obor_get_arena_8023(void **, uint32_t *);
-int32_t obor_get_player_state_8023(int32_t, char *, int32_t, int32_t *);
-int32_t obor_owned_begin_8023(void *, void *, uint32_t);
-uint32_t obor_owned_serialize_8023(void *, uint32_t, obor_state_ranges *);
-int32_t obor_owned_end_8023(void);
-uint32_t obor_prepare_state_8023(void);
+extern char __obor_bss_begin_8028[], __obor_bss_end_8028[];
+uint32_t obor_abi_version_8028(void);
+int32_t obor_boot_8028(const obor_boot_info *);
+int32_t obor_run_frame_8028(void);
+int32_t obor_startup_complete_8028(void);
+int32_t obor_get_exit_status_8028(void);
+int32_t obor_get_fault_message_8028(char *, uint32_t);
+int32_t obor_abandon_8028(void);
+void obor_get_video_8028(const uint32_t **, int32_t *, int32_t *, int32_t *);
+int32_t obor_get_content_number_8028(const char *, double *);
+void obor_set_button_8028(int32_t, int32_t, int32_t);
+int32_t obor_get_audio_8028(int16_t *, int32_t);
+uint32_t obor_serialize_size_8028(void);
+uint32_t obor_serialize_8028(void *, uint32_t);
+int32_t obor_unserialize_8028(const void *, uint32_t);
+void obor_shutdown_8028(void);
+void obor_get_rumble_8028(int32_t, int32_t *, int32_t *);
+void obor_get_arena_8028(void **, uint32_t *);
+int32_t obor_get_player_state_8028(int32_t, char *, int32_t, int32_t *);
+int32_t obor_owned_begin_8028(void *, void *, uint32_t);
+uint32_t obor_owned_serialize_8028(void *, uint32_t, obor_state_ranges *);
+int32_t obor_owned_end_8028(void);
+uint32_t obor_prepare_state_8028(void);
 }
 
 typedef struct { int build; const char *name; obor_vtbl v; const char *bss_begin, *bss_end; } obor_engine_def;
@@ -251,7 +251,7 @@ static const obor_engine_def kEngineDefs[] = {
     { 6391, "6391", { obor_abi_version_6391, obor_boot_6391, obor_run_frame_6391, obor_startup_complete_6391, obor_get_exit_status_6391, obor_get_fault_message_6391, obor_abandon_6391, obor_get_video_6391, obor_get_content_number_6391, obor_set_button_6391, obor_get_audio_6391, obor_serialize_size_6391, obor_serialize_6391, obor_unserialize_6391, obor_shutdown_6391, obor_get_rumble_6391, obor_get_arena_6391, obor_get_player_state_6391, obor_owned_begin_6391, obor_owned_serialize_6391, obor_owned_end_6391, obor_prepare_state_6391 }, __obor_bss_begin_6391, __obor_bss_end_6391 },
     { 7142, "7142", { obor_abi_version_7142, obor_boot_7142, obor_run_frame_7142, obor_startup_complete_7142, obor_get_exit_status_7142, obor_get_fault_message_7142, obor_abandon_7142, obor_get_video_7142, obor_get_content_number_7142, obor_set_button_7142, obor_get_audio_7142, obor_serialize_size_7142, obor_serialize_7142, obor_unserialize_7142, obor_shutdown_7142, obor_get_rumble_7142, obor_get_arena_7142, obor_get_player_state_7142, obor_owned_begin_7142, obor_owned_serialize_7142, obor_owned_end_7142, obor_prepare_state_7142 }, __obor_bss_begin_7142, __obor_bss_end_7142 },
     { 7533, "7533", { obor_abi_version_7533, obor_boot_7533, obor_run_frame_7533, obor_startup_complete_7533, obor_get_exit_status_7533, obor_get_fault_message_7533, obor_abandon_7533, obor_get_video_7533, obor_get_content_number_7533, obor_set_button_7533, obor_get_audio_7533, obor_serialize_size_7533, obor_serialize_7533, obor_unserialize_7533, obor_shutdown_7533, obor_get_rumble_7533, obor_get_arena_7533, obor_get_player_state_7533, obor_owned_begin_7533, obor_owned_serialize_7533, obor_owned_end_7533, obor_prepare_state_7533 }, __obor_bss_begin_7533, __obor_bss_end_7533 },
-    { 8023, "8023", { obor_abi_version_8023, obor_boot_8023, obor_run_frame_8023, obor_startup_complete_8023, obor_get_exit_status_8023, obor_get_fault_message_8023, obor_abandon_8023, obor_get_video_8023, obor_get_content_number_8023, obor_set_button_8023, obor_get_audio_8023, obor_serialize_size_8023, obor_serialize_8023, obor_unserialize_8023, obor_shutdown_8023, obor_get_rumble_8023, obor_get_arena_8023, obor_get_player_state_8023, obor_owned_begin_8023, obor_owned_serialize_8023, obor_owned_end_8023, obor_prepare_state_8023 }, __obor_bss_begin_8023, __obor_bss_end_8023 },
+    { 8028, "8028", { obor_abi_version_8028, obor_boot_8028, obor_run_frame_8028, obor_startup_complete_8028, obor_get_exit_status_8028, obor_get_fault_message_8028, obor_abandon_8028, obor_get_video_8028, obor_get_content_number_8028, obor_set_button_8028, obor_get_audio_8028, obor_serialize_size_8028, obor_serialize_8028, obor_unserialize_8028, obor_shutdown_8028, obor_get_rumble_8028, obor_get_arena_8028, obor_get_player_state_8028, obor_owned_begin_8028, obor_owned_serialize_8028, obor_owned_end_8028, obor_prepare_state_8028 }, __obor_bss_begin_8028, __obor_bss_end_8028 },
 };
 
 typedef struct { int build; const char *name; const char *disp; int engine_build; int auto_until; int automatic; int tagged; int triage; const char *variant; uint32_t features; } obor_profile_def;
@@ -610,6 +610,8 @@ static const obor_profile_def kProfiles[] = {
     { 7556, "7556", "v4.0 7556", 7533, 7556, 1, 1, 1, "", 0u },
     { 7612, "7612", "v4.0 7612-dev", 7533, 7612, 0, 1, 0, "dev", 0u },
     { 7735, "7735", "v4.0 7735", 7533, 7735, 1, 1, 1, "", 0u },
-    { 8020, "8020", "v4.0 8020-dev", 8023, 8020, 0, 1, 0, "dev", 0u },
-    { 8023, "8023", "v4.0 8023-dev", 8023, 8023, 1, 1, 1, "dev", 0u },
+    { 8020, "8020", "v4.0 8020-dev", 8028, 8020, 0, 1, 0, "dev", 0u },
+    { 8023, "8023", "v4.0 8023-dev", 8028, 8023, 1, 1, 1, "dev", 0u },
+    { 8023, "8023-ncc-dev", "v4.0 8023-ncc-dev", 8028, 8023, 0, 1, 0, "ncc-dev", 8u },
+    { 8028, "8028", "v4.0 8028-dev", 8028, 8028, 1, 1, 1, "dev", 0u },
 };

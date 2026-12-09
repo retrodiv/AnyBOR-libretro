@@ -173,14 +173,20 @@ def main():
             print('PASS ' + engine + ' ' + label + ': four players, ordered buttons/sticks and press/release edges', flush=True)
             return system / 'saves/AnyBOR' / game / engine / 'Saves' / (game + '.cfg')
 
-        for engine in args.engine or [e['build'] for e in release.read_json(release.ROOT / 'src/pin.json')['engines']]:
+        pin = release.read_json(release.ROOT / 'src/pin.json')
+        # The 8028 engine runs four independent pads only through its controller
+        # branch profile; its master profiles keep upstream's gamepad toggle.
+        ncc = [p for p in pin['profiles'] if 'ncc_8023' in p.get('features', [])]
+        engines = [e['build'] for e in pin['engines'] if e['build'] not in {p['engine'] for p in ncc}] + [
+            p['build'] for p in ncc]
+        for engine in args.engine or engines:
             system = work / engine
             config = run(engine, 'fresh defaults', system)
             run(engine, 'saved configuration', system)
-            if engine == '8023':
+            if engine == '8023-ncc-dev':
                 controls = config.with_suffix('.controls')
                 original = controls.read_bytes()
-                assert len(original) == 8 + 4 * 13 * 4 and original[:8] == b'ABCTRL01', 'Unexpected 8023 controls format'
+                assert len(original) == 8 + 4 * 13 * 4 and original[:8] == b'ABCTRL01', 'Unexpected 8023-ncc-dev controls format'
                 rows = [list(struct.unpack_from('<13i', original, 8 + p * 52)) for p in range(4)]
                 for row in rows:
                     row[4], row[8] = row[8], row[4]
@@ -188,7 +194,7 @@ def main():
                 controls.write_bytes(custom)
                 virtual_rows = [[100 + p * 32 + key for key in row] for p, row in enumerate(rows)]
                 run(engine, 'saved per-device remapping', system, remap(vectors, virtual_rows))
-                assert controls.read_bytes() == custom, '8023 overwrote custom per-device mappings'
+                assert controls.read_bytes() == custom, '8023-ncc-dev overwrote custom per-device mappings'
                 controls.write_bytes(custom[:-1])
                 run(engine, 'truncated controls reset to defaults', system)
                 continue

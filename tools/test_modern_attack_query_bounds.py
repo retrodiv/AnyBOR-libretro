@@ -106,7 +106,7 @@ def program(engine, profiles, *, remove_frame_guard=False, remove_slot_guard=Fal
 class ModernAttackQueryBoundsTests(unittest.TestCase):
     def test_native_table_capacity_arguments_and_instances_by_profile(self):
         pin = json.loads((ROOT / 'src/pin.json').read_text())
-        for name in ('4432', '6391', '7142', '7533', '8023'):
+        for name in ('4432', '6391', '7142', '7533', '8028'):
             engine = ROOT / 'src/engines' / name
             profiles = [p for p in pin['profiles'] if p['engine'] == name]
             with self.subTest(engine=name):
@@ -130,7 +130,7 @@ class ModernAttackQueryBoundsTests(unittest.TestCase):
 
     def test_missing_dynamic_slot_extent_is_detected_in_spare_backing(self):
         pin = json.loads((ROOT / 'src/pin.json').read_text())
-        engine = ROOT / 'src/engines/8023'
+        engine = ROOT / 'src/engines/8028'
         profile = next(p for p in pin['profiles'] if p['engine'] == engine.name)
         result = run_native(engine, program(engine, [profile], remove_slot_guard=True))
         self.assertNotEqual(result.returncode, 0)

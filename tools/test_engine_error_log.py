@@ -228,11 +228,11 @@ int main(void)
         for engine in json.loads((ROOT / 'src/pin.json').read_text())['engines']:
             build = engine['build']
             source = (ROOT / 'src/engines' / build / 'openbor.c').read_text()
-            name = 'borShutdown' if build in ('6391', '7142', '7533', '8023') else 'shutdown'
+            name = 'borShutdown' if build in ('6391', '7142', '7533', '8028') else 'shutdown'
             body = function(source, name)
             end = body.index('if(!disablelog)')
             prefix = body[:end]
-            if build == '8023': prefix += 'va_end(arglist);\n'
+            if build == '8028': prefix += 'va_end(arglist);\n'
             prefix += '}\n'
             code = r'''#include <assert.h>
 #include <stdarg.h>

@@ -78,7 +78,7 @@ int main(void) {
 class SpriteMaskTests(unittest.TestCase):
     def test_transform_traversal_with_and_without_masks(self):
         compiler = shlex.split(os.environ.get('HOST_CC', 'cc'))
-        for engine in ('7142', '7533', '8023'):
+        for engine in ('7142', '7533', '8028'):
             with self.subTest(engine=engine), tempfile.TemporaryDirectory(prefix='transform-mask-') as temp:
                 work = Path(temp)
                 source = ROOT/'src/engines'/engine/'source'
@@ -133,7 +133,7 @@ int main(void) {
 
     def test_top_clipping_with_and_without_masks(self):
         compiler = shlex.split(os.environ.get('HOST_CC', 'cc'))
-        for engine in ('3842', '4086', '4432', '6391', '7142', '7533', '8023'):
+        for engine in ('3842', '4086', '4432', '6391', '7142', '7533', '8028'):
             with self.subTest(engine=engine), tempfile.TemporaryDirectory(prefix='sprite-mask-') as temp:
                 work = Path(temp)
                 (work/'probe.c').write_text(PROGRAM)

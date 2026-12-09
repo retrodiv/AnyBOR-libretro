@@ -75,7 +75,7 @@ void thread_join(bor_thread *);
                 '-ldl', '-o', str(host)], check=True, timeout=60)
             pak = work / 'diagnostic.pak'
             make_fixture.write_pak(pak, make_fixture.files())
-            for profile in ('3400', '8023'):
+            for profile in ('3400', '8028'):
                 state = work / (profile + '.state')
                 outputs = []
                 for label, settings in (

@@ -34,7 +34,7 @@
       "helper": "int common_try_pick(entity *other)\n{\n    // if there's an item to pick up, move towards it.\n    float maxspeed = self->modeldata.speed.x * 1.5;\n    float dx = diff(self->position.x, other->position.x);\n    float dz = diff(self->position.z, other->position.z);\n\n    if(other == NULL || self->modeldata.move_config_flags & MOVE_CONFIG_NO_MOVE)\n    {\n        return 0;\n    }\n\n    if(!dz && !dx)\n    {\n        self->velocity.x = self->velocity.z = 0;\n        self->destz = self->position.z;\n        self->destx = self->position.x;\n    }\n    else\n    {\n        self->velocity.x = maxspeed * dx / (dx + dz);\n        self->velocity.z = maxspeed * dz / (dx + dz);\n        self->destx = other->position.x;\n        self->destz = other->position.z;\n    }\n    if(self->position.x > other->position.x)\n    {\n        self->velocity.x = -self->velocity.x;\n    }\n    if(self->position.z > other->position.z)\n    {\n        self->velocity.z = -self->velocity.z;\n    }\n\n    self->running = RUN_STATE_NONE;\n\n    adjust_walk_animation(other);\n\n    return 1;\n}\n",
       "diff": "float diff(float a, float b)\n{\n    if(a < b)\n    {\n        return b - a;\n    }\n    return a - b;\n}\n"
     },
-    "8023": {
+    "8028": {
       "helper": "int common_try_pick(entity *other)\n{\n    // if there's an item to pick up, move towards it.\n    float maxspeed = self->modeldata.speed.x * 1.5;\n    float dx = diff(self->position.x, other->position.x);\n    float dz = diff(self->position.z, other->position.z);\n\n    if(other == NULL || self->modeldata.move_config_flags & MOVE_CONFIG_NO_MOVE)\n    {\n        return 0;\n    }\n\n    if(!dz && !dx)\n    {\n        self->velocity.x = self->velocity.z = 0;\n        self->destz = self->position.z;\n        self->destx = self->position.x;\n    }\n    else\n    {\n        self->velocity.x = maxspeed * dx / (dx + dz);\n        self->velocity.z = maxspeed * dz / (dx + dz);\n        self->destx = other->position.x;\n        self->destz = other->position.z;\n    }\n    if(self->position.x > other->position.x)\n    {\n        self->velocity.x = -self->velocity.x;\n    }\n    if(self->position.z > other->position.z)\n    {\n        self->velocity.z = -self->velocity.z;\n    }\n\n    self->running = RUN_STATE_NONE;\n\n    adjust_walk_animation(other);\n\n    return 1;\n}\n",
       "diff": "float diff(float a, float b)\n{\n    if(a < b)\n    {\n        return b - a;\n    }\n    return a - b;\n}\n"
     }
@@ -2166,13 +2166,25 @@
     },
     "8020": {
       "revision": 8020,
-      "engine": "8023",
+      "engine": "8028",
       "group": "02a8a2669eed860779c06987bdbff10a542fdf3edb7ba4706e5fe97daea060b5",
       "has_destination": true
     },
     "8023": {
       "revision": 8023,
-      "engine": "8023",
+      "engine": "8028",
+      "group": "02a8a2669eed860779c06987bdbff10a542fdf3edb7ba4706e5fe97daea060b5",
+      "has_destination": true
+    },
+    "8028": {
+      "revision": 8028,
+      "engine": "8028",
+      "group": "02a8a2669eed860779c06987bdbff10a542fdf3edb7ba4706e5fe97daea060b5",
+      "has_destination": true
+    },
+    "8023-ncc-dev": {
+      "revision": 8023,
+      "engine": "8028",
       "group": "02a8a2669eed860779c06987bdbff10a542fdf3edb7ba4706e5fe97daea060b5",
       "has_destination": true
     }

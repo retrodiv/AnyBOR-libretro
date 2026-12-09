@@ -12,7 +12,7 @@ from test_historical_player import function
 
 
 HERE = Path(__file__).resolve().parent
-ENGINES = ('3741', '3842', '4086', '4432', '6391', '7142', '7533', '8023')
+ENGINES = ('3741', '3842', '4086', '4432', '6391', '7142', '7533', '8028')
 
 
 def program(engine, profiles):

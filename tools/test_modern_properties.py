@@ -108,7 +108,7 @@ class ColorsetPropertyContracts(unittest.TestCase):
         pin = json.loads((ROOT / 'src/pin.json').read_text())['profiles']
         expected = {(row['engine'], int(row.get('revision', row['build'])))
                     for row in contract_profiles(data, pin)
-                    if row['engine'] in ('7533', '8023') and int(row.get('revision', row['build'])) >= 7470}
+                    if row['engine'] in ('7533', '8028') and int(row.get('revision', row['build'])) >= 7470}
         expected.add(('7533', data['nonselectable_control']))
         rows = data['sources']
         self.assertEqual(len(rows), len(expected))

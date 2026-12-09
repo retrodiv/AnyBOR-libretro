@@ -128,7 +128,7 @@ int obor_session_paths_restore(const obor_session_paths *paths)
      * session path. Engines enumerate those references before the common
      * globals are replaced; a later cold save therefore carries no aliases
      * to an earlier frontend's temporary content. */
-#if OBOR_ENGINE_BUILD == 8023
+#if OBOR_ENGINE_BUILD == 8028
     extern int obor_packfile_rebind_content(const char *, const char *);
     extern int obor_sound_rebind_content(const char *, const char *);
     if (!obor_packfile_rebind_content(packfile, paths->pak) ||

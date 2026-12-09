@@ -50,7 +50,7 @@
       "kind": "typed",
       "script_before": 0
     },
-    "8023": {
+    "8028": {
       "helper": "void _freeheapnode(void *ptr)\n{\n    if(((Script *)ptr)->magic == script_magic)\n    {\n        Script_Clear((Script *)ptr, 2);\n    }\n    else if(((anigif_info *)ptr)->magic == anigif_magic)\n    {\n        anigif_close((anigif_info *)ptr);\n    }\n    else if(((Varlist *)ptr)->magic == varlist_magic)\n    {\n        Varlist_Clear((Varlist *)ptr);\n    }\n    else if(((s_sprite *)ptr)->magic == sprite_magic)\n    {\n        if(((s_sprite *)ptr)->mask)\n        {\n            free(((s_sprite *)ptr)->mask);\n        }\n    }\n    free(ptr);\n}\n",
       "system_free": "HRESULT system_free(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount)\n{\n    *pretvar = NULL;\n    if(paramCount < 1)\n    {\n        return E_FAIL;\n    }\n    if(List_Includes(&scriptheap, varlist[0]->ptrVal))\n    {\n        _freeheapnode(List_Retrieve(&scriptheap));\n        // a script's ondestroy() may free something else and change the list\n        // position, so set the position to this variant again\n        List_Includes(&scriptheap, varlist[0]->ptrVal);\n        List_Remove(&scriptheap);\n        return S_OK;\n    }\n    return E_FAIL;\n}\n",
       "kind": "typed",
@@ -1476,11 +1476,19 @@
     },
     "8020": {
       "revision": 8020,
-      "engine": "8023"
+      "engine": "8028"
     },
     "8023": {
       "revision": 8023,
-      "engine": "8023"
+      "engine": "8028"
+    },
+    "8028": {
+      "revision": 8028,
+      "engine": "8028"
+    },
+    "8023-ncc-dev": {
+      "revision": 8023,
+      "engine": "8028"
     }
   }
 }

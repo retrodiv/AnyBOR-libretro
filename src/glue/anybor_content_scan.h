@@ -518,4 +518,79 @@ static int build_from_content(const char *pak_path)
     if (s.hint_upper && s.hint_upper < 8020 && s.hint_lower <= s.hint_upper) return s.hint_upper;
     return s.hint_lower >= 6412 ? s.hint_lower : 0;
 }
+/* Player properties that exist only in the controller branch build 8023. A
+ * script that reads one of them requires that profile; the names are engine
+ * vocabulary, not a game identity. */
+static bool content_ncc_property(const char *name)
+{
+    static const char *const names[] = {
+        "button_attack1", "button_attack2", "button_attack3", "button_attack4", "button_jump",
+        "button_movedown", "button_moveleft", "button_moveright", "button_moveup",
+        "button_screenshot", "button_special", "button_start", "device_name",
+    };
+    for (const char *candidate : names)
+        if (!strcmp(name, candidate)) return true;
+    return false;
+}
+
+static bool content_script_ncc(obor_content_scan *s, const char *data, size_t n)
+{
+    size_t pos = 0;
+    char token[64], previous[64] = "", previous_kind = 0, kind;
+    while (s->complete && (kind = content_lex(s, data, n, &pos, token)) != 0) {
+        bool declaration = previous_kind == 'i' && strcmp(previous, "return");
+        char argument[64];
+        if (kind == 'i' && !declaration && !strcmp(token, "getplayerproperty") &&
+            content_contract_argument(s, data, n, pos, 1, argument) && content_ncc_property(argument))
+            return true;
+        snprintf(previous, sizeof(previous), "%s", token);
+        previous_kind = kind;
+    }
+    return false;
+}
+
+/* Bounded scan of the PAK's script files for the controller-branch player
+ * properties. Returns OBOR_PROFILE_NCC_8023 only on a complete literal match. */
+static uint32_t obor_native_script_features(const char *pak_path)
+{
+    obor_content_scan s = {1, INT_MAX, 1, INT_MAX, 0, 0, false, false, false, true, 0, obor_detection_now()};
+    FILE *fp = obor_fopen(pak_path, "rb");
+    if (!fp) return 0;
+    unsigned char h[12];
+    if (obor_file_seek64(fp, -4, SEEK_END) || fread(h, 1, 4, fp) != 4) { fclose(fp); return 0; }
+    int64_t end = obor_file_tell64(fp) - 4;
+    unsigned dir = content_u32(h);
+    if (end < 8 || end > (int64_t)UINT32_MAX - 4 || dir < 8 ||
+        (int64_t)dir > end || obor_file_seek64(fp, dir, SEEK_SET)) { fclose(fp); return 0; }
+    enum { MAX_FILES = 800, MAX_DIRECTORY = 65536, MAX_FILE_BYTES = 2 << 20, MAX_BYTES = 16 << 20 };
+    struct entry { unsigned start, size; } entries[MAX_FILES];
+    unsigned count = 0, bytes = 0, directory_count = 0;
+    while (obor_file_tell64(fp) < end && s.complete) {
+        if (++directory_count > MAX_DIRECTORY || !content_budget(&s, 4096)) { s.complete = false; break; }
+        if (fread(h, 1, 12, fp) != 12) { s.complete = false; break; }
+        unsigned length = content_u32(h), start = content_u32(h + 4), size = content_u32(h + 8);
+        char name[1024];
+        if (length < 13 || length > 1035 || (int64_t)(length - 12) > end - obor_file_tell64(fp) ||
+            start < 8 || start > dir || size > dir - start ||
+            fread(name, 1, length - 12, fp) != length - 12) { s.complete = false; break; }
+        size_t len = length - 12;
+        if (name[len - 1] || memchr(name, 0, len - 1)) { s.complete = false; break; }
+        --len;
+        for (size_t i = 0; i < len; ++i) name[i] = (char)tolower((unsigned char)name[i]);
+        if (!(len > 2 && (!strcmp(name + len - 2, ".c") || !strcmp(name + len - 2, ".h")))) continue;
+        if (count == MAX_FILES || size > MAX_FILE_BYTES || size > MAX_BYTES - bytes) { s.complete = false; break; }
+        entries[count++] = {start, size};
+        bytes += size;
+    }
+    char *buffer = s.complete ? (char *)malloc(MAX_FILE_BYTES) : NULL;
+    uint32_t features = 0;
+    for (unsigned i = 0; buffer && i < count && s.complete && !features; ++i) {
+        if (!content_budget(&s, 4096) || obor_file_seek64(fp, entries[i].start, SEEK_SET) ||
+            fread(buffer, 1, entries[i].size, fp) != entries[i].size) { s.complete = false; break; }
+        if (content_script_ncc(&s, buffer, entries[i].size)) features = OBOR_PROFILE_NCC_8023;
+    }
+    free(buffer);
+    fclose(fp);
+    return features;
+}
 #endif

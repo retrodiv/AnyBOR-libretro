@@ -347,7 +347,7 @@ def main():
         print("Model attack bounds: {0} conditions across {1} profiles: OK".format(
             len(bounds_cases) * len(profiles), len(profiles)), flush=True)
 
-        movies = [e for e in ("4153", "4432", "6412", "8023") if e in selected]
+        movies = [e for e in ("4153", "4432", "6412", "8028") if e in selected]
         if args.webm and movies:
             for audio, width, height in ((False, 160, 120), (True, 160, 120), (True, 800, 450)):
                 video = work / "green.webm"

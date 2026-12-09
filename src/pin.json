@@ -1,7 +1,7 @@
 {
   "core_name": "AnyBOR",
   "core_basename": "anybor_libretro",
-  "version": "0.3.10",
+  "version": "0.3.11",
   "fallback_build": "6391",
   "profiles": [
     {
@@ -4178,7 +4178,7 @@
     },
     {
       "build": "8020",
-      "engine": "8023",
+      "engine": "8028",
       "major": "v4.0",
       "stage": "dev",
       "automatic": false,
@@ -4186,15 +4186,55 @@
       "triage": false,
       "upstream_commit": "9d81480f8481fbb9e76b0b5f2a5dfa408376761a",
       "upstream_date": "2026-08-24",
-      "upstream_branch": "development revision",
-      "covers": "Upstream development revision; exact filename tag or core option"
+      "upstream_branch": "master",
+      "covers": "Upstream development revision 8020; exact filename tag or core option"
     },
     {
       "build": "8023",
-      "engine": "8023",
-      "covers": "7736-8023; newer builds best effort via latest pinned v4 anchor",
+      "engine": "8028",
+      "covers": "7736-8023; newer builds up to the 8028 profile automatically",
       "major": "v4.0",
-      "stage": "dev"
+      "stage": "dev",
+      "upstream_commit": "d88ed2267c2e8dcc753b141174d362ae213e0eea",
+      "upstream_date": "2026-09-22",
+      "upstream_branch": "master",
+      "automatic": true
+    },
+    {
+      "build": "8023-ncc-dev",
+      "revision": "8023",
+      "engine": "8028",
+      "major": "v4.0",
+      "stage": "ncc-dev",
+      "automatic": false,
+      "tagged": true,
+      "triage": false,
+      "features": [
+        "ncc_8023"
+      ],
+      "upstream_commit": "16aae1a30b81063778f21977ae20b849bd1c76f9",
+      "upstream_date": "2026-09-28",
+      "upstream_branch": "new_controller_code",
+      "covers": "Controller branch build 8023 (new_controller_code); explicit variant tag or core option, with independently bound native-capability detection.",
+      "reconstruction": {
+        "basis": "Reconstruction of the controller-rewrite behavior published on the new_controller_code branch of the upstream repository (three commits after master 8020); no claim of binary equivalence.",
+        "source_repository": "https://github.com/DCurrent/openbor",
+        "source_commits": [
+          "65b9a37b6bbdcb364c112c2c68b20f9b71018d3c",
+          "46db26281d0b9d111e2ef9bd7927580e6493f633",
+          "16aae1a30b81063778f21977ae20b849bd1c76f9"
+        ]
+      }
+    },
+    {
+      "build": "8028",
+      "engine": "8028",
+      "covers": "8024-8028; newer builds best effort via latest pinned v4 anchor",
+      "major": "v4.0",
+      "stage": "dev",
+      "upstream_commit": "541e59c5525b22f706c2d0260831fe07b7ab8b2e",
+      "upstream_date": "2026-11-11",
+      "upstream_branch": "master"
     }
   ],
   "deps": {
@@ -4327,10 +4367,10 @@
       "version_major": "4"
     },
     {
-      "build": "8023",
-      "commit": "16aae1a30b81063778f21977ae20b849bd1c76f9",
-      "date": "2026-09-28",
-      "covers": "7534-8023; newer builds best effort via latest pinned v4 anchor",
+      "build": "8028",
+      "commit": "541e59c5525b22f706c2d0260831fe07b7ab8b2e",
+      "date": "2026-11-11",
+      "covers": "8024-8028; newer builds best effort via latest pinned v4 anchor",
       "major": "v4.0",
       "stage": "dev",
       "version_major": "4"
@@ -4436,6 +4476,12 @@
     {
       "build": "8020",
       "commit": "9d81480f8481fbb9e76b0b5f2a5dfa408376761a",
+      "license_file": "LICENSES/OpenBOR-profile-7735-BSD-3-Clause.txt",
+      "license_sha256": "b8f3916944f0b5aee216ef7a494820d17ae658336a4680992dc244ebedecf3ea"
+    },
+    {
+      "build": "8023",
+      "commit": "d88ed2267c2e8dcc753b141174d362ae213e0eea",
       "license_file": "LICENSES/OpenBOR-profile-7735-BSD-3-Clause.txt",
       "license_sha256": "b8f3916944f0b5aee216ef7a494820d17ae658336a4680992dc244ebedecf3ea"
     }

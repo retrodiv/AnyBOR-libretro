@@ -91,7 +91,7 @@ int main(void)
     assert(set_color_correction(0, -999));
     assert(convert_screen(&src) && !buffer[0]);
     savedata.brightness = 0;
-#if OBOR_ENGINE_BUILD == 8023
+#if OBOR_ENGINE_BUILD == 8028
     /* The 8023 originals report success for every request. */
     assert(set_color_correction(0, 0));
 #else
@@ -115,7 +115,7 @@ int main(void)
 class ModernSoftwareFadeContracts(unittest.TestCase):
     def test_colour_controls_reach_output_pixels(self):
         port = ROOT / 'src/port/libretro'
-        for build in ('3400', '3741', '3842', '4086', '4432', '6391', '7142', '7533', '8023'):
+        for build in ('3400', '3741', '3842', '4086', '4432', '6391', '7142', '7533', '8028'):
             with self.subTest(build=build):
                 engine = ROOT / 'src/engines' / build
                 result = native_output(colour_program(engine, port), {'engine': build},

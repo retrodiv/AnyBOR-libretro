@@ -17,7 +17,7 @@ ROOT = Path(os.environ.get('OBOR_TEST_SOURCE', Path(__file__).resolve().parents[
 class PanelOrderTests(unittest.TestCase):
     def test_absent_panels_preserve_slots_and_loaded_layer_bindings(self):
         profiles = json.loads((ROOT / 'src/pin.json').read_text())['profiles']
-        for engine in ('3741', '3842', '4086', '4432', '6391', '7142', '7533', '8023'):
+        for engine in ('3741', '3842', '4086', '4432', '6391', '7142', '7533', '8028'):
             with self.subTest(engine=engine):
                 self.check_source((ROOT / 'src/engines' / engine / 'openbor.c').read_text(),
                                   legacy_xoffset=engine in ('3741', '3842'),

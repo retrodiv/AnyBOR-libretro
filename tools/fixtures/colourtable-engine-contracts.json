@@ -89,7 +89,7 @@
       "original_case_source": "src/engines/7533/openborscript.c",
       "scope": "Native body/helper interfaces, not complete profile API or lifecycle"
     },
-    "8023": {
+    "8028": {
       "fixed_storage": false,
       "selector": "propind",
       "case": "_ep_colourtable",
@@ -97,7 +97,7 @@
       "original_helper_sha256": "3198cd6a0b4e1435dcb3c20d86112a45ee3d7c5a7afd7ca3edfda1c14309b2cc",
       "counter_declaration": "int maps_loaded; // Used for player colourmap selecting",
       "integer_bits": 32,
-      "original_case_source": "src/engines/8023/openborscript.c",
+      "original_case_source": "src/engines/8028/openborscript.c",
       "scope": "Native body/helper interfaces, not complete profile API or lifecycle"
     }
   },

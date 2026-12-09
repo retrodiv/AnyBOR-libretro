@@ -2881,7 +2881,7 @@ static void decide_engine(void)
     for (size_t i = 0; i < sizeof(kProfiles) / sizeof(kProfiles[0]); ++i)
         if (kProfiles[i].build == filename_build && profile_is_revision(&kProfiles[i]) && kProfiles[i].tagged &&
             (!kProfiles[i].automatic || kProfiles[i].build != kProfiles[i].engine_build || filename_build == 7123 ||
-             filename_build == 7142 || filename_build == 7533 || filename_build == 8023))
+             filename_build == 7142 || filename_build == 7533 || filename_build == 8028))
         {
             filename_profile_enabled = true;
             exact_tagged_profile = filename_build;
@@ -2907,6 +2907,15 @@ static void decide_engine(void)
     if (!build && !g_raw && (obor_native_metadata_features(g_pak_path) & OBOR_PROFILE_LNS_6330)) {
         for (int i = 0; i < n_avail; ++i) {
             if (!(kProfiles[i].features & OBOR_PROFILE_LNS_6330)) continue;
+            explicit_profile = &kProfiles[i];
+            build = explicit_profile->build;
+            how = "bound native content capability";
+            break;
+        }
+    }
+    if (!build && !g_raw && (obor_native_script_features(g_pak_path) & OBOR_PROFILE_NCC_8023)) {
+        for (int i = 0; i < n_avail; ++i) {
+            if (!(kProfiles[i].features & OBOR_PROFILE_NCC_8023)) continue;
             explicit_profile = &kProfiles[i];
             build = explicit_profile->build;
             how = "bound native content capability";

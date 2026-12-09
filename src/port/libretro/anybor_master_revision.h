@@ -1,0 +1,21 @@
+/* SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
+#ifndef ANYBOR_MASTER_REVISION_H
+#define ANYBOR_MASTER_REVISION_H
+
+#include <stdint.h>
+#include "anybor_abi.h"
+
+extern uint32_t obor_profile_build;
+extern uint32_t obor_profile_features;
+
+/* Selects the behavior of a master revision before `revision`. The controller
+ * branch descends from master 8020 and carries none of the later master
+ * changes. An unset profile runs the physical engine as built. */
+static inline int obor_master_revision_below(uint32_t revision)
+{
+    return (obor_profile_features & OBOR_PROFILE_NCC_8023) != 0 ||
+           (obor_profile_build != 0 && obor_profile_build < revision);
+}
+
+#endif

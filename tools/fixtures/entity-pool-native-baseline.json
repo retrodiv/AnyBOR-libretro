@@ -26,7 +26,7 @@
     "7533": {
       "alloc_ents": "int alloc_ents()\n{\n    int i;\n\n    if(ent_list_size >= maxentities)\n    {\n        return 0;\n    }\n\n    ent_list_size += MAX_ENTS;\n\n    ent_list = realloc(ent_list, sizeof(*ent_list) * ent_list_size);\n    ent_stack = realloc(ent_stack, sizeof(*ent_list) * ent_list_size);\n\n    for(i = ent_list_size - MAX_ENTS; i < ent_list_size; i++)\n    {\n        ent_list[i] = alloc_ent();\n        ent_list[i]->sortid = i * 100;\n        ent_stack[i] = NULL;\n    }\n    //ent_count = ent_max = 0;\n    return 1;\n}"
     },
-    "8023": {
+    "8028": {
       "alloc_ents": "int alloc_ents()\n{\n    int i;\n\n    if(ent_list_size >= maxentities)\n    {\n        return 0;\n    }\n\n    ent_list_size += MAX_ENTS;\n\n    ent_list = realloc(ent_list, sizeof(*ent_list) * ent_list_size);\n    ent_stack = realloc(ent_stack, sizeof(*ent_list) * ent_list_size);\n\n    for(i = ent_list_size - MAX_ENTS; i < ent_list_size; i++)\n    {\n        ent_list[i] = alloc_ent();\n        ent_list[i]->sortid = i * 100;\n        ent_stack[i] = NULL;\n    }\n    //ent_count = ent_max = 0;\n    return 1;\n}"
     }
   }

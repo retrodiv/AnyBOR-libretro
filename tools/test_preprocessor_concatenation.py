@@ -18,7 +18,7 @@ from native_sanitizers import sanitizer_environment
 
 HERE = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get('OBOR_TEST_SOURCE', HERE.parent))
-ENGINES = ('4432', '6391', '7142', '7533', '8023')
+ENGINES = ('4432', '6391', '7142', '7533', '8028')
 PREFIX = '#define JOIN(a,b) a ## b\n'
 CASES = (
     (PREFIX + 'JOIN(alpha,beta)\n', 'alphabeta'),

@@ -828,7 +828,7 @@ class ContentOverrideRuntimeTests(unittest.TestCase):
     def test_header_repair_keeps_ignoring_unrelated_invalid_transform(self):
         self.pak.write_bytes(b'BROK' + self.pak.read_bytes()[4:])
         (self.system / 'AnyBOR.ini').write_text('[transforms]\ninput=invalid\n')
-        self.assertIn('-> profile 8023 -> engine 8023', self.boot())
+        self.assertIn('-> profile 8023 -> engine 8028', self.boot())
 
 
 if __name__ == '__main__':

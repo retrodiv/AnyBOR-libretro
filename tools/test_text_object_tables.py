@@ -13,7 +13,7 @@ from test_historical_player import function
 
 
 HERE = Path(__file__).resolve().parent
-ENGINES = ('6391', '7142', '7533', '8023')
+ENGINES = ('6391', '7142', '7533', '8028')
 
 
 def program(engine, profiles):

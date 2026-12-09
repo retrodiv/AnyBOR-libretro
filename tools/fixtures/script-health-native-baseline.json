@@ -58,7 +58,7 @@
       "long_contract": "typedef s32 LONG",
       "wide_existing_helper_unchanged": false
     },
-    "8023": {
+    "8028": {
       "entry": "HRESULT openbor_damageentity(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount)\n{    \n    entity* ent = NULL;\n    entity* other = NULL;\n    LONG force = 0;\n    LONG drop = 0;\n    LONG type = 0;\n    s_attack atk = emptyattack;\n    const s_defense* defense_object = NULL;\n\n    if(paramCount < 1)\n    {\n        printf(\"Function requires at least 1 parameter.\\n\");\n        goto de_error;\n    }\n\n    ScriptVariant_ChangeType(*pretvar, VT_INTEGER);\n    (*pretvar)->lVal = (LONG)0;\n\n    ent = (entity *)(varlist[0])->ptrVal; //retrieve the entity\n    if(!ent)\n    {\n        printf(\"Invalid entity parameter.\\n\");\n        goto de_error;\n    }\n\n    other = ent;\n\n    if(paramCount >= 2 && varlist[1]->ptrVal)\n    {\n        other = (entity *)(varlist[1])->ptrVal;\n    }\n\n    if(paramCount >= 3 )\n    {\n        force = (LONG)1;\n        drop = (LONG)0;\n        type = (LONG)ATK_NORMAL;\n\n        if(FAILED(ScriptVariant_IntegerValue((varlist[2]), &force)))\n        {\n            printf(\"Wrong force value.\\n\");\n            goto de_error;\n        }\n\n        if(paramCount >= 4)\n        {\n            if(FAILED(ScriptVariant_IntegerValue((varlist[3]), &drop)))\n            {\n                printf(\"Wrong drop value.\\n\");\n                goto de_error;\n            }\n        }\n        if(paramCount >= 5)\n        {\n            if(FAILED(ScriptVariant_IntegerValue((varlist[4]), &type)))\n            {\n                printf(\"Wrong type value.\\n\");\n                goto de_error;\n            }\n        }\n\n        atk.attack_force = force;\n        atk.attack_drop = drop;\n        if(drop)\n        {\n            atk.dropv.y = (float)DEFAULT_ATK_DROPV_Y;\n            atk.dropv.x = (float)DEFAULT_ATK_DROPV_X;\n            atk.dropv.z = (float)DEFAULT_ATK_DROPV_Z;\n        }\n        atk.attack_type = type;\n    }\n\n    if(!ent->takedamage)\n    {\n        ent->energy_state.health_current -= atk.attack_force;\n        if(ent->energy_state.health_current <= 0)\n        {\n            kill_entity(ent, KILL_ENTITY_TRIGGER_SCRIPT_DAMAGEENTITY);\n        }\n        (*pretvar)->lVal = (LONG)1;\n    }\n    else\n    {\n        defense_object = defense_find_current_object(ent, NULL, atk.attack_type);\n\n        (*pretvar)->lVal = (LONG)ent->takedamage(ent, other, &atk, 0, defense_object);\n    }\n    return S_OK;\n\nde_error:\n    *pretvar = NULL;\n    return E_FAIL;\n}\n",
       "health": "energy_state.health_current",
       "amount": "atk.attack_force",
@@ -1485,11 +1485,19 @@
     },
     "8020": {
       "revision": 8020,
-      "engine": "8023"
+      "engine": "8028"
     },
     "8023": {
       "revision": 8023,
-      "engine": "8023"
+      "engine": "8028"
+    },
+    "8028": {
+      "revision": 8028,
+      "engine": "8028"
+    },
+    "8023-ncc-dev": {
+      "revision": 8023,
+      "engine": "8028"
     }
   }
 }

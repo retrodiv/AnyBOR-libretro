@@ -37,7 +37,7 @@ v3.0 4432, v3.0 4453, v3.0 4454-dev, v3.0 4456, v3.0 4510-dev, v3.0 4574, v3.0 4
 v3.0 4596, v3.0 4624, v3.0 4626, v3.0 4642, v3.0 4665, v3.0 4682, v3.0 4701, v3.0 4742, v3.0 4750,
 v3.0 4905, v3.0 5134, v3.0 6119, v3.0 6175, v3.0 6196, v3.0 6203, v3.0 6212, v3.0 6223, v3.0 6240, v3.0 6245, v3.0 6258, v3.0 6271, v3.0 6276, v3.0 6291, v3.0 6297, v3.0 6301-dev, v3.0 6315, v3.0 6325, v3.0 6330, v3.0 6330-lns-010g, v3.0 6385, v3.0 6390, v3.0 6391, v3.0 6391-mod,
 v3.0 6392-dev, v3.0 6412-dev, v3.0 6453-dev, v3.0 6510-dev, v3.0 6997-dev, v3.0 7039-dev, v3.0 7086-dev, v3.0 7091-dev, v3.0 7123-dev, v4.0 7142-alpha,
-v3.0 7369-dev, v3.0 7391-dev, v3.0 7420-dev, v4.0 7530, v4.0 7533, v4.0 7555, v4.0 7556, v4.0 7612-dev, v4.0 7735, v4.0 8020-dev and v4.0 8023-dev.
+v3.0 7369-dev, v3.0 7391-dev, v3.0 7420-dev, v4.0 7530, v4.0 7533, v4.0 7555, v4.0 7556, v4.0 7612-dev, v4.0 7735, v4.0 8020-dev, v4.0 8023-dev, v4.0 8023-ncc-dev and v4.0 8028-dev.
 
 Automatic selection uses build tags and content clues to choose a profile. You can select one
 manually when a game needs it. Historical profiles preserve selected earlier
@@ -923,8 +923,10 @@ Profiles are compatibility selections. Several profiles use one physical source 
 | v4.0 7556 | `7533` |
 | v4.0 7612-dev | `7533` |
 | v4.0 7735 | `7533` |
-| v4.0 8020-dev | `8023` |
-| v4.0 8023-dev | `8023` |
+| v4.0 8020-dev | `8028` |
+| v4.0 8023-dev | `8028` |
+| v4.0 8023-ncc-dev | `8028` |
+| v4.0 8028-dev | `8028` |
 
 ## Modern source contracts
 
@@ -961,14 +963,37 @@ source-defined fields while adapting allocator statistics to host capability.
 The matching `tools/test_modern_*.py` contracts use authored data and explicit
 boundary controls; they do not establish whole-game or native-host acceptance.
 
-### 8020 controller and startup behavior
+### Master controller and startup behavior
 
-The v4.0 8020-dev profile uses source tree 8023. Its 25 original player
-selectors follow the 8020 numbering. The input editor stores each player's
-assignments in the main settings record and applies them at startup. The
-primary RetroPad supplies the original keyboard actions. Other ports use the
-original gamepad toggle. The profile also preserves the original startup order,
-video menu positions and victory animation selection.
+The v4.0 8020-dev, v4.0 8023-dev and v4.0 8028-dev profiles use the upstream
+master controls. Their 25 original player selectors follow the 8020 numbering.
+The input editor stores each player's assignments in the main settings record
+and applies them at startup. The primary RetroPad supplies the original
+keyboard actions. Other ports use the original gamepad toggle. The profiles
+also preserve the original startup order, video menu positions and victory
+animation selection.
+
+### 8023 controller branch
+
+The v4.0 8023-ncc-dev profile is build 8023 of the upstream
+`new_controller_code` branch. It names each player's input device and mapped
+buttons to scripts (`device_name` and the `button_*` player properties),
+persists per-device mappings in `.controls` files, and keeps the escape input
+out of the "any button" check on character selection. A game is routed to it
+by the exact `8023-ncc-dev` build tag, or, without any other build evidence, by
+scripts that read those player properties.
+
+### Master script and drawing revisions
+
+Before 8023 the layer-type list of `getlayerproperty` and
+`changelayerproperty` has no `screen` entry, so `water` names the screen layer
+type. Before 8025 the animation property list lacks `subject_to_gravity` and
+joins `sub_entity_unsummon` with `sync` into one name, so each later name
+selects the entry before it. Before 8028 the sprite queue uses the original
+selection sort, which can reorder sprites with equal layer and sort ID; from
+8028 equal sprites keep their submission order. The 8023-ncc-dev profile
+follows the pre-8023, pre-8025 and pre-8028 behavior of these three
+contracts.
 
 ## Early development profiles
 
@@ -1026,8 +1051,10 @@ row bytes written by the original reader. Unwritten pixel bytes are cleared.
 | v3.0 7420-dev | `8a180f22934d574d0159693951d0339eedc53f8a` | [Selected contracts](#7369-7391-and-7420) |
 | v4.0 7533 | `5c8261444de6b61f8e2ce6e79e3d86a2949e55bd` | [v4.0 7533](modifications/7533.md) |
 | v4.0 7612-dev | `632699c9e95cb0bd5c63dbb60245db177e9d41eb` | [Modern source contracts](#modern-source-contracts) |
-| v4.0 8020-dev | `9d81480f8481fbb9e76b0b5f2a5dfa408376761a` | [8020 controller and startup behavior](#8020-controller-and-startup-behavior) |
-| v4.0 8023-dev | `16aae1a30b81063778f21977ae20b849bd1c76f9` | [v4.0 8023-dev](modifications/8023.md) |
+| v4.0 8020-dev | `9d81480f8481fbb9e76b0b5f2a5dfa408376761a` | [Master controller and startup behavior](#master-controller-and-startup-behavior) |
+| v4.0 8023-dev | `d88ed2267c2e8dcc753b141174d362ae213e0eea` | [Master script and drawing revisions](#master-script-and-drawing-revisions) |
+| v4.0 8023-ncc-dev | `16aae1a30b81063778f21977ae20b849bd1c76f9` | [8023 controller branch](#8023-controller-branch) |
+| v4.0 8028-dev | `541e59c5525b22f706c2d0260831fe07b7ab8b2e` | [v4.0 8028-dev](modifications/8028.md) |
 
 Each inventory links every modified or added engine file to its explanation,
 original source at the pinned commit (where it existed). The accompanying `ANYBOR-SOURCE.json` also lists unchanged

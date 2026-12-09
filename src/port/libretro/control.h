@@ -39,6 +39,8 @@ void control_clearmappings(void);
 #endif
 
 #if OBOR_ENGINE_BUILD >= 8023
+#include "anybor_abi.h"
+extern uint32_t obor_profile_features;
 typedef struct {
     int deviceID;
     uint32_t keyflags;
@@ -51,9 +53,9 @@ void control_update(s_playercontrols **allPlayerControls, int numPlayers);
 void control_update_keyboard(s_playercontrols *keyboardControls);
 const char *control_getkeyname(int deviceID, int keycode);
 void control_rumble(int deviceID, int ratio, int msec);
-static inline bool control_uses_legacy_8020(uint32_t build)
+static inline bool control_uses_master_controls(void)
 {
-    return build && build < 8021u;
+    return !(obor_profile_features & OBOR_PROFILE_NCC_8023);
 }
 void control_legacy_default_keys(int player, int *keys);
 void control_legacy_apply_keys(int player, const int *keys);
