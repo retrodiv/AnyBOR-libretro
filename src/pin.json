@@ -4246,6 +4246,20 @@
       "upstream_commit": "541e59c5525b22f706c2d0260831fe07b7ab8b2e",
       "upstream_date": "2026-11-11",
       "upstream_branch": "master"
+    },
+    {
+      "build": "8028-fab",
+      "revision": "8028",
+      "engine": "8028",
+      "major": "v4.0",
+      "stage": "fab",
+      "automatic": false,
+      "tagged": true,
+      "triage": false,
+      "features": [
+        "fab_8028"
+      ],
+      "covers": "Master build 8028 with the file cache serving a blocked reader first, which avoids a hang present in the original builds; explicit variant tag or core option."
     }
   ],
   "deps": {

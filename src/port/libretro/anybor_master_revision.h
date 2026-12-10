@@ -24,4 +24,11 @@ static inline int obor_profile_is_ncc(void)
     return (obor_profile_features & OBOR_PROFILE_NCC_8023) != 0;
 }
 
+/* The 8028-fab profile runs the code added for it: the file cache serves a
+ * blocked reader first. The other 8028 profiles keep the original behaviour. */
+static inline int obor_profile_is_fab(void)
+{
+    return (obor_profile_features & OBOR_PROFILE_FAB_8028) != 0;
+}
+
 #endif
