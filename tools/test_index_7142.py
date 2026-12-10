@@ -1,0 +1,355 @@
+"""Check the script heap and sprite name indexes of the 7142 engine.
+
+Both indexes run in every profile of the 7142 engine and must return what the
+original list scans return, in the original order. The sprite index also
+follows a script that rewrites the file name of a loaded sprite.
+
+SPDX-License-Identifier: BSD-3-Clause
+Copyright (c) 2026 retrodiv <retrodiv@proton.me>
+"""
+import json
+import os
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from native_sanitizers import sanitizer_environment
+
+SOURCE = Path(os.environ.get('OBOR_TEST_SOURCE', Path(__file__).resolve().parents[1]))
+ENGINE = SOURCE / 'src/engines/7142'
+
+
+def read(rel):
+    return (ENGINE / rel).read_text(encoding='utf-8', errors='surrogateescape')
+
+
+def between(text, start, end):
+    """The text from start up to and including end (both must be unique)."""
+    if text.count(start) != 1:
+        raise AssertionError('marker not unique: ' + start[:60])
+    first = text.index(start)
+    last = text.index(end, first)
+    return text[first:last + len(end)]
+
+
+def compile_and_run(test, source, name, extra=(), expect_failure=False):
+    cc = shlex.split(os.environ.get('HOST_CC', os.environ.get('CC', 'cc')))
+    sanitize = [] if os.environ.get('OBOR_TEST_NO_SANITIZER') else [
+        '-fsanitize=address,undefined', '-fno-sanitize-recover=all']
+    with tempfile.TemporaryDirectory(prefix='index-7142-') as folder:
+        work = Path(folder)
+        (work / (name + '.c')).write_text(source)
+        exe = work / name
+        built = subprocess.run(cc + ['-std=gnu99', '-O1', '-g', '-Wall', '-Werror', '-Wno-unused-function',
+                                     *sanitize, str(work / (name + '.c')), *extra, '-o', str(exe)],
+                               capture_output=True, text=True, timeout=120)
+        test.assertEqual(built.returncode, 0, built.stdout + built.stderr)
+        run = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60,
+                             env=sanitizer_environment())
+        if expect_failure:
+            test.assertNotEqual(run.returncode, 0, run.stdout + run.stderr)
+            return json.loads(run.stdout.strip().splitlines()[-1])
+        test.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        return json.loads(run.stdout.strip().splitlines()[-1])
+
+
+SPRITE_HARNESS = r'''
+#include <ctype.h>
+#include <limits.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#define stricmp strcasecmp
+typedef struct { char *filename; } s_sprite_list;
+typedef struct { s_sprite_list *node; } s_sprite_map;
+static s_sprite_map *sprite_map;
+static unsigned int sprites_loaded;
+INDEX_CODE
+static unsigned rng = 12345;
+static unsigned next_random(void) { rng = rng * 1103515245u + 12345u; return rng >> 8; }
+/* the candidates of one lookup, through the loop of loadsprite() */
+static int lookup(char *filename, ptrdiff_t *out)
+{
+    ptrdiff_t i;
+    int count = 0;
+    LOOP_HEAD
+        if(sprite_map && sprite_map[i].node) {
+            if(stricmp(sprite_map[i].node->filename, filename) == 0) {
+                out[count++] = i;
+            }
+        }
+    }
+    return count;
+}
+/* the original scan */
+static int scan(char *filename, ptrdiff_t *out)
+{
+    ptrdiff_t i;
+    int count = 0;
+    for(i = 0; i < (ptrdiff_t)sprites_loaded; i++) {
+        if(sprite_map && sprite_map[i].node) {
+            if(stricmp(sprite_map[i].node->filename, filename) == 0) {
+                out[count++] = i;
+            }
+        }
+    }
+    return count;
+}
+int main(void)
+{
+    enum { N = 6000, NAMES = 700 };
+    static ptrdiff_t a[N], b[N];
+    char name[64];
+    size_t capacity = 0;
+    long checks = 0, renames = 0;
+    int round;
+    /* no name: nothing is hashed, with and without loaded sprites */
+    {
+        ptrdiff_t dummy[1];
+        if(lookup(NULL, dummy) != 0) { printf("{\"status\":\"NULL_NAME\"}\n"); return 1; }
+    }
+    for(round = 0; round < 3; round++) {
+        uint64_t k, target = round == 1 ? N / 3 : N;
+        for(k = 0; k < sprites_loaded; k++) {
+            if(sprite_map[k].node) {
+                free(sprite_map[k].node->filename);
+                free(sprite_map[k].node);
+            }
+        }
+        sprites_loaded = 0;  /* the map is cleared between rounds */
+        for(k = 0; k < target; k++) {
+            int na, nb, j, id = (int)(next_random() % NAMES);
+            unsigned variant = next_random();
+            snprintf(name, sizeof(name), "data/chars/Hero%d/Frame%d.png", id % 97, id);
+            for(j = 0; name[j]; j++)
+                if((variant >> (j % 24)) & 1) name[j] = (char)toupper((unsigned char)name[j]);
+            if(sprites_loaded && next_random() % 5 == 0) {
+                /* a script rewrites the name of a loaded entry in place */
+                uint64_t victim = next_random() % sprites_loaded;
+                if(sprite_map[victim].node && strlen(name) <= strlen(sprite_map[victim].node->filename)) {
+                    strcpy(sprite_map[victim].node->filename, name);
+                    obor_spr_invalidate();
+                    renames++;
+                }
+            }
+            na = lookup(name, a);
+            nb = scan(name, b);
+            if(na != nb || memcmp(a, b, sizeof(*a) * (size_t)na)) {
+                printf("{\"status\":\"MISMATCH\",\"name\":\"%s\"}\n", name);
+                return 1;
+            }
+            checks++;
+            if(sprites_loaded + 1 > capacity) {
+                capacity = capacity ? capacity * 2 : 256;
+                sprite_map = realloc(sprite_map, capacity * sizeof(*sprite_map));
+            }
+            if(next_random() % 17 == 0) {
+                sprite_map[sprites_loaded].node = NULL;   /* an entry without a node */
+            } else {
+                sprite_map[sprites_loaded].node = malloc(sizeof(s_sprite_list));
+                sprite_map[sprites_loaded].node->filename = strdup(name);
+            }
+            sprites_loaded++;
+        }
+    }
+    for(uint64_t k = 0; k < sprites_loaded; k++) {
+        if(sprite_map[k].node) {
+            free(sprite_map[k].node->filename);
+            free(sprite_map[k].node);
+        }
+    }
+    free(sprite_map);
+    printf("{\"status\":\"PASS\",\"checks\":%ld,\"renames\":%ld}\n", checks, renames);
+    return 0;
+}
+'''
+
+
+HEAP_HARNESS = r'''
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "List.h"
+#undef printf        /* the engine redirects it to its log */
+#undef fprintf
+void writeToLogFile(const char *message, ...) { (void)message; }
+void *checkAlloc(void *ptr, size_t size, const char *func, const char *file, int line)
+{ (void)size; (void)func; (void)file; (void)line; return ptr; }
+static List scriptheap;      /* the engine's list, with the index */
+static List origheap;        /* the original: arrays named, free() by scan */
+INDEX_CODE
+static unsigned rng = 777;
+static unsigned next_random(void) { rng = rng * 1103515245u + 12345u; return rng >> 8; }
+static int same_order(void)
+{
+    Node *a = scriptheap.first, *b = origheap.first;
+    while(a && b) {
+        if(a->value != b->value) return 0;
+        a = a->next; b = b->next;
+    }
+    if(a || b) return 0;
+    if(!scriptheap.current || !origheap.current) return !scriptheap.current && !origheap.current;
+    return scriptheap.current->value == origheap.current->value;
+}
+int main(void)
+{
+    enum { LIVE = 700 };
+    static void *live[LIVE];
+    int count = 0, step;
+    long frees = 0;
+    List_Init(&scriptheap);
+    List_Init(&origheap);
+    for(step = 0; step < 60000; step++) {
+        unsigned r = next_random();
+        int move = (int)(r % 5);
+        /* both lists see the same cursor moves */
+        if(scriptheap.first) {
+            if(move == 0) { List_Reset(&scriptheap); List_Reset(&origheap); }
+            else if(move == 1) { List_GotoLast(&scriptheap); List_GotoLast(&origheap); }
+            else if(move == 2) { List_GotoNext(&scriptheap); List_GotoNext(&origheap); }
+        }
+        if(count < LIVE && (count < 32 || next_random() % 3)) {
+            void *p = malloc(1 + r % 48);
+            int array = next_random() % 2;
+            if(array) {
+                List_InsertAfter(&origheap, p, "openbor_array");
+                List_InsertAfter(&scriptheap, p, NULL);
+            } else {
+                List_InsertAfter(&origheap, p, "openbor_allocscreen");
+                List_InsertAfter(&scriptheap, p, "openbor_allocscreen");
+            }
+            if(next_random() % 101 != 0) {
+                obor_heap_index_add(p, List_GetCurrentNode(&scriptheap));   /* else: not recorded */
+            }
+            live[count++] = p;
+        } else if(count) {
+            int k = (int)(r % (unsigned)count);
+            if(!List_Includes(&origheap, live[k]) || !obor_heap_index_goto(live[k]) ||
+               scriptheap.current->value != live[k] || origheap.current->value != live[k]) {
+                printf("{\"status\":\"MISSED\",\"step\":%d}\n", step);
+                return 1;
+            }
+            List_Remove(&origheap);
+            List_Remove(&scriptheap);
+            free(live[k]);
+            live[k] = live[--count];
+            frees++;
+        }
+        if(step % 7 == 0) {
+            int unknown;
+            if(obor_heap_index_goto(&unknown) || List_Includes(&origheap, &unknown)) {
+                printf("{\"status\":\"FALSE_MATCH\",\"step\":%d}\n", step);
+                return 1;
+            }
+        }
+        if(step % 13 == 0 && !same_order()) {
+            printf("{\"status\":\"ORDER\",\"step\":%d}\n", step);
+            return 1;
+        }
+    }
+    if(!same_order()) { printf("{\"status\":\"ORDER\"}\n"); return 1; }
+    while(count) {
+        void *p = live[--count];
+        if(!obor_heap_index_goto(p) || !List_Includes(&origheap, p)) return 1;
+        List_Remove(&origheap);
+        List_Remove(&scriptheap);
+        free(p);
+    }
+    if(obor_heap_index_used) { printf("{\"status\":\"LEFT\"}\n"); return 1; }
+    obor_heap_index_clear();
+    List_Clear(&scriptheap);
+    List_Clear(&origheap);
+    printf("{\"status\":\"PASS\",\"frees\":%ld}\n", frees);
+    return 0;
+}
+'''
+
+class Index7142Tests(unittest.TestCase):
+    def test_engine_serves_every_profile_of_the_index(self):
+        pin = json.loads((SOURCE / 'src/pin.json').read_text())
+        profiles = [p['build'] for p in pin['profiles'] if p['engine'] == '7142']
+        self.assertEqual(profiles, ['6997', '7039', '7086', '7091', '7123', '7142'])
+
+    def test_the_index_has_no_profile_condition(self):
+        engine = read('openbor.c')
+        code = between(engine, '#define OBOR_SPR_BUCKETS 4096', '    obor_spr_n = sprites_loaded;\n    return 1;\n}\n')
+        self.assertNotIn('obor_profile', code)
+        self.assertNotIn('obor_master_revision', code)
+        loader = between(engine, 'int loadsprite(char *filename', 'return -1;\n    }\n')
+        self.assertNotIn('obor_profile', loader)
+        self.assertIn('int obor_spr_ok = filename && obor_spr_sync();', engine)
+
+    def test_a_rewritten_sprite_name_reaches_the_index(self):
+        script = read('openborscript.c')
+        store = between(script, 'case _ep_spritea_file:\n        {\n                if(paramCount < 6', 'break;\n        }')
+        self.assertLess(store.index('obor_script_sprite_name_store('), store.index('obor_spr_invalidate();'))
+        self.assertEqual(script.count('obor_spr_invalidate();'), 1)
+
+    def test_sprite_name_index_returns_the_scan_candidates_in_scan_order(self):
+        engine = read('openbor.c')
+        code = between(engine, '#define OBOR_SPR_BUCKETS 4096', '    obor_spr_n = sprites_loaded;\n    return 1;\n}\n')
+        head = between(engine, '    int obor_spr_ok = filename && obor_spr_sync();', ' : i + 1)\n    {')
+        source = SPRITE_HARNESS.replace('INDEX_CODE', code).replace('LOOP_HEAD', head)
+        result = compile_and_run(self, source, 'sprite_index')
+        self.assertEqual(result['status'], 'PASS')
+        self.assertGreater(result['checks'], 13000)
+        self.assertGreater(result['renames'], 500)
+
+    def test_without_the_rename_report_the_index_diverges_from_the_scan(self):
+        engine = read('openbor.c')
+        code = between(engine, '#define OBOR_SPR_BUCKETS 4096', '    obor_spr_n = sprites_loaded;\n    return 1;\n}\n')
+        head = between(engine, '    int obor_spr_ok = filename && obor_spr_sync();', ' : i + 1)\n    {')
+        source = SPRITE_HARNESS.replace('INDEX_CODE', code).replace('LOOP_HEAD', head)
+        silent = source.replace('obor_spr_invalidate();\n                    renames++;', 'renames++;')
+        self.assertNotEqual(silent, source)
+        self.assertEqual(compile_and_run(self, silent, 'sprite_index_silent', expect_failure=True)['status'], 'MISMATCH')
+
+    def test_heap_index_has_no_profile_condition_and_keeps_the_original_insertion(self):
+        script = read('openborscript.c')
+        heap = between(script, 'typedef struct\n{\n    void *key;', '    return List_Includes(&scriptheap, (void *)key);\n}\n')
+        self.assertNotIn('obor_profile', heap)
+        self.assertNotIn('obor_master_revision', heap)
+        self.assertNotIn('List_GotoLast', script)
+        self.assertEqual(script.count('List_InsertAfter(&scriptheap, (void *)(array), NULL);'), 1)
+        self.assertNotIn('"openbor_array")', script.replace('owner = "openbor_array"', '').replace(
+            'strcmp(owner, "openbor_array")', '').replace('? List_GetName(&scriptheap) : "openbor_array"', ''))
+        body = between(script, 'HRESULT openbor_array(', '\narray_error:')
+        self.assertLess(body.index('List_InsertAfter(&scriptheap'), body.index('obor_heap_index_add(array,'))
+        for call in ('List_InsertAfter(&scriptheap, (void *)((*pretvar)->ptrVal), "openbor_allocscreen");',
+                     'List_InsertAfter(&scriptheap, (void *)spr, "openbor_loadsprite");',
+                     'List_InsertAfter(&scriptheap, (void *)info, "openbor_openanigif");',
+                     'List_InsertAfter(&scriptheap, (void *)ns, "openbor_allocscript");'):
+            self.assertEqual(script.count(call), 1)
+            self.assertRegex(script[script.index(call):][:400], r'obor_heap_index_add\(')
+
+    def test_unnamed_heap_nodes_are_arrays(self):
+        script = read('openborscript.c')
+        freeing = between(script, 'void _freeheapnode(void *ptr)', '    free(ptr);\n}\n')
+        self.assertRegex(freeing, r'owner = List_GetName\(&scriptheap\);\s*if\(!owner\)\s*\{\s*'
+                                  r'owner = "openbor_array";')
+        self.assertIn('printf("%s\\n", List_GetName(&scriptheap) ? List_GetName(&scriptheap) : "openbor_array");', script)
+        self.assertEqual(script.count('List_GetName(&scriptheap)'), 3)
+        self.assertIn('if(obor_heap_index_goto(varlist[0]->ptrVal))', script)
+
+    def test_script_heap_index_finds_each_node_and_keeps_the_list_order_of_the_original(self):
+        script = read('openborscript.c')
+        code = between(script, 'typedef struct\n{\n    void *key;', '    return List_Includes(&scriptheap, (void *)key);\n}\n')
+        source = HEAP_HARNESS.replace('INDEX_CODE', code)
+        lists = ENGINE / 'source/scriptlib'
+        result = compile_and_run(self, source, 'heap_index',
+                                 extra=['-I' + str(lists), '-I' + str(ENGINE / 'source/gamelib'), '-I' + str(ENGINE / 'source'),
+                                        str(lists / 'List.c')])
+        self.assertEqual(result['status'], 'PASS')
+        self.assertGreater(result['frees'], 10000)
+
+
+if __name__ == '__main__':
+    unittest.main()

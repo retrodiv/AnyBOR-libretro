@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.29
+
+- Find loaded sprites through a file-name index and script heap allocations
+  through a pointer index in every profile of the 7142 engine, which shortens
+  loading and `free()` in content with many sprite frames or script arrays.
+- Keep the sprite name index of the 8028 engine in step with a script that
+  rewrites the file name of a loaded sprite.
+- These changes are based on zanac's contribution in
+  [pull request 14](https://github.com/retrodiv/AnyBOR-libretro/pull/14).
+
 ## 0.3.23
 
 - Add selectable OpenBOR profile v4.0 8028-fab: build 8028 with a file cache

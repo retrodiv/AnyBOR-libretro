@@ -17,7 +17,9 @@
  * heap allocations by pointer so free() finds a node without scanning the
  * heap list, and store arrays unnamed so removal does not scan one shared
  * name bucket; ownership, allocation order and the shutdown dump are
- * unchanged. Contributed by zanac (AnyBOR-libretro pull request 14).
+ * unchanged. Report a rewritten sprite file name to the sprite name index so
+ * that it starts again from the names the entries hold. Contributed by zanac
+ * (AnyBOR-libretro pull request 14).
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/8028.md
  * at the source repository root. Original notices follow below.
@@ -7749,6 +7751,7 @@ HRESULT openbor_changeentityproperty(ScriptVariant **varlist , ScriptVariant **p
                 goto changeentityproperty_error;
             }
             if(!sprite_map[i].node || !obor_script_sprite_name_store(sprite_map[i].node->filename, varlist[5]->strVal)) break;
+            obor_spr_invalidate(); //AnyBOR: the sprite name index follows the new name
             break;
         }
         /*

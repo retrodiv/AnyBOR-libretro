@@ -37,7 +37,7 @@ def between(text, start, end):
     return text[first:last + len(end)]
 
 
-def compile_and_run(test, source, name, extra=()):
+def compile_and_run(test, source, name, extra=(), expect_failure=False):
     cc = shlex.split(os.environ.get('HOST_CC', os.environ.get('CC', 'cc')))
     sanitize = [] if os.environ.get('OBOR_TEST_NO_SANITIZER') else [
         '-fsanitize=address,undefined', '-fno-sanitize-recover=all']
@@ -51,6 +51,9 @@ def compile_and_run(test, source, name, extra=()):
         test.assertEqual(built.returncode, 0, built.stdout + built.stderr)
         run = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60,
                              env=sanitizer_environment())
+        if expect_failure:
+            test.assertNotEqual(run.returncode, 0, run.stdout + run.stderr)
+            return json.loads(run.stdout.strip().splitlines()[-1])
         test.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         return json.loads(run.stdout.strip().splitlines()[-1])
 
@@ -176,7 +179,7 @@ int main(void)
     static ptrdiff_t a[N], b[N];
     char name[64];
     size_t capacity = 0;
-    long checks = 0;
+    long checks = 0, renames = 0;
     int round;
     /* no name: nothing is hashed, with and without loaded sprites */
     {
@@ -198,6 +201,15 @@ int main(void)
             snprintf(name, sizeof(name), "data/chars/Hero%d/Frame%d.png", id % 97, id);
             for(j = 0; name[j]; j++)
                 if((variant >> (j % 24)) & 1) name[j] = (char)toupper((unsigned char)name[j]);
+            if(sprites_loaded && next_random() % 5 == 0) {
+                /* a script rewrites the name of a loaded entry in place */
+                uint64_t victim = next_random() % sprites_loaded;
+                if(sprite_map[victim].node && strlen(name) <= strlen(sprite_map[victim].node->filename)) {
+                    strcpy(sprite_map[victim].node->filename, name);
+                    obor_spr_invalidate();
+                    renames++;
+                }
+            }
             na = lookup(name, a);
             nb = scan(name, b);
             if(na != nb || memcmp(a, b, sizeof(*a) * (size_t)na)) {
@@ -225,7 +237,7 @@ int main(void)
         }
     }
     free(sprite_map);
-    printf("{\"status\":\"PASS\",\"checks\":%ld}\n", checks);
+    printf("{\"status\":\"PASS\",\"checks\":%ld,\"renames\":%ld}\n", checks, renames);
     return 0;
 }
 '''
@@ -342,6 +354,22 @@ class IndexEquivalenceTests(unittest.TestCase):
         result = compile_and_run(self, source, 'sprite_index')
         self.assertEqual(result['status'], 'PASS')
         self.assertGreater(result['checks'], 13000)
+        self.assertGreater(result['renames'], 500)
+
+    def test_without_the_rename_report_the_index_diverges_from_the_scan(self):
+        engine = read('openbor.c')
+        code = between(engine, '#define OBOR_SPR_BUCKETS 4096', '    obor_spr_n = sprites_loaded;\n    return 1;\n}\n')
+        head = between(engine, '    int obor_spr_ok = filename && obor_spr_sync();', ' : i + 1) {')
+        source = SPRITE_HARNESS.replace('INDEX_CODE', code).replace('LOOP_HEAD', head)
+        silent = source.replace('obor_spr_invalidate();\n                    renames++;', 'renames++;')
+        self.assertNotEqual(silent, source)
+        self.assertEqual(compile_and_run(self, silent, 'sprite_index_silent', expect_failure=True)['status'], 'MISMATCH')
+
+    def test_a_rewritten_sprite_name_reaches_the_index(self):
+        script = read('openborscript.c')
+        store = between(script, 'case _ep_spritea_file:\n        {\n                if(paramCount < 6', 'break;\n        }')
+        self.assertLess(store.index('obor_script_sprite_name_store('), store.index('obor_spr_invalidate();'))
+        self.assertEqual(script.count('obor_spr_invalidate();'), 1)
 
     def test_script_heap_index_finds_each_node_and_keeps_the_list_order_of_the_original(self):
         script = read('openborscript.c')

@@ -6582,7 +6582,9 @@ void cachesprite(int index, int load) {
 * Index design contributed by zanac (AnyBOR-libretro pull request 14).
 * It covers sprite_map[0 .. obor_spr_n): entries are only ever appended by
 * loadsprite(); when sprites_loaded falls below obor_spr_n the map was
-* cleared and the index starts again.
+* cleared and the index starts again. A script can rewrite the file name of
+* an entry in place, which obor_spr_invalidate() reports so that the index
+* is rebuilt from the names the entries then hold.
 */
 #define OBOR_SPR_BUCKETS 4096
 static int *obor_spr_head = NULL;     /* first index of a bucket, -1 none */
@@ -6590,6 +6592,7 @@ static int *obor_spr_tail = NULL;     /* last index of a bucket */
 static int *obor_spr_next = NULL;     /* next index in the same bucket */
 static size_t obor_spr_cap = 0;
 static uint64_t obor_spr_n = 0;
+static int obor_spr_stale = 0;
 
 static unsigned obor_spr_hash(const char *name)
 {
@@ -6600,6 +6603,11 @@ static unsigned obor_spr_hash(const char *name)
         h = (h ^ (unsigned char)tolower((unsigned char)*name)) * 16777619u;
     }
     return h & (OBOR_SPR_BUCKETS - 1);
+}
+
+void obor_spr_invalidate(void)
+{
+    obor_spr_stale = 1;
 }
 
 /* Bring the index up to sprites_loaded; 0 when it cannot be used. */
@@ -6620,11 +6628,13 @@ static int obor_spr_sync(void)
         }
         memset(obor_spr_head, 0xff, OBOR_SPR_BUCKETS * sizeof(int));
         obor_spr_n = 0;
+        obor_spr_stale = 0;
     }
-    if(obor_spr_n > sprites_loaded)
+    if(obor_spr_stale || obor_spr_n > sprites_loaded)
     {
         memset(obor_spr_head, 0xff, OBOR_SPR_BUCKETS * sizeof(int));
         obor_spr_n = 0;
+        obor_spr_stale = 0;
     }
     if(sprites_loaded > obor_spr_cap)
     {
