@@ -146,6 +146,7 @@
     "vq/Makefile.in": "77d04584cde6250b8a3c6cc286c6c5c8f429fffd4469795d33523842cd2bca3d"
   },
   "license": "BSD-3-Clause",
+  "locally_modified_files": [],
   "modifications": "Examples, documentation media and unused platform files omitted; build templates and notices retained.",
   "url": "https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.gz"
 }
