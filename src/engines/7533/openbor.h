@@ -4624,6 +4624,7 @@ void resourceCleanUp(void);
 void freesprites();
 s_sprite *loadsprite2(char *filename, int *width, int *height);
 int loadsprite(char *filename, int ofsx, int ofsy, int bmpformat);
+void obor_spr_invalidate(void);
 void load_special_sprites();
 int load_special_sounds();
 s_model *find_model(char *name);
