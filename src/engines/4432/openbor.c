@@ -8948,7 +8948,7 @@ static int lcmAnimationFindMain(const char *text, size_t length, unsigned int bu
 
 static const char *lcmAnimationAfterToken(const char *text, const char *token)
 {
-    while(*text && !starts_with(text, token))
+    while(*text && strnicmp(text, token, strlen(token)) != 0)
     {
         ++text;
     }

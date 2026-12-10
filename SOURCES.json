@@ -90,7 +90,7 @@
     "NOTICE.txt": "ab6bef7d9c6912286f6546f8d056ffcfbe327efa3a214a35098611f69705a5c4",
     "PROVENANCE.md": "780c5b3846148ade2a6d2989c62e72a94ba3629288cbb6538fe2363efbefedaf",
     "README.md": "5cc3dee7fca1f7b3aba676d857423e89d55591359eb8a533bff2bee3649bfdb5",
-    "SBOM.spdx.json": "0711bf5a5faef876dcba341e746e618b3b750d6efc9d39d64aa89b1c16126027",
+    "SBOM.spdx.json": "0d2c83362edb60b353639d6a7052a0be24a35bc745d3497c7dd9dcb9860a33a4",
     "SECURITY.md": "3aaf7f8f89ef7abc1cac8d4f25f358a5529410673fa04d97ddc123ae21f96f4b",
     "anybor_libretro.info": "083a01051f0c5a610372ffe4d6f45b23cb94c6b652c4e17b556da59de7a19f95",
     "docs/ANYBOR.md": "18482408fde0efa2b1306e824b2d9eed8b89f4db19c402cf6d2beed4e9c37cae",
@@ -2201,10 +2201,10 @@
     "src/engines/4086/source/webmlib/yuv.c": "f6c859d7f957d90b8ecfbf83bbf58e3399861f8feed962c16da8e1a330785c08",
     "src/engines/4086/source/webmlib/yuv.h": "14402e901643f7bd7879307d96248955f0cb1f8779ba5381eef0e6076e8a9270",
     "src/engines/4086/version.h": "fa91abe0b775b4e9b7d7dd184f5215cf94fb3969d8cbe3677c47b3c31306d94a",
-    "src/engines/4432/ANYBOR-SOURCE.json": "10ae5affbc8a87b78ad8e5e9fba936ec1aec72d84e4f564a0039ca4f2853a175",
+    "src/engines/4432/ANYBOR-SOURCE.json": "2162b8293ef671dbae51f979f50144056d7e2af20d9f4848cffc741881c5d4de",
     "src/engines/4432/LICENSE": "88be43c97bbb0321122585c7c0e15a546819ffa420d8051e1153b343febd97a9",
     "src/engines/4432/Makefile.libretro": "e7ce9ae7726b66483094246af700245a02613e31a5cb3fec9caaddf06c777ad1",
-    "src/engines/4432/openbor.c": "57de36c4a5a8950f86ed8dfadbe2c485a41b07aa5fb2ad4bb6c2e64537ba529c",
+    "src/engines/4432/openbor.c": "5ead5cdd778b9094a5060c2c5d59299c4c1ff0ec7bdd58fc616a13b7e9e95a25",
     "src/engines/4432/openbor.h": "f1a39f23fc34cdd0eb32e3d1f02e310c14a88653e5a67594f03ac49e475fd3fb",
     "src/engines/4432/openborscript.c": "ff695a83853141a9278a8a28de8a26c6bc78acc7d91e6e8564508298a53cf3d4",
     "src/engines/4432/openborscript.h": "3bbffc27cc74799c1be5359778afab7e5f4f24e432804ee839baf3dfdeb42d5c",
@@ -2979,7 +2979,7 @@
     "src/glue/anybor_engine_executables.h": "7614b46be69675b8213800e3e7da388a7c37c1cffb57d3f1cb5fb7bcc2163805",
     "src/glue/anybor_engine_identity.h": "bfb8da7038d2ccc517373f76ae7bb1953a993e2a8086fd936dba7ea7c4d8ec28",
     "src/glue/anybor_engine_resources.h": "8196f17ba5110e51c4b71388f005e3beb26c2cc72aaf0fb559a255c10842223b",
-    "src/glue/anybor_engines.h": "29e3459d517b6c34f9d84f4ea08f77518e742df4b73d6a3b3f5cf81cb8c314d2",
+    "src/glue/anybor_engines.h": "aa2156d1101cea2672211cf0e8e9a7aa33b3e374ee98316efe10f2e7925b6382",
     "src/glue/anybor_error_screen.h": "8db0c375fc7e5f090d5207efcb419d5ee35faabb566a5d2f0f043b98d1f5ced7",
     "src/glue/anybor_file64.h": "cc85ee17c861670ba08272bbd80495c34fb262f7be31f711b769af4ee210780a",
     "src/glue/anybor_file_io.h": "575e074bbc6b99075200042c3579a580276320c7f6c32cf189539acec29dd68d",
@@ -3031,7 +3031,7 @@
     "src/glue/exports.macho": "97150280ad24c4636b55e7fa760bbb3060bd9b200716547c5b939899751fde31",
     "src/glue/exports.map": "6313cbda366a9d3f60c42ace4a660baf39b6037f40a92bf486741a424c754c50",
     "src/glue/libretro.cpp": "53cf43af2b4f947a545454f62a7a148c5aa82773b184f245012f80ea1a6be17d",
-    "src/pin.json": "9bd03f01977e0b5074d9925acf2907eb8473fb02b6995df178f617475f6a7846",
+    "src/pin.json": "106ae64d36cb250b48bbb350ece6d1d238c810d1165d6473861a047fb8f9f6f5",
     "src/port/libretro/anybor_abi.h": "7116d1f9be84d7e97eb9337da8946a1047c2efa7b414e113e43c12802f1f3982",
     "src/port/libretro/anybor_adpcm.c": "40eed9f1f6f51f7b3a8d06083b7033945c014d763b896e6319e5e637b475ccc6",
     "src/port/libretro/anybor_alloc.c": "cd4632a00f3ec1e880f085fb2ec7c26c9616412975fca6bed5388ed280d1d135",
@@ -5438,5 +5438,5 @@
     "tools/zoom_pixels.c.in": "b1964154c7ee6eb28300e75a8cfff5bc7cc59d1e8f544e42bfa7f1fd3ba21763"
   },
   "schema": 1,
-  "version": "0.3.17"
+  "version": "0.3.18"
 }

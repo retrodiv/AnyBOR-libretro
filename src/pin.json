@@ -1,7 +1,7 @@
 {
   "core_name": "AnyBOR",
   "core_basename": "anybor_libretro",
-  "version": "0.3.17",
+  "version": "0.3.18",
   "fallback_build": "6391",
   "profiles": [
     {
