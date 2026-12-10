@@ -37,7 +37,7 @@ v3.0 4432, v3.0 4453, v3.0 4454-dev, v3.0 4456, v3.0 4510-dev, v3.0 4574, v3.0 4
 v3.0 4596, v3.0 4624, v3.0 4626, v3.0 4642, v3.0 4665, v3.0 4682, v3.0 4701, v3.0 4742, v3.0 4750,
 v3.0 4905, v3.0 5134, v3.0 6119, v3.0 6175, v3.0 6196, v3.0 6203, v3.0 6212, v3.0 6223, v3.0 6240, v3.0 6245, v3.0 6258, v3.0 6271, v3.0 6276, v3.0 6291, v3.0 6297, v3.0 6301-dev, v3.0 6315, v3.0 6325, v3.0 6330, v3.0 6330-lns-010g, v3.0 6385, v3.0 6390, v3.0 6391, v3.0 6391-mod,
 v3.0 6392-dev, v3.0 6412-dev, v3.0 6453-dev, v3.0 6510-dev, v3.0 6997-dev, v3.0 7039-dev, v3.0 7086-dev, v3.0 7091-dev, v3.0 7123-dev, v4.0 7142-alpha,
-v3.0 7369-dev, v3.0 7391-dev, v3.0 7420-dev, v4.0 7530, v4.0 7533, v4.0 7555, v4.0 7556, v4.0 7612-dev, v4.0 7735, v4.0 8020-dev, v4.0 8023-dev, v4.0 8023-ncc-dev, v4.0 8025-dev and v4.0 8028-dev.
+v3.0 7369-dev, v3.0 7391-dev, v3.0 7420-dev, v4.0 7530, v4.0 7533, v4.0 7555, v4.0 7556, v4.0 7612-dev, v4.0 7735, v4.0 8020-dev, v4.0 8023-dev, v4.0 8023-ncc-dev, v4.0 8025-dev, v4.0 8028-dev and v4.0 8028-fab.
 
 Automatic selection uses build tags and content clues to choose a profile. You can select one
 manually when a game needs it. Historical profiles preserve selected earlier
@@ -929,6 +929,7 @@ Profiles are compatibility selections. Several profiles use one physical source 
 | v4.0 8023-ncc-dev | `8028` |
 | v4.0 8025-dev | `8028` |
 | v4.0 8028-dev | `8028` |
+| v4.0 8028-fab | `8028` |
 
 ## Modern source contracts
 
@@ -997,6 +998,23 @@ selection sort, which can reorder sprites with equal layer and sort ID; from
 follows the pre-8023, pre-8025 and pre-8028 behavior of these three
 contracts.
 
+### 8028 with a file cache that serves blocked readers first
+
+The v4.0 8028-fab profile is master build 8028, as v4.0 8028-dev, with one
+engine change contributed by zanac in AnyBOR-libretro
+[pull request 14](https://github.com/retrodiv/AnyBOR-libretro/pull/14): a PAK
+read blocked on the file cache is served before stream read-ahead and returns
+as soon as its block is cached, so many open streams cannot starve it. The
+data read is the same; only the order in which the cache fetches blocks
+differs. See [MODIFICATIONS](../MODIFICATIONS.md#8028-fab-file-cache).
+
+A game is routed to it only by the exact `8028-fab` build tag or a manual
+choice. The script heap index and the sprite name index
+([MODIFICATIONS](../MODIFICATIONS.md#script-heap-index)) run in every profile
+of this engine. This is an adaptation with no claim of endorsement by the
+author. Settings, logs and state identity use the separate `8028-fab`
+profile key.
+
 ## Early development profiles
 
 The 3185 profile reports the original command, drawing and image diagnostic
@@ -1058,6 +1076,7 @@ row bytes written by the original reader. Unwritten pixel bytes are cleared.
 | v4.0 8023-ncc-dev | `16aae1a30b81063778f21977ae20b849bd1c76f9` | [8023 controller branch](#8023-controller-branch) |
 | v4.0 8025-dev | `787b6770409935137579715febf80cf7a529b748` | [Master script and drawing revisions](#master-script-and-drawing-revisions) |
 | v4.0 8028-dev | `541e59c5525b22f706c2d0260831fe07b7ab8b2e` | [v4.0 8028-dev](modifications/8028.md) |
+| v4.0 8028-fab | `541e59c5525b22f706c2d0260831fe07b7ab8b2e` | [8028 with a file cache that serves blocked readers first](#8028-with-a-file-cache-that-serves-blocked-readers-first) |
 
 Each inventory links every modified or added engine file to its explanation,
 original source at the pinned commit (where it existed). The accompanying `ANYBOR-SOURCE.json` also lists unchanged

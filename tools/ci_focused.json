@@ -1832,6 +1832,16 @@
       "ci": "shared"
     },
     {
+      "id": "test_fab_8028",
+      "memory_mib": 1024,
+      "seconds": 180,
+      "command": [
+        "python3",
+        "tools/test_fab_8028.py"
+      ],
+      "ci": "shared"
+    },
+    {
       "id": "test_native_metadata_profile",
       "memory_mib": 512,
       "seconds": 180,

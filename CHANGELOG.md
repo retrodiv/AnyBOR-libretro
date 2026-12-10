@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.23
+
+- Add selectable OpenBOR profile v4.0 8028-fab: build 8028 with a file cache
+  that serves a blocked reader first, selected by the 8028-fab build tag or
+  the core option.
+- Find script heap allocations and loaded sprites through indexes in every
+  profile of the 8028 engine, which shortens loading and `free()` in
+  script-heavy content.
+- These changes are based on zanac's contribution in
+  [pull request 14](https://github.com/retrodiv/AnyBOR-libretro/pull/14).
+
 ## 0.3.15
 
 - Add selectable OpenBOR profile v4.0 8025-dev, the upstream master build 8025.

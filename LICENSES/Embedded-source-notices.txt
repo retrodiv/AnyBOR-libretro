@@ -113,28 +113,6 @@ Source: src/engines/8028/source/openborscript/commands.c
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/8028/openborscript.c
-/* AnyBOR modification record: 2026-10-22.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Dispatch native string mapping through explicitly tagged compiled call
- * targets. Derive output names from the content basename with explicit
- * destination capacities, and reject overflowing output path joins. Compact
- * compiler-only instruction records after resolving value ownership,
- * preserving branch and export anchors, all mutable values and exactly-once
- * pool cleanup. Retain shared interpreters through the last script reference
- * while preserving independent variables, replacement and native callbacks.
- * Track diagnostic comments independently so interpreter replacement can
- * retain them. Resolve text-property names within the actual table bounds
- * while preserving native numeric selectors. Reject missing colourtable
- * indices and keep selector arithmetic and table reads defined.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/8028.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/deps/zlib/inftrees.c
 /* inftrees.c -- generate Huffman trees for efficient decoding
  * Copyright (C) 1995-2026 Mark Adler
@@ -2168,6 +2146,56 @@ Source: src/engines/6391/source/scriptlib/ParserSet.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/8028/openbor.c
+/* AnyBOR modification record: 2026-11-15.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Apply the port's engine corrections and select the PC video configuration
+ * on macOS. Derive output names from the content basename with explicit
+ * destination capacities, and reject overflowing output path joins. Bound
+ * raw palette stores to the declared allocation while retaining its native
+ * in-range layout and complete input reads. Leave multiplayer slots without
+ * a selected model available to join even if game scripts preassign lives to
+ * them. Let a missing basename-only PAK self-check read the active frontend
+ * content after it has been validated and prepared. Allocate each model's
+ * animation pointer table through the highest animation index that model
+ * uses, and bound cache, copy and cleanup paths to that capacity. Ignore
+ * optional defense and offense entries outside the configured attack-type
+ * range with a log warning before accessing their tables. Yield after each
+ * newly completed model during explicit model-list or level preparation, and
+ * defer states until that preparation has cleaned up its intermediate
+ * parsers and handles. Use four independent RetroPad devices and per-device
+ * mappings. Place player state in aligned storage for PE SIMD reads. Yield
+ * to the frontend and decoder workers while asynchronous movies are pending.
+ * Grow each collision collection's pointer table only through its highest
+ * author-facing slot. Return a defined null result for absent colourmap
+ * models or tables while retaining valid palette fallback. Keep selected
+ * palette-conversion reads bounded and reject missing maps or flags, while
+ * preserving unselected slots and native allocation failure callbacks. Check
+ * destination animation capacity when retaining an animation across model
+ * changes, preserving the native fallback and timing. Access script-
+ * container pointer slots with byte copies, preserving record layout,
+ * pointer values and native copy/cleanup order. Pointer-slot allocation and
+ * release accept byte storage without imposing pointer alignment on a packed
+ * field. Release each sprite owner once and complete cleanup independently
+ * of alias counts. Preserve native sprite-map capacity policies, check
+ * allocation extents and retain existing storage and capacity when growth is
+ * unavailable. Validate sprite-node allocations and release partial
+ * resources without changing existing owners. Check cached sprite
+ * availability before reading metadata and ignore cache requests for absent
+ * nodes. Capture explicit shutdown failure text before cleanup and bound
+ * legacy diagnostic formatting. Receive layer screen outputs in naturally
+ * aligned storage before assigning the packed member. Index the sprite map
+ * by file name so loadsprite() finds a cached sprite without comparing every
+ * loaded one; the entries of a name are checked in the order the scan met
+ * them. Contributed by zanac (AnyBOR-libretro pull request 14).
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8028.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/3842/source/gamelib/types.h
 /* AnyBOR modification record: 2026-10-23.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -3890,19 +3918,6 @@ Source: src/engines/3400/source/scriptlib/ImportCache.c
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/8028/source/gamelib/filecache.c
-/* AnyBOR modification record: 2026-09-12.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Expose the cache descriptor for resource restoration and initialize it to
- * -1.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/8028.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/3400/source/gamelib/models.c, src/engines/3400/source/gamelib/models.h, src/engines/3400/source/pnglib/pngdec.c, src/engines/3400/source/pnglib/savepng.c, src/engines/3400/source/pnglib/savepng.h, src/engines/3400/source/scriptlib/ImportCache.c, src/engines/3400/source/scriptlib/ImportCache.h, src/engines/3741/source/gamelib/models.c, src/engines/3741/source/gamelib/models.h, src/engines/3741/source/pnglib/pngdec.c, src/engines/3741/source/pnglib/savepng.c, src/engines/3741/source/pnglib/savepng.h, src/engines/3741/source/scriptlib/ImportCache.c, src/engines/3741/source/scriptlib/ImportCache.h, src/engines/3842/source/gamelib/models.c, src/engines/3842/source/gamelib/models.h, src/engines/3842/source/pnglib/pngdec.c, src/engines/3842/source/pnglib/savepng.c, src/engines/3842/source/pnglib/savepng.h, src/engines/4086/source/gamelib/models.c, src/engines/4086/source/gamelib/models.h, src/engines/4086/source/pnglib/pngdec.c, src/engines/4086/source/pnglib/savepng.c, src/engines/4086/source/pnglib/savepng.h, src/engines/4432/source/gamelib/models.c, src/engines/4432/source/gamelib/models.h, src/engines/4432/source/pnglib/pngdec.c, src/engines/4432/source/pnglib/pngdec.h, src/engines/4432/source/pnglib/savepng.c, src/engines/4432/source/pnglib/savepng.h, src/engines/6391/source/gamelib/models.c, src/engines/6391/source/gamelib/models.h, src/engines/6391/source/pnglib/pngdec.c, src/engines/6391/source/pnglib/pngdec.h, src/engines/6391/source/pnglib/savepng.c, src/engines/6391/source/pnglib/savepng.h, src/engines/7142/source/gamelib/models.c, src/engines/7142/source/gamelib/models.h, src/engines/7142/source/pnglib/pngdec.c, src/engines/7142/source/pnglib/pngdec.h, src/engines/7142/source/pnglib/savepng.c, src/engines/7142/source/pnglib/savepng.h
 /*
  * OpenBOR - http://www.LavaLit.com
@@ -4607,53 +4622,6 @@ Source: src/engines/7142/source/scriptlib/ImportCache.h
  * Retain imported entry points as direct instruction pointers.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/7142.md
- * at the source repository root. Original notices follow below.
- */
-
-Source: src/engines/8028/openbor.c
-/* AnyBOR modification record: 2026-11-15.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Apply the port's engine corrections and select the PC video configuration
- * on macOS. Derive output names from the content basename with explicit
- * destination capacities, and reject overflowing output path joins. Bound
- * raw palette stores to the declared allocation while retaining its native
- * in-range layout and complete input reads. Leave multiplayer slots without
- * a selected model available to join even if game scripts preassign lives to
- * them. Let a missing basename-only PAK self-check read the active frontend
- * content after it has been validated and prepared. Allocate each model's
- * animation pointer table through the highest animation index that model
- * uses, and bound cache, copy and cleanup paths to that capacity. Ignore
- * optional defense and offense entries outside the configured attack-type
- * range with a log warning before accessing their tables. Yield after each
- * newly completed model during explicit model-list or level preparation, and
- * defer states until that preparation has cleaned up its intermediate
- * parsers and handles. Use four independent RetroPad devices and per-device
- * mappings. Place player state in aligned storage for PE SIMD reads. Yield
- * to the frontend and decoder workers while asynchronous movies are pending.
- * Grow each collision collection's pointer table only through its highest
- * author-facing slot. Return a defined null result for absent colourmap
- * models or tables while retaining valid palette fallback. Keep selected
- * palette-conversion reads bounded and reject missing maps or flags, while
- * preserving unselected slots and native allocation failure callbacks. Check
- * destination animation capacity when retaining an animation across model
- * changes, preserving the native fallback and timing. Access script-
- * container pointer slots with byte copies, preserving record layout,
- * pointer values and native copy/cleanup order. Pointer-slot allocation and
- * release accept byte storage without imposing pointer alignment on a packed
- * field. Release each sprite owner once and complete cleanup independently
- * of alias counts. Preserve native sprite-map capacity policies, check
- * allocation extents and retain existing storage and capacity when growth is
- * unavailable. Validate sprite-node allocations and release partial
- * resources without changing existing owners. Check cached sprite
- * availability before reading metadata and ignore cache requests for absent
- * nodes. Capture explicit shutdown failure text before cleanup and bound
- * legacy diagnostic formatting. Receive layer screen outputs in naturally
- * aligned storage before assigning the packed member.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/8028.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -6908,6 +6876,32 @@ Source: src/engines/7142/source/gamelib/packfile.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/8028/openborscript.c
+/* AnyBOR modification record: 2026-10-22.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Dispatch native string mapping through explicitly tagged compiled call
+ * targets. Derive output names from the content basename with explicit
+ * destination capacities, and reject overflowing output path joins. Compact
+ * compiler-only instruction records after resolving value ownership,
+ * preserving branch and export anchors, all mutable values and exactly-once
+ * pool cleanup. Retain shared interpreters through the last script reference
+ * while preserving independent variables, replacement and native callbacks.
+ * Track diagnostic comments independently so interpreter replacement can
+ * retain them. Resolve text-property names within the actual table bounds
+ * while preserving native numeric selectors. Reject missing colourtable
+ * indices and keep selector arithmetic and table reads defined. Index script
+ * heap allocations by pointer so free() finds a node without scanning the
+ * heap list, and store arrays unnamed so removal does not scan one shared
+ * name bucket; ownership, allocation order and the shutdown dump are
+ * unchanged. Contributed by zanac (AnyBOR-libretro pull request 14).
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8028.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/glue/anybor_imohash.h
 /* SPDX-License-Identifier: MIT
  * Copyright (c) 2015 Jim Kalafut
@@ -7526,6 +7520,21 @@ Source: src/engines/4432/source/savedata.h
  * retains each logical profile's native layout.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/4432.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/8028/source/gamelib/filecache.c
+/* AnyBOR modification record: 2026-09-12.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Expose the cache descriptor for resource restoration and initialize it to
+ * -1. In the 8028-fab profile only, serve a blocked reader's block first and
+ * read it before any other block, so that reads cannot starve. Contributed
+ * by zanac (AnyBOR-libretro pull request 14).
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8028.md
  * at the source repository root. Original notices follow below.
  */
 

@@ -254,6 +254,13 @@ volume lookup rules documented in the later
 [container source](https://github.com/AveyondFly/openbor-fflns/blob/5cac65237db9b1409a0b7ee4a1a64d6507834915/engine/source/gamelib/packfile.c);
 it reads unchanged member bytes without importing that later engine baseline.
 
+The script heap index, the sprite name index and the v4.0 8028-fab file-cache
+change in the 8028 engine adapt changes zanac proposed in
+[pull request 14](https://github.com/retrodiv/AnyBOR-libretro/pull/14).
+OpenBOR's BSD-3-Clause licence and original OpenBOR Team copyright notices
+apply and are retained. Attribution identifies the author; it does not imply
+endorsement.
+
 The v3.0 6391-mod profile reconstructs Kratus's experimental build described
 in the [published discussion](https://www.chronocrash.com/forum/threads/npc-walking-backwards-how-to-solve-it.6933/).
 Its implementation is based on published descriptions and official code;
