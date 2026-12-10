@@ -8,8 +8,8 @@
  * and first dynamic IDs. Preserve their animation property numbering before
  * the entity collision selector. Translate the original time-over and custom
  * attack numbers for those profiles. Restore their native subtype numbering
- * around boomerang. Translate their original projectile request flag order.
- * Translate their original typed level property indices.
+ * around boomerang. Keep the stored projectile request flags in their
+ * original order. Translate their original typed level property indices.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/6391.md
  * at the source repository root. Original notices follow below.
@@ -284,17 +284,15 @@ static inline int obor_spawn_type_to_native(int id)
     if(id == SPAWN_TYPE_PROJECTILE_BOOMERANG) return SPAWN_TYPE_STEAM;
     return id >= SPAWN_TYPE_STEAM && id <= SPAWN_TYPE_WEAPON ? id + 1 : id;
 }
-/* The request flags are a six-bit group. 6391 moves the custom request to the end. */
+/* Builds before 6175 store the request kinds in their own numbering (OBOR_PROJECTILE_REQUEST), so scripts read the stored flags. */
 static inline unsigned obor_projectile_prime_from_native(unsigned flags)
 {
-    if(!obor_profile_uses_5134_script_ids()) return flags;
-    return (flags & ~0x3f0u) | ((flags & 0x010u) << 5) | ((flags & 0x3e0u) >> 1);
+    return flags;
 }
 
 static inline unsigned obor_projectile_prime_to_native(unsigned flags)
 {
-    if(!obor_profile_uses_5134_script_ids()) return flags;
-    return (flags & ~0x3f0u) | ((flags & 0x200u) >> 5) | ((flags & 0x1f0u) << 1);
+    return flags;
 }
 
 static inline int obor_attack_from_native(int id)

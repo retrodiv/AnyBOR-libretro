@@ -7,10 +7,10 @@
  * used by each collection. Track each model's allocated animation-table
  * capacity and reject lookups outside it. Preserve divergent 7086 and 2021
  * 7123 animation, combat, model, script-selector and menu contracts by
- * logical profile, retaining safe storage and additive APIs. Preserve
- * numeric animation properties and the original script property conversion
- * routes for 6997, 7039 and 7091. Keep the 7091 depth order of neon panels
- * and shadows. Retain ACT level palette loading and script access to level
+ * logical profile, retaining safe storage and native APIs. Preserve numeric
+ * animation properties and the original script property conversion routes
+ * for 6997, 7039 and 7091. Keep the 7091 depth order of neon panels and
+ * shadows. Retain ACT level palette loading and script access to level
  * blending collections for 6997 and 7039.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/7142.md

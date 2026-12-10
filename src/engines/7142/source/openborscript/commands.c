@@ -125,7 +125,7 @@ List *createModelCommandList(void)
     int i, amax = 99;
     char buf[64] ;
     List *result = prepareList();
-    const int legacy_names = obor_profile_build == 6997 || obor_profile_build == 7039 || obor_profile_build == 7091;
+    const int legacy_names = obor_profile_build < 7142;
 #define LIST_ADD(y,z) List_InsertAfter(result, (void*) y, z)
         LIST_ADD(CMD_MODEL_AGGRESSION, "aggression");
     LIST_ADD(CMD_MODEL_AIATTACK, "aiattack");

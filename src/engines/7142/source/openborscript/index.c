@@ -916,11 +916,11 @@ void *Script_GetStringMapFunction(void *functionRef)
 	// Animation
 	else if (functionRef == ((void*)openbor_get_animation_property))
 	{
-		return obor_profile_has_numeric_script_properties() ? NULL : (void *)mapstrings_animation_property;
+		return obor_profile_legacy_branch() ? NULL : (void *)mapstrings_animation_property;
 	}
 	else if (functionRef == ((void*)openbor_set_animation_property))
 	{
-		return obor_profile_has_numeric_script_properties() ? NULL : (void *)mapstrings_animation_property;
+		return obor_profile_legacy_branch() ? NULL : (void *)mapstrings_animation_property;
 	}
 
 	// Entity (Legacy)

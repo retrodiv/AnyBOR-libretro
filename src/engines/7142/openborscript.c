@@ -17,11 +17,11 @@
  * colourtable indices and keep selector arithmetic and table reads defined.
  * Preserve divergent 7086 and 2021 7123 animation, combat, model, script-
  * selector and menu contracts by logical profile, retaining safe storage and
- * additive APIs. Transfer loaded stream buffers through aligned local
- * outputs while preserving native record layout and results. Close owned
- * input files after stream loading and on buffer allocation failure.
- * Preserve the original optional animation property results and energy
- * selector diagnostics.
+ * native APIs. Transfer loaded stream buffers through aligned local outputs
+ * while preserving native record layout and results. Close owned input files
+ * after stream loading and on buffer allocation failure. Preserve the
+ * original optional animation property results and energy selector
+ * diagnostics.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/7142.md
  * at the source repository root. Original notices follow below.

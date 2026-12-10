@@ -265,7 +265,7 @@ regressions cover these selected contracts, including state restoration of
 complete global and local names.
 
 Every reviewed contract-bearing revision is recorded below. Conditional rows
-select earlier observable behavior; shared rows retain additive syntax or safety
+select earlier observable behavior; shared rows retain safety
 corrections. An earlier profile never requests unsafe memory behavior.
 
 | Revision | Policy | Scope |
@@ -571,8 +571,9 @@ decisions, energy rules and attack/binding IDs. The latter profile also selects
 its incoming-attack history and cheat toggle, selection priority, return-to-title
 flag and drawing order. Memory and lifecycle corrections remain enabled.
 
-Later additive APIs and command names remain accepted without renumbering
-selectors or changing the meaning of content valid for the selected revision.
+Each of the two profiles accepts the constant names, model command names and
+animation property selectors of its own revision and refuses those that only
+later revisions define.
 Standalone device drivers and mod pickers are replaced by frontend facilities;
 in-game menus and script-visible timing remain covered by native regressions.
 
@@ -613,7 +614,7 @@ The original revisions and license are recorded in [source provenance](../PROVEN
 
 ## Profile implementation details
 
-Profiles are compatibility selections. Several profiles use one physical source tree, with revision-specific behavior selected in code. Safety corrections and accepted additive extensions stay shared. This implementation reference is separate from the user-facing profile inventory.
+Profiles are compatibility selections. Several profiles use one physical source tree, with revision-specific behavior selected in code. Safety corrections stay shared. This implementation reference is separate from the user-facing profile inventory.
 
 | Selectable profile | Source tree |
 |---|---|

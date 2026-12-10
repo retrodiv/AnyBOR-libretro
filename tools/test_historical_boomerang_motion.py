@@ -87,9 +87,10 @@ class BoomerangMotionTests(unittest.TestCase):
         methods = ('knife_spawn',)
         if 'obor_spawn_excludes_player_targets(' in source:
             methods = ('obor_spawn_excludes_player_targets',) + methods
+        request = re.search(r'(?m)^#define OBOR_PROJECTILE_REQUEST\([^\r\n]*', source)
         values = {
             'SPAWN_FILTER': braced_statement(spawn, predicate),
-            'METHODS': '\n'.join(function(source, name) for name in methods),
+            'METHODS': (request[0] + '\n' if request else '') + '\n'.join(function(source, name) for name in methods),
             'ROWS': ','.join('{%du,%d,%d,%d,{%s}}' % (row['revision'], row['exclusion_value'],
                             row['active_state'], row['spawn_type'], ','.join(map(str, row['origin_masks'])))
                              for row in rows),
@@ -263,10 +264,13 @@ class BoomerangMotionTests(unittest.TestCase):
             self.assertTrue(all(re.fullmatch(r'SPAWN_TYPE_[A-Z_]+', item) for item in spawn))
             tables.append(f'static const int spawn_{index}[] = {{' + ','.join(spawn) + '};')
             flags = []
+            # Builds that number the request kinds from the custom kind store them
+            # in that numbering, so their stored flags equal the script-visible ones.
+            own_numbering = any(symbol == 'PROJECTILE_PRIME_REQUEST_CUSTOM' for symbol, _ in group['flags'])
             for symbol, value in group['flags']:
                 self.assertRegex(symbol, r'^PROJECTILE_PRIME_[A-Z_]+$')
-                if symbol == 'PROJECTILE_PRIME_REQUEST_CUSTOM':
-                    symbol = 'PROJECTILE_PRIME_REQUEST_UNDEFINED'
+                if own_numbering:
+                    symbol = f'{int(value, 16)}u'
                 flags.append(f'{{{symbol}, {int(value, 16)}u}}')
             tables.append(f'static const flag_pair flags_{index}[] = {{' + ','.join(flags) + '};')
         runs = []

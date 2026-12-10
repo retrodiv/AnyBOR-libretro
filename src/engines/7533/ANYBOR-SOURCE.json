@@ -855,9 +855,9 @@
       "upstream_sha256": "2aa40c45f13e56822f08aebdc17aeb55026efbcd26bf6bf02c48417b6925019c"
     },
     "source/openborscript/recursive_damage.c": {
-      "distributed_sha256": "e2137cbae020e2fbe54572bca064599a4de437561d6c2f39672619db510c4930",
+      "distributed_sha256": "1fc89d2c6190b5555e0948c9512910e9f0937656b77027a42f619809e8bc980a",
       "modified": true,
-      "summary": "Translate recursive attack-type selectors at the script boundary and reject indices outside the retained table.",
+      "summary": "Translate recursive attack-type selectors at the script boundary and bound the damage tick's table lookups for a stored out-of-range type.",
       "topics": [
         "logical-profile-compatibility",
         "record-dates-and-file-notices"

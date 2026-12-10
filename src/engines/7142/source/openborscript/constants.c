@@ -6,7 +6,7 @@
  * Expose each logical profile's native constants and translate shared
  * selectors to native values. Preserve divergent 7086 and 2021 7123
  * animation, combat, model, script-selector and menu contracts by logical
- * profile, retaining safe storage and additive APIs. Preserve numeric
+ * profile, retaining safe storage and native APIs. Preserve numeric
  * animation properties and the original script property conversion routes
  * for 6997, 7039 and 7091. Respect the original script constant vocabulary
  * and binding flag values.
@@ -44,7 +44,7 @@ else if(stricmp(#x, constname)==0) {\
 }
 
 #define OBOR_ICMPCONST_CURRENT(x) \
-else if(!obor_profile_has_numeric_script_properties() && stricmp(#x, constname)==0) {\
+else if(!obor_profile_legacy_branch() && stricmp(#x, constname)==0) {\
     v.lVal = (LONG)x;\
 }
 #define OBOR_ICMPCONST_LEGACY(x) \
@@ -61,7 +61,7 @@ else if(strnicmp(constname, #x, sizeof(#x)-1)==0 && constname[sizeof(#x)-1] >= '
 #define ICMPSCONSTB(x, y) \
 else if(strnicmp(constname, #x, sizeof(#x)-1)==0 && constname[sizeof(#x)-1] >= '1' && constname[sizeof(#x)-1]<='9') \
 { \
-	v.lVal = (LONG)(y[atoi(constname+(sizeof(#x)-1))+STA_ATKS-1]);\
+	v.lVal = (LONG)OBOR_ATTACK_SERIES_VALUE(y, atoi(constname+(sizeof(#x)-1)));\
 }
 
 #define ICMPSCONSTC(x) \

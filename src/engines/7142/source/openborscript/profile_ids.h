@@ -6,8 +6,8 @@
  * Map native logical-profile animation, attack, subtype and spawn IDs to the
  * shared engine selectors. Preserve divergent 7086 and 2021 7123 animation,
  * combat, model, script-selector and menu contracts by logical profile,
- * retaining safe storage and additive APIs. Report the original source
- * version strings for 6997, 7039 and 7091.
+ * retaining safe storage and native APIs. Report the original source version
+ * strings for 6997, 7039 and 7091.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/7142.md
  * at the source repository root. Original notices follow below.
@@ -19,9 +19,6 @@
 #ifndef OBOR_BRANCH_PROFILE_IDS_H
 #define OBOR_BRANCH_PROFILE_IDS_H
 #include <limits.h>
-/* Named properties added after the divergent revisions must not collide with
- * their pre-existing numeric selectors. Only newly accepted names use this tag. */
-#define OBOR_ANIMATION_NAMED_BASE 65536
 static inline const char *obor_profile_version_string(void)
 {
     if(obor_profile_build == 6997) return "v3.0 Build 6997";
@@ -68,6 +65,19 @@ static inline int obor_attack_valid(int id)
 {
     return id >= 0 && id < max_attack_types;
 }
+/* The ANI_<series>n script constants index the per-attack-type animation
+ * tables at n + STA_ATKS - 1 in the revision's own attack numbering. STA_ATKS
+ * is two lower on the revisions without the two sub-entity types, so the index
+ * is built in that numbering and then mapped to the internal table. A selector
+ * outside the table reads zero where the original reads past its allocation. */
+static inline int obor_attack_series_index(int n)
+{
+    long long native = (long long)n + (obor_profile_legacy_branch() ? STA_ATKS - 2 : STA_ATKS) - 1;
+    int index = native > INT_MAX ? -1 : obor_attack_from_native((int)native);
+    return obor_attack_valid(index) ? index : -1;
+}
+#define OBOR_ATTACK_SERIES_VALUE(table, n) \
+    (obor_attack_series_index(n) < 0 ? 0 : (table)[obor_attack_series_index(n)])
 static inline int obor_spawn_type_from_native(int id)
 {
     if(obor_profile_legacy_branch() && id >= SPAWN_TYPE_DUST_DROP)

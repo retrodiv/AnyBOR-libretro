@@ -6,9 +6,9 @@
  * Translate native entity property names, numeric IDs and animation values
  * for each logical profile. Map modified 6330 LNS entity properties without
  * changing the other profile namespaces. Restore the native scalar position
- * names, numbering and field access for 5134 and 6119. Translate the
- * historical projectile request flags on typed reads and writes. Store typed
- * animation direction as a boolean for 5134 and 6119.
+ * names, numbering and field access for 5134 and 6119. Read and write the
+ * projectile request flags in the numbering stored for 5134 and 6119. Store
+ * typed animation direction as a boolean for 5134 and 6119.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/6391.md
  * at the source repository root. Original notices follow below.

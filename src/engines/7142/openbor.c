@@ -25,7 +25,7 @@
  * animation across model changes, preserving the native fallback and timing.
  * Preserve divergent 7086 and 2021 7123 animation, combat, model, script-
  * selector and menu contracts by logical profile, retaining safe storage and
- * additive APIs. Access script-container pointer slots with byte copies,
+ * native APIs. Access script-container pointer slots with byte copies,
  * preserving record layout, pointer values and native copy/cleanup order.
  * Pointer-slot allocation and release accept byte storage without imposing
  * pointer alignment on a packed field. Release each sprite owner once and
@@ -22893,8 +22893,11 @@ void damage_recursive(entity *ent)
 
 			// Get owner's offense and target's defense
 			// factors for the recursive damage type.
-			offense = cursor->owner->offense_factors[cursor->type];
-			defense = ent->defense[cursor->type].factor;
+			// A stored recursive type outside the attack table has
+			// no offense or defense factor; the original reads past
+			// both arrays here.
+			offense = obor_attack_valid(cursor->type) ? cursor->owner->offense_factors[cursor->type] : 0;
+			defense = obor_attack_valid(cursor->type) ? ent->defense[cursor->type].factor : 0;
 
 			// Calculate resulting force from any existing owner
 			// offense and target defense factors.
@@ -22925,7 +22928,7 @@ void damage_recursive(entity *ent)
 						// Populate attack structure with
 						// our recursive damage values.
 						attack = emptyattack;
-						attack.attack_type = cursor->type;
+						attack.attack_type = obor_attack_valid(cursor->type) ? cursor->type : ATK_NORMAL;
 						attack.attack_force = force_final;
 						attack.dropv = default_model_dropv;
 

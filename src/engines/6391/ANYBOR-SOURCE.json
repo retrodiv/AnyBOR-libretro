@@ -636,9 +636,9 @@
       "upstream_sha256": "7c8e2b71838ada091de35f48ba38014bffd983321ced597f2ade422454da1016"
     },
     "source/openborscript/entity.c": {
-      "distributed_sha256": "c73ed4905c37752d097cb67a6cc39c5aa4871e7a0a60c499cc73fb9047840483",
+      "distributed_sha256": "4461c50b102817366e43c2e23f338821ed38032a91065291a2d68a5ad95208ef",
       "modified": true,
-      "summary": "Translate native entity property names, numeric IDs and animation values for each logical profile. Map modified 6330 LNS entity properties without changing the other profile namespaces. Restore the native scalar position names, numbering and field access for 5134 and 6119. Translate the historical projectile request flags on typed reads and writes. Store typed animation direction as a boolean for 5134 and 6119.",
+      "summary": "Translate native entity property names, numeric IDs and animation values for each logical profile. Map modified 6330 LNS entity properties without changing the other profile namespaces. Restore the native scalar position names, numbering and field access for 5134 and 6119. Read and write the projectile request flags in the numbering stored for 5134 and 6119. Store typed animation direction as a boolean for 5134 and 6119.",
       "topics": [
         "logical-profile-compatibility",
         "record-dates-and-file-notices"
@@ -689,9 +689,9 @@
       "upstream_sha256": "bb7b74c3d04121233c5f27ac6923df3bcc713604646843fd4e0bf10e611c1535"
     },
     "source/openborscript/profile_ids.h": {
-      "distributed_sha256": "819b850d0973cd63a4a3c7c41b1bbaf86c9d0e86bd784a4a933a9fdca5b2fbcb",
+      "distributed_sha256": "7df3fc90d866bb9b6b93cfec117fdeb98724afd9967e0d0a257a52cd179006af",
       "modified": true,
-      "summary": "Map native logical-profile animation, attack, subtype and spawn IDs to the shared engine selectors. Preserve the 5134 and 6119 animation ID sequence and first dynamic IDs. Preserve their animation property numbering before the entity collision selector. Translate the original time-over and custom attack numbers for those profiles. Restore their native subtype numbering around boomerang. Translate their original projectile request flag order. Translate their original typed level property indices.",
+      "summary": "Map native logical-profile animation, attack, subtype and spawn IDs to the shared engine selectors. Preserve the 5134 and 6119 animation ID sequence and first dynamic IDs. Preserve their animation property numbering before the entity collision selector. Translate the original time-over and custom attack numbers for those profiles. Restore their native subtype numbering around boomerang. Keep the stored projectile request flags in their original order. Translate their original typed level property indices.",
       "topics": [
         "animation-id-bounds",
         "logical-profile-compatibility",

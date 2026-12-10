@@ -5,9 +5,9 @@
  * Upstream code retains its original license and notices.
  * Translate native animation property IDs for the logical profile. Preserve
  * divergent 7086 and 2021 7123 animation, combat, model, script-selector and
- * menu contracts by logical profile, retaining safe storage and additive
- * APIs. Preserve numeric animation properties and the original script
- * property conversion routes for 6997, 7039 and 7091.
+ * menu contracts by logical profile, retaining safe storage and native APIs.
+ * Preserve numeric animation properties and the original script property
+ * conversion routes for 6997, 7039 and 7091.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/7142.md
  * at the source repository root. Original notices follow below.
@@ -336,15 +336,12 @@ int mapstrings_animation_property(ScriptVariant** varlist, int paramCount)
 		return 1;
 	}
 
-    int named = varlist[ARG_PROPERTY]->vt == VT_STR;
-
 	// See macro - will return 0 on fail.
 	MAPSTRINGS(varlist[ARG_PROPERTY], proplist, _ANIMATION_PROP_END,
 		"\n\n Error: '%s' is not a known animation property.\n");
 
 
 	// If we made it this far everything should be OK.
-    if(named && obor_profile_legacy_branch()) varlist[ARG_PROPERTY]->lVal += OBOR_ANIMATION_NAMED_BASE;
 	return 1;
 
 #undef ARG_MINIMUM
@@ -1118,42 +1115,14 @@ int mapstrings_animation_frame_property(ScriptVariant** varlist, int paramCount)
 }
 HRESULT openbor_get_animation_property(ScriptVariant **varlist, ScriptVariant **pretvar, int paramCount)
 {
-    if(obor_profile_has_numeric_script_properties())
-        return obor_legacy_get_animation_property(varlist, pretvar, paramCount);
-
     if(obor_profile_legacy_branch())
-    {
-        if(paramCount >= 2 && varlist[1]->vt == VT_INTEGER &&
-           varlist[1]->lVal >= OBOR_ANIMATION_NAMED_BASE &&
-           varlist[1]->lVal < OBOR_ANIMATION_NAMED_BASE + _ANIMATION_PROP_END)
-        {
-            ScriptVariant property = *varlist[1];
-            ScriptVariant *mapped[3] = {varlist[0], &property, paramCount >= 3 ? varlist[2] : NULL};
-            property.lVal -= OBOR_ANIMATION_NAMED_BASE;
-            return obor_current_get_animation_property(mapped, pretvar, paramCount);
-        }
         return obor_legacy_get_animation_property(varlist, pretvar, paramCount);
-    }
     return obor_current_get_animation_property(varlist, pretvar, paramCount);
 }
 
 HRESULT openbor_set_animation_property(ScriptVariant **varlist, ScriptVariant **pretvar, int paramCount)
 {
-    if(obor_profile_has_numeric_script_properties())
-        return obor_legacy_set_animation_property(varlist, pretvar, paramCount);
-
     if(obor_profile_legacy_branch())
-    {
-        if(paramCount >= 2 && varlist[1]->vt == VT_INTEGER &&
-           varlist[1]->lVal >= OBOR_ANIMATION_NAMED_BASE &&
-           varlist[1]->lVal < OBOR_ANIMATION_NAMED_BASE + _ANIMATION_PROP_END)
-        {
-            ScriptVariant property = *varlist[1];
-            ScriptVariant *mapped[3] = {varlist[0], &property, paramCount >= 3 ? varlist[2] : NULL};
-            property.lVal -= OBOR_ANIMATION_NAMED_BASE;
-            return obor_current_set_animation_property(mapped, pretvar, paramCount);
-        }
         return obor_legacy_set_animation_property(varlist, pretvar, paramCount);
-    }
     return obor_current_set_animation_property(varlist, pretvar, paramCount);
 }

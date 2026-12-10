@@ -1563,8 +1563,7 @@ coordinate extents. Unsupported indices return a defined empty value.
 WAV reads retain each profile's byte/sample counts and 16-bit padding, with
 checked allocation and read sizes. Resident-byte ranges cover the actual loaded
 bytes; padding and mutable mixer state remain ordinary state data.
-Additive grammar remains available, and memory-safety and lifecycle corrections
-remain active for every profile. The boundary table and limits are recorded in
+Memory-safety and lifecycle corrections remain active for every profile. The boundary table and limits are recorded in
 [choosing a profile](docs/HISTORICAL_PROFILES.md).
 
 Model loading retains source-defined type defaults, subtype spellings and
