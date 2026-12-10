@@ -1,7 +1,7 @@
 {
   "core_name": "AnyBOR",
   "core_basename": "anybor_libretro",
-  "version": "0.3.24",
+  "version": "0.3.25",
   "fallback_build": "6391",
   "profiles": [
     {
@@ -4262,7 +4262,14 @@
       "upstream_commit": "541e59c5525b22f706c2d0260831fe07b7ab8b2e",
       "upstream_date": "2026-11-11",
       "upstream_branch": "master",
-      "covers": "Master build 8028 with the file cache serving a blocked reader first, as contributed by zanac; explicit variant tag or core option."
+      "covers": "Master build 8028 with the file cache serving a blocked reader first, as contributed by zanac; explicit variant tag or core option.",
+      "reconstruction": {
+        "basis": "Master build 8028 with the script heap and sprite name indexes and the file-cache change contributed by zanac in pull request retrodiv/AnyBOR-libretro#14, with small adjustments; no upstream build of this name exists.",
+        "source_repository": "https://github.com/zanac/AnyBOR-libretro",
+        "source_commits": [
+          "50d2ef21ceac2fefb34048628ef176a5dd74c3fb"
+        ]
+      }
     }
   ],
   "deps": {
