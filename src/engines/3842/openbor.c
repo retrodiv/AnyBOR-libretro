@@ -26006,6 +26006,14 @@ void openborMain(int argc, char** argv)
 
 	// Load necessary components.
 	printf("Game Selected: %s\n\n", packfile);
+	// The SDL pak selection menu of builds 3753 through 3980 leaves the colour
+	// formats it set for itself in place (restored from 3981): a 32-bit screen
+	// with the RGB pixel format, before data/video.txt is read.
+	if(obor_profile_build >= 3753u && obor_profile_build < 3981u)
+	{
+		screenformat = PIXEL_32;
+		pixelformat = PIXEL_x8;
+	}
 	loadsettings();
 #if defined(LIBRETRO)
 	video_set_color_correction(savedata.gamma, savedata.brightness);
