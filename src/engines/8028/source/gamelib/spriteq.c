@@ -40,6 +40,7 @@
 #define         SQT_CIRCLE      4
 #define         SQT_SHADOW      5 //current unused, use common sprite method instead
 #define         SQT_SCREEN      6
+#define         SQT_CALLBACK    7   // a C function draws at its place in the queue (8028-fab)
 
 #define         SQ_MAX_PARAMS   3
 #define         SPRITEQ_INSERTION_SORT_THRESHOLD 32
@@ -135,6 +136,26 @@ void spriteq_add_sprite(int x, int y, int z, int id, s_drawmethod *pdrawmethod, 
     queue[spritequeue_len].params[0] = 1; // determin if the sprite's center should be readjusted;
     queue[spritequeue_len].params[1] = sprite_map[id].centerx; // centerx
     queue[spritequeue_len].params[2] = sprite_map[id].centery; // centery
+    order[spritequeue_len] = &queue[spritequeue_len];
+    ++spritequeue_len;
+}
+
+// cb(screen, x, y, arg) is called when the queue reaches (z, sortid). The
+// function pointer is kept in params[], so the queue entries keep their size.
+void spriteq_add_callback(int x, int y, int z, int sortid, void (*cb)(s_screen *screen, int x, int y, void *arg), void *arg)
+{
+    if(spritequeue_len >= MAXQSPRITES || !cb)
+    {
+        return;
+    }
+    queue[spritequeue_len].type = SQT_CALLBACK;
+    queue[spritequeue_len].x = x;
+    queue[spritequeue_len].y = y;
+    queue[spritequeue_len].z = z;
+    queue[spritequeue_len].sortid = sortid;
+    queue[spritequeue_len].frame = arg;
+    memcpy(queue[spritequeue_len].params, &cb, sizeof(cb));
+    queue[spritequeue_len].drawmethod.config &= ~DRAWMETHOD_CONFIG_ENABLED;
     order[spritequeue_len] = &queue[spritequeue_len];
     ++spritequeue_len;
 }
@@ -447,6 +468,14 @@ void spriteq_draw(s_screen *screen, int newonly, int minz, int maxz, int dx, int
             break;
         case SQT_SCREEN: // draw a screen instead of sprite
             putscreen(screen, (s_screen *)(order[i]->frame), x, y, &(order[i]->drawmethod));
+            break;
+        case SQT_CALLBACK:
+            {
+                void (*cb)(s_screen *, int, int, void *);
+
+                memcpy(&cb, order[i]->params, sizeof(cb));
+                cb(screen, x, y, order[i]->frame);
+            }
             break;
         case SQT_DOT:
             putpixel(x, y, order[i]->params[0], screen, &(order[i]->drawmethod));

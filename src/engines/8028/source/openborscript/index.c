@@ -7,6 +7,7 @@
  */
 
 #include "scriptcommon.h"
+#include "anybor_master_revision.h"
 
 //return name of function from pointer to function
 const char *Script_GetFunctionName(void *functionRef)
@@ -1892,6 +1893,13 @@ void Script_LoadSystemFunctions()
                      (void *)openbor_recordinputs, "recordinputs");
     List_InsertAfter(&theFunctionList,
                      (void *)openbor_getsaveinfo, "getsaveinfo");
+
+    if(obor_profile_is_fab())
+    {
+        /* 8028-fab: native script extensions (fab/README.md) */
+        extern void fab_register_functions(List *list);
+        fab_register_functions(&theFunctionList);
+    }
 
     //printf("Done!\n");
 

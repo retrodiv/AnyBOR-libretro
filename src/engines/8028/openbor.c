@@ -78,6 +78,14 @@
 #include <ctype.h>
 #include <limits.h>
 
+/* 8028-fab: animations with platform data ever loaded (only model loading
+   allocates animation->platform). None: no entity can be a platform, so
+   the scans over ent_list below find nothing - skip them (check_edge runs
+   eight of them per entity per frame: O(entities^2)). Other profiles keep
+   the original scans. */
+static int fab_platform_anims = 0;
+#define FAB_NO_PLATFORMS (obor_profile_is_fab() && fab_platform_anims == 0)
+
 #define NaN 0xAAAAAAAA
 
 char E_OUT_OF_MEMORY[] = "Error: Could not allocate sufficient memory.\n";
@@ -12592,6 +12600,7 @@ int addframe(s_addframe_data* data) {
     // Platform
     if(data->platform[PLATFORM_HEIGHT]) { //height
         if(!data->animation->platform) {
+            fab_platform_anims++;
             data->animation->platform = malloc(data->framecount * sizeof(*data->animation->platform));
             memset(data->animation->platform, 0, data->framecount * sizeof(*data->animation->platform));
         }
@@ -30377,7 +30386,7 @@ entity *check_platform_between(float x, float z, float amin, float amax, entity 
     entity *plat = NULL;
     int i;
 
-    if(level == NULL)
+    if(level == NULL || FAB_NO_PLATFORMS)
     {
         return NULL;
     }
@@ -30403,7 +30412,7 @@ entity *check_platform_above(float x, float z, float a, entity *exclude)
     entity *plat = NULL;
     int i, ind;
 
-    if(level == NULL)
+    if(level == NULL || FAB_NO_PLATFORMS)
     {
         return NULL;
     }
@@ -30432,7 +30441,7 @@ entity *check_platform_below(float x, float z, float a, entity *exclude)
     entity *plat = NULL;
     int i, ind;
 
-    if(level == NULL)
+    if(level == NULL || FAB_NO_PLATFORMS)
     {
         return NULL;
     }
@@ -30462,7 +30471,7 @@ entity *check_platform_above_entity(entity *e)
     entity *plat = NULL;
     int i, ind;
 
-    if(level == NULL)
+    if(level == NULL || FAB_NO_PLATFORMS)
     {
         return NULL;
     }
@@ -30498,7 +30507,7 @@ entity *check_platform_below_entity(entity *e)
     entity *plat = NULL;
     int i, ind;
 
-    if(level == NULL)
+    if(level == NULL || FAB_NO_PLATFORMS)
     {
         return NULL;
     }
@@ -30555,7 +30564,7 @@ float checkbase(float x, float z, float y, entity *ent)
 entity *check_platform(float x, float z, entity *exclude)
 {
     int i;
-    if(level == NULL)
+    if(level == NULL || FAB_NO_PLATFORMS)
     {
         return NULL;
     }
@@ -52000,6 +52009,12 @@ void update(int ingame, int usevwait)
             if(ingame == 1)
             {
                 update_scroller();
+                if(obor_profile_is_fab())
+                {
+                    /* 8028-fab camera override (fab/fab.c) */
+                    extern void fab_camera_apply(void);
+                    fab_camera_apply();
+                }
                 if(!freezeall)
                 {
                     int all_p_alive = 0;
@@ -52135,7 +52150,22 @@ void update(int ingame, int usevwait)
 
     /********** update screen **************/
 
-    spriteq_draw(vscreen, 0, MIN_INT, MAX_INT, 0, 0); // notice, always draw sprites at the very end of other methods
+    {
+        /* 8028-fab post effects (fab/fab.c): the level is graded, the HUD drawn after */
+        extern int fab_postfx_active(void);
+        extern int fab_postfx_split(void);
+        extern void fab_postfx_apply(s_screen *scr);
+        if(obor_profile_is_fab() && ingame == 1 && !_pause && fab_postfx_active())
+        {
+            spriteq_draw(vscreen, 0, MIN_INT, fab_postfx_split() - 1, 0, 0);
+            fab_postfx_apply(vscreen);
+            spriteq_draw(vscreen, 0, fab_postfx_split(), MAX_INT, 0, 0);
+        }
+        else
+        {
+            spriteq_draw(vscreen, 0, MIN_INT, MAX_INT, 0, 0); // notice, always draw sprites at the very end of other methods
+        }
+    }
 
     if(_pause != 2 && !noscreenshot && (bothnewkeys & FLAG_SCREENSHOT))
     {
