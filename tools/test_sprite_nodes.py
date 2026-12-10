@@ -68,6 +68,12 @@ class SpriteNodeTests(unittest.TestCase):
                     node_cache=context['node_cache'],clipped_metadata=context['clipped_metadata'],
                     count_type=context['count_type'],mode='all',alias_loads=alias_loads,
                     full_search=full_search,cache_operations=cache_operations)
+                if 'obor_spr_sync()' in loader:
+                    # The name index only accelerates the lookup; with it unavailable the
+                    # source takes its full scan, which is the original search.
+                    code=code.replace(loader,'static int *obor_spr_head,*obor_spr_next;\n'
+                        'static int obor_spr_hash(const char *name){(void)name;return 0;}\n'
+                        'static int obor_spr_sync(void){return 0;}\n'+loader,1)
                 if 'obor_prepare_sprite_map(' in loader:
                     # Keep the source-owned wrapper; the existing finite map provider
                     # still owns capacity, while the map-growth suite checks growth.

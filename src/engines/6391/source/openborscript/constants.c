@@ -949,7 +949,7 @@ int mapstrings_transconst(ScriptVariant **varlist, int paramCount)
             else if(strnicmp(constname, "SPAWN_TYPE_", 11) == 0)
                 v.lVal = obor_spawn_type_to_native(v.lVal);
             else if(strnicmp(constname, "PROJECTILE_PRIME_", 17) == 0)
-                v.lVal = (LONG)obor_projectile_prime_to_native(v.lVal);
+                v.lVal = (LONG)obor_projectile_prime_constant(v.lVal);
             ScriptVariant_Copy(varlist[0], &v);
         }
         else

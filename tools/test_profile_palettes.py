@@ -113,7 +113,13 @@ def profile_test(contract):
                 self.assertEqual(hashlib.sha256(bytes.fromhex(actual['palette'])).hexdigest(),
                                  expected['palette_sha256'], contract['model_reference'])
                 self.assertEqual(actual['outside_bytes_changed'], 0, 'Palette stores must respect declared capacity')
-                self.assertEqual(actual['sprite_probe'], 0, 'Raw RGB palette bytes must not become sprite dimensions')
+                # The original PCX reader refuses only a three-plane header (byte 65).
+                # Builds up to 3854 try the file under any name as a PCX, later
+                # builds only through a ".pcx" name, and 8023 has no PCX reader.
+                opens = (expected['authored_byte65'] != 3 and revision != 8023 and
+                         (revision <= 3854 or expected['filename'].endswith('.pcx')))
+                self.assertEqual(actual['sprite_probe'], int(opens),
+                                 'Only a three-plane header is refused as a PCX, as in the original readers')
     return check
 
 

@@ -200,9 +200,14 @@ static void check_projectile_requests(SCRIPTFUNCTION getter, SCRIPTFUNCTION sett
     for(unsigned mask = 0; mask < 64; ++mask)
     {
         unsigned physical = other;
-        for(unsigned i = 0; i < 6; ++i)
-            if(mask & (1u << i)) physical |= requests[i];
-        unsigned native = old ? other | (mask << 4) : physical;
+        /* Builds that number the requests in their own order store that numbering and
+         * scripts read the stored flags; the others use the numbering of the constants. */
+        if(old)
+            physical |= mask << 4;
+        else
+            for(unsigned i = 0; i < 6; ++i)
+                if(mask & (1u << i)) physical |= requests[i];
+        unsigned native = physical;
         actor.projectile_prime = physical;
         ScriptVariant value = call(getter, &actor, ordinal, NULL);
         assert(value.vt == VT_INTEGER && value.lVal == (LONG)native);

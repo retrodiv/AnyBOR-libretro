@@ -614,7 +614,7 @@
       "upstream_sha256": "33d661990d87256135d39abb62204ad051b070d285ac3267863c0bf9f5feae5b"
     },
     "source/openborscript/constants.c": {
-      "distributed_sha256": "473e7d4b026e2836b9a73806bcf646aee4ea29119048ef8d4cd1bc5e3d2eae7e",
+      "distributed_sha256": "dc5e6a0fcb4480c7f2527ac924a81ef2b1a608ca60922d8a63f0795733c7e6dd",
       "modified": true,
       "summary": "Expose each logical profile's native constants and translate shared selectors to native values. Return the modified profile's native parser-capacity constant while preserving ordinary values. Preserve historical state and platform constant availability and level selector values. Select entity collision constants using their historical profile availability. Preserve the 5134 and 6119 names and values for animation and projectile request constants. Admit the animation entity collision constant only in the profiles that expose it. Preserve historical admission of the lose attack constant.",
       "topics": [
@@ -689,7 +689,7 @@
       "upstream_sha256": "bb7b74c3d04121233c5f27ac6923df3bcc713604646843fd4e0bf10e611c1535"
     },
     "source/openborscript/profile_ids.h": {
-      "distributed_sha256": "7df3fc90d866bb9b6b93cfec117fdeb98724afd9967e0d0a257a52cd179006af",
+      "distributed_sha256": "fe86a4b4fd1c1956bd4cd3c2b3456bb1d3efbbd71df8e9b30d80a4d283053663",
       "modified": true,
       "summary": "Map native logical-profile animation, attack, subtype and spawn IDs to the shared engine selectors. Preserve the 5134 and 6119 animation ID sequence and first dynamic IDs. Preserve their animation property numbering before the entity collision selector. Translate the original time-over and custom attack numbers for those profiles. Restore their native subtype numbering around boomerang. Keep the stored projectile request flags in their original order. Translate their original typed level property indices.",
       "topics": [

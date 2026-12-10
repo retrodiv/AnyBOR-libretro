@@ -22,6 +22,22 @@ ROOT = Path(os.environ.get('OBOR_TEST_SOURCE', HERE.parent))
 FIXTURE = HERE / 'fixtures/script-heap-kind-native-baseline.json'
 
 
+HEAP_INDEX_STUBS = (
+    '\nstatic void obor_heap_index_add(void *key, Node *node) { (void)key; (void)node; }\n'
+    'static int obor_heap_index_goto(const void *key) { return List_Includes(&scriptheap, (void *)key); }\n')
+
+
+def stub_heap_index(text, source):
+    """The script heap lookup index only accelerates the search of the heap list;
+    without it the list scan of the original runs, which these checks cover."""
+    if 'obor_heap_index_add(' not in source and 'obor_heap_index_goto(' not in source:
+        return text
+    marker = 'static List scriptheap;'
+    if text.count(marker) != 1:
+        raise ValueError('One script heap declaration required')
+    return text.replace(marker, marker + HEAP_INDEX_STUBS, 1)
+
+
 def program(engine, profiles, *, bypass_owner=False):
     oracle = load_contract_fixture(FIXTURE)
     data = oracle['engines'][engine.name]
@@ -96,6 +112,7 @@ void Varlist_Clear(Varlist *value)
         text = text.replace('@' + key + '@', value)
     if re.search(r'@[A-Z_]+@', text):
         raise ValueError('Unresolved heap entry-kind input')
+    text = stub_heap_index(text, source)
     return bind_named_allocation_support(text, engine)
 
 

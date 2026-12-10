@@ -295,6 +295,13 @@ static inline unsigned obor_projectile_prime_to_native(unsigned flags)
     return flags;
 }
 
+/* The script constants are numbered in the order of 6175 and later; those builds keep the stored flags in their own. */
+static inline unsigned obor_projectile_prime_constant(unsigned flags)
+{
+    if(!obor_profile_uses_5134_script_ids()) return flags;
+    return (flags & ~0x3f0u) | ((flags & 0x200u) >> 5) | ((flags & 0x1f0u) << 1);
+}
+
 static inline int obor_attack_from_native(int id)
 {
     if(id < 0) return id;

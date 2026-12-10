@@ -5,6 +5,7 @@ Copyright (c) 2026 retrodiv <retrodiv@proton.me>
 """
 from contract_fixtures import load_contract_fixture, contract_profiles
 import json
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -31,15 +32,25 @@ class ImageRowTests(unittest.TestCase):
         image, bitmap = work/'image.png', work/'image.bmp'
         image.write_bytes(png(4, 3, lambda x, y: (x+2*y)%3+1))
         width, height = cls.fixture['source_size']
-        bitmap.write_bytes(indexed_bmp(width, height, lambda x, y: (x+2*y)%3+1))
+        data = indexed_bmp(width, height, lambda x, y: (x+2*y)%3+1)
+        bitmap.write_bytes(data)
+        # The earliest readers offer a file to the PCX reader before the BMP one and
+        # refuse it only for a three-plane header, which is byte 65 (the reserved
+        # byte of the third palette entry of a BMP).
+        early_bitmap = work/'early.bmp'
+        early = bytearray(data)
+        early[65] = 3
+        early_bitmap.write_bytes(bytes(early))
         cases = [dict(path=str(image), width=4, height=3, expected_width=4, expected_height=3)]
-        rows = [dict(path=str(bitmap), width=width, height=height, target_width=w, target_height=h)
-                for w, h in cls.fixture['targets']]
         cls.executables = {}
         for engine, context in cls.fixture['engines'].items():
             root = SOURCE / 'src/engines' / engine
             compiler, flags, links = native_context(engine)
             objects = compile_image_units(engine, compiler, flags, work, include_loader=False)
+            loader_text = (root / 'source/gamelib/loadimg.c').read_text(errors='surrogateescape')
+            offered_to_pcx_first = re.search(r'stricmp\(\s*ext\s*,\s*"\.pcx"', loader_text) is None
+            rows = [dict(path=str(early_bitmap if offered_to_pcx_first else bitmap), width=width, height=height,
+                         target_width=w, target_height=h) for w, h in cls.fixture['targets']]
             options = {key: context[key] for key in ('resource_hooks', 'magic_field',
                                                     'allocation_services', 'screen_format_variable')}
             options['allocation_services'] |= 'checkAlloc(' in (root / 'source/utils.h').read_text()

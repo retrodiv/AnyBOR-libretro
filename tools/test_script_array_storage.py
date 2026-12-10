@@ -21,6 +21,22 @@ ROOT = Path(os.environ.get('OBOR_TEST_SOURCE', HERE.parent))
 FIXTURE = HERE / 'fixtures/script-array-native-baseline.json'
 
 
+HEAP_INDEX_STUBS = (
+    '\nstatic void obor_heap_index_add(void *key, Node *node) { (void)key; (void)node; }\n'
+    'static int obor_heap_index_goto(const void *key) { return List_Includes(&scriptheap, (void *)key); }\n')
+
+
+def stub_heap_index(text, source):
+    """The script heap lookup index only accelerates the search of the heap list;
+    without it the list scan of the original runs, which these checks cover."""
+    if 'obor_heap_index_add(' not in source and 'obor_heap_index_goto(' not in source:
+        return text
+    marker = 'static List scriptheap;'
+    if text.count(marker) != 1:
+        raise ValueError('One script heap declaration required')
+    return text.replace(marker, marker + HEAP_INDEX_STUBS, 1)
+
+
 def program(engine, profiles, *, excess_slot=False):
     oracle = load_contract_fixture(FIXTURE)
     data = oracle['engines'][engine.name]
@@ -61,6 +77,13 @@ def program(engine, profiles, *, excess_slot=False):
         text = text.replace(request, 'calloc((size_t)size + 2, sizeof(*varlist->vars))', 1)
     if re.search(r'@[A-Z_]+@', text):
         raise ValueError('Unresolved native script array input')
+    text = stub_heap_index(text, source)
+    if re.search(r'List_InsertAfter\(&scriptheap,\s*\(void \*\)\(array\),\s*NULL\)', source):
+        # The heap index recognises an unnamed heap node as an array.
+        named = 'assert(!strcmp(List_GetName(&scriptheap),"openbor_array"));'
+        if text.count(named) != 1:
+            raise ValueError('One array heap name check required')
+        text = text.replace(named, 'assert(fn==before_array?!strcmp(List_GetName(&scriptheap),"openbor_array"):!List_GetName(&scriptheap));', 1)
     return bind_named_allocation_support(text, engine)
 
 
