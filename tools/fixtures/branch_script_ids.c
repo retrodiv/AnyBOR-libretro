@@ -32,8 +32,8 @@ int main(void) {
    ScriptVariant property={.vt=VT_INTEGER,.lVal=kind?_RECURSIVE_DAMAGE_TYPE:ATTACK_PROP_DAMAGE_TYPE};
    ScriptVariant value={.vt=VT_INTEGER,.lVal=id},out={0},*result=&out,*args[]={&handle,&property,&value};
    HRESULT status=kind?openbor_set_recursive_damage_property(args,&result,3):openbor_set_attack_property(args,&result,3);
-   assert(status==(valid?S_OK:E_FAIL));
-   assert((kind?recurring.type:collision.attack_type)==(valid?physical:7));
+   assert(kind?status==S_OK:status==(valid?S_OK:E_FAIL));
+   assert((kind?recurring.type:collision.attack_type)==(valid||kind?physical:7));
    if(valid) {
     result=&out;status=kind?openbor_get_recursive_damage_property(args,&result,2):openbor_get_attack_property(args,&result,2);
     assert(status==S_OK && result==&out && out.vt==VT_INTEGER && out.lVal==id);

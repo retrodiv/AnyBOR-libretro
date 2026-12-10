@@ -92,6 +92,7 @@ typedef struct {int vt;long lVal;const char *strVal;} ScriptVariant;
 #define StrCache_GetIfPresent(x) (x)
 static void ScriptVariant_ChangeType(ScriptVariant *v,int type){v->vt=type;}
 uint32_t obor_profile_build;
+static int obor_profile_legacy_branch(void){return obor_profile_build==6997||obor_profile_build==7039||obor_profile_build==7086||obor_profile_build==7091||obor_profile_build==7123;}
 static void openbor_gettextobjproperty(void){abort();}
 static void openbor_changetextobjproperty(void){abort();}
 '''+enums+'\n'+body+'\n'+dispatch+r'''

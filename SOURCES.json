@@ -90,7 +90,7 @@
     "NOTICE.txt": "dcf680516365631efdc79c66ae5a051698612f66745fda3b21e9448cb4c556cf",
     "PROVENANCE.md": "970d30f3ee1b88049fe07a3b9eab5ccbd1f82722f3c4bcde10076b6b91f86da2",
     "README.md": "16277cbef9b47f7a8ed53578a5623a5a59f71e0e7068a143cf0483f5cfc93ba6",
-    "SBOM.spdx.json": "a8b7923bb79f5ea82472906663b53e952860f16817fc209903ad8c6b9eacf993",
+    "SBOM.spdx.json": "34df8e3c774a6ff8005ee4328960854b5afd0c04aa7da60a82edcddfe013956a",
     "SECURITY.md": "3aaf7f8f89ef7abc1cac8d4f25f358a5529410673fa04d97ddc123ae21f96f4b",
     "anybor_libretro.info": "083a01051f0c5a610372ffe4d6f45b23cb94c6b652c4e17b556da59de7a19f95",
     "docs/ANYBOR.md": "6b380cefe6af66d7fd00835900962879e7451135b6f0c43b36dd1bbc24736dd3",
@@ -2979,7 +2979,7 @@
     "src/glue/anybor_engine_executables.h": "7614b46be69675b8213800e3e7da388a7c37c1cffb57d3f1cb5fb7bcc2163805",
     "src/glue/anybor_engine_identity.h": "bfb8da7038d2ccc517373f76ae7bb1953a993e2a8086fd936dba7ea7c4d8ec28",
     "src/glue/anybor_engine_resources.h": "8196f17ba5110e51c4b71388f005e3beb26c2cc72aaf0fb559a255c10842223b",
-    "src/glue/anybor_engines.h": "636b50d0f9eade1e1aef9775977278740281e931334c89e2cb9cb484536b4368",
+    "src/glue/anybor_engines.h": "89dd9e1968de7a76e88704950938ec44f7f4615817b246a90555f75de616ba90",
     "src/glue/anybor_error_screen.h": "8db0c375fc7e5f090d5207efcb419d5ee35faabb566a5d2f0f043b98d1f5ced7",
     "src/glue/anybor_file64.h": "cc85ee17c861670ba08272bbd80495c34fb262f7be31f711b769af4ee210780a",
     "src/glue/anybor_file_io.h": "575e074bbc6b99075200042c3579a580276320c7f6c32cf189539acec29dd68d",
@@ -3031,7 +3031,7 @@
     "src/glue/exports.macho": "97150280ad24c4636b55e7fa760bbb3060bd9b200716547c5b939899751fde31",
     "src/glue/exports.map": "6313cbda366a9d3f60c42ace4a660baf39b6037f40a92bf486741a424c754c50",
     "src/glue/libretro.cpp": "53cf43af2b4f947a545454f62a7a148c5aa82773b184f245012f80ea1a6be17d",
-    "src/pin.json": "f4a1cc13d5b585906cda983678ab9a99d5cb38f480d26090f1f36e5729fa7570",
+    "src/pin.json": "6a1a8091dae161215c596ff177a057a884d31c4d76dac34bbe19d35d688f771d",
     "src/port/libretro/anybor_abi.h": "8dbd1f0eb052ef2c55240c81974e4ecbddecf433a705c27bcd5484155b825344",
     "src/port/libretro/anybor_adpcm.c": "40eed9f1f6f51f7b3a8d06083b7033945c014d763b896e6319e5e637b475ccc6",
     "src/port/libretro/anybor_alloc.c": "cd4632a00f3ec1e880f085fb2ec7c26c9616412975fca6bed5388ed280d1d135",
@@ -3405,7 +3405,7 @@
     "tools/fixtures/branch_optional.c": "216c9bf41e128dfa6482b1e3c1b67a6e0c334f4eb940cd5f408b70a80d5ae84b",
     "tools/fixtures/branch_platform.c": "d606daceabe77fdf7f71b4f72c153f2a821d1582cecb122b9f4d288935b545ea",
     "tools/fixtures/branch_projectiles.c": "c8bab0b9580fa77a47c6394390e62fa09e2abcf1418a54dcbc583ab980e0f206",
-    "tools/fixtures/branch_script_ids.c": "2112521b0577c0b0cf5b311e9612ae7871268cf2d74988342606c7e78e2765af",
+    "tools/fixtures/branch_script_ids.c": "1f2252d6be365a4df629e5508d88d88dae84c322a0995e76a1cf592a5ed58a67",
     "tools/fixtures/branch_selection.c": "f06c6582ccf1d3b9020adbc101ace7967acbd0c59ab94057673bc7c5b202b1d8",
     "tools/fixtures/branch_transformed_sprites.c": "bdd3a72a7c32b5889ebbceee87f52f2d49e68fc5f0a2305828b442d7e31f6f8a",
     "tools/fixtures/classic-control-menu-contracts.json": "d12763b4363b602f412f650e0d3a21bc686882016678929f3326a6e070243b15",
@@ -5395,7 +5395,7 @@
     "tools/test_text_object_queries.py": "b2c21cf2bc8b1b99b74b365bdb61f7f9d729875a6ebe5b3fc92416f9184a885c",
     "tools/test_text_object_tables.py": "0fc9185bbccfc4f339d21775e7e6924bf15a4e704e5125f49967e1491acc7d69",
     "tools/test_text_object_values.py": "ef98a80b98dbca90670388e1a3534e854e08fa0466864d5f691f8f9f23bb5305",
-    "tools/test_text_property_names.py": "fb5b4f6bae28f4039c4aae92850a7fe78f3422fbce061e3166a48737fbf59e1d",
+    "tools/test_text_property_names.py": "ca8def4a5dbb2a870a03fec513f7921013d020c7556320e2a90fce133fd505a1",
     "tools/test_toss_inputs.py": "d18a43dc1966878c64756dcfb5f022f9dc8352bc2a55114364cbc8fa4e07662b",
     "tools/test_transform_geometry.py": "7eda4fe705ca42d65cd27499896a667ecf15ae8cae669cb3daae951557c2514c",
     "tools/test_transform_indexed.py": "e749d02fd2ddc50ef6d3d6994a4a35e2b2cf3c9744206127b72f5819a6655c8f",
@@ -5439,5 +5439,5 @@
     "tools/zoom_pixels.c.in": "b1964154c7ee6eb28300e75a8cfff5bc7cc59d1e8f544e42bfa7f1fd3ba21763"
   },
   "schema": 1,
-  "version": "0.3.23"
+  "version": "0.3.24"
 }
