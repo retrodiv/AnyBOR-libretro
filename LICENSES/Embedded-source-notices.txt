@@ -191,6 +191,21 @@ Source: src/deps/libpng/riscv/riscv_init.c
  * and license in png.h
  */
 
+Source: src/engines/3741/source/gamelib/loadimg.c
+/* AnyBOR modification record: 2026-10-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Read each image file as the original build does, with its palette-only
+ * requests. Keep bitmap row reads within the requested output width. Decode
+ * PCX runs only inside the output and clear staging buffers that a short
+ * file leaves unfilled. Select the native image dimensions for each profile.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3741.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/3741/source/ramlib/ram.c
 /* AnyBOR modification record: 2026-10-21.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -405,24 +420,6 @@ Source: src/engines/3741/source/scriptlib/Interpreter.h
  * interpreters do not retain it.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3741.md
- * at the source repository root. Original notices follow below.
- */
-
-Source: src/engines/6391/source/gamelib/loadimg.c
-/* AnyBOR modification record: 2026-10-24.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Declare the resolved source member and original bitmap dimensions for
- * independent sprite reconstruction proof. Validate PCX sprite signatures
- * before using header dimensions. Preserve native palette-only filename
- * probing, three-plane refusals and final RGB table conversion without
- * interpreting palette bytes as sprite dimensions. Keep bitmap row reads
- * within the requested output width. Keep the original image extension
- * search order and require each candidate filename to fit before trying it.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/6391.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -2513,6 +2510,27 @@ Source: src/deps/libarchive/libarchive/archive_write_set_format_pax.c
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+Source: src/engines/3842/source/gamelib/loadimg.c
+/* AnyBOR modification record: 2026-11-06.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Read each image file as the original build does, with its palette-only
+ * requests. Declare the resolved source member and original bitmap
+ * dimensions for independent sprite reconstruction proof. Preserve native
+ * palette-only filename probing, three-plane refusals, short-table results
+ * and final RGB table conversion. Honor the original explicit extension and
+ * suffix search order from 3859. Keep bitmap row reads within the requested
+ * output width. Decode PCX runs only inside the output and clear staging
+ * buffers that a short file leaves unfilled. Preserve source-defined
+ * grayscale PNG palette acceptance and identity colours with bounded
+ * destination writes.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3842.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/6391/source/openborscript/profile_ids.h
 /* AnyBOR modification record: 2026-10-05.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -2898,6 +2916,24 @@ Source: src/engines/7533/source/openborscript/common_property.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/4086/source/gamelib/loadimg.c
+/* AnyBOR modification record: 2026-10-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Declare the resolved source member and original bitmap dimensions for
+ * independent sprite reconstruction proof. Preserve native palette-only
+ * filename probing, three-plane refusals, short-table results and final RGB
+ * table conversion. Select the native indexed-image failure boundary and
+ * provide bounded true-color PNG background loading. Keep bitmap row reads
+ * within the requested output width. Decode PCX runs only inside the output
+ * and clear staging buffers that a short file leaves unfilled.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4086.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/3400/source/scriptlib/Instruction.h
 /* AnyBOR modification record: 2026-09-12.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -3007,21 +3043,6 @@ Source: src/engines/4432/source/gamelib/soundmix.c
  * state.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/4432.md
- * at the source repository root. Original notices follow below.
- */
-
-Source: src/engines/3741/source/gamelib/loadimg.c
-/* AnyBOR modification record: 2026-10-24.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Validate legacy PCX sprite headers, read uncompressed indexed PCX
- * scanlines, and represent RIFF/WAVE paths used as animation frames with an
- * empty frame. Keep bitmap row reads within the requested output width.
- * Select the native image dimensions for each profile.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3741.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -3630,23 +3651,6 @@ Source: src/engines/4432/source/gamelib/commands.c
  * participation, shadow-opacity and stage-completion display commands only
  * for profiles whose original build registered them. Admit the starvelocity
  * animation command from 4574.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/4432.md
- * at the source repository root. Original notices follow below.
- */
-
-Source: src/engines/4432/source/gamelib/loadimg.c
-/* AnyBOR modification record: 2026-10-24.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Declare the resolved source member and original bitmap dimensions for
- * independent sprite reconstruction proof. Validate PCX sprite signatures
- * before using header dimensions. Preserve native palette-only filename
- * probing, three-plane refusals and final RGB table conversion without
- * interpreting palette bytes as sprite dimensions. Keep bitmap row reads
- * within the requested output width.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/4432.md
  * at the source repository root. Original notices follow below.
@@ -4736,27 +4740,6 @@ Source: src/engines/7533/source/gamelib/threads.h
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/3842/source/gamelib/loadimg.c
-/* AnyBOR modification record: 2026-11-06.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Validate legacy PCX sprite headers, read uncompressed indexed PCX
- * scanlines, and represent RIFF/WAVE paths used as animation frames with an
- * empty frame. Declare the resolved source member and original bitmap
- * dimensions for independent sprite reconstruction proof. Preserve native
- * palette-only filename probing, three-plane refusals and final RGB table
- * conversion without interpreting palette bytes as sprite dimensions. Honor
- * the original explicit extension and suffix search order from 3859. Keep
- * bitmap row reads within the requested output width. Preserve source-
- * defined grayscale PNG palette acceptance and identity colours with bounded
- * destination writes.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3842.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/3741/openbor.h
 /* AnyBOR modification record: 2026-10-23.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -5063,23 +5046,6 @@ Source: src/engines/3842/source/gamelib/draw32.c
  * Validate point coordinates before writing native 32-bit pixels.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3842.md
- * at the source repository root. Original notices follow below.
- */
-
-Source: src/engines/7533/source/gamelib/loadimg.c
-/* AnyBOR modification record: 2026-10-24.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Declare the resolved source member and original bitmap dimensions for
- * independent sprite reconstruction proof. Validate PCX sprite signatures
- * before using header dimensions. Preserve native palette-only filename
- * probing, three-plane refusals and final RGB table conversion without
- * interpreting palette bytes as sprite dimensions. Keep bitmap row reads
- * within the requested output width.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/7533.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -5424,25 +5390,6 @@ Source: src/engines/7533/source/gamelib/models.c, src/engines/7533/source/pnglib
  * Copyright (c)  OpenBOR Team
  */
 
-Source: src/engines/4086/source/gamelib/loadimg.c
-/* AnyBOR modification record: 2026-10-24.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Declare the resolved source member and original bitmap dimensions for
- * independent sprite reconstruction proof. Validate PCX sprite signatures
- * before using header dimensions. Preserve native palette-only filename
- * probing, three-plane refusals and final RGB table conversion without
- * interpreting palette bytes as sprite dimensions. Select the native
- * indexed-image failure boundary and provide bounded true-color PNG
- * background loading. Keep bitmap row reads within the requested output
- * width.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/4086.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/3400/source/gamelib/borendian.h
 /* AnyBOR modification record: 2026-09-12.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -5452,6 +5399,23 @@ Source: src/engines/3400/source/gamelib/borendian.h
  * Use the port's fixed-width endian conversions.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3400.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/7533/source/gamelib/loadimg.c
+/* AnyBOR modification record: 2026-10-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Declare the resolved source member and original bitmap dimensions for
+ * independent sprite reconstruction proof. Preserve native palette-only
+ * filename probing, three-plane refusals, short-table results and final RGB
+ * table conversion. Keep bitmap row reads within the requested output width.
+ * Decode PCX runs only inside the output and clear staging buffers that a
+ * short file leaves unfilled.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7533.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -6614,6 +6578,23 @@ Source: src/engines/7142/source/gamelib/threads.h
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/4432/source/gamelib/loadimg.c
+/* AnyBOR modification record: 2026-10-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Declare the resolved source member and original bitmap dimensions for
+ * independent sprite reconstruction proof. Preserve native palette-only
+ * filename probing, three-plane refusals, short-table results and final RGB
+ * table conversion. Keep bitmap row reads within the requested output width.
+ * Decode PCX runs only inside the output and clear staging buffers that a
+ * short file leaves unfilled.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4432.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/deps/libarchive/libarchive/archive_write_set_format_7zip.c
 /*-
  * Copyright (c) 2011-2012 Michihiro NAKAJIMA
@@ -7066,24 +7047,6 @@ Source: src/engines/8028/source/openborscript/scriptcommon.h
  * length.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/8028.md
- * at the source repository root. Original notices follow below.
- */
-
-Source: src/engines/3400/source/gamelib/loadimg.c
-/* AnyBOR modification record: 2026-10-30.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Validate legacy PCX sprite headers, read uncompressed indexed PCX
- * scanlines, and represent RIFF/WAVE paths used as animation frames with an
- * empty frame. Preserve native palette-only filename probing, three-plane
- * refusals and final RGB table conversion without interpreting palette bytes
- * as sprite dimensions. Keep bitmap row reads within the requested output
- * width. Preserve native image decoder selection and palette results with
- * checked output alignment and owned storage.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3400.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -7768,6 +7731,24 @@ Source: src/engines/4086/source/scriptlib/Instruction.c
  * targets.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/4086.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/6391/source/gamelib/loadimg.c
+/* AnyBOR modification record: 2026-10-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Declare the resolved source member and original bitmap dimensions for
+ * independent sprite reconstruction proof. Preserve native palette-only
+ * filename probing, three-plane refusals, short-table results and final RGB
+ * table conversion. Keep bitmap row reads within the requested output width.
+ * Decode PCX runs only inside the output and clear staging buffers that a
+ * short file leaves unfilled. Keep the original image extension search order
+ * and require each candidate filename to fit before trying it.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/6391.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -11190,6 +11171,24 @@ Source: src/deps/libarchive/libarchive/archive_entry.h
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+Source: src/engines/7142/source/gamelib/loadimg.c
+/* AnyBOR modification record: 2026-10-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Declare the resolved source member and original bitmap dimensions for
+ * independent sprite reconstruction proof. Preserve native palette-only
+ * filename probing, three-plane refusals, short-table results and final RGB
+ * table conversion. Keep bitmap row reads within the requested output width.
+ * Decode PCX runs only inside the output and clear staging buffers that a
+ * short file leaves unfilled. Preserve 6997's interlaced row layout for
+ * supported images and their original palette path.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7142.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/deps/libvpx/vpx_dsp/psnrhvs.c
 /*
  *  Copyright (c) 2010 The WebM project authors. All Rights Reserved.
@@ -12512,6 +12511,24 @@ Source: src/engines/6391/source/utils.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/3400/source/gamelib/loadimg.c
+/* AnyBOR modification record: 2026-10-30.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Read each image file as the original build does, with its palette-only
+ * requests. Preserve native palette-only filename probing, three-plane
+ * refusals, short-table results and final RGB table conversion. Keep bitmap
+ * row reads within the requested output width. Decode PCX runs only inside
+ * the output and clear staging buffers that a short file leaves unfilled.
+ * Preserve native image decoder selection and palette results with checked
+ * output alignment and owned storage.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3400.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/7533/source/openborscript/flash.h
 /* AnyBOR modification record: 2026-11-09.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -13205,24 +13222,6 @@ Source: src/engines/3842/source/gamelib/font.h
  * and the selected font-mask interface.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3842.md
- * at the source repository root. Original notices follow below.
- */
-
-Source: src/engines/7142/source/gamelib/loadimg.c
-/* AnyBOR modification record: 2026-10-24.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Declare the resolved source member and original bitmap dimensions for
- * independent sprite reconstruction proof. Validate PCX sprite signatures
- * before using header dimensions. Preserve native palette-only filename
- * probing, three-plane refusals and final RGB table conversion without
- * interpreting palette bytes as sprite dimensions. Keep bitmap row reads
- * within the requested output width. Preserve 6997's interlaced row layout
- * for supported images and their original palette path.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/7142.md
  * at the source repository root. Original notices follow below.
  */
 

@@ -264,9 +264,9 @@
       "upstream_sha256": "95a23ea831bf158538c56b8f3f630c933191a29744f12aa493a98fb437fe7a94"
     },
     "source/gamelib/loadimg.c": {
-      "distributed_sha256": "728efb8e5cb7ea5c2ed644dc236ba3853a4c1504fa316e27b8ebc0bffe638ff5",
+      "distributed_sha256": "9d9bc58d2ab152a811ea2d009ba5ce66d02bcc73f4002f23c440b267be58def3",
       "modified": true,
-      "summary": "Validate legacy PCX sprite headers, read uncompressed indexed PCX scanlines, and represent RIFF/WAVE paths used as animation frames with an empty frame. Keep bitmap row reads within the requested output width. Select the native image dimensions for each profile.",
+      "summary": "Read each image file as the original build does, with its palette-only requests. Keep bitmap row reads within the requested output width. Decode PCX runs only inside the output and clear staging buffers that a short file leaves unfilled. Select the native image dimensions for each profile.",
       "topics": [
         "bitmap-row-bounds",
         "image-loader-safety",

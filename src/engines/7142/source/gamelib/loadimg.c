@@ -4,12 +4,12 @@
  * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
  * Upstream code retains its original license and notices.
  * Declare the resolved source member and original bitmap dimensions for
- * independent sprite reconstruction proof. Validate PCX sprite signatures
- * before using header dimensions. Preserve native palette-only filename
- * probing, three-plane refusals and final RGB table conversion without
- * interpreting palette bytes as sprite dimensions. Keep bitmap row reads
- * within the requested output width. Preserve 6997's interlaced row layout
- * for supported images and their original palette path.
+ * independent sprite reconstruction proof. Preserve native palette-only
+ * filename probing, three-plane refusals, short-table results and final RGB
+ * table conversion. Keep bitmap row reads within the requested output width.
+ * Decode PCX runs only inside the output and clear staging buffers that a
+ * short file leaves unfilled. Preserve 6997's interlaced row layout for
+ * supported images and their original palette path.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/7142.md
  * at the source repository root. Original notices follow below.
@@ -164,9 +164,8 @@ static int readbmp(unsigned char *buf, unsigned char *pal, int maxwidth, int max
     if(buf)
     {
         const int readwidth = maxwidth < bmp_header.xsize ? maxwidth : bmp_header.xsize;
-        if(readwidth <= 0 || maxheight <= 0) return 0;
         y = 0;
-        while(y < maxheight && y < bmp_header.ysize)
+        while(readwidth > 0 && y < maxheight && y < bmp_header.ysize)
         {
             linebuffer = buf + y * maxwidth;
             seekpackfile(handle, bmp_header.picstart + ((bmp_header.ysize - y - 1)*bmp_header.xsize), SEEK_SET);
@@ -177,6 +176,7 @@ static int readbmp(unsigned char *buf, unsigned char *pal, int maxwidth, int max
 
     if(pal && (linebuffer = (unsigned char *)malloc(1024)))
     {
+        memset(linebuffer, 0, 1024);
         seekpackfile(handle, bmp_header.picstart - 1024, SEEK_SET);
         readpackfile(handle, linebuffer, 1024);
         if(pb == 512) // 16bit 565
@@ -570,7 +570,7 @@ static int readpng(unsigned char *buf, unsigned char *pal, int max_width, int ma
     {
         // the "+1"s are because each scanline has an extra byte denoting the filter type
         size_t inflated_size;
-        if (original_dimensions && (width <= 0 || height <= 0 || width > INT_MAX / height))
+        if (original_dimensions && (width < 0 || height <= 0 || width > INT_MAX / height))
         {
             goto readpng_abort;
         }
@@ -1155,7 +1155,7 @@ static int openpcx_mode(char *filename, char *packname, int palette_only)
      * three-plane refusal. Image dimensions are irrelevant to this request. */
     if(palette_only)
     {
-        if(pcx_header.colorplanes == 3 || seekpackfile(handle, 0, SEEK_END) < 768)
+        if(pcx_header.colorplanes == 3)
         {
             closepackfile(handle);
             handle = -1;
@@ -1165,12 +1165,7 @@ static int openpcx_mode(char *filename, char *packname, int palette_only)
         return 2;
     }
 
-    /* Validate sprite headers independently of palette-only reads. */
-    if((unsigned char)pcx_header.manufacturer != 0x0A ||
-       (unsigned char)pcx_header.encoding > 1 ||
-       (unsigned char)pcx_header.bitspp != 8 ||
-       (unsigned char)pcx_header.colorplanes != 1 ||
-       pcx_header.xmax < pcx_header.xmin || pcx_header.ymax < pcx_header.ymin)
+    if(pcx_header.colorplanes == 3)
     {
         closepackfile(handle);
         handle = -1;
@@ -1199,6 +1194,7 @@ static int readpcx(unsigned char *buf, unsigned char *pal, int maxwidth, int max
     unsigned dpos;        // Destination
     unsigned char repbyte;
     unsigned char *pbuf;
+    size_t limit = 0;
     int pb = PAL_BYTES;
 
     if(buf)
@@ -1208,6 +1204,8 @@ static int readpcx(unsigned char *buf, unsigned char *pal, int maxwidth, int max
         {
             return 0;
         }
+        memset(codebuffer, 0, 64000);
+        limit = (maxwidth > 0 && maxheight > 0) ? (size_t)maxwidth * (size_t)maxheight : 0;
 
         x = 0;
         y = 0;
@@ -1236,7 +1234,7 @@ static int readpcx(unsigned char *buf, unsigned char *pal, int maxwidth, int max
                     repbyte = codebuffer[cpos + 1];
                     do
                     {
-                        if(x < maxwidth)
+                        if(x < maxwidth && dpos < limit)
                         {
                             buf[dpos] = (signed char)repbyte;
                         }
@@ -1253,7 +1251,7 @@ static int readpcx(unsigned char *buf, unsigned char *pal, int maxwidth, int max
                 }
                 else
                 {
-                    if(x < maxwidth)
+                    if(x < maxwidth && dpos < limit)
                     {
                         buf[dpos] = (signed char)codebuffer[cpos];
                     }
@@ -1398,28 +1396,36 @@ static int openimage(char *filename, char *packfile)
     return openimage_mode(filename, packfile, 0);
 }
 
-/* A palette request reads only the native final 256 RGB triples.  It must
- * never turn those bytes into sprite dimensions or write a partial result. */
+/* A palette request reads only the native final 256 RGB triples and never
+ * turns them into sprite dimensions.  As in the original, a short read fails
+ * after the 24-bit table has been partly written, and the leading palette
+ * bytes are cleared whatever the outcome. */
 static int readrawpalette(unsigned char *pal)
 {
     unsigned char rgb[768];
-    int i, bytes = PAL_BYTES;
-    if(!pal || (bytes != 512 && bytes != 768 && bytes != 1024)) return 0;
-    if(seekpackfile(handle, -768, SEEK_END) < 0 ||
-       readpackfile(handle, rgb, sizeof(rgb)) != (int)sizeof(rgb)) return 0;
-    if(bytes == 512)
+    int i, bytes = PAL_BYTES, ok = 1;
+    if(!pal) return 1;
+    seekpackfile(handle, -768, SEEK_END);
+    if(bytes == 768)
     {
-        for(i = 0; i < 256; ++i)
-            ((unsigned short *)pal)[i] = colour16(rgb[i*3], rgb[i*3+1], rgb[i*3+2]);
+        ok = readpackfile(handle, pal, 768) == 768;
     }
-    else if(bytes == 768) memcpy(pal, rgb, sizeof(rgb));
-    else
+    else if(bytes == 512 || bytes == 1024)
     {
-        for(i = 0; i < 256; ++i)
-            ((unsigned *)pal)[i] = colour32(rgb[i*3], rgb[i*3+1], rgb[i*3+2]);
+        if(readpackfile(handle, rgb, sizeof(rgb)) != (int)sizeof(rgb)) ok = 0;
+        else if(bytes == 512)
+        {
+            for(i = 0; i < 256; ++i)
+                ((unsigned short *)pal)[i] = colour16(rgb[i*3], rgb[i*3+1], rgb[i*3+2]);
+        }
+        else
+        {
+            for(i = 0; i < 256; ++i)
+                ((unsigned *)pal)[i] = colour32(rgb[i*3], rgb[i*3+1], rgb[i*3+2]);
+        }
     }
     memset(pal, 0, bytes >> 8);
-    return 1;
+    return ok;
 }
 
 
@@ -1604,7 +1610,7 @@ int loadimagepalette(char *filename, char *packfile, unsigned char *pal)
 {
     int result;
 
-    if(!pal || !openimage_mode(filename, packfile, 1))
+    if(!openimage_mode(filename, packfile, 1))
     {
         return 0;
     }

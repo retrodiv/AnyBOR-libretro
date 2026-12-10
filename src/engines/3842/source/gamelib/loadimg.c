@@ -3,15 +3,15 @@
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
  * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
  * Upstream code retains its original license and notices.
- * Validate legacy PCX sprite headers, read uncompressed indexed PCX
- * scanlines, and represent RIFF/WAVE paths used as animation frames with an
- * empty frame. Declare the resolved source member and original bitmap
+ * Read each image file as the original build does, with its palette-only
+ * requests. Declare the resolved source member and original bitmap
  * dimensions for independent sprite reconstruction proof. Preserve native
- * palette-only filename probing, three-plane refusals and final RGB table
- * conversion without interpreting palette bytes as sprite dimensions. Honor
- * the original explicit extension and suffix search order from 3859. Keep
- * bitmap row reads within the requested output width. Preserve source-
- * defined grayscale PNG palette acceptance and identity colours with bounded
+ * palette-only filename probing, three-plane refusals, short-table results
+ * and final RGB table conversion. Honor the original explicit extension and
+ * suffix search order from 3859. Keep bitmap row reads within the requested
+ * output width. Decode PCX runs only inside the output and clear staging
+ * buffers that a short file leaves unfilled. Preserve source-defined
+ * grayscale PNG palette acceptance and identity colours with bounded
  * destination writes.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3842.md
@@ -155,9 +155,8 @@ static int readbmp(unsigned char *buf, unsigned char *pal, int maxwidth, int max
 
 	if(buf){
 		const int readwidth = maxwidth < bmp_header.xsize ? maxwidth : bmp_header.xsize;
-		if(readwidth <= 0 || maxheight <= 0) return 0;
 		y = 0;
-		while(y<maxheight && y<bmp_header.ysize){
+		while(readwidth > 0 && y<maxheight && y<bmp_header.ysize){
 			linebuffer = buf + y*maxwidth;
 			seekpackfile(handle,bmp_header.picstart+((bmp_header.ysize-y-1)*bmp_header.xsize),SEEK_SET);
 			readpackfile(handle,linebuffer,readwidth);
@@ -166,6 +165,7 @@ static int readbmp(unsigned char *buf, unsigned char *pal, int maxwidth, int max
 	}
 
 	if(pal && (linebuffer=(unsigned char*)malloc(1024))){
+		memset(linebuffer, 0, 1024);
 		seekpackfile(handle,bmp_header.picstart-1024, SEEK_SET);
 		readpackfile(handle,linebuffer,1024);
 		if(pb==512) // 16bit 565
@@ -695,7 +695,7 @@ static int openpcx_mode(char *filename, char *packname, int palette_only){
      * three-plane refusal. Image dimensions are irrelevant to this request. */
     if(palette_only)
     {
-        if(pcx_header.colorplanes == 3 || seekpackfile(handle, 0, SEEK_END) < 768)
+        if(pcx_header.colorplanes == 3)
         {
             closepackfile(handle);
             handle = -1;
@@ -705,15 +705,7 @@ static int openpcx_mode(char *filename, char *packname, int palette_only){
         return 2;
     }
 
-	/* Do not interpret arbitrary files as dimensions.  In particular, RIFF
-	 * audio can otherwise become an enormous bitmap when a mod mistypes a
-	 * sound path as an animation frame. */
-	if((unsigned char)pcx_header.manufacturer != 0x0A ||
-	   (unsigned char)pcx_header.encoding > 1 ||
-	   (unsigned char)pcx_header.bitspp != 8 ||
-	   (unsigned char)pcx_header.colorplanes != 1 ||
-	   pcx_header.xmax < pcx_header.xmin ||
-	   pcx_header.ymax < pcx_header.ymin){
+	if(pcx_header.colorplanes == 3){
 		closepackfile(handle);
         handle = -1;
 		return 0;
@@ -721,14 +713,6 @@ static int openpcx_mode(char *filename, char *packname, int palette_only){
 
 	res[0] = pcx_header.xmax;
 	res[1] = pcx_header.ymax;
-	if(pcx_header.encoding == 0){
-		res[0] = pcx_header.xmax - pcx_header.xmin + 1;
-		res[1] = pcx_header.ymax - pcx_header.ymin + 1;
-		if(pcx_header.bytesperline < res[0]){
-			closepackfile(handle);
-			return 0;
-		}
-	}
 
 	return 1;
 }
@@ -748,31 +732,14 @@ static int readpcx(unsigned char *buf, unsigned char *pal, int maxwidth, int max
 	unsigned dpos;        // Destination
 	unsigned char repbyte;
 	unsigned char* pbuf;
+	size_t limit = 0;
 	int pb = PAL_BYTES;
 
-	if(buf && pcx_header.encoding == 0){
-		/* Raw indexed PCX stores literal pixels, including values >= 0xC0,
-		 * followed by any scanline padding. Never feed these bytes to RLE. */
-		unsigned stride = pcx_header.bytesperline;
-		unsigned width = pcx_header.xmax - pcx_header.xmin + 1;
-		unsigned height = pcx_header.ymax - pcx_header.ymin + 1;
-		if(stride < width || maxwidth < 0 || maxheight < 0) return 0;
-		codebuffer = malloc(stride);
-		if(!codebuffer) return 0;
-		seekpackfile(handle, 128, SEEK_SET);
-		for(y=0; y<height && y<(unsigned)maxheight; ++y){
-			if(readpackfile(handle, codebuffer, stride) != (int)stride){
-				free(codebuffer);
-				return 0;
-			}
-			memcpy(buf + (size_t)y*maxwidth, codebuffer,
-			       width < (unsigned)maxwidth ? width : (unsigned)maxwidth);
-		}
-		free(codebuffer);
-	}
-	else if(buf){
+	if(buf){
 
 		if(!(codebuffer=(unsigned char*)malloc(64000))) return 0;
+		memset(codebuffer, 0, 64000);
+		limit = (maxwidth > 0 && maxheight > 0) ? (size_t)maxwidth * (size_t)maxheight : 0;
 
 		x = 0;
 		y = 0;
@@ -796,7 +763,7 @@ static int readpcx(unsigned char *buf, unsigned char *pal, int maxwidth, int max
 					i = codebuffer[cpos]-192;
 					repbyte = codebuffer[cpos+1];
 					do{
-						if(x<maxwidth) buf[dpos] = (signed char)repbyte;
+						if(x<maxwidth && dpos<limit) buf[dpos] = (signed char)repbyte;
 						++dpos;
 						if((++x)>=pcx_header.bytesperline){
 							x=0;
@@ -807,7 +774,7 @@ static int readpcx(unsigned char *buf, unsigned char *pal, int maxwidth, int max
 					cpos+=2;
 				}
 				else{
-					if(x<maxwidth) buf[dpos] = (signed char)codebuffer[cpos];
+					if(x<maxwidth && dpos<limit) buf[dpos] = (signed char)codebuffer[cpos];
 					++cpos;
 					++dpos;
 					if((++x)>=pcx_header.bytesperline){
@@ -980,28 +947,36 @@ static int openimage(char *filename, char *packfile)
     return openimage_mode(filename, packfile, 0);
 }
 
-/* A palette request reads only the native final 256 RGB triples.  It must
- * never turn those bytes into sprite dimensions or write a partial result. */
+/* A palette request reads only the native final 256 RGB triples and never
+ * turns them into sprite dimensions.  As in the original, a short read fails
+ * after the 24-bit table has been partly written, and the leading palette
+ * bytes are cleared whatever the outcome. */
 static int readrawpalette(unsigned char *pal)
 {
     unsigned char rgb[768];
-    int i, bytes = PAL_BYTES;
-    if(!pal || (bytes != 512 && bytes != 768 && bytes != 1024)) return 0;
-    if(seekpackfile(handle, -768, SEEK_END) < 0 ||
-       readpackfile(handle, rgb, sizeof(rgb)) != (int)sizeof(rgb)) return 0;
-    if(bytes == 512)
+    int i, bytes = PAL_BYTES, ok = 1;
+    if(!pal) return 1;
+    seekpackfile(handle, -768, SEEK_END);
+    if(bytes == 768)
     {
-        for(i = 0; i < 256; ++i)
-            ((unsigned short *)pal)[i] = colour16(rgb[i*3], rgb[i*3+1], rgb[i*3+2]);
+        ok = readpackfile(handle, pal, 768) == 768;
     }
-    else if(bytes == 768) memcpy(pal, rgb, sizeof(rgb));
-    else
+    else if(bytes == 512 || bytes == 1024)
     {
-        for(i = 0; i < 256; ++i)
-            ((unsigned *)pal)[i] = colour32(rgb[i*3], rgb[i*3+1], rgb[i*3+2]);
+        if(readpackfile(handle, rgb, sizeof(rgb)) != (int)sizeof(rgb)) ok = 0;
+        else if(bytes == 512)
+        {
+            for(i = 0; i < 256; ++i)
+                ((unsigned short *)pal)[i] = colour16(rgb[i*3], rgb[i*3+1], rgb[i*3+2]);
+        }
+        else
+        {
+            for(i = 0; i < 256; ++i)
+                ((unsigned *)pal)[i] = colour32(rgb[i*3], rgb[i*3+1], rgb[i*3+2]);
+        }
     }
     memset(pal, 0, bytes >> 8);
-    return 1;
+    return ok;
 }
 
 
@@ -1049,20 +1024,6 @@ static void closeimage(){
 	}
 }
 
-/* Preserve an animation slot whose frame path is structurally a WAV file,
- * without treating audio bytes as pixels or aborting the whole game. */
-static int iswavefile(char *filename, char *packname){
-	unsigned char signature[12];
-	int fd = openpackfile(filename, packname);
-	int wave = 0;
-	if(fd >= 0){
-		wave = readpackfile(fd, signature, sizeof(signature)) == sizeof(signature) &&
-			!memcmp(signature, "RIFF", 4) && !memcmp(signature + 8, "WAVE", 4);
-		closepackfile(fd);
-	}
-	return wave;
-}
-
 // ============================== Interface ===============================
 
 int loadscreen(char *filename, char *packfile, unsigned char *pal, int format, s_screen **screen){
@@ -1103,15 +1064,7 @@ s_bitmap * loadbitmap(char *filename, char *packfile, int format){
 	int maxwidth, maxheight;
 
 	obor_resources_image_begin();
-	if(!openimage(filename, packfile)){
-		if(!iswavefile(filename, packfile)) return NULL;
-		bitmap = allocbitmap(1, 1, format);
-		if(bitmap){
-			memset(bitmap->data, 0, pixelbytes[format]);
-			if(bitmap->palette) memset(bitmap->palette, 0, PAL_BYTES);
-		}
-		return bitmap;
-	}
+	if(!openimage(filename, packfile)) return NULL;
 
 	maxwidth = res[0];
 	maxheight = res[1];
@@ -1136,7 +1089,7 @@ s_bitmap * loadbitmap(char *filename, char *packfile, int format){
 int loadimagepalette(char *filename, char *packfile, unsigned char* pal){
 	int result;
 
-	if(!pal || !openimage_mode(filename, packfile, 1)) return 0;
+	if(!openimage_mode(filename, packfile, 1)) return 0;
 
 	result = readimage(NULL, pal, 0, 0);
 	closeimage();

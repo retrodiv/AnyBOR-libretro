@@ -473,17 +473,19 @@ in a particular release.
 
 ## Image loader safety
 
-The legacy image probe validates the PCX signature before using its header
-bytes as dimensions. If authored animation data points a frame at a RIFF/WAVE
-asset, the engine preserves that animation slot as an empty transparent frame
-instead of decoding audio bytes as pixels or allocating a bogus bitmap.
+Image readers accept the files each profile's original build accepts and
+return the dimensions, pixels and palette it returns, including a file that
+legacy extension probing reads as a PCX whatever it holds. Only the accesses
+that ran beyond a buffer or read uninitialised memory are bounded: PCX run
+decoding stores inside the output, and the staging buffers a short file leaves
+unfilled hold zeros.
 
 Palette-only requests preserve each profile's native filename routing and
-acceptance rules. The PCX palette path reads the final 256 RGB colours into a
-bounded buffer, retains its native three-plane refusal and converts the table
-to the active palette format. Sprite requests validate image headers before
-using dimensions. Direct raw-palette readers retain their native in-range
-layout and cannot write beyond the declared palette allocation.
+acceptance rules. The PCX palette path reads the final 256 RGB colours,
+retains its native three-plane refusal and short-table failure, and converts
+the table to the active palette format. Direct raw-palette readers retain
+their native in-range layout and cannot write beyond the declared palette
+allocation.
 
 Screenshot writers release their PNG metadata and close the output stream on
 allocation refusal. The native RGB row conversion is preserved.

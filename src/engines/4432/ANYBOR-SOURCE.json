@@ -269,9 +269,9 @@
       "upstream_sha256": "87c6f5960a8c2d17991dda6ccb1405c31eb058777c3d30345f78997d147eb541"
     },
     "source/gamelib/loadimg.c": {
-      "distributed_sha256": "28969dfce5c40be9f05869381035e830711b8fe6debf9849d8b6fe9783bcaff2",
+      "distributed_sha256": "8f05e2865b0d86a7fedace37ed5a8c4f802fba99ea35b7eb28c97ee9bba15768",
       "modified": true,
-      "summary": "Declare the resolved source member and original bitmap dimensions for independent sprite reconstruction proof. Validate PCX sprite signatures before using header dimensions. Preserve native palette-only filename probing, three-plane refusals and final RGB table conversion without interpreting palette bytes as sprite dimensions. Keep bitmap row reads within the requested output width.",
+      "summary": "Declare the resolved source member and original bitmap dimensions for independent sprite reconstruction proof. Preserve native palette-only filename probing, three-plane refusals, short-table results and final RGB table conversion. Keep bitmap row reads within the requested output width. Decode PCX runs only inside the output and clear staging buffers that a short file leaves unfilled.",
       "topics": [
         "bitmap-row-bounds",
         "image-loader-safety",
