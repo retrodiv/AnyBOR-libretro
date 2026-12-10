@@ -35026,6 +35026,8 @@ void anything_walk()
     //self->position.x += self->velocity.x;
 }
 
+/* Builds before 6175 numbered the request kinds from 0x10 with a custom kind where later builds say undefined. */
+#define OBOR_PROJECTILE_REQUEST(early, current) ((obor_profile_build && obor_profile_build < 6175u) ? (early) : (current))
 entity *knife_spawn(char *name, int index, float x, float z, float a, int direction, int type, int map)
 {
     entity *e = NULL;
@@ -35051,7 +35053,7 @@ entity *knife_spawn(char *name, int index, float x, float z, float a, int direct
 
         e->projectile_prime += PROJECTILE_PRIME_BASE_Y;
         e->projectile_prime += PROJECTILE_PRIME_LAUNCH_MOVING;
-        e->projectile_prime += PROJECTILE_PRIME_REQUEST_UNDEFINED;
+        e->projectile_prime += OBOR_PROJECTILE_REQUEST(0x10, PROJECTILE_PRIME_REQUEST_UNDEFINED);
 
         e->position.y = a;
     }
@@ -35066,7 +35068,7 @@ entity *knife_spawn(char *name, int index, float x, float z, float a, int direct
         e->projectile_prime = PROJECTILE_PRIME_BASE_Y;
         e->projectile_prime += PROJECTILE_PRIME_LAUNCH_MOVING;
         e->projectile_prime += PROJECTILE_PRIME_SOURCE_WEAPON;
-        e->projectile_prime += PROJECTILE_PRIME_REQUEST_PROJECTILE;
+        e->projectile_prime += OBOR_PROJECTILE_REQUEST(0x80, PROJECTILE_PRIME_REQUEST_PROJECTILE);
 
         e->position.y = a;
     }
@@ -35081,7 +35083,7 @@ entity *knife_spawn(char *name, int index, float x, float z, float a, int direct
         e->projectile_prime = PROJECTILE_PRIME_BASE_Y;
         e->projectile_prime += PROJECTILE_PRIME_LAUNCH_MOVING;
         e->projectile_prime += PROJECTILE_PRIME_SOURCE_ANIMATION;
-        e->projectile_prime += PROJECTILE_PRIME_REQUEST_KNIFE;
+        e->projectile_prime += OBOR_PROJECTILE_REQUEST(0x40, PROJECTILE_PRIME_REQUEST_KNIFE);
 
         e->position.y = a;
     }
@@ -35096,7 +35098,7 @@ entity *knife_spawn(char *name, int index, float x, float z, float a, int direct
         e->projectile_prime = PROJECTILE_PRIME_BASE_FLOOR;
         e->projectile_prime += PROJECTILE_PRIME_LAUNCH_STATIONARY;
         e->projectile_prime += PROJECTILE_PRIME_SOURCE_ANIMATION;
-        e->projectile_prime += PROJECTILE_PRIME_REQUEST_FLASH;
+        e->projectile_prime += OBOR_PROJECTILE_REQUEST(0x20, PROJECTILE_PRIME_REQUEST_FLASH);
 
         e->position.y = 0;
     }
@@ -35111,7 +35113,7 @@ entity *knife_spawn(char *name, int index, float x, float z, float a, int direct
         e->projectile_prime = PROJECTILE_PRIME_BASE_Y;
         e->projectile_prime += PROJECTILE_PRIME_LAUNCH_MOVING;
         e->projectile_prime += PROJECTILE_PRIME_SOURCE_HEADER;
-        e->projectile_prime += PROJECTILE_PRIME_REQUEST_KNIFE;
+        e->projectile_prime += OBOR_PROJECTILE_REQUEST(0x40, PROJECTILE_PRIME_REQUEST_KNIFE);
 
         e->position.y = a;
     }
@@ -35126,7 +35128,7 @@ entity *knife_spawn(char *name, int index, float x, float z, float a, int direct
         e->projectile_prime = PROJECTILE_PRIME_BASE_FLOOR;
         e->projectile_prime += PROJECTILE_PRIME_LAUNCH_STATIONARY;
         e->projectile_prime += PROJECTILE_PRIME_SOURCE_HEADER;
-        e->projectile_prime += PROJECTILE_PRIME_REQUEST_PSHOTNO;
+        e->projectile_prime += OBOR_PROJECTILE_REQUEST(0x100, PROJECTILE_PRIME_REQUEST_PSHOTNO);
 
         e->position.y = 0;
     }
@@ -35141,7 +35143,7 @@ entity *knife_spawn(char *name, int index, float x, float z, float a, int direct
         e->projectile_prime = PROJECTILE_PRIME_BASE_Y;
         e->projectile_prime += PROJECTILE_PRIME_LAUNCH_MOVING;
         e->projectile_prime += PROJECTILE_PRIME_SOURCE_GLOBAL;
-        e->projectile_prime += PROJECTILE_PRIME_REQUEST_SHOT;
+        e->projectile_prime += OBOR_PROJECTILE_REQUEST(0x200, PROJECTILE_PRIME_REQUEST_SHOT);
 
         e->position.y = a;
     }
@@ -35156,7 +35158,7 @@ entity *knife_spawn(char *name, int index, float x, float z, float a, int direct
         e->projectile_prime = PROJECTILE_PRIME_BASE_Y;
         e->projectile_prime += PROJECTILE_PRIME_LAUNCH_MOVING;
         e->projectile_prime += PROJECTILE_PRIME_SOURCE_GLOBAL;
-        e->projectile_prime += PROJECTILE_PRIME_REQUEST_KNIFE;
+        e->projectile_prime += OBOR_PROJECTILE_REQUEST(0x40, PROJECTILE_PRIME_REQUEST_KNIFE);
 
         e->position.y = a;
     }
