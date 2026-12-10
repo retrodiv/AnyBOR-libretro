@@ -414,6 +414,21 @@ void obor_wait_frame(void)
     obor_yield_frame();
 }
 
+/* A model loaded during the start-up preload: one frame every
+ * OBOR_PRELOAD_MODELS_PER_FRAME models (a fixed count, so the number of
+ * frames the load takes stays deterministic). One frame per model made a
+ * mod with ~3000 models spend 50 s of frames on its loading screen. */
+#define OBOR_PRELOAD_MODELS_PER_FRAME 8
+static unsigned preload_models_since_frame = 0;
+
+void obor_preload_model_loaded(void)
+{
+    if (++preload_models_since_frame >= OBOR_PRELOAD_MODELS_PER_FRAME) {
+        preload_models_since_frame = 0;
+        obor_wait_frame();
+    }
+}
+
 unsigned obor_presentation_level_rate(int level)
 {
     return content_level_rate ? content_level_rate(level) : 0;

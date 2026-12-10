@@ -91,6 +91,7 @@
     "zutil.h": "a12243cc6d338ffad0c8e3500fbc05bc7fdcdc25a469393b1c2f7e5df307fff3"
   },
   "license": "Zlib",
+  "locally_modified_files": [],
   "modifications": "Examples, documentation media and unused platform files omitted; build templates and notices retained.",
   "url": "https://zlib.net/zlib-1.3.2.tar.gz"
 }

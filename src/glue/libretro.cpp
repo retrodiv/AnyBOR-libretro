@@ -2881,7 +2881,7 @@ static void decide_engine(void)
     for (size_t i = 0; i < sizeof(kProfiles) / sizeof(kProfiles[0]); ++i)
         if (kProfiles[i].build == filename_build && profile_is_revision(&kProfiles[i]) && kProfiles[i].tagged &&
             (!kProfiles[i].automatic || kProfiles[i].build != kProfiles[i].engine_build || filename_build == 7123 ||
-             filename_build == 7142 || filename_build == 7533 || filename_build == 8023))
+             filename_build == 7142 || filename_build == 7533 || filename_build == 8023 || filename_build == 8025))
         {
             filename_profile_enabled = true;
             exact_tagged_profile = filename_build;
