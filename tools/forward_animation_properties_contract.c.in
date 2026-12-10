@@ -717,10 +717,12 @@ static void numeric_cases(unsigned row,API change){
    active_case=5200+index;frame_setup();text_value(values+2,2,"numframes");values[3].vt=VT_DECIMAL;values[3].dblVal=frame_counts[index];
    assert(change(args,&out,4)==S_OK && !diagnostic[0] && target.numframes==expected_counts[index] && target.obor_frame_capacity==3);
   }
+  /* Out-of-range and non-finite decimals convert to INT_MIN as the x86
+   * originals did; the original stores that count without a range check. */
   const double bad_counts[]={-2147483649.0,2147483648.0,NAN,INFINITY,-INFINITY};
   for(unsigned index=0;index<sizeof(bad_counts)/sizeof(*bad_counts);++index){
    active_case=5210+index;frame_setup();text_value(values+2,2,"numframes");values[3].vt=VT_DECIMAL;values[3].dblVal=bad_counts[index];
-   assert(change(args,&out,4)==E_FAIL && !diagnostic[0] && target.numframes==1 && target.obor_frame_capacity==3);
+   assert(change(args,&out,4)==S_OK && !diagnostic[0] && target.numframes==INT_MIN && target.obor_frame_capacity==3);
   }
   active_case=5220;frame_setup();text_value(values+2,2,"numframes");text_value(values+3,3,"not-a-number");
   /* Both original conversions fail with an uninitialized value. Preserve the

@@ -10,6 +10,7 @@
 #include <string.h>
 #include <strings.h>
 
+#define strnicmp strncasecmp
 #define starts_with(a, b) (strncasecmp((a), (b), strlen(b)) == 0)
 #define strclen(s) (sizeof(s) - 1)
 

@@ -21,6 +21,13 @@ ABI = Path(os.environ.get('OBOR_PROFILE_ABI_HEADER', ROOT / 'src/glue/anybor_abi
 READER_HEADER = Path(os.environ.get('OBOR_LNS_READER_HEADER', ROOT / 'src/port/libretro/anybor_lns_pak.h'))
 CONTROL_HEADER = Path(os.environ.get('OBOR_CONTROL_HEADER', ROOT / 'src/port/libretro/control.h'))
 CONTROL_SOURCE = Path(os.environ.get('OBOR_CONTROL_SOURCE', CONTROL_HEADER.with_name('control.c')))
+
+
+def default_key_macros(control):
+    """Return the default-control declarations that control_update expands."""
+    begin = control.index('#if OBOR_ENGINE_BUILD >= 6391\n#if OBOR_ENGINE_BUILD == 6391\nextern s_playercontrols default_control;')
+    return control[begin:control.index('void control_update(', begin)]
+
 FIXTURE = fixture_path(Path(__file__).with_name('fixtures') / 'lns-6330-attack-original.c')
 SYSTEMVARIANT_FIXTURE = Path(__file__).with_name('fixtures') / 'profile-6391-systemvariants.json'
 
@@ -382,6 +389,9 @@ int main(void) {
             {name:'candidate_' + name for name in names})
         if 'obor_spawn_excludes_player_targets(' in code:
             code = profile_id_support(function(source, 'obor_spawn_excludes_player_targets') + code)
+        request = re.search(r'(?m)^#define OBOR_PROJECTILE_REQUEST\([^\r\n]*', source)
+        if request and 'OBOR_PROJECTILE_REQUEST(' in code:
+            code = request[0] + '\n' + code
         program = (FIXTURE.parent / 'lns-6330-projectile-player-contract.c.in').read_text()
         includes = (ABI.parent, READER_HEADER.parent, ENGINE, ENGINE / 'source',
             *(p for p in sorted((ENGINE / 'source').iterdir()) if p.is_dir()))
@@ -507,7 +517,7 @@ int main(void) {
         helper += data['original_helper'].replace('allow_default_keys(', 'original_allowed(', 1)
         start = control.index('void control_update(s_playercontrols **playercontrols, int numplayers)')
         methods = '\n'.join(function(control, name) for name in ('flag_to_index', 'control_setkey', 'key_down'))
-        methods += function(control[start:], 'control_update')
+        methods += default_key_macros(control) + function(control[start:], 'control_update')
         program = (FIXTURE.parent / 'lns-6330-default-keys-contract.c.in').read_text()
         program = (program.replace('@ABI@', json.dumps(str(ABI)))
             .replace('@CONTROL_HEADER@', json.dumps(str(CONTROL_HEADER)))
@@ -635,7 +645,7 @@ int main(void) {
             'METHODS': '\n'.join(function(source, name) for name in ('clearbuttons',
                 'obor_profile_settings_bytes', 'obor_profile_settings_io',
                 'obor_profile_read_settings', 'obor_profile_write_settings')),
-            'BACKEND': (function(overlay, 'key_down') + function(input_code, 'control_update')
+            'BACKEND': (function(overlay, 'key_down') + default_key_macros(overlay) + function(input_code, 'control_update')
                         + function(rumble, 'obor_get_rumble') + function(rumble, 'control_rumble')),
             'EVENTS': '\n'.join(line + f'\n    check_event(port, enabled, durations[{i}]);'
                                 for i, line in enumerate(events)),
@@ -696,7 +706,7 @@ int main(void) {
                 if re.match(r'^#define (?:OBOR_KEY(?:BASE|SPAN)?\b|JOY_MAX_INPUTS\b)', line)),
             'PLAYER_FIELDS': native_player_fields,
             'COMBO_HISTORY': re.search(r'(?m)^\s*u(?:32|64) combokey\[MAX_SPECIAL_INPUTS\];', header)[0].strip(),
-            'METHODS': function(control, 'key_down') + function(update, 'control_update')
+            'METHODS': function(control, 'key_down') + default_key_macros(control) + function(update, 'control_update')
                 + '\n'.join(function(source, name) for name in ('inputrefresh', 'player_check_special', 'match_combo')),
             'PROFILE_WIDTH': re.search(r'(?m)^\s*const bool early_input_masks = [^;]+;', setter)[0],
             'SETTERS': '\n'.join(outer_case(setter, '_pp_' + name) for name in properties),

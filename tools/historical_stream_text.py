@@ -111,15 +111,14 @@ def render_text(*,revisions,callbacks,helpers,slots,physical_fixed,owned_extent,
             elif op=='prime':
                 valid=(arguments and set(step)=={'operation','text'}and byte_values(step['text'])and
                        bool(step['text'])and step['text'][-1]==0)
-            elif op in ['argument','argument_conversion_refusal']:
+            elif op in ['argument','argument_conversion_minimum']:
                 check_number=numeric_index if op=='argument'else conversion_number
                 valid=(arguments and {'operation','which','kind','expected'}<=set(step)<=
                        {'operation','which','kind','expected','stream'}and check_number(step['which'])and
                        check_number(step.get('stream',0))and
                        byte_values(step['kind'])and 0 not in step['kind']and query_expected(step['expected']))
-                if op=='argument_conversion_refusal':
-                    valid=(valid and not(numeric_index(step['which'])and numeric_index(step.get('stream',0)))and
-                           step['expected']==dict(status='S_OK',out='retained',type='unchanged'))
+                if op=='argument_conversion_minimum':
+                    valid=valid and not(numeric_index(step['which'])and numeric_index(step.get('stream',0)))
             elif op in ['append','append_refusal']:
                 kind=step.get('kind');value=step.get('value')
                 valid=(set(step)=={'operation','kind','value','mode','expected'}and integer(step['mode'])and
@@ -291,7 +290,7 @@ int main(void){
                 body.append('ScriptVariant_Clear(&index);index.vt=VT_INTEGER;index.lVal=0;')
             elif op=='prime':
                 array('prime_'+tag,step['text']);body.append('(void)findarg((char*)prime_'+tag+',0);')
-            elif op in ['argument','argument_conversion_refusal']:
+            elif op in ['argument','argument_conversion_minimum']:
                 expected=step['expected'];kind=expected['type'];which=step['which'];stream=step.get('stream',0)
                 for name,number in [('value',which),('index',stream)]:
                     literal=({'nan':'NAN','+inf':'INFINITY','-inf':'(-INFINITY)'}[number]

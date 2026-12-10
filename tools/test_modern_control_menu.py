@@ -35,44 +35,73 @@ class ModernControlMenuContracts(unittest.TestCase):
         data = {'engine': '8028'}
         engine = Path(os.environ.get('OBOR_HISTORICAL_ENGINE', ROOT / 'src/engines' / data['engine']))
         source = (engine / 'openbor.c').read_text()
-        main_options = function(source, 'menu_options')
-        prefix = ('(bothnewkeys & FLAG_MOVEUP)', '(bothnewkeys & FLAG_MOVEDOWN)',
-                  'obor_menu_has_action(bothnewkeys)')
-        conditions = []
-        for start in prefix:
-            matching = re.search(r'(?m)^\s*if\((' + re.escape(start) + r'[^{};]*?)\)\s*\n\s*\{', main_options)
-            self.assertIsNotNone(matching, start)
-            conditions.append(matching[1])
+        # The master menus accept any button (escape included); the controller
+        # branch copies take only a button without escape and check the keys in turn.
+        master = function(source, 'menu_options')
+        branch = function(source, 'obor_ncc_menu_options')
+        self.assertIn('obor_ncc_menu_options();', master)
+
+        def condition(text, expression):
+            matching = re.search(r'(?m)^\s*(?:else )?if\((' + expression + r')\)\s*\n\s*\{', text)
+            self.assertIsNotNone(matching, expression)
+            return matching[1]
+
+        master_up = condition(master, r'bothnewkeys & FLAG_MOVEUP')
+        master_down = condition(master, r'bothnewkeys & FLAG_MOVEDOWN')
+        master_action = condition(master, re.escape('bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT | FLAG_ANYBUTTON)'))
+        branch_up = condition(branch, r'bothnewkeys & FLAG_MOVEUP')
+        branch_down = condition(branch, r'bothnewkeys & FLAG_MOVEDOWN')
+        branch_action = condition(branch, re.escape('any_button_except_esc(bothnewkeys)'))
+        self.assertIn('else if(bothnewkeys & FLAG_MOVEUP)', branch)
+        self.assertIn('else if(bothnewkeys & FLAG_MOVEDOWN)', branch)
+        self.assertIn('else if(any_button_except_esc(bothnewkeys))', branch)
         for name in ('menu_options_config', 'menu_options_system'):
-            self.assertIn('if(obor_menu_has_action(bothnewkeys))', function(source, name))
-        for name in ('menu_options_sound', 'menu_options_debug', 'menu_options_cheats', 'menu_options_video'):
-            self.assertIn('FLAG_MOVELEFT | FLAG_MOVERIGHT) || obor_menu_has_confirm(bothnewkeys)',
-                          function(source, name))
-        cheats = function(source, 'menu_options_cheats')
-        cheat_action = re.search(r'if \((bothnewkeys & \(FLAG_MOVELEFT \| FLAG_MOVERIGHT\) \|\| '
-                                 r'obor_menu_has_confirm\(bothnewkeys\))\)', cheats)
-        self.assertIsNotNone(cheat_action)
-        for name in ('menu_difficulty', 'choose_mode', 'openborMain'):
-            self.assertIn('if(obor_menu_has_confirm(bothnewkeys))', function(source, name))
-        self.assertEqual(function(source, 'selectplayer').count('obor_menu_has_confirm(player[i].newkeys)'), 2)
-        code = r'''
+            self.assertIn('if(bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT | FLAG_ANYBUTTON))', function(source, name))
+            self.assertIn('if(any_button_except_esc(bothnewkeys))', function(source, 'obor_ncc_' + name))
+        for name in ('menu_options_sound', 'menu_options_debug', 'menu_options_video'):
+            self.assertIn('if(bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT | FLAG_ANYBUTTON))', function(source, name))
+            self.assertIn('if(bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT) || any_button_except_esc(bothnewkeys))',
+                          function(source, 'obor_ncc_' + name))
+        master_cheats = re.search(r'if \((bothnewkeys & \(FLAG_MOVELEFT \| FLAG_MOVERIGHT \| FLAG_ANYBUTTON\))\)',
+                                  function(source, 'menu_options_cheats'))
+        branch_cheats = re.search(r'if \((bothnewkeys & \(FLAG_MOVELEFT \| FLAG_MOVERIGHT\) \|\| '
+                                  r'any_button_except_esc\(bothnewkeys\))\)',
+                                  function(source, 'obor_ncc_menu_options_cheats'))
+        self.assertIsNotNone(master_cheats)
+        self.assertIsNotNone(branch_cheats)
+        for name, text in (('menu_difficulty', 'if(bothnewkeys & FLAG_ANYBUTTON)'),
+                           ('choose_mode', 'if(bothnewkeys & FLAG_ANYBUTTON)'),
+                           ('openborMain', 'if(bothnewkeys & (FLAG_ANYBUTTON))')):
+            self.assertIn(text, function(source, name))
+            self.assertIn('if(any_button_except_esc(bothnewkeys))', function(source, 'obor_ncc_' + name))
+        self.assertEqual(function(source, 'selectplayer').count('(player[i].newkeys & FLAG_ANYBUTTON)'), 2)
+        self.assertEqual(function(source, 'obor_ncc_selectplayer').count('any_button_except_esc(player[i].newkeys)'), 2)
+        code = r"""
 #include "openbor.h"
 #undef assert
 #include <assert.h>
 
 uint32_t obor_profile_build;
-@HELPERS@
 
-static unsigned menu_events(int bothnewkeys)
+static unsigned master_events(int bothnewkeys)
 {
     unsigned result = (bothnewkeys & FLAG_ESC) ? 1u : 0u;
-    if (@UP@) result |= 2u;
-    if (@DOWN@) result |= 4u;
-    if (@ACTION@) result |= 8u;
+    if (@MASTER_UP@) result |= 2u;
+    if (@MASTER_DOWN@) result |= 4u;
+    if (@MASTER_ACTION@) result |= 8u;
     return result;
 }
 
-static unsigned original_8020(int keys)
+static unsigned branch_events(int bothnewkeys)
+{
+    if (bothnewkeys & FLAG_ESC) return 1u;
+    else if (@BRANCH_UP@) return 2u;
+    else if (@BRANCH_DOWN@) return 4u;
+    else if (@BRANCH_ACTION@) return 8u;
+    return 0u;
+}
+
+static unsigned original_master(int keys)
 {
     unsigned result = 0;
     if (keys & FLAG_ESC) result |= 1u;
@@ -82,7 +111,7 @@ static unsigned original_8020(int keys)
     return result;
 }
 
-static unsigned original_8021(int keys)
+static unsigned original_branch(int keys)
 {
     if (keys & FLAG_ESC) return 1u;
     if (keys & FLAG_MOVEUP) return 2u;
@@ -93,41 +122,28 @@ static unsigned original_8021(int keys)
 
 int main(void)
 {
-    static const uint32_t profiles[] = {8020, 8021, 8023};
     static const int buttons[] = {FLAG_ESC, FLAG_MOVEUP, FLAG_MOVEDOWN, FLAG_MOVELEFT,
                                  FLAG_MOVERIGHT, FLAG_START, FLAG_ATTACK, FLAG_ATTACK2,
                                  FLAG_ATTACK3, FLAG_ATTACK4, FLAG_SPECIAL, FLAG_JUMP, FLAG_SCREENSHOT};
-    for (size_t revision = 0; revision < sizeof(profiles) / sizeof(*profiles); ++revision)
+    for (unsigned combination = 0; combination < (1u << (sizeof(buttons) / sizeof(*buttons))); ++combination)
     {
-        obor_profile_build = profiles[revision];
-        for (unsigned combination = 0; combination < (1u << (sizeof(buttons) / sizeof(*buttons))); ++combination)
+        int keys = 0;
+        for (size_t button = 0; button < sizeof(buttons) / sizeof(*buttons); ++button)
         {
-            int keys = 0;
-            for (size_t button = 0; button < sizeof(buttons) / sizeof(*buttons); ++button)
-            {
-                if (combination & (1u << button)) keys |= buttons[button];
-            }
-            const bool legacy = profiles[revision] == 8020;
-            const unsigned expected = legacy ? original_8020(keys) : original_8021(keys);
-            assert(menu_events(keys) == expected);
-            assert(obor_menu_has_confirm(keys) == !!((keys & FLAG_ANYBUTTON) && (legacy || !(keys & FLAG_ESC))));
-            assert(obor_menu_has_action(keys) == !!(legacy ? keys & (FLAG_ANYBUTTON | FLAG_MOVELEFT | FLAG_MOVERIGHT)
-                                                          : any_button_except_esc(keys)));
-            int bothnewkeys = keys;
-            bool original_cheat_action = legacy
-                ? (bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT | FLAG_ANYBUTTON)) != 0
-                : ((bothnewkeys & (FLAG_MOVELEFT | FLAG_MOVERIGHT)) != 0 || any_button_except_esc(bothnewkeys));
-            assert((@CHEAT_ACTION@) == original_cheat_action);
+            if (combination & (1u << button)) keys |= buttons[button];
         }
+        assert(master_events(keys) == original_master(keys));
+        assert(branch_events(keys) == original_branch(keys));
+        int bothnewkeys = keys;
+        assert(!!(@MASTER_CHEAT@) == !!(keys & (FLAG_MOVELEFT | FLAG_MOVERIGHT | FLAG_ANYBUTTON)));
+        assert(!!(@BRANCH_CHEAT@) == ((keys & (FLAG_MOVELEFT | FLAG_MOVERIGHT)) != 0 || any_button_except_esc(keys)));
     }
     return 0;
 }
-'''
-        helpers = '\n'.join(function(source, name) for name in (
-            'obor_uses_8020_controls', 'obor_menu_has_confirm', 'obor_menu_has_action'))
-        inputs = dict(zip(('UP', 'DOWN', 'ACTION'), conditions))
-        inputs['HELPERS'] = helpers
-        inputs['CHEAT_ACTION'] = cheat_action[1]
+"""
+        inputs = dict(MASTER_UP=master_up, MASTER_DOWN=master_down, MASTER_ACTION=master_action,
+                      BRANCH_UP=branch_up, BRANCH_DOWN=branch_down, BRANCH_ACTION=branch_action,
+                      MASTER_CHEAT=master_cheats[1], BRANCH_CHEAT=branch_cheats[1])
         for name, value in inputs.items():
             code = code.replace('@' + name + '@', value)
         self.assertEqual(native_output(code, data, engine_source=engine), '')
@@ -136,57 +152,47 @@ int main(void)
         data = {'engine': '8028'}
         engine = Path(os.environ.get('OBOR_HISTORICAL_ENGINE', ROOT / 'src/engines' / data['engine']))
         source = (engine / 'openbor.c').read_text()
-        settings_cases = []
-        names = ('savesettings', 'saveasdefault', 'loadsettings', 'loadfromdefault')
-        for index, name in enumerate(names):
-            routine = function(source, name)
-            gate = re.search(r'(?m)^    (if \(obor_uses_8020_controls\(\)\)\n        return;)\n\n'
-                             r'    // (?:save|load) controls', routine)
-            self.assertIsNotNone(gate)
-            self.assertIn('fclose(handle);', routine[:gate.start()])
-            settings_cases.append(f'        case {index}:\n{gate[1]}\n    break;')
+        # Master settings keep the player keys in the main record; the
+        # controller-branch copies also read and write a separate mappings file.
+        for name, operation in (('savesettings', 'control_savemappings'), ('saveasdefault', 'control_savemappings'),
+                                ('loadsettings', 'control_loadmappings'), ('loadfromdefault', 'control_loadmappings')):
+            master = function(source, name)
+            branch = function(source, 'obor_ncc_' + name)
+            self.assertIn('if (obor_profile_is_ncc())', master)
+            self.assertIn('obor_ncc_' + name + '();', master)
+            self.assertNotIn(operation, master)
+            self.assertIn(operation + '(path)', branch)
         control_source = (ROOT / 'src/port/libretro/control.c').resolve()
         code = r'''
 #include @CONTROL@
 #include "openbor.h"
+#include "anybor_master_revision.h"
 #undef assert
 #include <assert.h>
 
-uint32_t obor_profile_build;
+uint32_t obor_profile_build = 8020;
+uint32_t obor_profile_features;
 unsigned char obor_pad[4][16];
 s_savedata savedata;
 s_global_config global_config;
-static int separate_files;
+static void obor_ncc_clearsettings(void);
+static void obor_ncc_apply_controls(void);
 
 void obor_poll_tick(void) { }
 
 @SETTINGS@
 
-static void use_mappings_file(unsigned operation)
-{
-    switch (operation)
-    {
-@GATES@
-        default: abort();
-    }
-    ++separate_files;
-}
-
 int main(void)
 {
-    const uint32_t revisions[] = {8020, 8021, 8023};
-    for (size_t i = 0; i < sizeof(revisions) / sizeof(*revisions); ++i)
+    const uint32_t features[] = {0, OBOR_PROFILE_NCC_8023};
+    for (size_t i = 0; i < sizeof(features) / sizeof(*features); ++i)
     {
-        obor_profile_build = revisions[i];
-        const bool legacy = revisions[i] == 8020;
-        separate_files = 0;
+        obor_profile_features = features[i];
+        const bool legacy = !obor_profile_is_ncc();
         memset(&savedata, 0, sizeof(savedata));
         memset(obor_pad, 0, sizeof(obor_pad));
         clearsettings();
         apply_controls();
-        for (unsigned operation = 0; operation < 4; ++operation)
-            use_mappings_file(operation);
-        assert(separate_files == (legacy ? 0 : 4));
         s_playercontrols first = {.deviceID = 0};
         s_playercontrols second = {.deviceID = 1};
         s_playercontrols *players[] = {&first, &second};
@@ -231,8 +237,9 @@ int main(void)
     return 0;
 }
 '''
-        control_functions = ('obor_uses_8020_controls', 'clearsettings', 'apply_controls')
-        replacements = dict(CONTROL=json.dumps(str(control_source)), GATES='\n'.join(settings_cases),
+        control_functions = ('clearbuttons', 'obor_ncc_clearsettings', 'clearsettings',
+                             'obor_ncc_apply_controls', 'apply_controls')
+        replacements = dict(CONTROL=json.dumps(str(control_source)),
                             SETTINGS='\n'.join(function(source, name) for name in control_functions))
         for name, value in replacements.items():
             code = code.replace('@' + name + '@', value)
@@ -242,35 +249,49 @@ int main(void)
         data = {'engine': '8028'}
         engine = Path(os.environ.get('OBOR_HISTORICAL_ENGINE', ROOT / 'src/engines' / data['engine']))
         source = (engine / 'openbor.c').read_text()
-        editor = function(source, 'keyboard_setup')
-        branch = braced_statement(editor, 'if (obor_uses_8020_controls())')
-        offset = editor.index(branch)
-        editor = (editor[:offset + len(branch)] + '\n    abort();\n' +
-                  editor[editor.index('finish_binding:', offset):])
-        options_entry = function(source, 'menu_options_input')
-        self.assertIn('obor_control_options_8020();', braced_statement(options_entry,
-                                                                       'if (obor_uses_8020_controls())'))
-        functions = '\n'.join(function(source, name) for name in ('obor_uses_8020_controls', 'safe_set',
-                                                                  'obor_edit_player_bindings_8020'))
+
+        def master(name, dispatch):
+            # The master routine follows its controller-branch copy dispatch.
+            text = function(source, name)
+            branch = braced_statement(text, 'if (obor_profile_is_ncc())')
+            self.assertIn(dispatch, branch)
+            return text.replace(branch, '', 1)
+
+        editor = master('keyboard_setup', 'obor_ncc_keyboard_setup(player);')
+        options = master('menu_options_input', 'obor_ncc_menu_options_input();')
+        self.assertIn('control_legacy_scan_key()', editor)
+        self.assertIn('keyboard_setup(0);', options)
         code = Path(__file__).with_name('modern_8020_control_editor_contract.c.in').read_text()
-        code = (code.replace('@FUNCTIONS@', functions + '\n' + editor)
-                    .replace('@OPTIONS@', function(source, 'obor_control_options_8020'))
-                    .replace('@MENU_CALL@', 'obor_control_options_8020'))
+        code = (code.replace('@FUNCTIONS@', function(source, 'safe_set') + '\n' + editor)
+                    .replace('@OPTIONS@', options)
+                    .replace('@MENU_CALL@', 'menu_options_input'))
         self.assertEqual(native_output(code, data, engine_source=engine), '')
 
     def test_8020_startup_victory_and_video_rows(self):
         data = {'engine': '8028'}
         engine = Path(os.environ.get('OBOR_HISTORICAL_ENGINE', ROOT / 'src/engines' / data['engine']))
         source = (engine / 'openbor.c').read_text()
-        startup = function(source, 'startup')
-        begin = startup.index('    init_input_recorder();')
-        end = startup.index('    printf("Loading translation', begin)
-        video = function(source, 'menu_options_video')
-        shift = re.search(r'(?m)^    const int row_shift = [^;]+;', video)
-        self.assertIsNotNone(shift)
-        positions = re.findall(r'(-?\d+ \+ row_shift),', video)
-        self.assertEqual(len(positions), 23)
-        code = r'''
+
+        def section(name):
+            startup = function(source, name)
+            begin = startup.index('    init_input_recorder();')
+            end = startup.index('    printf("Loading translation', begin)
+            return startup[begin:end], braced_statement(startup, 'if(savedata.logo++ > 10)')
+
+        master_startup, master_logo = section('startup')
+        branch_startup, branch_logo = section('obor_ncc_startup')
+        positions = {}
+        for name in ('menu_options_video', 'obor_ncc_menu_options_video'):
+            positions[name] = [int(row) for row in re.findall(
+                r'_menutext(?:m\([^,]+, |\([^,]+, col[12], )(-?\d+)', function(source, name))]
+        self.assertEqual(positions['menu_options_video'], [-5, -3, -3, -2, -2, -1, -1, 0, 0, 1, 1, 2, 2, 2,
+                                                           3, 3, 4, 4, 5, 5, 6, 6, 9])
+        self.assertEqual(positions['obor_ncc_menu_options_video'], [-7, -5, -5, -4, -4, -3, -3, -2, -2, -1, -1,
+                                                                    0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 7])
+        victory = function(source, 'tryvictorypose')
+        self.assertIn('obor_ncc_tryvictorypose(ent);', victory)
+        victory = victory.replace(braced_statement(victory, 'if (obor_profile_is_ncc())'), '', 1)
+        code = r"""
 #include "openbor.h"
 #include <string.h>
 #undef assert
@@ -309,57 +330,56 @@ static void victory_animation(entity *ent, int animation, int reset)
 #define printf(...) ((void)0)
 #define ent_set_anim victory_animation
 
+static void obor_ncc_tryvictorypose(entity *ent);
 @FUNCTIONS@
 
-static void load_startup_items(void)
+static void load_startup_items_master(void)
 {
-@STARTUP@
-@LOGO@
+@MASTER_STARTUP@
+@MASTER_LOGO@
 }
 
-static void check_video_rows(bool legacy)
+static void load_startup_items_branch(void)
 {
-@SHIFT@
-    const int actual[] = {@POSITIONS@};
-    const int modern[] = {-7,-5,-5,-4,-4,-3,-3,-2,-2,-1,-1,0,0,0,1,1,2,2,3,3,4,4,7};
-    const int historical[] = {-5,-3,-3,-2,-2,-1,-1,0,0,1,1,2,2,2,3,3,4,4,5,5,6,6,9};
-    const int *expected = legacy ? historical : modern;
-    for (size_t row = 0; row < sizeof(actual) / sizeof(*actual); ++row)
-        assert(actual[row] == expected[row]);
+@BRANCH_STARTUP@
+@BRANCH_LOGO@
+}
+
+static void check_victory(bool legacy)
+{
+    static entity actor;
+    for (int pain = 0; pain <= 1; ++pain)
+    {
+        actor.inpain = pain ? IN_PAIN_HIT : IN_PAIN_NONE;
+        actor.idling = IDLING_ACTIVE;
+        victory_frames = 0;
+        if (legacy) tryvictorypose(&actor);
+        else obor_ncc_tryvictorypose(&actor);
+        assert(victory_frames == (legacy ? pain : !pain));
+    }
 }
 
 int main(void)
 {
-    static const uint32_t revisions[] = {8020, 8021, 8023};
-    static entity actor;
-    for (size_t i = 0; i < sizeof(revisions) / sizeof(*revisions); ++i)
-    {
-        obor_profile_build = revisions[i];
-        const bool legacy = revisions[i] == 8020;
-        event_count = 0;
-        savedata.logo = 11;
-        load_startup_items();
-        assert(!strcmp(events, legacy ? "IFSLCTRMEU" : "ISLCUFTRME"));
-        assert(savedata.logo == (legacy ? 0 : 1));
-        for (int pain = 0; pain <= 1; ++pain)
-        {
-            actor.inpain = pain ? IN_PAIN_HIT : IN_PAIN_NONE;
-            actor.idling = IDLING_ACTIVE;
-            victory_frames = 0;
-            tryvictorypose(&actor);
-            assert(victory_frames == (legacy ? pain : !pain));
-        }
-        check_video_rows(legacy);
-    }
+    event_count = 0;
+    savedata.logo = 11;
+    load_startup_items_master();
+    assert(!strcmp(events, "IFSLCTRMEU"));
+    assert(savedata.logo == 0);
+    check_victory(true);
+
+    event_count = 0;
+    savedata.logo = 11;
+    load_startup_items_branch();
+    assert(!strcmp(events, "ISLCUFTRME"));
+    assert(savedata.logo == 1);
+    check_victory(false);
     return 0;
 }
-'''
-        functions = '\n'.join(function(source, name) for name in (
-            'obor_uses_8020_controls', 'obor_load_startup_fonts', 'obor_load_startup_menu', 'tryvictorypose'))
-        logo = braced_statement(startup, 'if(savedata.logo++ > 10)')
-        # The logo decision follows the same profile selection as the asset order.
-        replacements = dict(FUNCTIONS=functions, STARTUP=startup[begin:end], LOGO=logo,
-                            SHIFT=shift[0], POSITIONS=', '.join(positions))
+"""
+        functions = '\n'.join((victory, function(source, 'obor_ncc_tryvictorypose')))
+        replacements = dict(FUNCTIONS=functions, MASTER_STARTUP=master_startup, MASTER_LOGO=master_logo,
+                            BRANCH_STARTUP=branch_startup, BRANCH_LOGO=branch_logo)
         for key, value in replacements.items():
             code = code.replace('@' + key + '@', value)
         self.assertEqual(native_output(code, data, engine_source=engine), '')

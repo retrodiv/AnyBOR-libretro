@@ -117,7 +117,6 @@ static void check_pak_labels(int capacity)
         {"mods\\episode\\second.pak", "second"},
         {"/root.pak", "/root"},
         {".pak", ""},
-        {"abc", "abc"},
     };
     for(size_t i = 0; i < sizeof(names) / sizeof(*names); ++i)
     {
@@ -135,6 +134,17 @@ static void check_pak_labels(int capacity)
     ScriptVariant_Init(&value);
     memset(packfile, 'p', capacity);
     strcpy(packfile + capacity, ".pak");
+    refused = 0;
+    if(!setjmp(exit_target))
+    {
+        getsyspropertybyindex(&value, _sv_pakname);
+        abort();
+    }
+    assert(refused == 1);
+
+    /* The original scratch copy wrapped its length on a path shorter than the
+     * four-character extension; the core refuses it. */
+    strcpy(packfile, "abc");
     refused = 0;
     if(!setjmp(exit_target))
     {

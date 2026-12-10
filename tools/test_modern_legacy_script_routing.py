@@ -101,12 +101,13 @@ class ModernLegacyScriptRoutingContracts(unittest.TestCase):
                    'button_screenshot', 'button_special', 'button_start')
         modern = (*buttons, *legacy[:4], 'device_name', *legacy[4:])
         definitions = re.search(r'(?ms)^enum playerproperty_enum\s*\{.*?^\};', source)[0]
-        historical_definition = re.search(r'(?ms)^enum\s*\{\s*OBOR_LEGACY_PLAYER_PROPERTY_COUNT.*?^\};', source)[0]
+        controller_definition = re.search(r'(?ms)^enum obor_ncc_playerproperty_enum\s*\{.*?^\};', source)[0]
         for name, argument in (('openbor_getplayerproperty', 'arg->lVal'),
                                ('openbor_changeplayerproperty', 'varlist[1]->lVal')):
             callback = function(source, name)
             self.assertIn('mapstrings_playerproperty(varlist, paramCount);', callback)
-            self.assertIn(f'prop = obor_player_property_index({argument});', callback)
+            self.assertIn('if (obor_profile_is_ncc())', callback)
+            self.assertIn(f'prop = {argument};', callback)
         program = r'''
 #include <stdint.h>
 #include <stdbool.h>
@@ -117,6 +118,7 @@ class ModernLegacyScriptRoutingContracts(unittest.TestCase):
 #pragma GCC diagnostic ignored "-Wdeprecated-non-prototype"
 #endif
 #include "scriptcommon.h"
+#include "anybor_master_revision.h"
 #undef assert
 #include <assert.h>
 #undef printf
@@ -124,6 +126,7 @@ class ModernLegacyScriptRoutingContracts(unittest.TestCase):
 #define stricmp strcasecmp
 
 uint32_t obor_profile_build;
+uint32_t obor_profile_features;
 static char property_name[40];
 
 CHAR *StrCache_Get(int index)
@@ -155,35 +158,33 @@ int main(void)
 {
     static const char *legacy[] = {@LEGACY@};
     static const char *modern[] = {@MODERN@};
-    const uint32_t revisions[] = {8020, 8021, 8023};
+    const struct { uint32_t build, features; } profiles[] = {{8020, 0}, {8021, 0}, {8023, 8}};
     ScriptVariant result;
-    for (size_t r = 0; r < sizeof(revisions) / sizeof(*revisions); ++r)
+    for (size_t r = 0; r < sizeof(profiles) / sizeof(*profiles); ++r)
     {
-        obor_profile_build = revisions[r];
-        const bool old = obor_profile_build == 8020;
-        const char **names = old ? legacy : modern;
-        const int count = old ? sizeof(legacy) / sizeof(*legacy) : sizeof(modern) / sizeof(*modern);
+        obor_profile_build = profiles[r].build;
+        obor_profile_features = profiles[r].features;
+        const bool controller = obor_profile_is_ncc();
+        const char **names = controller ? modern : legacy;
+        const int count = controller ? sizeof(modern) / sizeof(*modern) : sizeof(legacy) / sizeof(*legacy);
         for (int i = 0; i < count; ++i)
         {
             assert(lookup(names[i], &result) == 1);
             assert(result.vt == VT_INTEGER && result.lVal == i);
-            const int canonical = obor_player_property_index(result.lVal);
-            assert(canonical >= 0 && canonical < _pp_the_end);
-            assert(strcmp(names[i], modern[canonical]) == 0);
+            assert(i < (controller ? _ncc_pp_the_end : _pp_the_end));
         }
     }
     obor_profile_build = 8020;
-    assert(obor_player_property_index(-1) == _pp_the_end);
-    assert(obor_player_property_index(sizeof(legacy) / sizeof(*legacy)) == _pp_the_end);
+    obor_profile_features = 0;
     assert(lookup("device_name", &result) == 0 && result.vt == VT_STR);
     return 0;
 }
 '''
         inputs = {
             'SEARCH': function(utility, 'searchList'),
-            'ENUMS': definitions + '\n' + historical_definition,
+            'ENUMS': definitions + '\n' + controller_definition,
             'ROUTING': '\n'.join(function(source, name) for name in (
-                'obor_legacy_player_properties', 'obor_player_property_index', 'mapstrings_playerproperty')),
+                'obor_ncc_mapstrings_playerproperty', 'mapstrings_playerproperty')),
             'LEGACY': ', '.join(map(json.dumps, legacy)),
             'MODERN': ', '.join(map(json.dumps, modern)),
         }

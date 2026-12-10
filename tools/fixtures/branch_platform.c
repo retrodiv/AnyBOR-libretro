@@ -10,6 +10,7 @@
 uint32_t obor_profile_build;
 s_savedata savedata;
 s_playercontrols default_control;
+s_playercontrols *obor_default_controls;
 int default_keys[MAX_BTN_NUM];
 int PLAYER_MIN_Z=200;
 unsigned long long obor_clock_us;
