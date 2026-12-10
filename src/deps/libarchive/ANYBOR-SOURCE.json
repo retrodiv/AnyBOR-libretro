@@ -292,6 +292,7 @@
     "libarchive_fe/passphrase.h": "67fb311b04d4936e9b7f1cde217c30cea6b45fd5fb1f10be28276570f7cbdfdc"
   },
   "license": "BSD-2-Clause AND BSD-3-Clause AND CC0-1.0",
+  "locally_modified_files": [],
   "modifications": "Examples, documentation media and unused platform files omitted; build templates and notices retained.",
   "url": "https://www.libarchive.org/downloads/libarchive-3.8.11.tar.gz"
 }

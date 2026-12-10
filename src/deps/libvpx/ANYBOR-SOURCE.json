@@ -943,6 +943,7 @@
     "y4minput.h": "3081a9fc8fbfd41974b0270a23c9ef4445892afee32fda38d51f0413e88d20fa"
   },
   "license": "BSD-3-Clause",
+  "locally_modified_files": [],
   "modifications": "Examples, documentation media and unused platform files omitted; build templates and notices retained. Unused build_debug/non_greedy_mv_test_files fixtures omitted; decoder-only builds and AnyBOR tests do not use them.",
   "url": "https://github.com/webmproject/libvpx/archive/refs/tags/v1.16.0.tar.gz"
 }

@@ -4195,6 +4195,17 @@
       "covers": "7736-8023; newer builds best effort via latest pinned v4 anchor",
       "major": "v4.0",
       "stage": "dev"
+    },
+    {
+      "build": "8025-fab",
+      "revision": "8025",
+      "engine": "8025",
+      "major": "v4.0",
+      "stage": "fab",
+      "covers": "OpenBOR 8025 with the FAB native script extensions; exact filename tag [Build 8025-fab] or core option, never automatic",
+      "automatic": false,
+      "tagged": true,
+      "triage": false
     }
   ],
   "deps": {
@@ -4333,6 +4344,15 @@
       "covers": "7534-8023; newer builds best effort via latest pinned v4 anchor",
       "major": "v4.0",
       "stage": "dev",
+      "version_major": "4"
+    },
+    {
+      "build": "8025",
+      "commit": "16aae1a30b81063778f21977ae20b849bd1c76f9",
+      "date": "2026-09-28",
+      "covers": "8025-fab: the 8023 anchor plus upstream master fixes up to build 8025, with the FAB script extensions and start-up/script performance changes",
+      "major": "v4.0",
+      "stage": "fab",
       "version_major": "4"
     }
   ],

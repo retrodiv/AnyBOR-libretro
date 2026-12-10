@@ -2081,3 +2081,33 @@ Sample script calls check missing argument slots before use. Per-channel pause
 and query helpers retain access to every allocated channel slot and reject
 indices outside that storage. Global pause changes the configured channels.
 Native truth conversion, result writes and return conventions are preserved.
+
+## FAB script extensions and the 8025-fab engine
+
+The `8025-fab` engine (profile "v4.0 8025-fab", selected only by the exact
+`[Build 8025-fab]` tag or the core option, never automatically) is the 8023
+anchor plus the upstream master changes up to build 8025 (the missing
+`subject_to_gravity` animation property name and the `screen` layer property
+name; the MAPSTRINGS list bound was already bounded here), with these
+additions, all inside `src/engines/8025`:
+
+- the FAB module (`fab/`, compiled with `-DFAB_EXT`): native functions named
+  `fab_*` for script-driven mods, documented in
+  [`fab/README.md`](src/engines/8025/fab/README.md). Nothing in it runs until a
+  script calls a function; the engine hooks (`openbor.c`, `spriteq.c`,
+  `Interpreter.c`, `ImportCache.c`, `index.c`) do nothing otherwise. The
+  procedural effects of its scroll pieces and the dissolve are original
+  implementations written from a description of how each looks;
+- the script heap is indexed by pointer so `free()` does not scan it, and
+  arrays are stored unnamed so removing one does not scan a shared name bucket;
+- `loadsprite()` finds an already loaded sprite through a case-insensitive hash
+  index of the sprite map, and model preparation yields to the frontend after
+  every eighth completed model instead of every model (the frame count stays
+  deterministic);
+- the file cache serves a blocked reader's block first, so reads cannot starve
+  when open streams together exceed the cache;
+- while no model has platform data the platform scans return no platform at
+  once, which is what the scans would find.
+
+Content built for the other engines is unaffected; the 8023 engine is not
+changed.

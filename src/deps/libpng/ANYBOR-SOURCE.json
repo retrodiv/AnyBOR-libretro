@@ -162,6 +162,7 @@
     "test-driver": "f5031431dfc824ee2f012950aef35530e5acf3eb412421c8050662b616deaded"
   },
   "license": "Libpng-2.0",
+  "locally_modified_files": [],
   "modifications": "Examples, documentation media and unused platform files omitted; build templates and notices retained.",
   "url": "https://download.sourceforge.net/libpng/libpng-1.6.58.tar.gz"
 }

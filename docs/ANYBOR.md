@@ -206,6 +206,8 @@ An explicit variant after the number uses the profile table: **Build 6391 Mod**,
 **Build 6391-mod** and **Build 6391_MOD** select v3.0 6391-mod. Case is ignored;
 the variant must be a complete word, so **Modern** does not mean **mod**.
 **Build 6330-lns-010g** selects v3.0 6330-lns-010g.
+**Build 8025-fab** selects v4.0 8025-fab, the 8025 engine with the FAB script
+extensions; no other tag or content clue selects it.
 The same rule applies to declared **dev** and **alpha** variants. An unknown
 variant retains ordinary numeric routing. With a partial or range declaration,
 such as **Build 63XX Mod**, automatic selection chooses the highest matching variant inside

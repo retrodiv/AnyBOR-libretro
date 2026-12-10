@@ -109,6 +109,8 @@ void obor_yield_frame(void);
 
 /* Let the frontend consume audio while the coroutine awaits decoded video. */
 void obor_wait_frame(void);
+/* A model loaded during the start-up preload (yields every few models). */
+void obor_preload_model_loaded(void);
 void obor_worker_pause(void);
 
 /* Explicit model-list/level preparation may recurse through model loaders.
