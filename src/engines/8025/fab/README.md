@@ -9,6 +9,24 @@ it depends on a particular game, and a mod uses only what it calls.
 They are meant for script-heavy mods, where the game logic is OpenBOR script
 and the interpreter is the bottleneck.
 
+## Visual inspiration and implementation
+
+The graphical extensions in FAB were inspired by the visual style of a
+well-known Western-themed video game, using gameplay footage as a visual
+reference for the appearance and behaviour of its effects.
+
+The graphical effect implementations were written independently from
+scratch in C, without using the original game's source code, shaders or
+disassembled code. The visual reference informed the desired appearance,
+rather than providing an implementation.
+
+FAB exposes reusable, configurable graphical functions for OpenBOR mods.
+Mod authors can supply their own parameters, textures, lookup tables and
+other effect inputs to create different visual styles.
+
+The provenance and licensing of any assets supplied by a mod are separate
+from the implementation of the FAB module.
+
 ## What changes for existing mods
 
 Nothing:
@@ -29,7 +47,7 @@ it the engine is the stock one.
 * `fab.c`: the module's entry point; `#include`d at the end of `openborscript.c` (it
   uses the script variant and array internals) and in turn includes the parts:
   `fab_helpers.c` (argument and return helpers), `fab_profiler.c`, `fab_nav.c`
-  (navigation map), `fab_camera.c`, `fab_postfx.c` (screen effects),
+  (navigation map), `fab_camera.c` (camera override), `fab_postfx.c` (screen effects),
   `fab_fx.c` (procedural pixel effects of scroll pieces), `fab_scroll.c`
   (scrolling backgrounds) and `fab_register.c` (the builtin list).
 * `fab_prof.h`: the profiler's hooks for the interpreter.
@@ -169,10 +187,13 @@ other mods are not affected.
 
 Cost: about 3.5 ms per 640×360 frame on the build machine (one thread).
 
-Every look-and-feel constant of these functions is an argument that the script
-must pass (a call with too few arguments fails with a script error); nothing
-is assumed. What stays fixed is the
-shape of the formulas: the vignette's falloff is a smoothstep of
+The visual parameters of these functions are controlled by the calling
+script. Where arguments are required, a call with too few arguments fails
+with a script error. Optional arguments and their defaults are documented
+in the function table above.
+
+What stays fixed is the shape of the formulas: the vignette's falloff is
+a smoothstep of
 `(distance·(sharpness + darkness) − 0.8) / (sharpness·0.799 − 0.8)`, the
 filter's luminance weights are 0.222, 0.707 and 0.071, and the bloom's blur
 has the tap offsets 0, 1, 2, 3, 5 with the weights 0.225, 0.15, 0.11, 0.075
@@ -211,33 +232,42 @@ layer's owner is active (or it has none): group 0 below the level's
 bglayers (z `MIN_INT`, file order), group 1 at its depth (sorted with the
 entities), group 2 below the fglayers (`FRONTPANEL_Z`); blend 0 alpha, 1
 additive, 2 multiply (the image is the multiplier), 3 multiply by
-lerp(1, colour, image alpha × piece alpha) (`Particles/Multiply`). An emitter (shown with its owner) starts `rate`
-particles per second on the disc of `radius` around (x, y, z) (axes u, v),
-moves them along d at `speed` for `life` seconds and draws each as a white
-horizontal streak `length` long back along d, `width` thick, alpha random in
-[min, max], at its depth. An animated piece (`apiece`) has one image per
-frame of its `anim` (a baked animation clip; `-` hidden): frame 0 is
-the rest pose, drawn when the piece is on, the others are drawn as the clip
-shows them; it is on the anim's layer. A piece's alpha (default 1) scales
-its image's alpha. A `uv <px per second> "<path>"` line (after the pieces)
-makes the pieces at or below the path scroll their image left at that
-speed, wrapping: a material whose texture offset moves with time (time is the game
-seconds of `fab_scroll_update`).
+lerp(1, colour, image alpha × piece alpha) (`Particles/Multiply`). An emitter
+(shown with its owner) starts `rate` particles per second on the disc of
+`radius` around (x, y, z) (axes u, v), moves them along d at `speed` for
+`life` seconds and draws each as a white horizontal streak `length` long
+back along d, `width` thick, alpha random in [min, max], at its depth.
+
+An animated piece (`apiece`) has one image per frame of its `anim` (a baked
+animation clip; `-` hidden): frame 0 is the rest pose, drawn when the piece
+is on, the others are drawn as the clip shows them; it is on the anim's
+layer. A piece's alpha (default 1) scales its image's alpha.
+
+A `uv <px per second> "<path>"` line (after the pieces) makes the pieces at
+or below the path scroll their image left at that speed, wrapping: a
+material whose texture offset moves with time (time is the game seconds
+of `fab_scroll_update`).
 
 An `fx` line (after a piece) draws that piece with a procedural effect,
 per pixel on the 32-bit screen (point sampling, time = the seconds since the
 file was loaded). The three kinds below are samples: they show how an effect
 is written and are usable as they are, and a mod or an engine build can add
-effects of its own. An effect is one C function in `fab_fx.c` that draws the
-piece's rectangle into the screen from its images and its parameter list
-(up to 32 numbers on the `fx` line, changed at run time with
-`fab_scroll_set_effect_param`); to add one, write `fab_fx_draw_<name>()`
-like the existing ones, give it the next kind number in `fab_sc_fx()` and
-document its parameters here. A line must give every parameter of its kind
-(7 for the sea, 18 for the debris, 3 for the sky); a line with fewer is
-refused when the file is loaded and the piece is drawn plainly. The effects are original
-implementations written from a description of how each looks and from the
-data their textures carry:
+effects of its own.
+
+An effect is one C function in `fab_fx.c` that draws the piece's rectangle
+into the screen from its images and its parameter list (up to 32 numbers
+on the `fx` line, changed at run time with `fab_scroll_set_effect_param`);
+to add one, write `fab_fx_draw_<name>()` like the existing ones, give it the
+next kind number in `fab_sc_fx()` and document its parameters here.
+
+A line must give every parameter of its kind (7 for the sea, 18 for the
+debris, 3 for the sky); a line with fewer is refused when the file is loaded
+and the piece is drawn plainly.
+
+The effects are independently written implementations based on visual
+descriptions of their intended appearance and on the data carried by their
+input textures. See "Visual inspiration and implementation" above for
+further information about the development approach.
 
 | kind | effect | the piece's image | `<image>` (flow texture) | parameters |
 | --- | --- | --- | --- | --- |
