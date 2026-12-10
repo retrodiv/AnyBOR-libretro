@@ -45,3 +45,11 @@ and license notices with any changed or added third-party material.
 The updater preserves existing explanations and source references; it does not
 write explanations for new changes. Keep the file inventory, manifest summaries
 and source/origin references in sync with the reviewed change record.
+
+## Reporting problems
+
+AnyBOR is not maintained by the OpenBOR Team. Open an issue in this repository
+and include the core version, target, selected engine profile and whether the
+profile was chosen automatically or manually. If the game behaves the same with
+the official OpenBOR executable of that build, say so; only problems
+reproducible with that executable belong upstream.

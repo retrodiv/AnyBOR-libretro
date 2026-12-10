@@ -70,7 +70,10 @@ Turn it off in Core Options to choose one manually when a game needs it.
 See [choosing a profile](docs/HISTORICAL_PROFILES.md) for details.
 Save states, rewind and four players are supported. OpenBOR, Senile Team and
 libretro credits identify upstream work; they do not imply endorsement of
-this port.
+this port. AnyBOR is not maintained by the OpenBOR Team: report problems with
+this core in this repository's issue tracker, not to the OpenBOR Team or its
+forums. A game that behaves differently than in its original OpenBOR build is
+an AnyBOR issue.
 
 Original AnyBOR work by retrodiv is [BSD-3-Clause-licensed](LICENSE). Bundled components and
 dependencies retain their own licenses. The combined core includes OpenBOR 3400,
