@@ -167,6 +167,29 @@ The platform implementation is shared under
 with frontend video, audio, controls and timing; its files are catalogued below.
 Generated version headers preserve upstream version identities; frontend labels follow their published revision names. Each source tree uses the common build overlay.
 
+The screenshot key is delivered to the engine and scripts read it. The
+Screenshot Key Saves Images option (Off by default) decides whether pressing it
+saves an image; Off makes the engine's screenshot function write nothing.
+
+The credit button is a core action read inside each engine's own frame update.
+The Allow Inserting Credits option (Off by default) lets a press add one credit
+to the shared pool, or to the pressing player's credits when the game keeps
+them separate, while a level is played, and keeps the continue countdown at its
+full ten seconds when no credits are left. Off leaves both unchanged.
+
+The Cheats options are read when content loads. Lives and Credits replace the
+per-mode values the engine reads when a game starts, which the join paths also
+use; Infinite and the Health and Energy options set the engine's own cheat
+state each frame and clear that cheat's menu entry, so the game's cheat menu
+lists only the cheats the options leave alone. Unlock All Modes makes the
+engine's completion counter read as many completions without storing it.
+
+Every engine's log writer also hands the engine log text to the core's bounded
+in-memory buffer, which the load-failure message and Forward Game Log read. The
+File Logging option (On by default) decides whether the engine writes
+`OpenBorLog.txt` and `ScriptLog.txt`; Off makes both writers return before
+opening a file.
+
 The controller vibration option governs engine haptic events. The controller binding menus share that setting through the core option. The video adapter applies the original OpenGL colour curve to supported true-colour frames. Indexed palettes retain their engine correction. On Windows, content and save paths use the Unicode filesystem APIs.
 
 ## Music buffer safety
@@ -545,15 +568,18 @@ path.
 
 ## Four player controls
 
-Profiles other than 8020-dev, 8023-dev, 8025-dev and 8028-dev receive four independent RetroPads
-through the shared port. The upstream 7533 engine leaves players 2-4 without default bindings; the
-port initializes those rows and repairs wholly empty older profiles. The
+Every profile gives each RetroPad its own default bindings for its own port. The
+upstream 7533 and master engines leave players 2-4 without default bindings; the
+port initializes those rows and repairs settings whose rows for players 2-4 are
+all unbound. A row with at least one binding is kept as saved. The
 8023-ncc-dev controller branch uses four independent RetroPad devices and persists
 per-device button mappings in `.controls` files. Its in-game control menu can
 reassign devices and buttons. The frontend can remap each RetroPad as usual.
 The 8020-dev, 8023-dev, 8025-dev and 8028-dev profiles keep the per-player binding editor,
-settings record and gamepad toggle of upstream master: the first RetroPad plays
-by default and the other ports follow the toggle. See [`openbor.c`](src/engines/8028/openbor.c).
+settings record and gamepad toggle of upstream master. The ports after the first
+play while the gamepad toggle is on. See [`openbor.c`](src/engines/8028/openbor.c).
+The default bindings of players 2-4 in these profiles were contributed by zanac in
+[pull request 17](https://github.com/retrodiv/AnyBOR-libretro/pull/17).
 
 The multiplayer regression uses four independent frontend input timelines
 and an original diagnostic game that reports each player's held, newly pressed

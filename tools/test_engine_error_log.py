@@ -47,11 +47,17 @@ class EngineErrorLogTests(unittest.TestCase):
 #include <stdint.h>
 #include <string.h>
 #include "anybor_file_io.h"
+#include "anybor_game_log.h"
 static char g_game_dir[2048], g_logical_engine[64];
-static int active;
+static int active, g_log_files = 1;
 static bool g_engine_error_context, g_engine_log_fresh;
 static void *g_vtbl;
 static const char *fault;
+static obor_game_log *g_game_log;
+static obor_game_log_reader g_glog_reader;
+static bool opt_is_on(const char *key, bool defval) {
+    return !strcmp(key, "anybor_file_logging") ? g_log_files != 0 : defval;
+}
 static bool p_get_fault_message(char *out, uint32_t cap) {
     if (!fault) return false;
     snprintf(out, cap, "%s", fault);
@@ -60,12 +66,24 @@ static bool p_get_fault_message(char *out, uint32_t cap) {
 @BEGIN@
 @FUNCTION@
 int main(int argc, char **argv) {
-    if (argc != 7) return 2;
+    if (argc != 9) return 2;
     snprintf(g_game_dir, sizeof(g_game_dir), "%s", argv[1]);
     snprintf(g_logical_engine, sizeof(g_logical_engine), "%s", argv[2]);
     if (strcmp(argv[3], "-")) { fault = argv[3]; g_vtbl = &active; }
     g_engine_error_context = atoi(argv[5]) != 0;
     g_engine_log_fresh = atoi(argv[6]) != 0;
+    g_log_files = atoi(argv[7]);
+    g_game_log = obor_game_log_new();
+    if (!g_game_log) return 4;
+    if (strcmp(argv[8], "-")) {          /* text the engine printed, fed like the sink does */
+        FILE *feed = fopen(argv[8], "rb");
+        char chunk[777];
+        size_t n;
+        if (!feed) return 5;
+        while ((n = fread(chunk, 1, sizeof(chunk), feed)) > 0)
+            obor_game_log_append(g_game_log, chunk, (uint32_t)n);
+        fclose(feed);
+    }
     if (atoi(argv[5]) == 2) engine_log_begin();
     char out[256] = "unchanged";
     unsigned long cap = strtoul(argv[4], NULL, 10);
@@ -89,21 +107,29 @@ int main(int argc, char **argv) {
             raise RuntimeError(result.stdout + result.stderr)
 
     def observe(self, text, *, profile='active', fault='-', capacity=256,
-                written_profile=None, context=1, fresh=1, fifo=False):
+                context=1, fresh=1, log_files=1, stale_file=None):
+        # The engine's text reaches the error reason through the in-memory log
+        # only; any file on disk is never read. stale_file seeds the file the
+        # engine would write, to show what a new session does to it.
         with tempfile.TemporaryDirectory(dir=self.work) as directory:
+            feed = '-'
             if text is not None:
-                path = Path(directory) / (written_profile or profile) / 'Logs/OpenBorLog.txt'
-                path.parent.mkdir(parents=True)
-                if fifo: os.mkfifo(path)
-                else: path.write_text(text)
+                feed = str(Path(directory) / 'feed.txt')
+                Path(feed).write_text(text)
+            log = Path(directory) / profile / 'Logs/OpenBorLog.txt'
+            log.parent.mkdir(parents=True)
+            if stale_file is not None:
+                log.write_text(stale_file)
             result = subprocess.run(
-                [str(self.executable), directory, profile, fault, str(capacity), str(context), str(fresh)],
+                [str(self.executable), directory, profile, fault, str(capacity), str(context), str(fresh),
+                 str(log_files), feed],
                 capture_output=True, text=True, timeout=10)
             record_process('engine-error-log', self._testMethodName, result,
                            dict(glue_sha256=self.glue_hash, profile=profile))
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(result.stderr, '')
             self.assertEqual(hashlib.sha256(GLUE.read_bytes()).hexdigest(), self.glue_hash)
+            self.observed_file = log.read_text() if log.exists() else None
             found, message = result.stdout.split('\n', 1)
             return found == '1', message.rstrip('\n')
 
@@ -136,9 +162,6 @@ int main(int argc, char **argv) {
         self.assertEqual(self.observe(MARKER + 'Log reason.\n', fault='Controlled fault.'),
                          (True, 'Controlled fault.'))
 
-    def test_other_profile_log_is_ignored(self):
-        self.assertEqual(self.observe(MARKER + 'Stale reason.\n', written_profile='other'),
-                         (False, 'unchanged'))
 
     def test_unmarked_log_is_not_reported_as_a_reason(self):
         self.assertEqual(self.observe('Loading assets...\n'), (False, 'unchanged'))
@@ -161,12 +184,37 @@ int main(int argc, char **argv) {
         self.assertEqual(self.observe(None, fault='Unable to allocate a fixture buffer.', fresh=0),
                          (True, 'Unable to allocate a fixture buffer.'))
 
-    def test_new_session_removes_the_previous_log(self):
+    def test_new_session_starts_with_an_empty_memory_log(self):
         self.assertEqual(self.observe(MARKER + 'Previous reason.\n', context=2),
                          (False, 'unchanged'))
 
-    def test_fifo_log_does_not_block(self):
-        self.assertEqual(self.observe('', fifo=True), (False, 'unchanged'))
+    def test_new_session_removes_the_previous_file_only_when_files_are_written(self):
+        self.assertEqual(self.observe(None, context=2, log_files=1, stale_file='old\n'),
+                         (False, 'unchanged'))
+        self.assertIsNone(self.observed_file)
+        self.assertEqual(self.observe(None, context=2, log_files=0, stale_file='old\n'),
+                         (False, 'unchanged'))
+        self.assertEqual(self.observed_file, 'old\n')
+
+    def test_reason_is_identical_with_and_without_log_files(self):
+        text = MARKER + SUMMARY + 'Fixture font could not be loaded.\n'
+        for files in (1, 0):
+            with self.subTest(log_files=files):
+                self.assertEqual(self.observe(text, log_files=files),
+                                 (True, 'Fixture font could not be loaded.'))
+                self.assertIsNone(self.observed_file)
+
+    def test_a_file_on_disk_is_never_read(self):
+        self.assertEqual(self.observe(None, stale_file=MARKER + 'File reason.\n'),
+                         (False, 'unchanged'))
+
+    def test_reason_survives_the_buffer_wrapping_around(self):
+        filler = ''.join('filler line %06d\n' % n for n in range(40000))  # ~720 KB
+        self.assertGreater(len(filler), 600 * 1024)
+        self.assertEqual(self.observe(filler + MARKER + 'Wrapped reason.\n'),
+                         (True, 'Wrapped reason.'))
+        # A marker pushed out of the retained text is gone.
+        self.assertEqual(self.observe(MARKER + 'Lost reason.\n' + filler), (False, 'unchanged'))
 
     def test_bor_exit_yields_without_returning_to_the_engine(self):
         port = ROOT / 'src/port/libretro'

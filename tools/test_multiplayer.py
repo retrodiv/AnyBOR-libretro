@@ -100,6 +100,61 @@ def remap(vectors, rows):
     return result
 
 
+NONE_KEY = 601 + 64 * 99
+ROW_KEYS = 12  # bindable rows: the eleven buttons and the screenshot key
+
+
+def default_row(player):
+    return [100 + player * 32 + key for key in list(range(11)) + [12]]
+
+
+def find_rows(data):
+    """Locate each player's key row in a settings record written by the engine."""
+    first = struct.pack('<%di' % ROW_KEYS, *default_row(0))
+    base = data.find(first)
+    assert base >= 0 and data.find(first, base + 1) < 0, 'Player 1 default row not found'
+    second = struct.pack('<%di' % ROW_KEYS, *default_row(1))
+    gap = data.find(second, base + 1) - base
+    assert 0 < gap < 256, 'Player 2 default row not found beside player 1'
+    return [base + p * gap for p in range(4)]
+
+
+def read_row(data, offset):
+    return list(struct.unpack_from('<%di' % ROW_KEYS, data, offset))
+
+
+def check_master_rows(run, engine, system, config):
+    """Players 2-4 of a master profile own their defaults, and empty rows are repaired."""
+    data = config.read_bytes()
+    offsets = find_rows(data)
+    for player in range(1, 4):
+        assert read_row(data, offsets[player]) == default_row(player), (engine, player)
+    # A record saved while players 2-4 had no bindings holds only unbound rows.
+    empty = bytearray(data)
+    for player in range(1, 4):
+        struct.pack_into('<%di' % ROW_KEYS, empty, offsets[player], *([NONE_KEY] * ROW_KEYS))
+    config.write_bytes(bytes(empty))
+    run(engine, 'empty saved rows repaired', system)
+    repaired = config.read_bytes()
+    for player in range(1, 4):
+        assert read_row(repaired, offsets[player]) == default_row(player), (engine, player)
+    # A row with any binding stays as saved: player 3 keeps only start and an
+    # attack on the jump button.
+    rows = [default_row(p) for p in range(4)]
+    custom = [NONE_KEY] * ROW_KEYS
+    custom[10] = default_row(2)[10]
+    custom[4] = default_row(2)[8]
+    rows[2] = custom
+    partial = bytearray(repaired)
+    struct.pack_into('<%di' % ROW_KEYS, partial, offsets[2], *custom)
+    config.write_bytes(bytes(partial))
+    run(engine, 'partially bound row kept', system, remap(schedule()[1], rows))
+    kept = config.read_bytes()
+    assert read_row(kept, offsets[2]) == custom, (engine, 'partial row changed')
+    for player in (1, 3):
+        assert read_row(kept, offsets[player]) == default_row(player), (engine, player)
+
+
 def check_inputs(text, expected):
     if 'exception' in text.lower() or 'Script compile error' in text:
         raise AssertionError('Diagnostic game script failed: ' + text[-2000:])
@@ -174,10 +229,14 @@ def main():
             return system / 'saves/AnyBOR' / game / engine / 'Saves' / (game + '.cfg')
 
         pin = release.read_json(release.ROOT / 'src/pin.json')
-        # The 8028 engine runs four independent pads only through its controller
-        # branch profile; its master profiles keep upstream's gamepad toggle.
+        # The 8028 engine runs four independent pads through its controller
+        # branch profile; its master profiles keep upstream's gamepad toggle
+        # and bind each pad's own default row in the settings record.
         ncc = [p for p in pin['profiles'] if 'ncc_8023' in p.get('features', [])]
-        engines = [e['build'] for e in pin['engines'] if e['build'] not in {p['engine'] for p in ncc}] + [
+        ncc_engines = {p['engine'] for p in ncc}
+        masters = [p['build'] for p in pin['profiles']
+                   if p['engine'] in ncc_engines and p not in ncc]
+        engines = [e['build'] for e in pin['engines'] if e['build'] not in ncc_engines] + masters + [
             p['build'] for p in ncc]
         for engine in args.engine or engines:
             system = work / engine
@@ -198,6 +257,8 @@ def main():
                 controls.write_bytes(custom[:-1])
                 run(engine, 'truncated controls reset to defaults', system)
                 continue
+            if engine in masters:
+                check_master_rows(run, engine, system, config)
     print('Four-player runtime regressions: OK', flush=True)
 
 

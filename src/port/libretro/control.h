@@ -58,6 +58,7 @@ static inline bool control_uses_master_controls(void)
     return !(obor_profile_features & OBOR_PROFILE_NCC_8023);
 }
 void control_legacy_default_keys(int player, int *keys);
+void control_legacy_repair_keys(int player, int *keys);
 void control_legacy_apply_keys(int player, const int *keys);
 void control_legacy_usejoy(int enabled);
 void control_legacy_begin_scan(void);

@@ -58,6 +58,7 @@ static bool g_arena_owned;
 #include "anybor_capture_cadence.h"
 #include "anybor_debug.h"
 #include "anybor_padmap.h"
+#include "anybor_game_log.h"
 
 #if defined(_WIN32)
 #define PATH_SEP '\\'
@@ -755,6 +756,14 @@ static int crt_canvas_extent(const char *key, const char *const (&values)[N], in
     return fallback;
 }
 
+/* Cheats amount choices: "Default" = 0, "Infinite" = -1, "1".."9" = the digit. */
+static int opt_cheat_amount(const char *key)
+{
+    const char *value = option_value(key);
+    if (!strcmp(value, "Infinite")) return -1;
+    return value[0] >= '1' && value[0] <= '9' && !value[1] ? value[0] - '0' : 0;
+}
+
 static bool opt_is_on(const char *key, bool defval)
 {
     struct retro_variable var = { key, NULL };
@@ -899,52 +908,37 @@ static void memmap_maybe_send(void)
     g_map_sent = used;
 }
 
-/* game log tail: mirror OpenBorLog.txt into the frontend log */
-static FILE *g_glog_fp;
-static char g_glog_path[2048];
+/* Game log: the engine's OpenBorLog text arrives through the boot
+ * descriptor's log_write callback into a bounded in-memory buffer (heap, so
+ * bulk restores of the module's statics never touch it). Forward Game Log
+ * mirrors it into the frontend log; the load-failure reason is read from it.
+ * Both work whether or not the engine writes its log files. */
+static obor_game_log *g_game_log;
+static obor_game_log_reader g_glog_reader;
+
+static void game_log_sink(const char *text, uint32_t length)
+{
+    obor_game_log_append(g_game_log, text, length);
+}
+
+static void gamelog_emit(const char *line, void *)
+{
+    log_cb(RETRO_LOG_INFO, "[game] %s\n", line);
+}
 
 static void gamelog_frame(void)
 {
-    if (!g_gamelog_on || !g_save_dir[0])
+    if (!g_gamelog_on || !g_game_log)
         return;
-    if (!g_glog_fp) {
-        snprintf(g_glog_path, sizeof(g_glog_path),
-                 "%s/%s/Logs/OpenBorLog.txt", g_game_dir, g_logical_engine);
-        g_glog_fp = obor_fopen(g_glog_path, "rb");
-        if (!g_glog_fp)
-            return;
-    }
-    char line[512];
-    int guard = 20; /* chunks per frame cap, including long lines */
-    long pos = ftell(g_glog_fp);
-    while (guard-- > 0 && fgets(line, sizeof(line), g_glog_fp)) {
-        size_t n = strlen(line);
-        if (n && n < sizeof(line) - 1 && line[n - 1] != '\n') {
-            /* partial line still being written — rewind and retry later */
-            fseek(g_glog_fp, pos, SEEK_SET);
-            break;
-        }
-        /* A full buffer without a newline is a bounded chunk of a long
-         * line, not an unfinished write. Consume it so subsequent records
-         * cannot be permanently hidden behind a long content path. */
-        while (n && (line[n - 1] == '\n' || line[n - 1] == '\r'))
-            line[--n] = '\0';
-        if (n)
-            log_cb(RETRO_LOG_INFO, "[game] %s\n", line);
-        pos = ftell(g_glog_fp);
-    }
-    clearerr(g_glog_fp); /* keep tailing past EOF */
+    obor_game_log_forward(g_game_log, &g_glog_reader, 100, gamelog_emit, NULL);
 }
 
 static void gamelog_close(void)
 {
-    if (g_glog_fp) {
-        fclose(g_glog_fp);
-        g_glog_fp = NULL;
-    }
+    memset(&g_glog_reader, 0, sizeof(g_glog_reader));
 }
 
-/* special-move macros: L2/R2/L3/R3 replay the active character's own com
+/* special-move macros: L3/R3 replay the active character's own com
  * sequences (parsed from the pak by anybor_padmap.h) */
 typedef struct {
     uint16_t steps[OBOR_PM_MAXSTEP]; /* resolved: F/B already absolute */
@@ -953,10 +947,9 @@ typedef struct {
     int phase;   /* frames left in current step (press then gap) */
 } macro_state;
 static macro_state g_macro[OBOR_MAX_PLAYERS];
-static unsigned char g_macro_prev[OBOR_MAX_PLAYERS][4];
+static unsigned char g_macro_prev[OBOR_MAX_PLAYERS][OBOR_PM_MAXSEQ];
 
-static const unsigned kMacroPad[4] = {
-    RETRO_DEVICE_ID_JOYPAD_L2, RETRO_DEVICE_ID_JOYPAD_R2,
+static const unsigned kMacroPad[2] = {
     RETRO_DEVICE_ID_JOYPAD_L3, RETRO_DEVICE_ID_JOYPAD_R3,
 };
 
@@ -986,7 +979,7 @@ static int macro_frame(int pl)
     macro_state *m = &g_macro[pl];
 
     /* fire detection on the free pad buttons */
-    for (int k = 0; k < 4; k++) {
+    for (int k = 0; k < 2; k++) {
         int16_t v = input_state_cb((unsigned)pl, RETRO_DEVICE_JOYPAD, 0,
                                    kMacroPad[k]);
         int was = g_macro_prev[pl][k];
@@ -1019,7 +1012,8 @@ static int macro_frame(int pl)
 
     /* drive the sequence: press for a couple frames, then a release gap */
     uint16_t mask = (m->phase > MACRO_GAP_FRAMES) ? m->steps[m->step] : 0;
-    for (int btn = 0; btn < OBOR_BTN_COUNT; btn++)
+    /* the credit button is not part of a macro: the caller keeps it live */
+    for (int btn = 0; btn < OBOR_BTN_CREDIT; btn++)
         p_set_button(pl, btn, (mask >> btn) & 1);
     if (--m->phase <= 0) {
         m->step++;
@@ -1119,105 +1113,30 @@ static void error_reason(const char *reason)
 
 static void engine_log_begin(void)
 {
-    char path[2048];
     g_engine_error_context = true;
-    g_engine_log_fresh = false;
+    g_engine_log_fresh = true; /* the memory buffer starts empty with each load */
+    if (!g_game_log) g_game_log = obor_game_log_new();
+    obor_game_log_reset(g_game_log);
+    memset(&g_glog_reader, 0, sizeof(g_glog_reader));
+    if (!opt_is_on("anybor_file_logging", true)) return; /* Off: no file I/O at all */
+    char path[2048];
     int n = snprintf(path, sizeof(path), "%s/%s/Logs/OpenBorLog.txt",
                      g_game_dir, g_logical_engine);
     if (n < 0 || (size_t)n >= sizeof(path)) return;
-    /* The engine truncates this per-session log itself. Remove the old entry
-     * first so a boot failure before its logger opens cannot reuse old text. */
-    g_engine_log_fresh = !obor_remove(path) || errno == ENOENT;
+    /* The engine truncates this per-session log itself; removing the old file
+     * first leaves no stale text if the engine fails before opening it. */
+    (void)obor_remove(path);
 }
 
-/* Read only the active profile's log. Some engines append the reason after
- * shutdown accounting; that accounting is not the game loading error. */
+/* Reason of a load failure, read from the in-memory game log only. Some
+ * engines append the reason after shutdown accounting; that accounting is not
+ * the game loading error. */
 static bool engine_log_error(char *out, size_t cap)
 {
     if (!out || !cap) return false;
     if (g_engine_error_context && g_vtbl && p_get_fault_message(out, (uint32_t)cap)) return true;
-    if (!g_engine_error_context || !g_engine_log_fresh || !g_game_dir[0] || !g_logical_engine[0]) return false;
-    char path[2048];
-    int n = snprintf(path, sizeof(path), "%s/%s/Logs/OpenBorLog.txt",
-                     g_game_dir, g_logical_engine);
-    if (n < 0 || (size_t)n >= sizeof(path)) return false;
-#if defined(_WIN32)
-    DWORD attributes = obor_win_attributes(path);
-    if (attributes == INVALID_FILE_ATTRIBUTES ||
-        (attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DEVICE))) return false;
-    FILE *fp = obor_fopen(path, "rb");
-#else
-    int fd = obor_open(path, O_RDONLY | O_NONBLOCK | O_NOFOLLOW);
-    if (fd < 0) return false;
-    struct stat st;
-    if (fstat(fd, &st) || !S_ISREG(st.st_mode)) { close(fd); return false; }
-    FILE *fp = fdopen(fd, "rb");
-    if (!fp) close(fd);
-#endif
-    if (!fp) return false;
-    /* A log is a diagnostic fallback, with bounded work even if replaced by
-     * an unexpectedly large file. Do not interpret a leading partial line. */
-    if (fseek(fp, 0, SEEK_END)) { fclose(fp); return false; }
-    long bytes = ftell(fp);
-    if (bytes < 0) { fclose(fp); return false; }
-    long start = bytes > 65536 ? bytes - 65536 : 0;
-    if (fseek(fp, start, SEEK_SET)) { fclose(fp); return false; }
-    char line[512];
-    size_t remaining = 65536;
-    long position = start;
-    bool discard = start != 0;
-    bool marker = false, found = false, shutdown_summary = false;
-    while (remaining && fgets(line, (int)(remaining < sizeof(line)-1 ? remaining+1 : sizeof(line)), fp)) {
-        long next = ftell(fp);
-        if (next <= position || (uint64_t)(next-position) > remaining) break;
-        remaining -= (size_t)(next-position);
-        position = next;
-        if (discard) {
-            if (strchr(line, '\n')) discard = false;
-            continue;
-        }
-        if (strstr(line, "An Error Occurred")) {
-            marker = true;
-            found = false;
-            shutdown_summary = false;
-            continue;
-        }
-        if (!marker) continue;
-        size_t len = strlen(line);
-        while (len && (line[len - 1] == '\n' || line[len - 1] == '\r'))
-            line[--len] = '\0';
-        if (line[0] == '*' && strstr(line, "Shutting Down")) {
-            shutdown_summary = true;
-            continue;
-        }
-        if (shutdown_summary) {
-            if (line[0] == '*' && strstr(line, " Done "))
-                shutdown_summary = false;
-            continue;
-        }
-        if (!len || line[0] == '*') continue;
-        const char *text = line;
-        while (*text == ' ' || *text == '\t') ++text;
-        if (!*text) continue;
-        const char *amount = NULL;
-        if (!strncmp(text, "Total Ram:", 10)) amount = text + 10;
-        else if (!strncmp(text, "Free Ram:", 9)) amount = text + 9;
-        else if (!strncmp(text, "Used Ram:", 9)) amount = text + 9;
-        if (amount) {
-            while (*amount == ' ' || *amount == '\t') ++amount;
-            const char *digits = amount;
-            while (*amount >= '0' && *amount <= '9') ++amount;
-            if (amount != digits && !strcmp(amount, " Bytes")) {
-                shutdown_summary = true;
-                continue;
-            }
-        }
-        snprintf(out, cap, "%s", line);
-        found = true;
-        break;
-    }
-    fclose(fp);
-    return found;
+    if (!g_engine_error_context || !g_engine_log_fresh) return false;
+    return obor_game_log_error(g_game_log, out, cap) != 0;
 }
 
 static void stop_faulted_engine(void)
@@ -1313,6 +1232,7 @@ void retro_set_environment(retro_environment_t cb)
             { "video", "Video", "Video output." },
             { "input", "Input", "Controller behaviour." },
             { "system", "System", "Engine and save state settings." },
+            { "cheats", "Cheats", "Unlocks, lives, credits, health and energy." },
             { "development", "Development", "Tools for exercising content." },
             { NULL, NULL, NULL },
         };
@@ -1361,8 +1281,8 @@ void retro_set_environment(retro_environment_t cb)
               "Enable controller vibration for game effects.",
               NULL, "input",
               { { "On", NULL }, { "Off", NULL }, { NULL, NULL } }, "On" },
-            { "anybor_macros", "Special Move Macros (L2/R2/L3/R3)",
-              "Special Move Macros (L2/R2/L3/R3)",
+            { "anybor_macros", "Special Move Macros (L3/R3)",
+              "Special Move Macros (L3/R3)",
               "Bind the active character's special-move sequences (from the "
               "game's own movelist) to the free shoulder/stick buttons. "
               "Pressing one performs the full input sequence.",
@@ -1388,11 +1308,84 @@ void retro_set_environment(retro_environment_t cb)
               NULL, "system",
               { { "On", NULL }, { "Off", NULL }, { NULL, NULL } },
               OBOR_STATE_COMPRESSION_DEFAULT },
+            { "anybor_screenshot_files", "Screenshot Key Saves Images",
+              "Screenshot Key Saves Images",
+              "On saves an image to the game's ScreenShots folder when the "
+              "screenshot key is pressed and the game allows it. Off saves "
+              "no image; the key stays available to the game. Changes apply when "
+              "content is loaded.",
+              NULL, "system",
+              { { "Off", NULL }, { "On", NULL }, { NULL, NULL } }, "Off" },
+            { "anybor_file_logging", "File Logging",
+              "File Logging",
+              "On writes the engine's OpenBorLog.txt and ScriptLog.txt to the "
+              "game's Logs folder as it runs. Off creates and writes neither "
+              "file; the load-failure message and Forward Game Log still work. "
+              "Changes apply when content is loaded.",
+              NULL, "system",
+              { { "On", NULL }, { "Off", NULL }, { NULL, NULL } }, "On" },
             { "anybor_gamelog", "Forward Game Log",
               "Forward Game Log",
               "Mirror the game's OpenBorLog into the frontend log "
               "(useful to debug mods).",
               NULL, "system",
+              { { "Off", NULL }, { "On", NULL }, { NULL, NULL } }, "Off" },
+            { "anybor_unlock_all_modes", "Unlock All Modes",
+              "Unlock All Modes",
+              "On treats the game as completed many times, in memory only: game "
+              "modes and characters that need completions are available. The saved "
+              "game is never changed. Off keeps the saved progress. Changes apply "
+              "when content is loaded.",
+              NULL, "cheats",
+              { { "Off", NULL }, { "On", NULL }, { NULL, NULL } }, "Off" },
+            { "anybor_lives", "Lives",
+              "Lives",
+              "Replaces the number of lives each player starts with, in every game "
+              "mode, or turns on the engine's infinite lives. Default keeps the "
+              "game's own value. A choice other than Default removes the infinite "
+              "lives entry from the game's cheat menu. Changes apply when content "
+              "is loaded.",
+              NULL, "cheats",
+              { { "Default", NULL }, { "1", NULL }, { "2", NULL }, { "3", NULL },
+                { "4", NULL }, { "5", NULL }, { "6", NULL }, { "7", NULL },
+                { "8", NULL }, { "9", NULL }, { "Infinite", NULL }, { NULL, NULL } },
+              "Default" },
+            { "anybor_credits", "Credits",
+              "Credits",
+              "Replaces the number of credits (continues) each game mode gives, "
+              "or turns on the engine's infinite credits. Default keeps the game's "
+              "own value. A choice other than Default removes the infinite credits "
+              "entry from the game's cheat menu. Changes apply when content is "
+              "loaded.",
+              NULL, "cheats",
+              { { "Default", NULL }, { "1", NULL }, { "2", NULL }, { "3", NULL },
+                { "4", NULL }, { "5", NULL }, { "6", NULL }, { "7", NULL },
+                { "8", NULL }, { "9", NULL }, { "Infinite", NULL }, { NULL, NULL } },
+              "Default" },
+            { "anybor_health", "Health",
+              "Health",
+              "Infinite turns on the engine's infinite health. Default keeps the "
+              "game's own setting. Infinite removes the infinite health entry "
+              "from the game's cheat menu. Changes apply when content is loaded.",
+              NULL, "cheats",
+              { { "Default", NULL }, { "Infinite", NULL }, { NULL, NULL } },
+              "Default" },
+            { "anybor_energy", "Energy",
+              "Energy",
+              "Infinite energy for players, in engine profiles that provide it "
+              "(v3.0 7391-dev and later); it does nothing in earlier profiles. "
+              "Infinite removes the infinite energy entry from the game's cheat "
+              "menu. Changes apply when content is loaded.",
+              NULL, "cheats",
+              { { "Default", NULL }, { "Infinite", NULL }, { NULL, NULL } },
+              "Default" },
+            { "anybor_allow_inserting_credits", "Allow Inserting Credits",
+              "Allow Inserting Credits",
+              "On lets the credit button add one credit while a level is being "
+              "played, and keeps the continue countdown at its full length when "
+              "no credits are left. Off leaves credits and the countdown as the "
+              "game defines them. Changes apply when content is loaded.",
+              NULL, "cheats",
               { { "Off", NULL }, { "On", NULL }, { NULL, NULL } }, "Off" },
             { "anybor_clear_local_data", "Clear Current Game Saved Data on Load", NULL,
               "Deletes everything in this game's folder under AnyBOR before it loads, "
@@ -1466,7 +1459,7 @@ void retro_set_environment(retro_environment_t cb)
         { "anybor_content_overrides", "Content Override Directives; On|Off" },
         { "anybor_analog", "Left Analog Stick as D-Pad; On|Off" },
         { "anybor_rumble", "Rumble; On|Off" },
-        { "anybor_macros", "Special Move Macros (L2/R2/L3/R3); On|Off" },
+        { "anybor_macros", "Special Move Macros (L3/R3); On|Off" },
         { "anybor_engine", "Automatic Engine Selection; On|Off" },
         { kEngineOptionGroups[0].key, values[0] },
         { kEngineOptionGroups[1].key, values[1] },
@@ -1475,7 +1468,15 @@ void retro_set_environment(retro_environment_t cb)
         { kEngineOptionGroups[4].key, values[4] },
         { "anybor_state_content", "Save State Content; " OBOR_STATE_CONTENT_VALUES },
         { "anybor_state_compression", "Save State Compression; " OBOR_STATE_COMPRESSION_VALUES },
+        { "anybor_screenshot_files", "Screenshot Key Saves Images; Off|On" },
+        { "anybor_file_logging", "File Logging; On|Off" },
         { "anybor_gamelog", "Forward Game Log; Off|On" },
+        { "anybor_unlock_all_modes", "Unlock All Modes; Off|On" },
+        { "anybor_lives", "Lives; Default|1|2|3|4|5|6|7|8|9|Infinite" },
+        { "anybor_credits", "Credits; Default|1|2|3|4|5|6|7|8|9|Infinite" },
+        { "anybor_health", "Health; Default|Infinite" },
+        { "anybor_energy", "Energy; Default|Infinite" },
+        { "anybor_allow_inserting_credits", "Allow Inserting Credits; Off|On" },
         { "anybor_clear_local_data", "Clear Current Game Saved Data on Load; Off|On" },
         { "anybor_clear_game_cache", "Clear Current Game Cache on Unload; On|Off" },
         { "anybor_clear_all_caches", "Clear All Game Caches on Load; On|Off" },
@@ -1853,6 +1854,15 @@ static bool boot_engine(void)
     boot.startup_progress = startup_model_progress;
     boot.content_level_rate = content_level_rate;
     boot.content_numeric_overrides = content_numeric_overrides;
+    boot.screenshot_files = opt_is_on("anybor_screenshot_files", false) ? 1 : 0;
+    boot.log_files = opt_is_on("anybor_file_logging", true) ? 1 : 0;
+    boot.allow_credits = opt_is_on("anybor_allow_inserting_credits", false) ? 1 : 0;
+    boot.unlock_all_modes = opt_is_on("anybor_unlock_all_modes", false) ? 1 : 0;
+    boot.lives = opt_cheat_amount("anybor_lives");
+    boot.credits = opt_cheat_amount("anybor_credits");
+    boot.health = !strcmp(option_value("anybor_health"), "Infinite") ? 1 : 0;
+    boot.energy = !strcmp(option_value("anybor_energy"), "Infinite") ? 1 : 0;
+    boot.log_write = game_log_sink;
     g_content_level = -1;
     obor_engine_region regions[OBOR_MAX_ENGINE_REGIONS];
     const size_t n_eng = sizeof(kEngineDefs) / sizeof(kEngineDefs[0]);
@@ -2069,7 +2079,8 @@ static void ginput_init(void)
             else if (!strcmp(btn, "jump")) id = RETRO_DEVICE_ID_JOYPAD_B;
             else if (!strcmp(btn, "special")) id = RETRO_DEVICE_ID_JOYPAD_A;
             else if (!strcmp(btn, "start")) id = RETRO_DEVICE_ID_JOYPAD_START;
-            else if (!strcmp(btn, "esc")) id = RETRO_DEVICE_ID_JOYPAD_SELECT;
+            else if (!strcmp(btn, "esc")) id = RETRO_DEVICE_ID_JOYPAD_L2;
+            else if (!strcmp(btn, "credit")) id = RETRO_DEVICE_ID_JOYPAD_SELECT;
             if (id != 999) {
                 g_gsegs[g_ngsegs].from = from;
                 g_gsegs[g_ngsegs].to = to;
@@ -2099,7 +2110,9 @@ static int ginput_state(unsigned id)
     return 0;
 }
 
-/* RetroPad -> OpenBOR mapping (per player). */
+/* RetroPad -> OpenBOR mapping (per player). Add a row to the input
+ * descriptors in anybor_padmap.h when this table changes. L3 and R3 are the
+ * special-move macro buttons (kMacroPad) and are not listed here. */
 static const struct { unsigned retro; int obor; } kPadMap[] = {
     { RETRO_DEVICE_ID_JOYPAD_UP, OBOR_BTN_UP },
     { RETRO_DEVICE_ID_JOYPAD_DOWN, OBOR_BTN_DOWN },
@@ -2112,7 +2125,9 @@ static const struct { unsigned retro; int obor; } kPadMap[] = {
     { RETRO_DEVICE_ID_JOYPAD_L, OBOR_BTN_ATTACK3 },
     { RETRO_DEVICE_ID_JOYPAD_R, OBOR_BTN_ATTACK4 },
     { RETRO_DEVICE_ID_JOYPAD_START, OBOR_BTN_START },
-    { RETRO_DEVICE_ID_JOYPAD_SELECT, OBOR_BTN_ESC },
+    { RETRO_DEVICE_ID_JOYPAD_L2, OBOR_BTN_ESC },
+    { RETRO_DEVICE_ID_JOYPAD_R2, OBOR_BTN_SCREENSHOT },
+    { RETRO_DEVICE_ID_JOYPAD_SELECT, OBOR_BTN_CREDIT },
 };
 
 static bool present_audio_frame(const int16_t *samples, int32_t frames,
@@ -2171,9 +2186,6 @@ static bool run_game_tick(bool frontend_rewind, bool deliver_video)
                            audio_frame.frames >= 0 && audio_frame.frames <= 2048;
     if (!rewind_replay) {
         for (int pl = 0; pl < OBOR_MAX_PLAYERS; pl++) {
-            /* an in-flight special-move macro owns this player's pad */
-            if (macro_frame(pl))
-                continue;
             /* left analog stick doubles as the D-pad (threshold at half
              * deflection) — beat'em'up movement is 8-way digital anyway */
             int16_t ax = 0, ay = 0;
@@ -2202,6 +2214,12 @@ static bool run_game_tick(bool frontend_rewind, bool deliver_video)
                 if (v) pressed |= 1u<<kPadMap[i].obor;
             }
             pressed = obor_content_buttons(g_content_choice.controls, pressed);
+            /* an in-flight special-move macro owns this player's pad, except
+             * for the credit button */
+            if (macro_frame(pl)) {
+                p_set_button(pl, OBOR_BTN_CREDIT, (pressed>>OBOR_BTN_CREDIT)&1u);
+                continue;
+            }
             for (int button=0;button<OBOR_BTN_COUNT;++button)
                 p_set_button(pl, button, (pressed>>button)&1u);
         }
@@ -2417,7 +2435,9 @@ typedef struct {
     char logical_engine[48];
     char saved[1024], pak[4096];
     char error_path[sizeof(g_error_path)];
-    FILE *trace, *glog;
+    FILE *trace;
+    obor_game_log *game_log;
+    obor_game_log_reader game_log_reader;
     obor_profile_state profile;
     gseg input_segments[16];
     int input_segment_count;
@@ -2463,7 +2483,8 @@ static void glue_save(glue_regs *r)
     memcpy(r->saved, g_save_dir, sizeof(g_save_dir));
     memcpy(r->pak, g_pak_path, sizeof(g_pak_path));
     memcpy(r->error_path, g_error_path, sizeof(g_error_path));
-    r->trace = g_trace; r->glog = g_glog_fp;
+    r->trace = g_trace;
+    r->game_log = g_game_log; r->game_log_reader = g_glog_reader;
     r->profile = g_profile;
     memcpy(r->input_segments, g_gsegs, sizeof(g_gsegs));
     r->input_segment_count = g_ngsegs;
@@ -2511,7 +2532,8 @@ static void glue_load(const glue_regs *r)
     memcpy(g_pak_path, r->pak, sizeof(g_pak_path));
     memcpy(g_error_path, r->error_path, sizeof(g_error_path));
     /* FILE objects belong to this frontend process, never to a snapshot. */
-    g_trace = r->trace; g_glog_fp = r->glog;
+    g_trace = r->trace;
+    g_game_log = r->game_log; g_glog_reader = r->game_log_reader;
     g_profile = r->profile;
     memcpy(g_gsegs, r->input_segments, sizeof(g_gsegs));
     g_ngsegs = r->input_segment_count;
@@ -3162,6 +3184,8 @@ __attribute__((constructor)) static void obor_arena_claim(void)
 __attribute__((destructor)) static void glue_module_unload(void)
 {
     content_stop();
+    free(g_game_log);
+    g_game_log = NULL;
     free(g_pristine);
     g_pristine = NULL;
     if (g_arena_owned) {

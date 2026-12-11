@@ -34,7 +34,7 @@ typedef struct {
 } obor_padinfo;
 
 /* Per-character multi-key sequences, kept for the special-move macros
- * (L2/R2/L3/R3). Steps are token bitmasks; F/B stay abstract here and get
+ * (L3/R3). Steps are token bitmasks; F/B stay abstract here and get
  * resolved against the character's facing when a macro fires. */
 #define OBOR_PM_TK_U (1 << 0)
 #define OBOR_PM_TK_D (1 << 1)
@@ -48,7 +48,7 @@ typedef struct {
 #define OBOR_PM_TK_S (1 << 9)
 
 #define OBOR_PM_MAXCH 24
-#define OBOR_PM_MAXSEQ 4
+#define OBOR_PM_MAXSEQ 2
 #define OBOR_PM_MAXSTEP 8
 
 typedef struct {
@@ -395,36 +395,39 @@ static void obor_padmap_apply(retro_environment_t env, const char *pak_path,
                      base[i]);
     }
 
-    static struct retro_input_descriptor desc[4 * 12 + 1];
+    /* One row per RetroPad button the core binds, matching kPadMap in
+     * libretro.cpp. */
+    const struct {
+        unsigned id;
+        const char *txt;
+        unsigned source;
+    } m[] = {
+        {RETRO_DEVICE_ID_JOYPAD_UP, "Up", OBOR_BTN_UP},
+        {RETRO_DEVICE_ID_JOYPAD_DOWN, "Down", OBOR_BTN_DOWN},
+        {RETRO_DEVICE_ID_JOYPAD_LEFT, "Left", OBOR_BTN_LEFT},
+        {RETRO_DEVICE_ID_JOYPAD_RIGHT, "Right", OBOR_BTN_RIGHT},
+        {RETRO_DEVICE_ID_JOYPAD_Y, "Attack", OBOR_BTN_ATTACK},
+        {RETRO_DEVICE_ID_JOYPAD_B, "Jump", OBOR_BTN_JUMP},
+        {RETRO_DEVICE_ID_JOYPAD_A, "Special (escape, costs health)", OBOR_BTN_SPECIAL},
+        {RETRO_DEVICE_ID_JOYPAD_X, lab[0], OBOR_BTN_ATTACK2},
+        {RETRO_DEVICE_ID_JOYPAD_L, lab[1], OBOR_BTN_ATTACK3},
+        {RETRO_DEVICE_ID_JOYPAD_R, lab[2], OBOR_BTN_ATTACK4},
+        {RETRO_DEVICE_ID_JOYPAD_START, "Start / Pause", OBOR_BTN_START},
+        {RETRO_DEVICE_ID_JOYPAD_L2, "Menu / Quit (Esc)", OBOR_BTN_ESC},
+        {RETRO_DEVICE_ID_JOYPAD_R2, "Screenshot", OBOR_BTN_SCREENSHOT},
+        {RETRO_DEVICE_ID_JOYPAD_SELECT, "Insert Credit", OBOR_BTN_CREDIT},
+    };
+    const size_t bound = sizeof(m) / sizeof(m[0]);
+    static struct retro_input_descriptor desc[4 * (sizeof(m) / sizeof(m[0])) + 1];
     int n = 0;
     for (unsigned port = 0; port < 4; port++) {
-        struct {
-            unsigned id;
-            const char *txt;
-        } m[12] = {
-            {RETRO_DEVICE_ID_JOYPAD_UP, "Up"},
-            {RETRO_DEVICE_ID_JOYPAD_DOWN, "Down"},
-            {RETRO_DEVICE_ID_JOYPAD_LEFT, "Left"},
-            {RETRO_DEVICE_ID_JOYPAD_RIGHT, "Right"},
-            {RETRO_DEVICE_ID_JOYPAD_Y, "Attack"},
-            {RETRO_DEVICE_ID_JOYPAD_B, "Jump"},
-            {RETRO_DEVICE_ID_JOYPAD_A, "Special (escape, costs health)"},
-            {RETRO_DEVICE_ID_JOYPAD_X, lab[0]},
-            {RETRO_DEVICE_ID_JOYPAD_L, lab[1]},
-            {RETRO_DEVICE_ID_JOYPAD_R, lab[2]},
-            {RETRO_DEVICE_ID_JOYPAD_START, "Start / Pause"},
-            {RETRO_DEVICE_ID_JOYPAD_SELECT, "Menu / Quit (Esc)"},
-        };
-        for (int i = 0; i < 12; i++) {
+        for (size_t i = 0; i < bound; i++) {
             desc[n].port = port;
             desc[n].device = RETRO_DEVICE_JOYPAD;
             desc[n].index = 0;
             desc[n].id = m[i].id;
-            static const unsigned source[] = {OBOR_BTN_UP,OBOR_BTN_DOWN,OBOR_BTN_LEFT,OBOR_BTN_RIGHT,
-                OBOR_BTN_ATTACK,OBOR_BTN_JUMP,OBOR_BTN_SPECIAL,OBOR_BTN_ATTACK2,OBOR_BTN_ATTACK3,
-                OBOR_BTN_ATTACK4,OBOR_BTN_START,OBOR_BTN_ESC};
-            desc[n].description = controls && controls->labels[source[i]][0] ?
-                controls->labels[source[i]] : m[i].txt;
+            desc[n].description = controls && controls->labels[m[i].source][0] ?
+                controls->labels[m[i].source] : m[i].txt;
             n++;
         }
     }

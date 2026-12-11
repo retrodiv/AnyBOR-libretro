@@ -183,7 +183,7 @@ def main():
             system.mkdir()
             env = {k: v for k, v in os.environ.items() if not k.startswith("OBOR_")}
             env.update(OBOR_ENGINE=profile, OBOR_CRT_TV="Off", OBOR_GAMELOG="Off",
-                       OBOR_HOST_THROTTLE="rewind", OBOR_PRELOAD_REWIND_PROBE="1",
+                       OBOR_FILE_LOGGING="On", OBOR_HOST_THROTTLE="rewind", OBOR_PRELOAD_REWIND_PROBE="1",
                        OBOR_INPUT="180-360:start,400-403:attack,600-603:start,900-903:attack",
                        OBOR_PRELOAD_PROBE_LOG=target_path(
                            system / "saves/AnyBOR/nested" / profile / "Logs/OpenBorLog.txt"))

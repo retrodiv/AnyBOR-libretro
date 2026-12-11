@@ -99,8 +99,9 @@ static const char *const expected_keys[]={
     "anybor_content_overrides","anybor_analog","anybor_rumble","anybor_macros","anybor_engine",
     "anybor_engine_3000_3499","anybor_engine_3500_3749","anybor_engine_3750_3999",
     "anybor_engine_4000_4999","anybor_engine_5000_plus",
-    "anybor_state_content","anybor_state_compression","anybor_gamelog",
-    "anybor_clear_local_data","anybor_clear_game_cache","anybor_clear_all_caches"
+    "anybor_state_content","anybor_state_compression","anybor_screenshot_files","anybor_file_logging","anybor_gamelog",
+    "anybor_unlock_all_modes","anybor_lives","anybor_credits","anybor_health","anybor_energy",
+    "anybor_allow_inserting_credits","anybor_clear_local_data","anybor_clear_game_cache","anybor_clear_all_caches"
 };
 
 static std::vector<std::string> split(const char *text) {
@@ -146,6 +147,26 @@ static void check_values(const option_snapshot &option) {
         }
         assert(option.default_value=="None" && option.values==expected);
     }
+    if (option.key=="anybor_file_logging") {
+        assert(option.default_value=="On");
+        assert(option.values==std::vector<std::string>({"On","Off"}));
+    }
+    if (option.key=="anybor_unlock_all_modes") {
+        assert(option.default_value=="Off");
+        assert(option.values==std::vector<std::string>({"Off","On"}));
+    }
+    if (option.key=="anybor_lives" || option.key=="anybor_credits") {
+        assert(option.default_value=="Default");
+        assert(option.values==std::vector<std::string>({"Default","1","2","3","4","5","6","7","8","9","Infinite"}));
+    }
+    if (option.key=="anybor_health" || option.key=="anybor_energy") {
+        assert(option.default_value=="Default");
+        assert(option.values==std::vector<std::string>({"Default","Infinite"}));
+    }
+    if (option.key=="anybor_allow_inserting_credits") {
+        assert(option.default_value=="Off");
+        assert(option.values==std::vector<std::string>({"Off","On"}));
+    }
     if (option.key=="anybor_clear_game_cache" || option.key=="anybor_clear_all_caches") {
         assert(option.default_value=="On");
         assert(option.values==std::vector<std::string>({"On","Off"}));
@@ -165,10 +186,10 @@ static void check_values(const option_snapshot &option) {
 }
 static void read_v2(const retro_core_options_v2 *options) {
     assert(options && options->definitions && options->categories);
-    static const char *categories[]={"video","input","system","development"};
+    static const char *categories[]={"video","input","system","cheats","development"};
     for (size_t i=0;i<sizeof(categories)/sizeof(*categories);++i)
         assert(options->categories[i].key && !strcmp(options->categories[i].key,categories[i]));
-    assert(!options->categories[4].key);
+    assert(!options->categories[5].key);
     for (const retro_core_option_v2_definition *def=options->definitions;def->key;++def) {
         assert(def->desc && def->info && def->default_value);
         option_snapshot option; option.key=def->key; option.default_value=def->default_value;
@@ -186,7 +207,10 @@ static void read_v2(const retro_core_options_v2 *options) {
         assert(def->category_key);
         const char *category = active->options.size()<6 ? "video" :
             (!strcmp(def->key,"anybor_analog") || !strcmp(def->key,"anybor_rumble") || !strcmp(def->key,"anybor_macros")) ? "input" :
-            !strncmp(def->key,"anybor_clear_",13) ? "development" : "system";
+            !strncmp(def->key,"anybor_clear_",13) ? "development" :
+            (!strcmp(def->key,"anybor_allow_inserting_credits") || !strcmp(def->key,"anybor_unlock_all_modes") ||
+             !strcmp(def->key,"anybor_lives") || !strcmp(def->key,"anybor_credits") ||
+             !strcmp(def->key,"anybor_health") || !strcmp(def->key,"anybor_energy")) ? "cheats" : "system";
         assert(!strcmp(def->category_key,category));
         if (!strcmp(def->key,"anybor_engine")) {
             assert(!strcmp(def->desc,"Automatic Engine Selection"));
@@ -401,8 +425,9 @@ class CoreOptionTests(unittest.TestCase):
                 'anybor_image_rotation', 'anybor_content_overrides', 'anybor_analog', 'anybor_rumble', 'anybor_macros',
                 'anybor_engine', 'anybor_engine_3000_3499', 'anybor_engine_3500_3749',
                 'anybor_engine_3750_3999', 'anybor_engine_4000_4999', 'anybor_engine_5000_plus',
-                'anybor_state_content', 'anybor_state_compression', 'anybor_gamelog',
-                'anybor_clear_local_data', 'anybor_clear_game_cache', 'anybor_clear_all_caches']
+                'anybor_state_content', 'anybor_state_compression', 'anybor_screenshot_files', 'anybor_file_logging', 'anybor_gamelog',
+                'anybor_unlock_all_modes', 'anybor_lives', 'anybor_credits', 'anybor_health', 'anybor_energy',
+                'anybor_allow_inserting_credits', 'anybor_clear_local_data', 'anybor_clear_game_cache', 'anybor_clear_all_caches']
         for version in (0, 1, 2, 9):
             check_option_order('option_order=' + '|'.join(keys) + '\n', 252, 128, version)
             for bad in (keys[:-1], keys + ['unexpected'], keys[:4] + keys[5:],

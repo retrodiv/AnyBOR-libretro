@@ -844,6 +844,47 @@ int			        lbartext[4]			= { -1, 0, 0, 0};			// Array for adjusting HP status
 int                 pmp[4][2]			= {{0, 0}, {0, 0}, {0, 0}, {0, 0}}; // Used for customizable player mpbar
 int                 spdirection[4]		= {DIRECTION_RIGHT, DIRECTION_LEFT, DIRECTION_RIGHT, DIRECTION_LEFT}; // Used for Select Player Direction for select player screen
 int                 bonus				= 0;					// Used for unlocking Bonus difficulties
+
+/* AnyBOR: the core's Cheats options. A Lives, Credits, Health or Energy choice
+ * other than Default replaces the game's own cheat of that name: its menu entry
+ * is hidden and its state follows the option. Unlock All Modes treats the game
+ * as completed in memory only; nothing is written to the save file. */
+#define OBOR_UNLOCKED_BONUS 1000000
+static int obor_bonus(void)
+{
+    return obor_unlock_all_modes ? OBOR_UNLOCKED_BONUS : bonus;
+}
+
+static void obor_cheat_apply(void)
+{
+    e_cheat_options menu = CHEAT_OPTIONS_NONE, active = CHEAT_OPTIONS_NONE, on = CHEAT_OPTIONS_NONE;
+    if(obor_lives_option)
+    {
+        menu |= (CHEAT_OPTIONS_LIVES_MENU);
+        active |= (CHEAT_OPTIONS_LIVES_ACTIVE);
+        if(obor_lives_option < 0) on |= (CHEAT_OPTIONS_LIVES_ACTIVE);
+    }
+    if(obor_credits_option)
+    {
+        menu |= (CHEAT_OPTIONS_CREDITS_MENU);
+        active |= (CHEAT_OPTIONS_CREDITS_ACTIVE);
+        if(obor_credits_option < 0) on |= (CHEAT_OPTIONS_CREDITS_ACTIVE);
+    }
+    if(obor_health_option)
+    {
+        menu |= (CHEAT_OPTIONS_HEALTH_MENU);
+        active |= (CHEAT_OPTIONS_HEALTH_ACTIVE);
+        on |= (CHEAT_OPTIONS_HEALTH_ACTIVE);
+    }
+    if(obor_energy_option)
+    {
+        menu |= (CHEAT_OPTIONS_ENERGY_MENU);
+        active |= (CHEAT_OPTIONS_ENERGY_ACTIVE);
+        on |= (CHEAT_OPTIONS_ENERGY_ACTIVE);
+    }
+    global_config.cheats = (global_config.cheats & ~(menu | active)) | on;
+}
+
 int                 versusdamage		= 2;					// Used for setting mode. (ability to hit other players)
 int                 z_coords[3]			= {0, 0, 0};				// Used for setting customizable walkable area
 int                 rush[6]				= {0, 2, 3, 3, 3, 3};
@@ -3058,6 +3099,16 @@ static void obor_ncc_saveasdefault()
 }
 
 
+static void repair_unbound_players(void)
+{
+    int player;
+
+    for(player = 1; player < MAX_PLAYERS; ++player)
+    {
+        control_legacy_repair_keys(player, savedata.keys[player]);
+    }
+}
+
 static void obor_ncc_loadsettings(void);
 
 void loadsettings()
@@ -3090,6 +3141,7 @@ void loadsettings()
     {
         clearsettings();
     }
+    repair_unbound_players();
 }
 
 static void obor_ncc_loadsettings()
@@ -3153,6 +3205,7 @@ void loadfromdefault()
     {
         clearsettings();
     }
+    repair_unbound_players();
 }
 
 static void obor_ncc_loadfromdefault()
@@ -7506,7 +7559,7 @@ int is_model_selectable(s_model *model)
 
 	// 2019-01-02 DC: Not sure what this is. 
 	// TO DO - Document clearcount vs. bonus.
-	if (model->clearcount > bonus)
+	if (model->clearcount > obor_bonus())
 	{
 		return 0;
 	}
@@ -44480,14 +44533,14 @@ void player_die_entity(entity* acting_entity)
 				{
 					if (all_p_nocredits)
 					{
-						timeleft = global_config.counter_speed / 2;
+						if(!obor_allow_credits) timeleft = global_config.counter_speed / 2;
 					}					
 				}
 				else
 				{
 					if (credits < 1)
 					{
-						timeleft = global_config.counter_speed / 2;
+						if(!obor_allow_credits) timeleft = global_config.counter_speed / 2;
 					}
 				}
             }
@@ -51929,6 +51982,34 @@ void free_input_recorder()
     }
 }
 
+/* AnyBOR: while a level is played, the core's credit button adds one credit to
+ * the shared pool, or to its own player's pool when the game uses noshare. */
+static void obor_credit_insert(void)
+{
+    int p;
+    if(level == NULL)
+        return;
+    for(p = 0; p < 4; p++)
+    {
+        if(!obor_credit_take(p))
+            continue;
+        if(!noshare)
+        {
+            if(credits >= 99)
+                continue;
+            credits++;
+        }
+        else
+        {
+            if(player[p].credits >= 99)
+                continue;
+            player[p].credits++;
+        }
+        if(global_sample_list.one_up >= 0)
+            sound_play_sample(global_sample_list.one_up, 0, savedata.effectvol, savedata.effectvol, 100);
+    }
+}
+
 void update(int ingame, int usevwait)
 {
     int i = 0;
@@ -51960,6 +52041,10 @@ void update(int ingame, int usevwait)
     );
 #endif
     if(playrecstatus->status == A_REC_REC && !_pause && level) if ( !recordInputs() ) stopRecordInputs();
+
+    obor_cheat_apply();
+    if(ingame == 1 && playrecstatus->status != A_REC_PLAY)
+        obor_credit_insert();
 
     if ((!_pause && ingame == 1) || alwaysupdate)
     {
@@ -54116,7 +54201,7 @@ int selectplayer(int *players, char *filename, int useSavedGame)
 
 		if (!saved_select_screen)
 		{
-			if (unlockbg && bonus)
+			if (unlockbg && obor_bonus())
 			{
 				// New alternative background path.
 				if (custBkgrds != NULL)
@@ -54652,7 +54737,7 @@ static int obor_ncc_selectplayer(int *players, char *filename, int useSavedGame)
 
 		if (!saved_select_screen)
 		{
-			if (unlockbg && bonus)
+			if (unlockbg && obor_bonus())
 			{
 				// New alternative background path.
 				if (custBkgrds != NULL)
@@ -55013,6 +55098,10 @@ void playgame(int *players,  unsigned which_set, int useSavedGame)
     {
         CONTINUES = 5; // default
     }
+    if(obor_lives_option > 0)
+        PLAYER_LIVES = obor_lives_option;
+    if(obor_credits_option > 0)
+        CONTINUES = obor_credits_option;
     if(fade == 0)
     {
         fade = 24; // default
@@ -55261,7 +55350,7 @@ int menu_difficulty()
                     // It will get the "set" name in the "levels.txt" file and translate it
                     // You need to add a new "msgid/msgstr" instance in your "translation.txt" file and put
                     // the same names as used by all level sets
-                    if(bonus >= levelsets[i].ifcomplete)
+                    if(obor_bonus() >= levelsets[i].ifcomplete)
                     {
                         _menutextm((selector == i), j, 0, "%s", Tr(levelsets[i].name));
                     }
@@ -55304,7 +55393,7 @@ int menu_difficulty()
             {
                 quit = 1;
             }
-            else if(bonus >= levelsets[selector].ifcomplete)
+            else if(obor_bonus() >= levelsets[selector].ifcomplete)
             {
                 saveslot = selector;
                 strncpy(savelevel[saveslot].dName, levelsets[saveslot].name, MAX_NAME_LEN - 1);
@@ -55355,7 +55444,7 @@ int menu_difficulty()
             {
                 quit = 1;
             }
-            else if(bonus >= levelsets[selector].ifcomplete)
+            else if(obor_bonus() >= levelsets[selector].ifcomplete)
             {
                 saveslot = selector;
                 strncpy(savelevel[saveslot].dName, levelsets[saveslot].name, MAX_NAME_LEN - 1);
@@ -55403,7 +55492,7 @@ static int obor_ncc_menu_difficulty()
                     // It will get the "set" name in the "levels.txt" file and translate it
                     // You need to add a new "msgid/msgstr" instance in your "translation.txt" file and put
                     // the same names as used by all level sets
-                    if(bonus >= levelsets[i].ifcomplete)
+                    if(obor_bonus() >= levelsets[i].ifcomplete)
                     {
                         _menutextm((selector == i), j, 0, "%s", Tr(levelsets[i].name));
                     }
@@ -55446,7 +55535,7 @@ static int obor_ncc_menu_difficulty()
             {
                 quit = 1;
             }
-            else if(bonus >= levelsets[selector].ifcomplete)
+            else if(obor_bonus() >= levelsets[selector].ifcomplete)
             {
                 saveslot = selector;
                 strncpy(savelevel[saveslot].dName, levelsets[saveslot].name, MAX_NAME_LEN - 1);
@@ -55497,7 +55586,7 @@ static int obor_ncc_menu_difficulty()
             {
                 quit = 1;
             }
-            else if(bonus >= levelsets[selector].ifcomplete)
+            else if(obor_bonus() >= levelsets[selector].ifcomplete)
             {
                 saveslot = selector;
                 strncpy(savelevel[saveslot].dName, levelsets[saveslot].name, MAX_NAME_LEN - 1);

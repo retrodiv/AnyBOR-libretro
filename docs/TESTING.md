@@ -147,7 +147,9 @@ These short synthetic cases are contract tests, not full game playthroughs.
 The multiplayer suite joins four players in an original diagnostic game.
 Game scripts report held buttons and press/release edges
 for each player. The suite checks isolated and simultaneous buttons, left
-sticks, combined stick/D-pad directions and saved configurations. Profile 8023-ncc-dev
+sticks, combined stick/D-pad directions and saved configurations. The master v4.0 profiles also
+check that settings with unbound rows for players 2-4 are repaired and that a
+partly bound row is kept. Profile 8023-ncc-dev
 also checks independent saved device mappings and recovery from a truncated
 controls file. The host accepts independent `OBOR_INPUT_P1` through
 `OBOR_INPUT_P4` timelines; `OBOR_INPUT` remains available for player one.

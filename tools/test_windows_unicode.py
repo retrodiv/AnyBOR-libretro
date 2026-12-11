@@ -63,6 +63,7 @@ def main():
 
         def run(path, game=None, **options):
             env = {key: val for key, val in os.environ.items() if not key.startswith('OBOR_')}
+            env.update(OBOR_FILE_LOGGING='On')  # OpenBorLog.txt is checked below
             env.update(options)
             proc = subprocess.run(shlex.split(args.runner) + [
                 str(host), target(core), target(path), target(system), '90'],

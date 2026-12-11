@@ -9,7 +9,8 @@
  *   OBOR_INPUT="F-T:BTN[:pulse|hold],..."  scripted input timeline
  *   OBOR_INPUT_P1 .. OBOR_INPUT_P4   independent player timelines
  *       BTN: up down left right attack attack2 attack3 attack4 jump special
- *            start esc  (RetroPad ids resolved per the glue's mapping)
+ *            start esc (L2) credit (Select) l2 r2 l3 r3
+ *            (RetroPad ids resolved per the glue's mapping)
  *            analog_left analog_right analog_up analog_down (full stick)
  *   OBOR_ENGINE=<build>   force a manual profile through the core options
  *   OBOR_DUMP_EVERY=N     dump a PPM every N frames (needs ppm_prefix)
@@ -20,6 +21,10 @@
  *   OBOR_REPLAY_TRACE=FIRST,LAST   video/audio digests indexed by input frame
  *   OBOR_REPLAY_AUDIO=file   bounded PCM callback evidence for that trace range
  *   OBOR_GAMELOG=On|Off   set the Forward game log core option
+ *   OBOR_FILE_LOGGING=On|Off  set File Logging (always answered; default On)
+ *   OBOR_ALLOW_CREDITS / OBOR_UNLOCK_ALL_MODES (Off|On), OBOR_LIVES / OBOR_CREDITS
+ *       (Default|1..9|Infinite), OBOR_HEALTH / OBOR_ENERGY (Default|Infinite)
+ *       set the Cheats options; unset leaves the core default
  *   OBOR_CRT_TV=On|Off / OBOR_CRT_TOGGLE_AT=N[,N...]   CRT option and live toggles
  *   OBOR_CRT_ORIENTATION=Horizontal|Vertical / OBOR_CRT_ORIENTATION_TOGGLE_AT=N[,N...]
  *   OBOR_CRT_CANVAS_WIDTH / OBOR_CRT_CANVAS_HEIGHT / OBOR_IMAGE_ROTATION          Same values as the core options
@@ -447,7 +452,8 @@ static int btn_to_id(const char *name)
         { "jump", RETRO_DEVICE_ID_JOYPAD_B },
         { "special", RETRO_DEVICE_ID_JOYPAD_A },
         { "start", RETRO_DEVICE_ID_JOYPAD_START },
-        { "esc", RETRO_DEVICE_ID_JOYPAD_SELECT },
+        { "esc", RETRO_DEVICE_ID_JOYPAD_L2 },
+        { "credit", RETRO_DEVICE_ID_JOYPAD_SELECT },
         { "l2", RETRO_DEVICE_ID_JOYPAD_L2 },
         { "r2", RETRO_DEVICE_ID_JOYPAD_R2 },
         { "l3", RETRO_DEVICE_ID_JOYPAD_L3 },
@@ -578,6 +584,12 @@ static bool env_cb(unsigned cmd, void *data)
         if (!strcmp(storage_var->key, "anybor_crt_oversize_canvas_width")) storage_env = "OBOR_CRT_CANVAS_WIDTH";
         if (!strcmp(storage_var->key, "anybor_crt_oversize_canvas_height")) storage_env = "OBOR_CRT_CANVAS_HEIGHT";
         if (!strcmp(storage_var->key, "anybor_image_rotation")) storage_env = "OBOR_IMAGE_ROTATION";
+        if (!strcmp(storage_var->key, "anybor_allow_inserting_credits")) storage_env = "OBOR_ALLOW_CREDITS";
+        if (!strcmp(storage_var->key, "anybor_unlock_all_modes")) storage_env = "OBOR_UNLOCK_ALL_MODES";
+        if (!strcmp(storage_var->key, "anybor_lives")) storage_env = "OBOR_LIVES";
+        if (!strcmp(storage_var->key, "anybor_credits")) storage_env = "OBOR_CREDITS";
+        if (!strcmp(storage_var->key, "anybor_health")) storage_env = "OBOR_HEALTH";
+        if (!strcmp(storage_var->key, "anybor_energy")) storage_env = "OBOR_ENERGY";
         if (storage_env && getenv(storage_env)) {
             storage_var->value = getenv(storage_env);
             return true;
@@ -590,6 +602,12 @@ static bool env_cb(unsigned cmd, void *data)
         }
         if (!strcmp(var->key, "anybor_os_screen_orientation") && g_crt_orientation) {
             var->value = g_crt_orientation;
+            return true;
+        }
+        /* Every harness that reads OpenBorLog.txt/ScriptLog.txt gets the files
+         * explicitly; OBOR_FILE_LOGGING=Off exercises the memory-only mode. */
+        if (!strcmp(var->key, "anybor_file_logging")) {
+            var->value = getenv("OBOR_FILE_LOGGING") ? getenv("OBOR_FILE_LOGGING") : "On";
             return true;
         }
         if (!strcmp(var->key, "anybor_gamelog") && getenv("OBOR_GAMELOG")) {

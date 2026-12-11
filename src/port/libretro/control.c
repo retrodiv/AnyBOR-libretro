@@ -235,7 +235,18 @@ static int legacy_usejoy;
 void control_legacy_default_keys(int player, int *keys)
 {
     for (int button = 0; button < OBOR_INPUT_COUNT - 1; ++button)
-        keys[button] = player == 0 ? OBOR_KEY(0, default_buttons[button]) : CONTROL_NONE;
+        keys[button] = OBOR_KEY(player, default_buttons[button]);
+}
+
+/* A settings record written while players 2-4 had no defaults holds only
+ * unbound rows. Such a row restores its own defaults; a row with any binding
+ * is left as the player set it. */
+void control_legacy_repair_keys(int player, int *keys)
+{
+    for (int button = 0; button < OBOR_INPUT_COUNT - 1; ++button)
+        if (keys[button] != CONTROL_NONE)
+            return;
+    control_legacy_default_keys(player, keys);
 }
 
 void control_legacy_apply_keys(int player, const int *keys)

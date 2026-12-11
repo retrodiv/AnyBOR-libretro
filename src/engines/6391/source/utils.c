@@ -271,6 +271,15 @@ CLOSE_AND_QUIT:
 void writeToLogFile(const char *msg, ...)
 {
     va_list arglist;
+    extern void obor_log_memory_v(const char *format, va_list arguments);
+    extern int obor_log_files_suppressed; /* core option "File Logging": Off */
+    {
+        va_list obor_log_arguments;
+        va_start(obor_log_arguments, msg);
+        obor_log_memory_v(msg, obor_log_arguments);
+        va_end(obor_log_arguments);
+    }
+    if(obor_log_files_suppressed) return;
 
 #ifdef DC
     va_start(arglist, msg);
@@ -295,6 +304,8 @@ void writeToLogFile(const char *msg, ...)
 
 void writeToScriptLog(const char *msg)
 {
+    extern int obor_log_files_suppressed; /* core option "File Logging": Off */
+    if(obor_log_files_suppressed) return;
 #ifndef DC
     if(scriptLog == NULL)
     {
@@ -374,6 +385,9 @@ void getPakName(char *name, size_t capacity, int type)
 
 void screenshot(s_screen *vscreen, unsigned char *pal, int ingame)
 {
+    extern int obor_screenshot_suppressed; /* core option "Off": write no file */
+    if (obor_screenshot_suppressed)
+        return;
 #ifndef DC
     int	 shotnum = 0;
     char shotname[1024] = {""};

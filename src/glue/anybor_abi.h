@@ -27,7 +27,7 @@
 extern "C" {
 #endif
 
-#define OBOR_ABI_VERSION 13u
+#define OBOR_ABI_VERSION 14u
 
 #define OBOR_EXIT_MEMORY_FAULT (-2)
 #define OBOR_LOW_RAM_MESSAGE "Not enough RAM to run this game."
@@ -81,6 +81,8 @@ enum {
     OBOR_BTN_SPECIAL,
     OBOR_BTN_START,
     OBOR_BTN_ESC,
+    OBOR_BTN_SCREENSHOT, /* engine screenshot key; index 12 of OBOR_KEY(player, n) */
+    OBOR_BTN_CREDIT,     /* core action, not an engine key: insert one credit */
     OBOR_BTN_COUNT
 };
 
@@ -154,6 +156,31 @@ typedef struct {
     unsigned (*content_level_rate)(int level);
     unsigned (*content_numeric_overrides)(const obor_numeric_override **rules,
                                           unsigned *active_scopes);
+    /* Session option, not part of a savestate: 1 = the engine's screenshot key
+     * saves images as the original does (default), 0 = screenshot() writes
+     * nothing. The key itself remains readable either way. */
+    int32_t screenshot_files;
+    /* Session option, not part of a savestate: 1 = OpenBorLog.txt and
+     * ScriptLog.txt are written as the original does (default), 0 = the
+     * engine creates and writes neither file. */
+    int32_t log_files;
+    /* Receives every OpenBorLog text the engine prints, whatever log_files is;
+     * the host keeps the most recent text in memory. May be NULL. */
+    void (*log_write)(const char *text, uint32_t length);
+    /* Session option, not part of a savestate: 1 = the credit button adds one
+     * credit while a level is played and the continue countdown lasts its full
+     * length, 0 = the engine behaves as the original (default). */
+    int32_t allow_credits;
+    /* Cheats options, session values that are not part of a savestate.
+     * unlock_all_modes: 1 = the game counts as completed in memory only.
+     * lives and credits: 0 = the game's own value and cheat, 1..9 = replaces the
+     * per-set value, -1 = the engine's infinite cheat. health and energy:
+     * 0 = the game's own cheat, 1 = infinite (energy only in engines that have it). */
+    int32_t unlock_all_modes;
+    int32_t lives;
+    int32_t credits;
+    int32_t health;
+    int32_t energy;
 } obor_boot_info;
 
 /* Every function below is implemented by each linked engine object and wired

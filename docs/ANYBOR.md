@@ -128,8 +128,10 @@ Configure controller assignments and button remapping in the frontend.
 | X | Attack 2 |
 | L / R | Attack 3 / Attack 4 |
 | Start | Start |
-| Select | Escape/menu |
-| L2 / R2 / L3 / R3 | Special-move macros when enabled and available in the active character's move list |
+| L2 | Escape/menu |
+| R2 | Screenshot key, read by scripts and menus; saves an image when Screenshot Key Saves Images is On |
+| Select | Insert Credit: adds one credit while a level is played when Allow Inserting Credits is On; no action when Off |
+| L3 / R3 | Special-move macros when enabled and available in the active character's move list: the first and the second sequence of the active character |
 
 Games can assign different meanings to the engine's attack inputs. The core
 can derive controller labels and move macros from the game's own metadata.
@@ -147,7 +149,7 @@ The macros account for the active character's facing direction.
 | Content Override Directives | `anybor_content_overrides` | **On**. Enables [scoped presentation from the content descriptor](CONTENT_CONFIGURATION.md#scoped-presentation-directives). |
 | Left Analog Stick as D-Pad | `anybor_analog` | **On**. Adds movement with the left stick. |
 | Rumble | `anybor_rumble` | **On**. Enables controller vibration for game effects. |
-| Special Move Macros (L2/R2/L3/R3) | `anybor_macros` | **On**. Executes supported character move sequences. |
+| Special Move Macros (L3/R3) | `anybor_macros` | **On**. Executes supported character move sequences. |
 | Automatic Engine Selection | `anybor_engine` | **On** detects the engine from the file, hides the manual ranges and ignores their selections. Off shows the manual ranges. Changes apply on Restart. |
 | Engine Build 3000 -> 3499 | `anybor_engine_3000_3499` | **-**. Select a profile in this range. |
 | Engine Build 3500 -> 3749 | `anybor_engine_3500_3749` | **-**. Select a profile in this range. |
@@ -156,7 +158,15 @@ The macros account for the active character's facing direction.
 | Engine Build > 5000 | `anybor_engine_5000_plus` | **-**. Select a profile in this range. With automatic selection Off, the last range with a selection in this table takes priority. A dash in every range uses automatic selection. |
 | Save State Content | `anybor_state_content` | **Smart** reconstructs resources after an exact byte proof. **Full** retains complete engine memory. Applies when content is loaded. |
 | Save State Compression | `anybor_state_compression` | **On** compresses state blocks. **Off** leaves changed blocks uncompressed while retaining reuse of unchanged blocks. Applies when content is loaded. |
-| Forward Game Log | `anybor_gamelog` | **Off**. Mirrors the engine log into the frontend log. |
+| Screenshot Key Saves Images | `anybor_screenshot_files` | **Off**. The screenshot key saves no image; scripts and menus still read the key. **On** saves `<game> - NNNN.png` to the game's `ScreenShots` folder whenever the game allows it. Applies when content is loaded. |
+| File Logging | `anybor_file_logging` | **On**. Writes the engine's `OpenBorLog.txt` and `ScriptLog.txt` to the game's `Logs` folder as the game runs, flushing every line. **Off** creates and writes neither file. The core keeps the most recent engine log text in memory in both modes, so the load-failure message and Forward Game Log work identically. Applies when content is loaded. |
+| Forward Game Log | `anybor_gamelog` | **Off**. Mirrors the engine log, read from memory, into the frontend log. |
+| Unlock All Modes | `anybor_unlock_all_modes` | **Off**. **On** treats the game as completed many times in memory only: game modes that require completions, characters that require completions and the completion background are available. The saved game is never changed. Cheats category. Applies when content is loaded. |
+| Lives | `anybor_lives` | **Default** keeps each game mode's own number of lives. 1 to 9 replaces it for every mode when a game starts and when a player joins. **Infinite** turns on the engine's infinite lives. Any choice other than Default removes the infinite lives entry from the game's cheat menu and overrides the game's own setting of that cheat. Cheats category. Applies when content is loaded. |
+| Credits | `anybor_credits` | **Default** keeps each game mode's own number of credits (continues). 1 to 9 replaces it for every mode when a game starts and when a player joins. **Infinite** turns on the engine's infinite credits. Any choice other than Default removes the infinite credits entry from the game's cheat menu and overrides the game's own setting of that cheat. Cheats category. Applies when content is loaded. |
+| Health | `anybor_health` | **Default** keeps the game's own setting. **Infinite** turns on the engine's infinite health, removes its entry from the game's cheat menu and overrides the game's own setting of that cheat. Cheats category. Applies when content is loaded. |
+| Energy | `anybor_energy` | **Default** keeps the game's own setting. **Infinite** turns on infinite energy for players in the engine profiles that provide it (v3.0 7391-dev and later), removes its entry from the game's cheat menu and overrides the game's own setting of that cheat. Earlier profiles have no working cheat of that kind and ignore the option. Cheats category. Applies when content is loaded. |
+| Allow Inserting Credits | `anybor_allow_inserting_credits` | **Off**. The credit button does nothing and the game's credits and continue countdown are unchanged. **On** adds one credit for each press of Select while a level is played (to the shared pool, or to the pressing player's own credits when the game keeps credits separate), up to 99, and keeps the continue countdown at its full ten seconds when no credits are left, so a credit can be inserted and Start continues. Presses in menus and selection screens are ignored. Cheats category. Applies when content is loaded. |
 | Clear Current Game Saved Data on Load | `anybor_clear_local_data` | **Off**. In Development. Deletes the current game's entire `AnyBOR/<game>/` folder before loading, across all engine builds. |
 | Clear Current Game Cache on Unload | `anybor_clear_game_cache` | **On**. In Development. Deletes the cache directories used by this game after unloading or closing the core. The next load rebuilds them; saved data is unaffected. |
 | Clear All Game Caches on Load | `anybor_clear_all_caches` | **On**. In Development. Empties `AnyBOR-cache/` before each load and before generating new cache files; saved data is unaffected. |

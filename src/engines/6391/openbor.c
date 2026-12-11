@@ -830,6 +830,41 @@ int                 spdirection[4]		= {1, 0, 1, 0};			// Used for Select Player 
 int                 cheatcode = 0;
 int                 obor_lns_players[MAX_PLAYERS] = {0, 0, 0, 0};
 int                 bonus				= 0;					// Used for unlocking Bonus difficulties
+
+/* AnyBOR: the core's Cheats options. A Lives, Credits or Health choice other
+ * than Default replaces the game's own cheat of that name: its menu line is
+ * hidden and its state follows the option. Unlock All Modes treats the game as
+ * completed in memory only; nothing is written to the save file. */
+#define OBOR_UNLOCKED_BONUS 1000000
+static int obor_bonus(void)
+{
+    return obor_unlock_all_modes ? OBOR_UNLOCKED_BONUS : bonus;
+}
+
+/* cheat 0 = lives, 1 = credits, 2 = health */
+static int obor_cheat_hidden(int cheat)
+{
+    return cheat == 0 ? obor_lives_option != 0 : cheat == 1 ? obor_credits_option != 0 : obor_health_option != 0;
+}
+
+static int obor_cheat_hidden_before(int cheat)
+{
+    int index, count = 0;
+    for(index = 0; index < cheat; index++)
+        count += obor_cheat_hidden(index);
+    return count;
+}
+
+static void obor_cheat_apply(void)
+{
+    if(obor_lives_option)
+        livescheat = obor_lives_option < 0;
+    if(obor_credits_option)
+        creditscheat = obor_credits_option < 0;
+    if(obor_health_option)
+        healthcheat = 1;
+}
+
 int                 versusdamage		= 2;					// Used for setting mode. (ability to hit other players)
 int                 z_coords[3]			= {0, 0, 0};				// Used for setting customizable walkable area
 int                 rush[6]				= {0, 2, 3, 3, 3, 3};
@@ -5588,10 +5623,10 @@ static int obor_initial_colourmap(s_model *model, int p, int initial)
 static int obor_selectable_player(int i)
 {
     if(obor_profile_features & OBOR_PROFILE_LNS_6330)
-        return model_cache[i].selectable && model_cache[i].clearcount <= bonus;
+        return model_cache[i].selectable && model_cache[i].clearcount <= obor_bonus();
     return model_cache[i].model && model_cache[i].model->type == TYPE_PLAYER &&
                 (allow_secret_chars || !model_cache[i].model->secret) &&
-                model_cache[i].model->clearcount <= bonus && model_cache[i].selectable;
+                model_cache[i].model->clearcount <= obor_bonus() && model_cache[i].selectable;
 }
 
 s_model *nextplayermodel(s_model *current)
@@ -5796,7 +5831,7 @@ s_model *nextplayermodelcol(s_model *current)
             i = 0;
         }
         if(model_cache[i].selectable && 
-          model_cache[i].clearcount <= bonus && 
+          model_cache[i].clearcount <= obor_bonus() && 
           model_cache[i].selectcol == current->selectcol)
         {
           // quickload
@@ -5828,7 +5863,7 @@ s_model *nextplayermodelcoln(s_model *current, int p)
         for(i = 0; i < models_cached; i++)
         {
             if(model_cache[i].selectable &&
-              model_cache[i].clearcount <= bonus)
+              model_cache[i].clearcount <= obor_bonus())
             {
                 ++player_count;
             }
@@ -5894,7 +5929,7 @@ s_model *prevplayermodelcol(s_model *current)
             i = models_cached - 1;
         }
         if(model_cache[i].selectable &&
-          model_cache[i].clearcount <= bonus &&
+          model_cache[i].clearcount <= obor_bonus() &&
           model_cache[i].selectcol == current->selectcol)
         {
           // quickload
@@ -5926,7 +5961,7 @@ s_model *prevplayermodelcoln(s_model *current, int p)
         for(i = 0; i < models_cached; i++)
         {
             if(model_cache[i].selectable &&
-              model_cache[i].clearcount <= bonus)
+              model_cache[i].clearcount <= obor_bonus())
             {
                 ++player_count;
             }
@@ -5973,7 +6008,7 @@ s_model *selectrandomplayer(s_model *current)
     for(int i = 0; i < models_cached; i++)
     {
         if(model_cache[i].selectable &&
-            model_cache[i].clearcount <= bonus)
+            model_cache[i].clearcount <= obor_bonus())
         {
             bool allowed = true;
             // If no same is allowed we exclude all player selections except current
@@ -32449,7 +32484,7 @@ void player_die()
             timeleft = 10 * COUNTER_SPEED;
             if(all_p_nojoin && ((!noshare && credits < 1) || all_p_nocredits) )
             {
-                timeleft = COUNTER_SPEED / 2;
+                if(!obor_allow_credits) timeleft = COUNTER_SPEED / 2;
             }
         }
         if(self->modeldata.weaploss[0] == WEAPLOSS_TYPE_CHANGE)
@@ -37700,6 +37735,34 @@ void free_input_recorder()
     }
 }
 
+/* AnyBOR: while a level is played, the core's credit button adds one credit to
+ * the shared pool, or to its own player's pool when the game uses noshare. */
+static void obor_credit_insert(void)
+{
+    int p;
+    if(level == NULL)
+        return;
+    for(p = 0; p < 4; p++)
+    {
+        if(!obor_credit_take(p))
+            continue;
+        if(!noshare)
+        {
+            if(credits >= 99)
+                continue;
+            credits++;
+        }
+        else
+        {
+            if(player[p].credits >= 99)
+                continue;
+            player[p].credits++;
+        }
+        if(SAMPLE_1UP >= 0)
+            sound_play_sample(SAMPLE_1UP, 0, savedata.effectvol, savedata.effectvol, 100);
+    }
+}
+
 void update(int ingame, int usevwait)
 {
     int i = 0;
@@ -37709,6 +37772,10 @@ void update(int ingame, int usevwait)
     if(playrecstatus->status == A_REC_PLAY && !_pause && level) if ( !playRecordedInputs() ) stopRecordInputs();
     inputrefresh(playrecstatus->status);
     if(playrecstatus->status == A_REC_REC && !_pause && level) if ( !recordInputs() ) stopRecordInputs();
+
+    obor_cheat_apply();
+    if(ingame == 1 && playrecstatus->status != A_REC_PLAY)
+        obor_credit_insert();
 
     if ((!_pause && ingame == 1) || alwaysupdate)
     {
@@ -40064,7 +40131,7 @@ int selectplayer(int *players, char *filename, int useSavedGame)
 
         if (!saved_select_screen)
         {
-            if(unlockbg && bonus)
+            if(unlockbg && obor_bonus())
             {
                 // New alternative background path for PSP
                 if(custBkgrds != NULL)
@@ -40316,6 +40383,10 @@ void playgame(int *players,  unsigned which_set, int useSavedGame)
     {
         CONTINUES = 5; // default
     }
+    if(obor_lives_option > 0)
+        PLAYER_LIVES = obor_lives_option;
+    if(obor_credits_option > 0)
+        CONTINUES = obor_credits_option;
     if(fade == 0)
     {
         fade = 24; // default
@@ -40555,7 +40626,7 @@ int menu_difficulty()
             {
                 if(j < maxdisplay)
                 {
-                    if(bonus >= levelsets[i].ifcomplete)
+                    if(obor_bonus() >= levelsets[i].ifcomplete)
                     {
                         _menutextm((selector == i), init_menu_y + j, 0, "%s", levelsets[i].name);
                     }
@@ -40598,7 +40669,7 @@ int menu_difficulty()
             {
                 quit = 1;
             }
-            else if(bonus >= levelsets[selector].ifcomplete)
+            else if(obor_bonus() >= levelsets[selector].ifcomplete)
             {
                 saveslot = selector;
                 strncpy(savelevel[saveslot].dName, levelsets[saveslot].name,
@@ -40650,7 +40721,7 @@ int menu_difficulty()
             {
                 quit = 1;
             }
-            else if(bonus >= levelsets[selector].ifcomplete)
+            else if(obor_bonus() >= levelsets[selector].ifcomplete)
             {
                 saveslot = selector;
                 strncpy(savelevel[saveslot].dName, levelsets[saveslot].name,
@@ -42758,9 +42829,11 @@ void menu_options_video()
 void menu_options()
 {
     #define TOT_CHEATS          ((obor_profile_features & OBOR_PROFILE_ATTACK_HISTORY_FOUR) ? 4 : 3)
+    #define VIS_CHEATS          (TOT_CHEATS - obor_cheat_hidden_before(3))
+    #define SHOW_CHEATS         (cheats && !forcecheatsoff && VIS_CHEATS > 0)
     #define OPT_Y_POS          -1
     #define OPT_X_POS          -7
-    #define CHEAT_PAUSE_POSY    TOT_CHEATS
+    #define CHEAT_PAUSE_POSY    VIS_CHEATS
 
     typedef enum {
         VIDEO_OPTION,
@@ -42786,33 +42859,36 @@ void menu_options()
     optionsMenu = 1;
     bothnewkeys = 0;
 
-    if (cheats && !forcecheatsoff)
+    if (SHOW_CHEATS)
     {
         if(level != NULL && _pause > 0) y_offset += CHEAT_PAUSE_POSY;
-        y_offset -= TOT_CHEATS;
+        y_offset -= VIS_CHEATS;
         cheat_opt_offset += 1;
         BACK_OPTION += TOT_CHEATS;
     }
 
     while(!quit)
     {
-        if (!cheats || forcecheatsoff) _menutextm(2, (obor_profile_features & OBOR_PROFILE_LNS_6330) ? -5 : y_offset-1, 0, Tr("Options")); else _menutextm(2, (obor_profile_features & OBOR_PROFILE_LNS_6330) ? -5 : y_offset-1, 0, Tr("Cheat Options"));
+        if (!SHOW_CHEATS) _menutextm(2, (obor_profile_features & OBOR_PROFILE_LNS_6330) ? -5 : y_offset-1, 0, Tr("Options")); else _menutextm(2, (obor_profile_features & OBOR_PROFILE_LNS_6330) ? -5 : y_offset-1, 0, Tr("Cheat Options"));
 
         _menutextm((selector == VIDEO_OPTION), y_offset+VIDEO_OPTION, 0, Tr("Video Options..."));
         _menutextm((selector == SOUND_OPTION), y_offset+SOUND_OPTION, 0, Tr("Sound Options..."));
         _menutextm((selector == CONTROL_OPTION), y_offset+CONTROL_OPTION, 0, Tr("Control Options..."));
         _menutextm((selector == SYSTEM_OPTION), y_offset+SYSTEM_OPTION, 0, Tr("System Options..."));
 
-        if (cheats && !forcecheatsoff)
+        if (SHOW_CHEATS)
         {
-            _menutext((selector == LIVES_CHEAT), OPT_X_POS, y_offset+cheat_opt_offset+LIVES_CHEAT, (livescheat)?Tr("Infinite Lives On"):Tr("Infinite Lives Off"));
-            _menutext((selector == CREDITS_CHEAT), OPT_X_POS, y_offset+cheat_opt_offset+CREDITS_CHEAT, (creditscheat)?Tr("Infinite Credits On"):Tr("Infinite Credits Off"));    // Enemies fall/don't fall down when you respawn
-            _menutext((selector == HEALTH_CHEAT), OPT_X_POS, y_offset+cheat_opt_offset+HEALTH_CHEAT, (healthcheat)?Tr("Infinite Health On"):Tr("Infinite Health Off"));    // Enemies fall/don't down when you respawn
+            if(!obor_cheat_hidden(0))
+                _menutext((selector == LIVES_CHEAT), OPT_X_POS, y_offset+cheat_opt_offset+LIVES_CHEAT-obor_cheat_hidden_before(0), (livescheat)?Tr("Infinite Lives On"):Tr("Infinite Lives Off"));
+            if(!obor_cheat_hidden(1))
+                _menutext((selector == CREDITS_CHEAT), OPT_X_POS, y_offset+cheat_opt_offset+CREDITS_CHEAT-obor_cheat_hidden_before(1), (creditscheat)?Tr("Infinite Credits On"):Tr("Infinite Credits Off"));    // Enemies fall/don't fall down when you respawn
+            if(!obor_cheat_hidden(2))
+                _menutext((selector == HEALTH_CHEAT), OPT_X_POS, y_offset+cheat_opt_offset+HEALTH_CHEAT-obor_cheat_hidden_before(2), (healthcheat)?Tr("Infinite Health On"):Tr("Infinite Health Off"));    // Enemies fall/don't down when you respawn
             if((obor_profile_features & OBOR_PROFILE_ATTACK_HISTORY_FOUR))
-                _menutext((selector == MULTIHIT_CHEAT), OPT_X_POS, y_offset+cheat_opt_offset+MULTIHIT_CHEAT, (multihitcheat)?Tr("Multihit Glitch On"):Tr("Multihit Glitch Off"));
+                _menutext((selector == MULTIHIT_CHEAT), OPT_X_POS, y_offset+cheat_opt_offset+MULTIHIT_CHEAT-obor_cheat_hidden_before(3), (multihitcheat)?Tr("Multihit Glitch On"):Tr("Multihit Glitch Off"));
         }
 
-        _menutextm((selector == BACK_OPTION), y_offset+cheat_opt_offset+BACK_OPTION+2, 0, Tr("Back"));
+        _menutextm((selector == BACK_OPTION), y_offset+cheat_opt_offset+BACK_OPTION+2-(SHOW_CHEATS ? obor_cheat_hidden_before(3) : 0), 0, Tr("Back"));
 
         update((level != NULL), 0);
 
@@ -42827,6 +42903,8 @@ void menu_options()
                 selector = BACK_OPTION;
             }
             else --selector;
+            while(selector != BACK_OPTION && selector >= LIVES_CHEAT && selector <= HEALTH_CHEAT && obor_cheat_hidden(selector - LIVES_CHEAT))
+                --selector;
 
             if(SAMPLE_BEEP >= 0)
             {
@@ -42840,6 +42918,8 @@ void menu_options()
             {
                 selector = VIDEO_OPTION;
             }
+            while(selector != BACK_OPTION && selector >= LIVES_CHEAT && selector <= HEALTH_CHEAT && obor_cheat_hidden(selector - LIVES_CHEAT))
+                ++selector;
 
             if(SAMPLE_BEEP >= 0)
             {
@@ -42863,9 +42943,9 @@ void menu_options()
            else if(selector==SYSTEM_OPTION)
            {
                 menu_options_system();
-                if (cheats && !forcecheatsoff)
+                if (SHOW_CHEATS)
                 {
-                    y_offset = OPT_Y_POS-TOT_CHEATS;
+                    y_offset = OPT_Y_POS-VIS_CHEATS;
                     if(level != NULL && _pause > 0) y_offset += CHEAT_PAUSE_POSY;
                     cheat_opt_offset = 1;
                     BACK_OPTION = end_option-TOT_CHEATS+TOT_CHEATS;
@@ -42897,6 +42977,8 @@ void menu_options()
     #undef OPT_Y_POS
     #undef OPT_X_POS
     #undef CHEAT_PAUSE_POSY
+    #undef VIS_CHEATS
+    #undef SHOW_CHEATS
 }
 
 void menu_options_soundcard()

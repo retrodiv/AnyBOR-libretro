@@ -783,6 +783,58 @@ int			        lbartext[4]			= {-1,0,0,0};			// Array for adjusting HP status tex
 int                 pmp[4][2]			= {{0,0},{0,0},{0,0},{0,0}};// Used for customizable player mpbar
 int                 spdirection[4]		= {1,0,1,0};			// Used for Select Player Direction for select player screen
 int                 bonus				= 0;					// Used for unlocking Bonus difficulties
+
+/* AnyBOR: the core's Cheats options. A Lives, Credits or Health choice other
+ * than Default replaces the game's own cheat of that name: its menu line is
+ * hidden and its state follows the option. Unlock All Modes treats the game as
+ * completed in memory only; nothing is written to the save file. */
+#define OBOR_UNLOCKED_BONUS 1000000
+static int obor_bonus(void)
+{
+	return obor_unlock_all_modes ? OBOR_UNLOCKED_BONUS : bonus;
+}
+
+/* cheat 0 = lives, 1 = credits, 2 = health */
+static int obor_cheat_hidden(int cheat)
+{
+	return cheat == 0 ? obor_lives_option != 0 : cheat == 1 ? obor_credits_option != 0 : obor_health_option != 0;
+}
+
+static int obor_cheat_hidden_before(int cheat)
+{
+	int index, count = 0;
+	for(index = 0; index < cheat; index++)
+		count += obor_cheat_hidden(index);
+	return count;
+}
+
+/* Selector of a cheat line in a menu whose first cheat line has selector
+ * "first"; -1 when the line is hidden. Visible lines keep their order. */
+static int obor_cheat_slot(int cheat, int first)
+{
+	return obor_cheat_hidden(cheat) ? -1 : first + cheat - obor_cheat_hidden_before(cheat);
+}
+
+/* Selector of a cheat menu to the selector the original menu would have. */
+static int obor_cheat_action(int selector, int first)
+{
+	int cheat;
+	for(cheat = 0; cheat < 3; cheat++)
+		if(selector == obor_cheat_slot(cheat, first))
+			return first + cheat;
+	return selector < first ? selector : first + 3;
+}
+
+static void obor_cheat_apply(void)
+{
+	if(obor_lives_option)
+		livescheat = obor_lives_option < 0;
+	if(obor_credits_option)
+		creditscheat = obor_credits_option < 0;
+	if(obor_health_option)
+		healthcheat = 1;
+}
+
 int                 versusdamage		= 2;					// Used for setting mode. (ability to hit other players)
 int                 z_coords[3]			= {0,0,0};				// Used for setting customizable walkable area
 int                 rush[6]				= {0,2,3,3,3,3};
@@ -4563,7 +4615,7 @@ s_model* nextplayermodel(s_model *current){
 		if(i >= models_cached) i = 0;
 		if(model_cache[i].model && model_cache[i].model->type==TYPE_PLAYER &&
 		  (allow_secret_chars || !model_cache[i].model->secret) &&
-			(obor_profile_build < 3665 || model_cache[i].model->clearcount<=bonus) && model_cache[i].selectable){
+			(obor_profile_build < 3665 || model_cache[i].model->clearcount<=obor_bonus()) && model_cache[i].selectable){
 			if(obor_profile_build >= 3613 && obor_profile_build < 3623)
 				printf("next %s\n", model_cache[i].model->name);
 			return model_cache[i].model;
@@ -4592,7 +4644,7 @@ s_model* prevplayermodel(s_model *current){
 		if(i < 0) i = models_cached-1;
 		if(model_cache[i].model && model_cache[i].model->type==TYPE_PLAYER &&
 		  (allow_secret_chars || !model_cache[i].model->secret) &&
-			(obor_profile_build < 3665 || model_cache[i].model->clearcount<=bonus) && model_cache[i].selectable){
+			(obor_profile_build < 3665 || model_cache[i].model->clearcount<=obor_bonus()) && model_cache[i].selectable){
 			if(obor_profile_build >= 3613 && obor_profile_build < 3623)
 				printf("prev %s\n", model_cache[i].model->name);
 			return model_cache[i].model;
@@ -21494,7 +21546,7 @@ void player_die()
 		if(!player[0].ent && !player[1].ent && !player[2].ent && !player[3].ent)
 		{
 			timeleft = 10 * COUNTER_SPEED;
-			if((!noshare && credits < 1) || (noshare && player[0].credits < 1 && player[1].credits < 1 && player[2].credits <1 && player[3].credits <1)) timeleft = COUNTER_SPEED/2;
+			if((!noshare && credits < 1) || (noshare && player[0].credits < 1 && player[1].credits < 1 && player[2].credits <1 && player[3].credits <1)) if(!obor_allow_credits) timeleft = COUNTER_SPEED/2;
 		}
 		if(self->modeldata.weaploss[0]<=3) player[playerindex].weapnum = level->setweap;
 		if(nomaxrushreset[4] != 2) nomaxrushreset[playerindex] = 0;
@@ -26179,10 +26231,42 @@ void draw_textobjs()
 }
 
 
+/* AnyBOR: while a level is played, the core's credit button adds one credit to
+ * the shared pool, or to its own player's pool when the game uses noshare. */
+static void obor_credit_insert(void)
+{
+	int p;
+	if(level == NULL)
+		return;
+	for(p = 0; p < 4; p++)
+	{
+		if(!obor_credit_take(p))
+			continue;
+		if(!noshare)
+		{
+			if(credits >= 99)
+				continue;
+			credits++;
+		}
+		else
+		{
+			if(player[p].credits >= 99)
+				continue;
+			player[p].credits++;
+		}
+		if(SAMPLE_1UP >= 0)
+			sound_play_sample(SAMPLE_1UP, 0, savedata.effectvol, savedata.effectvol, 100);
+	}
+}
+
 void update(int ingame, int usevwait)
 {
 	newtime = 0;
 	inputrefresh();
+
+	obor_cheat_apply();
+	if(ingame == 1)
+		obor_credit_insert();
 
 	if ((!pause && ingame == 1) || alwaysupdate) execute_updatescripts();
 
@@ -27641,7 +27725,7 @@ int selectplayer(int *players, char* filename)
 			return 1;
 		}
 
-		if(unlockbg && bonus)
+		if(unlockbg && obor_bonus())
 		{
 			// New alternative background path for PSP
 			if(custBkgrds != NULL)
@@ -27882,6 +27966,10 @@ void playgame(int *players,  unsigned which_set, int useSavedGame)
 	magic_type = set->typemp;
 	if(PLAYER_LIVES == 0) PLAYER_LIVES = 3;
 	if(CONTINUES == 0) CONTINUES = 5;
+	if(obor_lives_option > 0)
+		PLAYER_LIVES = obor_lives_option;
+	if(obor_credits_option > 0)
+		CONTINUES = obor_credits_option;
 	if(fade == 0) fade = 24;
 	sameplayer = set->nosame;
 
@@ -28045,7 +28133,7 @@ int choose_difficulty()
 			{
 				if(j < maxdisplay)
 				{
-					if((obor_profile_build < 3666 ? (unsigned int)bonus >= (unsigned int)levelsets[i].ifcomplete : bonus >= levelsets[i].ifcomplete)) _menutextm((selector==i), (obor_profile_build < 3529 ? 2+j : j), 0, "%s", levelsets[i].name);
+					if((obor_profile_build < 3666 ? (unsigned int)obor_bonus() >= (unsigned int)levelsets[i].ifcomplete : obor_bonus() >= levelsets[i].ifcomplete)) _menutextm((selector==i), (obor_profile_build < 3529 ? 2+j : j), 0, "%s", levelsets[i].name);
 					else
 					{
 						if((obor_profile_build < 3666 ? (unsigned int)levelsets[i].ifcomplete > 1u : levelsets[i].ifcomplete > 1)) _menutextm((selector==i), (obor_profile_build < 3529 ? 2+j : j), 0, "%s - Finish Game %i Times To UnLock", levelsets[i].name, levelsets[i].ifcomplete);
@@ -28072,7 +28160,7 @@ int choose_difficulty()
 
 		if(num_difficulties==1){ // OX. Mods with only one set will auto load that difficulty.
 			if(selector==num_difficulties) quit = 1;
-			else if((obor_profile_build < 3666 ? (unsigned int)bonus >= (unsigned int)levelsets[selector].ifcomplete : bonus >= levelsets[selector].ifcomplete)){
+			else if((obor_profile_build < 3666 ? (unsigned int)obor_bonus() >= (unsigned int)levelsets[selector].ifcomplete : obor_bonus() >= levelsets[selector].ifcomplete)){
 				saveslot = selector;
 				strncpy(savelevel[saveslot].dName, levelsets[saveslot].name, MAX_NAME_LEN+1);
 				return saveslot;
@@ -28099,7 +28187,7 @@ int choose_difficulty()
 			if(SAMPLE_BEEP2 >= 0) sound_play_sample(SAMPLE_BEEP2, 0, savedata.effectvol,savedata.effectvol, 100);
 
 			if(selector==num_difficulties) quit = 1;
-			else if((obor_profile_build < 3666 ? (unsigned int)bonus >= (unsigned int)levelsets[selector].ifcomplete : bonus >= levelsets[selector].ifcomplete)){
+			else if((obor_profile_build < 3666 ? (unsigned int)obor_bonus() >= (unsigned int)levelsets[selector].ifcomplete : obor_bonus() >= levelsets[selector].ifcomplete)){
 				saveslot = selector;
 				strncpy(savelevel[saveslot].dName, levelsets[saveslot].name, MAX_NAME_LEN+1);
 				return saveslot;
@@ -29114,14 +29202,23 @@ void cheatoptions(){    //  LTB 1-13-05 took out sameplayer option
 		_menutext((selector==3), col1, 0, "Sound Options...");
 		_menutext((selector==4), col1, 1, "System Options...");
 
-		if(livescheat)         _menutext((selector==5), col1, 2, "Infinite Lives On");
-		else if(!livescheat)   _menutext((selector==5), col1, 2, "Infinite Lives Off");
-		if(creditscheat)       _menutext((selector==6), col1, 3, "Infinite Credits On"); // Enemies fall down when you respawn
-		else if(!creditscheat) _menutext((selector==6), col1, 3, "Infinite Credits Off");//Enemies don't fall down when you respawn
-		if(healthcheat)        _menutext((selector==7), col1, 4, "Infinite Health On"); // Enemies fall down when you respawn
-		else if(!healthcheat)  _menutext((selector==7), col1, 4, "Infinite Health Off");//Enemies don't fall down when you respawn
+		if(obor_cheat_slot(0, 5) < 0)
+		{
+		}
+		else if(livescheat)         _menutext((selector == obor_cheat_slot(0, 5)), col1, obor_cheat_slot(0, 5) - 3, "Infinite Lives On");
+		else if(!livescheat)   _menutext((selector == obor_cheat_slot(0, 5)), col1, obor_cheat_slot(0, 5) - 3, "Infinite Lives Off");
+		if(obor_cheat_slot(1, 5) < 0)
+		{
+		}
+		else if(creditscheat)       _menutext((selector == obor_cheat_slot(1, 5)), col1, obor_cheat_slot(1, 5) - 3, "Infinite Credits On"); // Enemies fall down when you respawn
+		else if(!creditscheat) _menutext((selector == obor_cheat_slot(1, 5)), col1, obor_cheat_slot(1, 5) - 3, "Infinite Credits Off");//Enemies don't fall down when you respawn
+		if(obor_cheat_slot(2, 5) < 0)
+		{
+		}
+		else if(healthcheat)        _menutext((selector == obor_cheat_slot(2, 5)), col1, obor_cheat_slot(2, 5) - 3, "Infinite Health On"); // Enemies fall down when you respawn
+		else if(!healthcheat)  _menutext((selector == obor_cheat_slot(2, 5)), col1, obor_cheat_slot(2, 5) - 3, "Infinite Health Off");//Enemies don't fall down when you respawn
 
-		_menutextm((selector==8), (obor_profile_build < 3529 ? 7 : 6), 0, "Back");
+		_menutextm((selector == 8 - obor_cheat_hidden_before(3)), ((obor_profile_build < 3529 ? 7 : 6)) - obor_cheat_hidden_before(3), 0, "Back");
 
 		update((level!=NULL),0);
 
@@ -29137,8 +29234,8 @@ void cheatoptions(){    //  LTB 1-13-05 took out sameplayer option
 			if(SAMPLE_BEEP >= 0) sound_play_sample(SAMPLE_BEEP, 0, savedata.effectvol,savedata.effectvol, 100);
 		}
 
-		if(selector<0) selector = 8;  // 7-1-2005 //13-1-2005 changed to 11
-		if(selector>8) selector = 0;//    7-1-2005 6 changed to 10 //13-1-2005 changed to 11
+		if(selector<0) selector = 8 - obor_cheat_hidden_before(3);  // 7-1-2005 //13-1-2005 changed to 11
+		if(selector > 8 - obor_cheat_hidden_before(3)) selector = 0;//    7-1-2005 6 changed to 10 //13-1-2005 changed to 11
 
 		if(bothnewkeys & (FLAG_MOVELEFT|FLAG_MOVERIGHT|FLAG_ANYBUTTON)){
 			dir = 0;
@@ -29148,7 +29245,7 @@ void cheatoptions(){    //  LTB 1-13-05 took out sameplayer option
 
 			if(SAMPLE_BEEP2 >= 0) sound_play_sample(SAMPLE_BEEP2, 0, savedata.effectvol,savedata.effectvol, 100);
 
-			switch(selector){
+			switch(obor_cheat_action(selector, 5)){
 				case 0:
 					savedata.brightness += 8*dir;
 					if(savedata.brightness < -256) savedata.brightness = -256;
@@ -30087,7 +30184,7 @@ void openborMain(int argc, char** argv)
 					if(relback) started = 0;
 					break;
 				case 1:
-					if(!cheats) options();
+					if(!cheats || obor_cheat_hidden_before(3) == 3) options();
 					else
 					{
 						if(!forcecheatsoff) cheatoptions();

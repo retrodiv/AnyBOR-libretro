@@ -380,6 +380,10 @@ static const char *path(int which) {return which?"engine.log":"script.log";}
 #define OPEN_LOGFILE(which) fopen(path(which),"wt")
 #define APPEND_LOGFILE(which) fopen(path(which),"at")
 FILE *openborLog,*scriptLog;
+/* File Logging = On (explicit): the logger writes the files; the
+ * in-memory copy is the core's and is not under test here. */
+int obor_log_files_suppressed=0;
+void obor_log_memory_v(const char *format,va_list arguments){(void)format;(void)arguments;}
 @FUNCTIONS@
 static unsigned char expected[2][8192];
 static size_t used[2];

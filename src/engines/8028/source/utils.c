@@ -228,6 +228,18 @@ CLOSE_AND_QUIT:
 */
 void writeToLogFileV(const char *message, va_list arguments)
 {
+    extern void obor_log_memory_v(const char *format, va_list arguments);
+    extern int obor_log_files_suppressed; /* core option "File Logging": Off */
+    {
+        va_list obor_log_arguments;
+        va_copy(obor_log_arguments, arguments);
+        obor_log_memory_v(message, obor_log_arguments);
+        va_end(obor_log_arguments);
+    }
+    if(obor_log_files_suppressed)
+    {
+        return;
+    }
     if(openborLog == NULL)
     {
         openborLog = OPEN_LOGFILE(OPENBOR_LOG);
@@ -258,7 +270,15 @@ void writeToLogFile(const char *msg, ...)
 */
 void writeToLogFileLength(const char *message, size_t length)
 {
+    extern void obor_log_memory(const char *text, size_t length);
+    extern int obor_log_files_suppressed; /* core option "File Logging": Off */
     if(!message)
+    {
+        return;
+    }
+
+    obor_log_memory(message, length);
+    if(obor_log_files_suppressed)
     {
         return;
     }
@@ -278,6 +298,8 @@ void writeToLogFileLength(const char *message, size_t length)
 
 void writeToScriptLog(const char *msg)
 {
+    extern int obor_log_files_suppressed; /* core option "File Logging": Off */
+    if(obor_log_files_suppressed) return;
     if(scriptLog == NULL)
     {
         scriptLog = OPEN_LOGFILE(SCRIPT_LOG);
@@ -355,6 +377,9 @@ void getPakName(char *name, size_t capacity, int type)
 
 void screenshot(s_screen *vscreen, unsigned char *pal, int ingame)
 {
+    extern int obor_screenshot_suppressed; /* core option "Off": write no file */
+    if (obor_screenshot_suppressed)
+        return;
     int	 shotnum = 0;
     char shotname[1024] = {""};
     char modname[MAX_FILENAME_LEN]  = {""};

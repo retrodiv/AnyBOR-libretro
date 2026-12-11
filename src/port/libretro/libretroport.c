@@ -30,6 +30,7 @@
 #include "anybor_profile_identity.h"
 
 #include <stdio.h>
+#include <stdarg.h>
 #include <stdlib.h>
 #include "anybor_resources.h"
 #include <errno.h>
@@ -70,6 +71,64 @@ unsigned char obor_pad[4][16];
 int obor_snd_bits = 16, obor_snd_rate = 44100, obor_snd_started;
 uint32_t obor_profile_build;
 uint32_t obor_profile_features;
+/* Session option (zero = screenshot() saves images); never part of a savestate. */
+int obor_screenshot_suppressed OBOR_RUNTIME;
+/* Session game-log options; never part of a savestate. Non-zero suppresses
+ * OpenBorLog.txt and ScriptLog.txt (the engine's logger opens and writes
+ * neither). The host receives every OpenBorLog text in memory either way. */
+int obor_log_files_suppressed OBOR_RUNTIME;
+/* Session option from the Cheats category (non-zero = the credit button adds a
+ * credit while a level is played and the continue countdown keeps its full
+ * length); never part of a savestate. */
+int obor_allow_credits OBOR_RUNTIME;
+/* Credit-button press edges, one per port, set when the host reports the
+ * button and cleared when the engine takes the press. */
+static unsigned char credit_edge[4] OBOR_RUNTIME;
+/* Cheats options (0 = the game's own behaviour); never part of a savestate.
+ * Lives and credits: 1..9 replace the per-set value, -1 = infinite cheat.
+ * Health and energy: 1 = infinite cheat. */
+int obor_unlock_all_modes OBOR_RUNTIME;
+int obor_lives_option OBOR_RUNTIME;
+int obor_credits_option OBOR_RUNTIME;
+int obor_health_option OBOR_RUNTIME;
+int obor_energy_option OBOR_RUNTIME;
+
+/* Engine side of the credit button: returns 1 once for each press of the
+ * port's credit button, 0 when the option is Off or nothing was pressed. */
+int obor_credit_take(int player)
+{
+    if (!obor_allow_credits || player < 0 || player > 3 || !credit_edge[player])
+        return 0;
+    credit_edge[player] = 0;
+    return 1;
+}
+static void (*game_log_write)(const char *text, uint32_t length) OBOR_RUNTIME;
+
+/* Hand engine log text to the host's bounded memory buffer. */
+void obor_log_memory(const char *text, size_t length)
+{
+    while (game_log_write && text && length) {
+        uint32_t part = length > 0x10000000u ? 0x10000000u : (uint32_t)length;
+        game_log_write(text, part);
+        text += part;
+        length -= part;
+    }
+}
+
+/* Same for printf-style text. The copy is bounded (4 KiB, no allocation: the
+ * logger also runs while the engine allocator is failing); the caller keeps
+ * its own va_list for the file write. */
+void obor_log_memory_v(const char *format, va_list arguments)
+{
+    char text[4096];
+    int length;
+    if (!game_log_write || !format)
+        return;
+    length = vsnprintf(text, sizeof(text), format, arguments);
+    if (length < 0)
+        return;
+    obor_log_memory(text, (size_t)length < sizeof(text) ? (size_t)length : sizeof(text) - 1);
+}
 
 static cothread_t co_frontend;
 static cothread_t co_engine;
@@ -584,6 +643,15 @@ int32_t obor_boot(const obor_boot_info *info)
         return 0;
     obor_profile_build = info->profile_build;
     obor_profile_features = info->profile_features;
+    obor_screenshot_suppressed = info->screenshot_files == 0;
+    obor_log_files_suppressed = info->log_files == 0;
+    obor_allow_credits = info->allow_credits != 0;
+    obor_unlock_all_modes = info->unlock_all_modes != 0;
+    obor_lives_option = info->lives >= -1 && info->lives <= 9 ? info->lives : 0;
+    obor_credits_option = info->credits >= -1 && info->credits <= 9 ? info->credits : 0;
+    obor_health_option = info->health != 0;
+    obor_energy_option = info->energy != 0;
+    game_log_write = info->log_write;
     preload_depth = 0;
     startup_progress_callback = info->startup_progress;
     content_level_rate = info->content_level_rate;
@@ -870,8 +938,12 @@ void obor_get_video(const uint32_t **pixels, int32_t *width, int32_t *height,
 
 void obor_set_button(int32_t player, int32_t button, int32_t down)
 {
-    if (player >= 0 && player < 4 && button >= 0 && button < 16)
+    if (player >= 0 && player < 4 && button >= 0 && button < 16) {
+        /* the host reports every button each frame: a press lasts one frame */
+        if (button == OBOR_BTN_CREDIT)
+            credit_edge[player] = (unsigned char)(down && !obor_pad[player][button]);
         obor_pad[player][button] = (unsigned char)(down ? 1 : 0);
+    }
 }
 
 /* obor_get_audio lives in sblaster.c (needs the mixer);

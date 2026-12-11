@@ -105,7 +105,8 @@ def main():
             system = system_dir if system_dir is not None else work / engine
             system.mkdir(exist_ok=True)
             env = {k: v for k, v in os.environ.items() if not k.startswith("OBOR_")}
-            env.update(OBOR_ENGINE=engine, OBOR_POST_UNLOAD_MS="250")
+            env.update(OBOR_ENGINE=engine, OBOR_POST_UNLOAD_MS="250",
+                       OBOR_FILE_LOGGING="On")  # the engine log files are read below
             if "OBOR_LOAD_AT" in options and "OBOR_SAVE_AT" not in options:
                 # Independently record this process's module base before any
                 # load/reset, so only an actual address change permits refusal.

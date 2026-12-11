@@ -972,7 +972,9 @@ The v4.0 8020-dev, v4.0 8023-dev, v4.0 8025-dev and v4.0 8028-dev profiles use t
 master controls. Their 25 original player selectors follow the 8020 numbering.
 The input editor stores each player's assignments in the main settings record
 and applies them at startup. The primary RetroPad supplies the original
-keyboard actions. Other ports use the original gamepad toggle. The profiles
+keyboard actions. The other ports have their own default bindings and follow
+the original gamepad toggle; saved settings with no binding for a player
+receive them. The profiles
 also preserve the original startup order, video menu positions and victory
 animation selection.
 

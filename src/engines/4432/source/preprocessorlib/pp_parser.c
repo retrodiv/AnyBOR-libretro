@@ -165,6 +165,8 @@ void pp_parser_init(pp_parser *self, pp_context *ctx, const char *filename, char
     self->macroName = NULL;
     self->newline = true;
     self->overread = false;
+    memset(&self->token, 0, sizeof(self->token));
+    memset(&self->last_token, 0, sizeof(self->last_token));
 }
 
 /**

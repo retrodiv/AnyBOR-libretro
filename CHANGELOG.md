@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.3.43
+
+- Give players 2-4 their own default RetroPad bindings in the v4.0 8020-dev,
+  8023-dev, 8025-dev, 8028-dev and 8028-fab profiles, so a second, third or fourth
+  RetroPad can join. Saved settings in which a player has no binding at all
+  receive the defaults; a row with any binding is kept.
+- This change is based on zanac's contribution in
+  [pull request 17](https://github.com/retrodiv/AnyBOR-libretro/pull/17).
+- Map the RetroPad R2 button to the engine's screenshot key in every engine,
+  listed as "Screenshot" in the controls list. Scripts read it with
+  `playerkeys(player, 1, "screenshot")`. The new Screenshot Key Saves Images
+  option (`anybor_screenshot_files`, Off by default) lets the engine save its
+  usual image to the game's `ScreenShots` folder; Off saves none. Descriptor `[controls]` and `[labels]` accept `screenshot`.
+- Fix the RetroPad layout: L2 is Escape/menu, R2 the screenshot key, Select the
+  new Insert Credit action, and L3 and R3 the special-move macros, which
+  collect up to two sequences per character (option label "Special Move Macros
+  (L3/R3)"). Descriptor `[controls]` and `[labels]` accept `credit`.
+- Add the Cheats option category with Allow Inserting Credits
+  (`anybor_allow_inserting_credits`, Off by default, read at content load).
+  With On, each press of the credit button adds one credit (up to 99) while a
+  level is played, and the continue countdown keeps its full ten seconds when
+  no credits are left. Off leaves credits and the countdown exactly as the
+  game defines them.
+- Add the Cheats options Unlock All Modes, Lives, Credits, Health and Energy
+  (`anybor_unlock_all_modes`, `anybor_lives`, `anybor_credits`,
+  `anybor_health`, `anybor_energy`), all Default or Off, read at content load.
+  Unlock All Modes treats the game as completed in memory and never writes the
+  saved game. Lives and Credits replace each game mode's own number (1 to 9) or
+  turn on the engine's infinite cheat; Health and Energy turn on theirs. Energy
+  applies in the profiles whose engine has that cheat (v3.0 7391-dev and later). A
+  choice other than Default removes the matching entry from the game's own cheat
+  menu and sets that cheat's state itself; the menu keeps its layout and
+  selection for the entries that remain.
+- Keep the engine's log text in a bounded in-memory buffer (the most recent
+  512 KiB, reset at each content load). The load-failure message and Forward
+  Game Log read that buffer instead of the log file. The new File Logging
+  option (`anybor_file_logging`, On by default, read at content load)
+  decides whether `OpenBorLog.txt` and `ScriptLog.txt` are written, exactly as
+  before with On, flushed line by line; Off creates and writes neither file.
+
 ## 0.3.42
 
 - Fill the core loading bar in proportion to the work it measures. Extracting
