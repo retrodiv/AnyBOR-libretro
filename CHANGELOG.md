@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.39
+
+- Find the array of script `get()`, `set()` and `size()` calls and the handle
+  of animated GIF calls through the script heap index in every profile of the
+  3842 engine.
+
 ## 0.3.38
 
 - Find loaded sprites through a file-name index and script heap allocations

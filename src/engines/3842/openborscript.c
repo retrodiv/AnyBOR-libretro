@@ -333,6 +333,20 @@ static int obor_heap_index_goto(const void *key)
     }
     return List_Includes(&scriptheap, (void *)key);
 }
+
+/* The node of an allocation without moving the current node, as
+   List_GetNodeByValue finds it; the list scan answers when the index has no
+   usable entry. */
+static Node *obor_heap_index_find(void *key)
+{
+    size_t i = obor_heap_index_slot_of(key);
+
+    if(i != (size_t)-1 && obor_heap_index[i].node && obor_heap_index[i].node->value == key)
+    {
+        return obor_heap_index[i].node;
+    }
+    return List_GetNodeByValue(&scriptheap, key);
+}
 static s_spawn_entry spawnentry;
 static s_drawmethod drawmethod;
 //fake 3d draw
@@ -13158,7 +13172,7 @@ static size_t obor_array_capacity(const ScriptVariant *handle)
 	Node *node;
 	size_t bytes;
 	if(!handle || handle->vt != VT_PTR || !handle->ptrVal) return 0;
-	node = List_GetNodeByValue(&scriptheap, handle->ptrVal);
+	node = obor_heap_index_find(handle->ptrVal);
 	if(!node || node->name) return 0;	/* the script heap stores arrays unnamed */
 	bytes = obor_allocation_size(handle->ptrVal);
 	if(bytes / sizeof(ScriptVariant) <= 1) return 0;
@@ -13872,7 +13886,7 @@ playgif_error:
 static obor_anigif_stream *obor_script_gif_handle(ScriptVariant *value)
 {
     if(!value || value->vt != VT_PTR || !value->ptrVal) return NULL;
-    Node *entry = List_GetNodeByValue(&scriptheap, value->ptrVal);
+    Node *entry = obor_heap_index_find(value->ptrVal);
     if(!entry || !entry->name || strcmp(entry->name, "openbor_openanigif")) return NULL;
     return entry->value;
 }

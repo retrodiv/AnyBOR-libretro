@@ -29,7 +29,7 @@ HEAP_ALLOCATORS = ('array', 'free', 'allocscreen', 'loadsprite', 'openanigif', '
 SPRITE_START = '#define OBOR_SPR_BUCKETS 4096'
 SPRITE_END = '    obor_spr_n = sprites_loaded;\n    return 1;\n}\n'
 HEAP_START = 'typedef struct\n{\n    void *key;'
-HEAP_END = '    return List_Includes(&scriptheap, (void *)key);\n}\n'
+HEAP_END = '    return List_GetNodeByValue(&scriptheap, key);\n}\n'
 # every function whose behavior the indexes stand in for
 SPRITE_FUNCTIONS = ('int loadsprite(char *filename', 'void freesprites()', 'void prepare_sprite_map(size_t size)',
                     'void cachesprite(int index, int load)')
@@ -251,6 +251,9 @@ class Index3842Tests(unittest.TestCase):
         self.assertEqual(script.count('List_InsertAfter(&scriptheap'), 5)
         self.assertEqual(script.count('List_Remove(&scriptheap)'), 1)
         self.assertEqual(script.count('List_Clear(&scriptheap)'), 1)
+        self.assertEqual(script.count('List_GetNodeByValue(&scriptheap'), 1)    # only the index fallback
+        self.assertIn('Node *entry = obor_heap_index_find(value->ptrVal);',
+                      function_body(script, 'static obor_anigif_stream *obor_script_gif_handle(ScriptVariant *value)'))
         self.assertNotIn('List_Solidify(&scriptheap', script)
         self.assertNotIn('List_Copy(&scriptheap', script)
 
@@ -314,6 +317,7 @@ class Index3842Tests(unittest.TestCase):
         self.assertEqual(script.count('List_GetName(&scriptheap)'), 3)
         # size(), get() and set() accept a handle only when its node is an array: the unnamed one
         capacity = function_body(script, 'static size_t obor_array_capacity(const ScriptVariant *handle)')
+        self.assertIn('node = obor_heap_index_find(handle->ptrVal);', capacity)
         self.assertIn('if(!node || node->name) return 0;', capacity)
         self.assertNotIn('"openbor_array"', capacity)
         # the animated GIF handle keeps its name
@@ -326,18 +330,36 @@ class Index3842Tests(unittest.TestCase):
         lists = ENGINE / 'source/scriptlib'
         extra = ['-I' + str(lists), '-I' + str(ENGINE / 'source/gamelib'), '-I' + str(ENGINE / 'source'),
                  str(lists / 'List.c')]
-        result = compile_and_run(self, HEAP_HARNESS.replace('INDEX_CODE', code), 'heap_index_3842', extra=extra)
+        # the lookup that does not move the cursor must agree with the list scan, found or not
+        checked = HEAP_HARNESS.replace(
+            '            List_Remove(&origheap);\n            List_Remove(&scriptheap);\n            free(live[k]);',
+            '            {\n'
+            '                Node *cursor = scriptheap.current, *found = obor_heap_index_find(live[k]);\n'
+            '                if(found != List_GetNodeByValue(&scriptheap, live[k]) || found->value != live[k] ||\n'
+            '                   scriptheap.current != cursor) {\n'
+            '                    printf("{\\"status\\":\\"FIND\\",\\"step\\":%d}\\n", step);\n'
+            '                    return 1;\n'
+            '                }\n'
+            '            }\n'
+            '            List_Remove(&origheap);\n            List_Remove(&scriptheap);\n            free(live[k]);', 1)
+        checked = checked.replace('        if(step % 13 == 0 && !same_order()) {',
+                                  '        if(step % 11 == 0 && obor_heap_index_find(&step) != NULL) {\n'
+                                  '            printf("{\\"status\\":\\"FIND_FALSE\\"}\\n");\n            return 1;\n        }\n'
+                                  '        if(step % 13 == 0 && !same_order()) {', 1)
+        self.assertIn('obor_heap_index_find(live[k])', checked)
+        result = compile_and_run(self, checked.replace('INDEX_CODE', code), 'heap_index_3842', extra=extra)
         self.assertEqual(result['status'], 'PASS')
         self.assertGreater(result['frees'], 10000)
-        # the list scan fallback is what finds an allocation the index could not record (here 1 in 101)
+        # the list scan fallbacks find an allocation the index could not record (here 1 in 101)
         controls = {
             'nofallback': code.replace('    return List_Includes(&scriptheap, (void *)key);\n}\n', '    return 0;\n}\n'),
+            'nofind': code.replace('    return List_GetNodeByValue(&scriptheap, key);\n}\n', '    return NULL;\n}\n'),
         }
         for name, mutated in controls.items():
             self.assertNotEqual(mutated, code, name)
-            result = compile_and_run(self, HEAP_HARNESS.replace('INDEX_CODE', mutated), 'heap_index_3842_' + name,
+            result = compile_and_run(self, checked.replace('INDEX_CODE', mutated), 'heap_index_3842_' + name,
                                      extra=extra, expect_failure=True)
-            self.assertEqual(result['status'], 'MISSED', name)
+            self.assertIn(result['status'], ('MISSED', 'FIND'), name)
 
     def test_a_reused_address_replaces_its_old_index_entry(self):
         script = read('openborscript.c')
