@@ -23,7 +23,8 @@ FIXTURE = HERE / 'fixtures/script-array-native-baseline.json'
 
 HEAP_INDEX_STUBS = (
     '\nstatic void obor_heap_index_add(void *key, Node *node) { (void)key; (void)node; }\n'
-    'static int obor_heap_index_goto(const void *key) { return List_Includes(&scriptheap, (void *)key); }\n')
+    'static int obor_heap_index_goto(const void *key) { return List_Includes(&scriptheap, (void *)key); }\n'
+    'static __attribute__((unused)) Node *obor_heap_index_find(void *key) { return List_GetNodeByValue(&scriptheap, key); }\n')
 
 
 def stub_heap_index(text, source):
@@ -78,7 +79,7 @@ def program(engine, profiles, *, excess_slot=False):
     if re.search(r'@[A-Z_]+@', text):
         raise ValueError('Unresolved native script array input')
     text = stub_heap_index(text, source)
-    if re.search(r'List_InsertAfter\(&scriptheap,\s*\(void \*\)\(array\),\s*NULL\)', source):
+    if re.search(r'List_InsertAfter\(&scriptheap,\s*\(void\s*\*\)\(?(?:array|\(\*pretvar\)->ptrVal)\)?,\s*NULL\)', source):
         # The heap index recognises an unnamed heap node as an array.
         named = 'assert(!strcmp(List_GetName(&scriptheap),"openbor_array"));'
         if text.count(named) != 1:
