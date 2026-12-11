@@ -8563,7 +8563,8 @@ HRESULT openbor_changeplayerproperty(ScriptVariant** varlist , ScriptVariant** p
 	if(paramCount < 3)
 	{
         *pretvar = NULL;
-		printf("Function changeplayerproperty must have at least 3 arguments.\n");
+		if(!legacy_result)
+			printf("Function changeplayerproperty must have at least 3 arguments.\n");
 		return E_FAIL;
 	}
 
@@ -8597,7 +8598,8 @@ HRESULT openbor_changeplayerproperty(ScriptVariant** varlist , ScriptVariant** p
 	{
 		if(varlist[1]->vt != VT_STR)
 			printf("You must give a string value for player property name.\n");
-		*pretvar = NULL;
+		if(!legacy_result)
+			*pretvar = NULL;
 		return E_FAIL;
 	}
 	prop = obor_player_property_native(varlist[1]->lVal);
@@ -8744,7 +8746,14 @@ cpperror:
         (*pretvar)->lVal = (LONG)0;
         return S_OK;
     }
+    if(legacy_result)
+        return E_FAIL;   /* builds before 3797 fail silently and leave the result set */
     *pretvar = NULL;
+    if(obor_profile_build < 3805)
+    {
+        printf("Function changeplayerproperty receives an invalid value.\n");
+        return E_FAIL;
+    }
 	tempstr = arg->vt == VT_STR ? (char *)StrCache_GetIfPresent(arg->strVal) : NULL;
     {
    switch( arg->vt ){
@@ -12969,10 +12978,24 @@ array_error:
 
 
 //size(array)
+/* The heap list identifies live arrays; native allocation size bounds all accesses.
+ * An argument that is not a live array handle is refused: the originals index
+ * whatever pointer the script passes. */
+static size_t obor_array_capacity(const ScriptVariant *handle)
+{
+	Node *node;
+	size_t bytes;
+	if(!handle || handle->vt != VT_PTR || !handle->ptrVal) return 0;
+	node = List_GetNodeByValue(&scriptheap, handle->ptrVal);
+	if(!node || !node->name || strcmp(node->name, "openbor_array")) return 0;
+	bytes = obor_allocation_size(handle->ptrVal);
+	if(bytes / sizeof(ScriptVariant) <= 1) return 0;
+	return bytes / sizeof(ScriptVariant) - 1;
+}
+
 HRESULT openbor_size(ScriptVariant** varlist , ScriptVariant** pretvar, int paramCount)
 {
-	if(paramCount < 1 ) goto size_error;
-	if(varlist[0]->vt!=VT_PTR)  goto size_error;
+	if(paramCount < 1 || !varlist || !obor_array_capacity(varlist[0])) goto size_error;
 
 	ScriptVariant_Copy(*pretvar, ((ScriptVariant*)varlist[0]->ptrVal));
 
@@ -12987,16 +13010,18 @@ size_error:
 //get(array, index);
 HRESULT openbor_get(ScriptVariant** varlist , ScriptVariant** pretvar, int paramCount)
 {
-	LONG ind, size;
+	LONG ind, size = 0;
+	size_t capacity;
 
 	if(paramCount < 2 ) goto get_error;
 
-	if(varlist[0]->vt!=VT_PTR)  goto get_error;
+	if(!varlist || !(capacity = obor_array_capacity(varlist[0]))) goto get_error;
 
 	if(FAILED(ScriptVariant_IntegerValue(varlist[1], &ind)))
 		goto get_error;
 
-	ScriptVariant_IntegerValue(((ScriptVariant*)varlist[0]->ptrVal), &size);
+	if(FAILED(ScriptVariant_IntegerValue(((ScriptVariant*)varlist[0]->ptrVal), &size)) ||
+	   size < 0 || (size_t)size > capacity) goto get_error;
 	if(ind<0 || ind>=size) goto get_error2;
 
 	ScriptVariant_Copy(*pretvar, ((ScriptVariant*)varlist[0]->ptrVal)+ind+1);
@@ -13016,17 +13041,19 @@ get_error2:
 //set(array, index, value);
 HRESULT openbor_set(ScriptVariant** varlist , ScriptVariant** pretvar, int paramCount)
 {
-	LONG ind, size;
+	LONG ind, size = 0;
+	size_t capacity;
 	(*pretvar) = NULL;
 
 	if(paramCount < 3 ) goto set_error;
 
-	if(varlist[0]->vt!=VT_PTR)  goto set_error;
+	if(!varlist || !(capacity = obor_array_capacity(varlist[0]))) goto set_error;
 
 	if(FAILED(ScriptVariant_IntegerValue(varlist[1], &ind)))
 		goto set_error;
 
-	ScriptVariant_IntegerValue(((ScriptVariant*)varlist[0]->ptrVal), &size);
+	if(FAILED(ScriptVariant_IntegerValue(((ScriptVariant*)varlist[0]->ptrVal), &size)) ||
+	   size < 0 || (size_t)size > capacity) goto set_error;
 	if(ind<0 || ind>=size) goto set_error2;
 
 	ScriptVariant_Copy(((ScriptVariant*)varlist[0]->ptrVal)+ind+1, varlist[2]);

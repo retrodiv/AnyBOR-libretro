@@ -124,11 +124,16 @@ int StrCache_Pop()
 
 CHAR* StrCache_Get(int index)
 {
-	if(index<strcache_size)
+	/* A script argument that is not a string still reaches here with its raw
+	 * value as the index (the originals read strcache[index] anyway). An index
+	 * outside the cache gets a private empty string instead. */
+	static CHAR invalid[MAX_STR_VAR_LEN+1];
+	if(index>=0 && index<strcache_size && strcache)
 	{
 		return strcache[index];
 	}
-	return NULL;
+	invalid[0] = 0;
+	return invalid;
 }
 
 CHAR *StrCache_GetIfPresent(int index)
