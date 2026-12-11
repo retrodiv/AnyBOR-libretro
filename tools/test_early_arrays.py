@@ -19,6 +19,7 @@ from native_allocation_policy import bind_named_allocation_support
 from native_sanitizers import sanitizer_environment
 from test_color_blends import compile_checked
 from test_historical_player import function
+from test_script_array_storage import HEAP_INDEX_STUBS
 
 ROOT = Path(os.environ.get('OBOR_TEST_SOURCE', Path(__file__).resolve().parents[1]))
 FIXTURE = Path(__file__).parent / 'fixtures/profile-early-arrays.json'
@@ -187,6 +188,12 @@ int main(void){@CHECKS@puts("early_arrays=1");return 0;}
         for key, value in dict(BODIES=bodies, REVERSE=reverse, REGISTER=registration,
                                FREE=function(script, 'system_free'), CHECKS=checks).items():
             code = code.replace('@' + key + '@', value)
+        if 'obor_heap_index_' in script:
+            # The heap index only accelerates the search of the heap list, which these checks cover.
+            marker = 'static List scriptheap,theFunctionList;'
+            if code.count(marker) != 1:
+                raise ValueError('One script heap declaration required')
+            code = code.replace(marker, marker + HEAP_INDEX_STUBS, 1)
         code = bind_named_allocation_support(code, engine)
         with tempfile.TemporaryDirectory(prefix='early-arrays-') as directory:
             work = Path(directory)

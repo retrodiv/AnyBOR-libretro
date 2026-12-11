@@ -14,11 +14,19 @@ import unittest
 from contract_fixtures import contract_profiles, load_contract_fixture
 from test_historical_player import function
 from test_model_constructor_ownership import run_native
+from test_script_array_storage import HEAP_INDEX_STUBS
 
 HERE = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get('OBOR_TEST_SOURCE', HERE.parent))
 
 
+
+def stub_heap_index_calls(calls):
+    """The script heap lookup index only accelerates the search of the heap list;
+    without it the list scan of the original runs, which this contract covers."""
+    if 'obor_heap_index_' not in calls:
+        return calls
+    return HEAP_INDEX_STUBS + calls
 def program(engine, profiles, *, remove_horizontal_bound=False,
             template='gif_memory_bounds.c.in', inputs=None):
     decoder = (engine / 'source/gamelib/anigif.c').read_text(encoding='latin1')
@@ -146,7 +154,7 @@ class ForwardGifScriptTests(unittest.TestCase):
         inputs = dict(LIST=(scriptlib / 'List.c').read_text(encoding='latin1'),
                       VARIANTS='\n'.join(function(variants, name) for name in
                                         ('ScriptVariant_Init', 'ScriptVariant_Clear', 'ScriptVariant_ChangeType')),
-                      CALLS='\n'.join(function(script, name) for name in methods))
+                      CALLS=stub_heap_index_calls('\n'.join(function(script, name) for name in methods)))
         for row in fixture['sources']:
             revision = row['revision']
             with self.subTest(revision=revision):

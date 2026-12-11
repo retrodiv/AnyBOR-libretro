@@ -24,7 +24,8 @@ FIXTURE = HERE / 'fixtures/script-array-native-baseline.json'
 HEAP_INDEX_STUBS = (
     '\nstatic void obor_heap_index_add(void *key, Node *node) { (void)key; (void)node; }\n'
     'static int obor_heap_index_goto(const void *key) { return List_Includes(&scriptheap, (void *)key); }\n'
-    'static __attribute__((unused)) Node *obor_heap_index_find(void *key) { return List_GetNodeByValue(&scriptheap, key); }\n')
+    'static __attribute__((unused)) Node *obor_heap_index_find(void *key) { return List_GetNodeByValue(&scriptheap, key); }\n'
+    'static __attribute__((unused)) void obor_heap_index_clear(void) {}\n')
 
 
 def stub_heap_index(text, source):

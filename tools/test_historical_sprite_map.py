@@ -15,6 +15,15 @@ from test_historical_player import function
 FIXTURE = Path(__file__).with_name('fixtures') / 'profile-sprite-map-contracts.json'
 
 
+def sprite_name_index(core):
+    """The file-name index loadsprite() takes its candidates from, as the
+    engine defines it; empty for an engine whose loader scans the map."""
+    if 'obor_spr_sync(' not in core:
+        return ''
+    start = core.index('#define OBOR_SPR_BUCKETS')
+    sync = function(core, 'obor_spr_sync')
+    end = core.index(sync, start) + len(sync)
+    return core[start:end] + '\n'
 def loader_program(data):
     engine = ROOT / 'src/engines' / data['engine']
     core = (engine / 'openbor.c').read_text()
@@ -25,8 +34,8 @@ def loader_program(data):
     end = queue.index('void spriteq_add_frame(', starts[0].start())
     parts = dict(STORAGE=queue[starts[0].start():end],
         QUEUE=function(queue, 'spriteq_add_sprite'), FUNCTIONS='\n'.join(function(core, n) for n in (
-        'obor_profile_sprite_map_capacity', 'prepare_sprite_map', 'loadsprite2',
-        'loadsprite', 'freesprites')),
+        'obor_profile_sprite_map_capacity', 'prepare_sprite_map', 'loadsprite2')) + '\n' +
+        sprite_name_index(core) + '\n'.join(function(core, n) for n in ('loadsprite', 'freesprites')),
         CONTEXTS=','.join('{%du,%d,%d}' % (r['revision'], r['legacy_entry'],
             r['full_search']) for r in data['sources']))
     text = Path(__file__).with_name('sprite_map_loader_contract.c.in').read_text()
@@ -61,6 +70,9 @@ def setter_program(data):
     source = (engine / 'openborscript.c').read_text()
     entry, actions = scalar_entry(source, ('_ep_spritea',))
     helper = function(source, 'obor_script_sprite_filename')
+    if 'obor_spr_invalidate(' in helper:
+        # The sprite name index is not part of this property contract.
+        helper = 'static void obor_spr_invalidate(void) {}\n' + helper
     helper += '\nstatic int obor_entity_set_property_native(int p){return p;}\n'
     driver = Path(__file__).with_name('sprite_map_setter_contract.c.in').read_text()
     driver = driver.replace('@LEGACY@', ','.join(str(int(r['legacy_entry']))

@@ -2011,7 +2011,7 @@ one does not scan a shared name bucket. An unnamed heap entry is an array for
 disposal and for the shutdown dump. Allocation order, ownership, nested
 cleanup and the order of the list are those of the original. An allocation
 the index could not record is found by the list scan. All profiles of the
-3741, 3842, 4086, 4432, 6391, 7142, 7533 and 8028 engines run it. The index design was contributed by zanac in
+3400, 3741, 3842, 4086, 4432, 6391, 7142, 7533 and 8028 engines run it. The index design was contributed by zanac in
 [pull request 14](https://github.com/retrodiv/AnyBOR-libretro/pull/14).
 
 ## Sprite name index
@@ -2021,7 +2021,7 @@ a name index instead of comparing every loaded sprite. The entries of a name are
 visited in the order of the original scan and each is still compared with the
 case-insensitive name test, so the shared sprite, its offset check and the
 returned index are unchanged. A missing name uses the original scan. All
-profiles of the 3741, 3842, 4086, 4432, 6391, 7142, 7533 and 8028 engines run it. A script that rewrites the file
+profiles of the 3400, 3741, 3842, 4086, 4432, 6391, 7142, 7533 and 8028 engines run it. A script that rewrites the file
 name of a loaded sprite makes the index start again from the names the entries
 then hold. The index design was contributed by zanac in
 [pull request 14](https://github.com/retrodiv/AnyBOR-libretro/pull/14).

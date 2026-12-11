@@ -25,6 +25,16 @@ SOURCE=Path(os.environ.get('OBOR_TEST_SOURCE',Path(__file__).resolve().parents[1
 FIXTURE=Path(__file__).parent/'fixtures/stream-shutdown-contracts.json'
 
 
+def stub_index_clear(program):
+    """The script heap lookup index only accelerates the heap list search; its
+    reset carries no stream state, which is what this contract checks."""
+    if 'obor_heap_index_clear(' not in program:
+        return program
+    marker='void Script_Global_Clear('
+    if program.count(marker)!=1:raise ValueError('One shutdown definition required')
+    return program.replace(marker,'static void obor_heap_index_clear(void) {}\n'+marker,1)
+
+
 class StreamShutdownTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -42,6 +52,7 @@ class StreamShutdownTests(unittest.TestCase):
             program=render_shutdown(revisions=[int(engine)],
                 shutdown=function((root/'openborscript.c').read_text(),'Script_Global_Clear'),
                 slots=50,physical_fixed=False,release_streams=True)
+            program=stub_index_clear(program)
             source=work/(engine+'.c');source.write_text(runtime_profile(program));binary=source.with_suffix('')
             includes=[root,SOURCE/'src/port/libretro',root/'source',
                       *sorted(p for p in(root/'source').iterdir()if p.is_dir())]

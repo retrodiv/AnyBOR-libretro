@@ -11,6 +11,7 @@ import unittest
 from contract_fixtures import load_contract_fixture, contract_revisions
 from test_historical_common_think import ROOT, native_output
 from test_historical_player import function, switch_cases
+from test_script_array_storage import stub_heap_index
 
 FIXTURE = Path(__file__).with_name('fixtures') / 'profile-model-caller-contracts.json'
 
@@ -129,6 +130,7 @@ class DynamicScriptHeap(unittest.TestCase):
         for key, value in parts.items():
             text = text.replace('@' + key + '@', value)
         self.assertIsNone(re.search(r'@[A-Z_]+@', text))
+        text = stub_heap_index(text, source)
         actual = [json.loads(line) for line in native_output(text, data).splitlines()]
         expected = [dict(revision=row['revision'], case=i, **value) for row in rows
                     for i, value in enumerate(data['contracts'][row['contract']])]
