@@ -374,7 +374,7 @@
     "file": "LICENSES/Embedded-source-notices.txt",
     "license": "see each notice",
     "scope": "source and binary",
-    "sha256": "7c6e361dd8c8b7f903991da668d7700edebfff7564bdcc1daa07b1797a473aa3",
+    "sha256": "e791ac27a54136c180fe252c8a711357477ad9ecb83945e80a0461154bcae387",
     "source": "Individual source headers listed in this document"
   },
   {
