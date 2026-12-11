@@ -234,8 +234,9 @@ static int legacy_usejoy;
 
 void control_legacy_default_keys(int player, int *keys)
 {
+    /* every player reads its own libretro port (P1 -> port 1, P2 -> port 2, ...) */
     for (int button = 0; button < OBOR_INPUT_COUNT - 1; ++button)
-        keys[button] = player == 0 ? OBOR_KEY(0, default_buttons[button]) : CONTROL_NONE;
+        keys[button] = OBOR_KEY(player, default_buttons[button]);
 }
 
 void control_legacy_apply_keys(int player, const int *keys)
