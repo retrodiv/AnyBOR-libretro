@@ -28,7 +28,8 @@
  * a node without scanning the heap list, and store arrays unnamed so removal
  * does not scan one shared name bucket; ownership, allocation order and the
  * shutdown dump are unchanged. Contributed by zanac (AnyBOR-libretro pull
- * request 14).
+ * request 14). Hand freed script sprites and screens to the drawing queue's
+ * deferred release.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3400.md
  * at the source repository root. Original notices follow below.
@@ -410,6 +411,7 @@ void Script_Global_Clear()
 		free(List_Retrieve(&scriptheap));
 	}
 	List_Clear(&scriptheap);
+	spriteq_release_pending(1);    // AnyBOR: the engine stops drawing
 	obor_heap_index_clear();
 	// clear the global list
 	if(global_var_list)
@@ -1516,7 +1518,14 @@ HRESULT system_free(ScriptVariant** varlist , ScriptVariant** pretvar, int param
 	if(obor_script_cleanup_active(varlist[0]->ptrVal)) return E_FAIL;
 	if(obor_heap_index_goto(varlist[0]->ptrVal))
 	{
-		free(List_Retrieve(&scriptheap));
+		/* AnyBOR: a sprite or screen the sprite queue still refers to is
+		   released after its drawing. */
+		const char *owner = List_GetName(&scriptheap);
+		if(owner && (strcmp(owner, "openbor_loadsprite") == 0 ||
+		             strcmp(owner, "openbor_allocscreen") == 0))
+			spriteq_release_after_draw(List_Retrieve(&scriptheap), NULL);
+		else
+			free(List_Retrieve(&scriptheap));
 		List_Remove(&scriptheap);
 		return S_OK;
 	}

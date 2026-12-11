@@ -1,3 +1,15 @@
+/* AnyBOR modification record: 2026-12-11.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Declare the deferred release of script sprite and screen handles that the
+ * drawing queue still refers to.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7142.md
+ * at the source repository root. Original notices follow below.
+ */
+
 /*
  * OpenBOR - http://www.chronocrash.com
  * -----------------------------------------------------------------------
@@ -40,6 +52,10 @@ void spriteq_unlock();
 int  spriteq_islocked();
 
 void spriteq_clear(void);
+
+// Release script images once the queue no longer draws them.
+void spriteq_release_after_draw(void *object, void *companion);
+void spriteq_release_pending(int force);
 
 
 #endif

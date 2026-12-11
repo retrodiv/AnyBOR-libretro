@@ -75,9 +75,9 @@
       "upstream_sha256": "47e3db32c70d173e16edf0dca15207a185d113cc09cca46685e6589c318bad23"
     },
     "openborscript.c": {
-      "distributed_sha256": "694761d66d62537f5660daa3c3ad1f19d574801adf3b1a507ce23d2280c3ee16",
+      "distributed_sha256": "9cf76b9e6478b9e1fec43d59484d4534f2ebacb226e3562a25a3dbc17c9ea3d3",
       "modified": true,
-      "summary": "Keep the dormant constant-lowering diagnostic compatible with the single-value instruction layout, map string constants from direct contiguous instruction storage, and own complete dynamically allocated script variable names through slot reuse and shutdown. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Compact compiler-only instruction records after resolving value ownership, preserving branch and export anchors, all mutable values and exactly-once pool cleanup. Retain shared interpreters through the last script reference while preserving independent variables, replacement and native callbacks. Resolve text-property names within the actual table bounds while preserving native numeric selectors. Reject missing colourtable indices and keep selector arithmetic and table reads defined. Use the declared staydown name-table length for lookup. Transfer loaded stream buffers through aligned local outputs while preserving native record layout and results. Close owned input files after stream loading and on buffer allocation failure. Terminate fixed-cache stream line and argument results and preserve appended bytes with checked conversion and output allocation. Track initialized owned stream bytes independently of native size, bound cursor reads and preserve buffer-base append/save behavior and native slot policy. Report a rewritten sprite file name to the sprite name index so that it starts again from the names the entries hold. Index script heap allocations by pointer so free() finds a node without scanning the heap list, and store arrays unnamed so removal does not scan one shared name bucket; ownership, allocation order and the shutdown dump are unchanged. Contributed by zanac (AnyBOR-libretro pull request 14).",
+      "summary": "Keep the dormant constant-lowering diagnostic compatible with the single-value instruction layout, map string constants from direct contiguous instruction storage, and own complete dynamically allocated script variable names through slot reuse and shutdown. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Compact compiler-only instruction records after resolving value ownership, preserving branch and export anchors, all mutable values and exactly-once pool cleanup. Retain shared interpreters through the last script reference while preserving independent variables, replacement and native callbacks. Resolve text-property names within the actual table bounds while preserving native numeric selectors. Reject missing colourtable indices and keep selector arithmetic and table reads defined. Use the declared staydown name-table length for lookup. Transfer loaded stream buffers through aligned local outputs while preserving native record layout and results. Close owned input files after stream loading and on buffer allocation failure. Terminate fixed-cache stream line and argument results and preserve appended bytes with checked conversion and output allocation. Track initialized owned stream bytes independently of native size, bound cursor reads and preserve buffer-base append/save behavior and native slot policy. Report a rewritten sprite file name to the sprite name index so that it starts again from the names the entries hold. Index script heap allocations by pointer so free() finds a node without scanning the heap list, and store arrays unnamed so removal does not scan one shared name bucket; ownership, allocation order and the shutdown dump are unchanged. Contributed by zanac (AnyBOR-libretro pull request 14). Hand freed script sprites and screens to the drawing queue's deferred release.",
       "topics": [
         "attack-query-input-bounds",
         "collision-selector-inputs",
@@ -85,6 +85,7 @@
         "compiler-warning-cleanup",
         "logical-profile-compatibility",
         "player-property-inputs",
+        "queued-script-image-release",
         "record-dates-and-file-notices",
         "script-and-entity-index-bounds",
         "script-argument-offsets",
@@ -493,20 +494,25 @@
       "upstream_sha256": "7f1aeae9c30df1b7972ebf544db8982653eb89463d1b2b1a8129affc90279f34"
     },
     "source/gamelib/spriteq.c": {
-      "distributed_sha256": "bba92bbf55ac2d2aba04f6fc323aeaffc9233db5d4ee26aa3e7b2b213d7484df",
+      "distributed_sha256": "e4434af5ec229f2c7438b11cb1efe4bb56c4fd18210dc01662ffa06e8420e569",
       "modified": true,
-      "summary": "Select the native queued-sprite Z-range filtering while preserving locked queue entries and order. Preserve each profile's queued water flags, layer defaults and rendering order.",
+      "summary": "Select the native queued-sprite Z-range filtering while preserving locked queue entries and order. Preserve each profile's queued water flags, layer defaults and rendering order. Release a script sprite or screen freed while queued once no queued entry refers to it, so the queued drawing reads intact memory.",
       "topics": [
         "logical-profile-compatibility",
+        "queued-script-image-release",
         "record-dates-and-file-notices",
         "unavailable-sprite-images"
       ],
       "upstream_sha256": "fb74cc2ab375641dc8413bd37d22c778a87002c17ddb43c14806185b4954c3bd"
     },
     "source/gamelib/spriteq.h": {
-      "distributed_sha256": "03e289fad6387dbee8ebf61e587f7632994a409fc5f66a7dce760cd00e21a56f",
-      "modified": false,
-      "topics": [],
+      "distributed_sha256": "5f9859180b9027094d000daf192f4d3bb08f9bf39303c0c0c6a8824b012e18ed",
+      "modified": true,
+      "summary": "Declare the deferred release of script sprite and screen handles that the drawing queue still refers to.",
+      "topics": [
+        "queued-script-image-release",
+        "record-dates-and-file-notices"
+      ],
       "upstream_sha256": "03e289fad6387dbee8ebf61e587f7632994a409fc5f66a7dce760cd00e21a56f"
     },
     "source/gamelib/spritex8p16.c": {

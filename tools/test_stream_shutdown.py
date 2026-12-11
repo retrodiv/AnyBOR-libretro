@@ -19,6 +19,7 @@ from historical_stream_shutdown import render_shutdown
 from native_sanitizers import sanitizer_environment
 from test_color_blends import compile_checked
 from test_filestream_transfer import runtime_profile
+from sprite_queue_release import release_stubs
 from test_historical_player import function
 
 SOURCE=Path(os.environ.get('OBOR_TEST_SOURCE',Path(__file__).resolve().parents[1]))
@@ -26,13 +27,18 @@ FIXTURE=Path(__file__).parent/'fixtures/stream-shutdown-contracts.json'
 
 
 def stub_index_clear(program):
-    """The script heap lookup index only accelerates the heap list search; its
-    reset carries no stream state, which is what this contract checks."""
-    if 'obor_heap_index_clear(' not in program:
+    """The script heap index reset and the release of queued images carry no
+    stream state, which is what this contract checks."""
+    stubs=''
+    if 'obor_heap_index_clear(' in program:
+        stubs+='static void obor_heap_index_clear(void) {}\n'
+    # No sprite queue in this probe, so no released image waits for a drawing.
+    stubs+=release_stubs(program)
+    if not stubs:
         return program
     marker='void Script_Global_Clear('
     if program.count(marker)!=1:raise ValueError('One shutdown definition required')
-    return program.replace(marker,'static void obor_heap_index_clear(void) {}\n'+marker,1)
+    return program.replace(marker,stubs+marker,1)
 
 
 class StreamShutdownTests(unittest.TestCase):

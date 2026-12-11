@@ -283,8 +283,12 @@ class Index3741Tests(unittest.TestCase):
     def test_unnamed_heap_nodes_are_arrays_for_every_reader_of_the_node_name(self):
         script = read('openborscript.c')
         freeing = function_body(script, 'void _freeheapnode(void* ptr)')
-        # a node without a name reaches free(), as an array node did: the one named branch tests the owner first
-        self.assertEqual(len(re.findall(r'owner &&\s', freeing)), 1)
+        # a node without a name reaches free(), as an array node did: the named branch and the
+        # hand-over of a loaded sprite or an allocated screen to the sprite queue test the owner first
+        self.assertEqual(len(re.findall(r'owner &&\s', freeing)), 2)
+        self.assertRegex(freeing, r'if\(owner && \(strcmp\(owner, "openbor_loadsprite"\) == 0 \|\|\s*'
+                                  r'strcmp\(owner, "openbor_allocscreen"\) == 0\)\)\s*\{\s*'
+                                  r'spriteq_release_after_draw\(ptr, NULL\);\s*return;\s*\}\s*free\(ptr\);')
         self.assertIn('printf("%s\\n", List_GetName(&scriptheap) ? List_GetName(&scriptheap) : "openbor_array");', script)
         self.assertEqual(script.count('List_GetName(&scriptheap)'), 3)
         # size(), get() and set() accept a handle only when its node is an array: the unnamed one

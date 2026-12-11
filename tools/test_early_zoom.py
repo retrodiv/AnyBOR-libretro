@@ -17,6 +17,7 @@ from contract_fixtures import contract_profiles, load_contract_fixture
 from native_sanitizers import sanitizer_environment
 from test_historical_player import function
 from test_early_system_callbacks import block
+from sprite_queue_release import queue_release_code
 
 ROOT = Path(os.environ.get('OBOR_TEST_SOURCE', Path(__file__).resolve().parents[1]))
 FIXTURE = Path(__file__).parent / 'fixtures/profile-early-zoom.json'
@@ -64,7 +65,8 @@ class EarlyZoomTests(unittest.TestCase):
                   ['ScriptVariant_ChangeType', 'ScriptVariant_Clear', 'ScriptVariant_IntegerValue']]
         pieces += [function(script, 'openbor_zoom'), name_window, registration_window,
                    queue_globals, function(queue_source, 'spriteq_sort'),
-                   function(queue_source, 'spriteq_add_screen'), function(queue_source, 'spriteq_clear'),
+                   function(queue_source, 'spriteq_add_screen'), queue_release_code(queue_source),
+                   function(queue_source, 'spriteq_clear'),
                    draw, window]
         checks = []
         for row in rows:

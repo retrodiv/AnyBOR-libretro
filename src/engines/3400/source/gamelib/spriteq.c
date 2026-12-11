@@ -5,7 +5,9 @@
  * Upstream code retains its original license and notices.
  * Select the native queued-sprite Z-range filtering while preserving locked
  * queue entries and order. Preserve each profile's queued water flags, layer
- * defaults and rendering order.
+ * defaults and rendering order. Release a script sprite or screen freed
+ * while queued once no queued entry refers to it, so the queued drawing
+ * reads intact memory.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3400.md
  * at the source repository root. Original notices follow below.
@@ -22,6 +24,7 @@
 // Sprite queueing and sorting
 
 #include <stdio.h>
+#include <stdlib.h>
 #include "types.h"
 #include "screen.h"
 #include "sprite.h"
@@ -331,6 +334,83 @@ int  spriteq_islocked()
 	return (spriteq_locked!=0);
 }
 
+/*
+ * AnyBOR: a script can free a sprite or screen handle after queueing it with
+ * drawsprite() or drawscreen(); the queue is drawn afterwards. The original
+ * released the memory at once and then drew from released memory, whose
+ * contents depend on the allocator. The release now waits until no queued
+ * entry refers to the object, so the queued drawing reads intact memory.
+ */
+static void **spriteq_released = NULL;  // object, companion pairs
+static int spriteq_released_len = 0;
+static int spriteq_released_max = 0;
+
+static int spriteq_refers(const void *object)
+{
+	int i;
+
+	for(i = 0; i < spritequeue_len; i++)
+	{
+		if((queue[i].type == SQT_SPRITE || queue[i].type == SQT_SCREEN) && queue[i].frame == object)
+		{
+			return 1;
+		}
+	}
+	return 0;
+}
+
+// Free object (after its companion) now, or once no queued entry refers to it.
+void spriteq_release_after_draw(void *object, void *companion)
+{
+	void **grown;
+	int max;
+
+	if(object && spriteq_refers(object))
+	{
+		if(spriteq_released_len + 2 > spriteq_released_max)
+		{
+			max = spriteq_released_max ? spriteq_released_max * 2 : 16;
+			grown = realloc(spriteq_released, sizeof(*grown) * max);
+			if(grown == NULL)
+			{
+				return;     // never released rather than drawn after release
+			}
+			spriteq_released = grown;
+			spriteq_released_max = max;
+		}
+		spriteq_released[spriteq_released_len++] = object;
+		spriteq_released[spriteq_released_len++] = companion;
+		return;
+	}
+	free(companion);
+	free(object);
+}
+
+// Free what no queued entry refers to any more; everything when force is set.
+void spriteq_release_pending(int force)
+{
+	int i, kept = 0;
+
+	for(i = 0; i < spriteq_released_len; i += 2)
+	{
+		if(!force && spriteq_refers(spriteq_released[i]))
+		{
+			spriteq_released[kept++] = spriteq_released[i];
+			spriteq_released[kept++] = spriteq_released[i + 1];
+			continue;
+		}
+		free(spriteq_released[i + 1]);
+		free(spriteq_released[i]);
+	}
+	spriteq_released_len = kept;
+	if(!kept)
+	{
+		free(spriteq_released);
+		spriteq_released = NULL;
+		spriteq_released_max = 0;
+	}
+}
+
 void spriteq_clear()
 {
 	int i;
@@ -347,6 +427,7 @@ void spriteq_clear()
 	    spriteq_old_len = spritequeue_len;
 	    spritequeue_len = 0;
 	}
+	spriteq_release_pending(0);
 }
 
 

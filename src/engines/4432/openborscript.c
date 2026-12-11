@@ -64,7 +64,9 @@
  * script heap allocations by pointer so free() finds a node without scanning
  * the heap list, and store arrays unnamed so removal does not scan one
  * shared name bucket; ownership, allocation order and the shutdown dump are
- * unchanged. Contributed by zanac (AnyBOR-libretro pull request 14).
+ * unchanged. Contributed by zanac (AnyBOR-libretro pull request 14). Hand
+ * freed script sprites and screens, with the mask the original released
+ * first, to the drawing queue's deferred release.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/4432.md
  * at the source repository root. Original notices follow below.
@@ -617,6 +619,7 @@ void _freeheapnode(void *ptr)
 {
     Node *entry = List_GetCurrentNode(&scriptheap);
     const char *owner;
+    void *companion = NULL;
     if(!ptr || !entry || entry->value != ptr || obor_script_cleanup_active(ptr))
     {
         return;
@@ -644,13 +647,18 @@ void _freeheapnode(void *ptr)
     else if(owner && strcmp(owner, "openbor_loadsprite") == 0 &&
             ((s_sprite *)ptr)->magic == sprite_magic)
     {
-        if(((s_sprite *)ptr)->mask)
-        {
-            free(((s_sprite *)ptr)->mask);
-        }
+        companion = ((s_sprite *)ptr)->mask;
     }
     /* Shutdown can revisit this node after the callback moves the cursor. */
     entry->value = NULL;
+    /* AnyBOR: a sprite or screen the sprite queue still refers to is released
+       after its drawing (with the mask the original released first). */
+    if(owner && (strcmp(owner, "openbor_loadsprite") == 0 ||
+                 strcmp(owner, "openbor_allocscreen") == 0))
+    {
+        spriteq_release_after_draw(ptr, companion);
+        return;
+    }
     free(ptr);
 }
 
@@ -671,6 +679,7 @@ void Script_Global_Clear()
         _freeheapnode(List_Retrieve(&scriptheap));
     }
     List_Clear(&scriptheap);
+    spriteq_release_pending(1);    // AnyBOR: the engine stops drawing
     obor_heap_index_clear();
     // clear the global list
     Varlist_Clear(&global_var_list);

@@ -9,6 +9,7 @@ import re
 import unittest
 
 from contract_fixtures import load_contract_fixture, contract_revisions
+from sprite_queue_release import queue_release_code
 from test_historical_common_think import ROOT, native_output
 from test_historical_player import function
 
@@ -42,7 +43,7 @@ def program(data):
              'spriteq_add_dot', 'spriteq_add_line', 'spriteq_add_box',
              'spriteq_lock', 'spriteq_unlock', 'spriteq_clear', 'spriteq_islocked')
     values = dict(STORAGE=queue[begin.start():stop],
-        FUNCTIONS='\n'.join(function(queue, n) for n in names),
+        FUNCTIONS=queue_release_code(queue) + '\n'.join(function(queue, n) for n in names),
         PROFILES=','.join('{%du,%du}' % (r['revision'], r['limit']) for r in data['sources']))
     text = Path(__file__).with_name('sprite_queue_limit_contract.c.in').read_text()
     for key, value in values.items():

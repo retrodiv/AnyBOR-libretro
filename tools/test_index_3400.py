@@ -442,14 +442,21 @@ class Index3400Tests(unittest.TestCase):
         script = read('openborscript.c')
         # the shutdown dump prints the name an array node had
         self.assertIn('printf("%s\\n", List_GetName(&scriptheap) ? List_GetName(&scriptheap) : "openbor_array");', script)
-        self.assertEqual(script.count('List_GetName(&scriptheap)'), 2)
+        # free() reads it too, to hand a loaded sprite or an allocated screen to the sprite queue;
+        # an unnamed (array) node has no owner there and its payload is freed at once
+        self.assertEqual(script.count('List_GetName(&scriptheap)'), 3)
+        self.assertRegex(script, r'const char \*owner = List_GetName\(&scriptheap\);\s*'
+                                 r'if\(owner && \(strcmp\(owner, "openbor_loadsprite"\) == 0 \|\|\s*'
+                                 r'strcmp\(owner, "openbor_allocscreen"\) == 0\)\)\s*'
+                                 r'spriteq_release_after_draw\(List_Retrieve\(&scriptheap\), NULL\);\s*'
+                                 r'else\s*free\(List_Retrieve\(&scriptheap\)\);')
         # size(), get() and set() accept a handle only when its node is an array: the unnamed one
         capacity = function_body(script, CAPACITY)
         self.assertIn('node = obor_heap_index_find(handle->ptrVal);', capacity)
         self.assertIn('if(!node || node->name) return 0;', capacity)
         self.assertNotIn('"openbor_array"', capacity)
         self.assertIn('if(obor_heap_index_goto(varlist[0]->ptrVal))', script)
-        # disposal is free() of the payload in the dump and in free(), whatever the node name
+        # the shutdown dump frees the payload whatever the node name
         self.assertEqual(function_body(script, 'void Script_Global_Clear()').count('free(List_Retrieve(&scriptheap));'), 1)
 
     def test_script_heap_index_finds_each_node_and_keeps_the_list_order_of_the_original(self):

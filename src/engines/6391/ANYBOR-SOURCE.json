@@ -90,15 +90,16 @@
       "upstream_sha256": "5a69069cc1d8dfdec66dba09c2df2141d050ea2f564f2f8c0a199a7842ff8345"
     },
     "openborscript.c": {
-      "distributed_sha256": "7e6e9eb8352e8fa49aa688f67042243b8095abf28a30f5afd7e63f46a5a39c94",
+      "distributed_sha256": "ae6d2df8cb53fd0fbdc68720b39c4ea828645dcc745d5001f823959654075adb",
       "modified": true,
-      "summary": "Keep the dormant constant-lowering diagnostic compatible with the single-value instruction layout. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Compact compiler-only instruction records after resolving value ownership, preserving branch and export anchors, all mutable values and exactly-once pool cleanup. Supply native profile script APIs and translate numeric animation, attack, subtype and spawn IDs. Keep next-animation timestamps unchanged at the script boundary. Expose the reconstructed 6392 test profile's earlier backtotitle alias only in that profile. Retain shared interpreters through the last script reference while preserving independent variables, replacement and native callbacks. Track diagnostic comments independently so interpreter replacement can retain them. Resolve text-property names within the actual table bounds while preserving native numeric selectors. Reuse each text object's owned buffer when replacing its contents. Reject missing colourtable indices and keep selector arithmetic and table reads defined. Transfer loaded stream buffers through aligned local outputs while preserving native record layout and results. Close owned input files after stream loading and on buffer allocation failure. Preserve modified 6330 LNS script property numbering, result types, deferred loads and player state. Count scripted boss spawns in the counters used by each profile. Use the original path capacities when opening or saving script file streams. Preserve the native formatted text widths for script drawing and logging. Record complete input recording names within the selected profile's path capacities. Retain the original AI flag names, numeric selectors and delay factor result type. Return the native empty or failed result for unknown numeric player properties. Preserve historical entity property names, numbering and boomerang arguments by profile. Store legacy animation direction as a boolean for 5134 and 6119. Preserve the original default script wall lookup altitude by profile. Preserve historical system variable names, numeric selectors and coordinate writes by profile. Preserve the 32-bit representation of script-written player inputs in 5134 and 6119. Report a rewritten sprite file name to the sprite name index so that it starts again from the names the entries hold. Index script heap allocations by pointer so free() finds a node without scanning the heap list, and store arrays unnamed so removal does not scan one shared name bucket; ownership, allocation order and the shutdown dump are unchanged. Contributed by zanac (AnyBOR-libretro pull request 14).",
+      "summary": "Keep the dormant constant-lowering diagnostic compatible with the single-value instruction layout. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Compact compiler-only instruction records after resolving value ownership, preserving branch and export anchors, all mutable values and exactly-once pool cleanup. Supply native profile script APIs and translate numeric animation, attack, subtype and spawn IDs. Keep next-animation timestamps unchanged at the script boundary. Expose the reconstructed 6392 test profile's earlier backtotitle alias only in that profile. Retain shared interpreters through the last script reference while preserving independent variables, replacement and native callbacks. Track diagnostic comments independently so interpreter replacement can retain them. Resolve text-property names within the actual table bounds while preserving native numeric selectors. Reuse each text object's owned buffer when replacing its contents. Reject missing colourtable indices and keep selector arithmetic and table reads defined. Transfer loaded stream buffers through aligned local outputs while preserving native record layout and results. Close owned input files after stream loading and on buffer allocation failure. Preserve modified 6330 LNS script property numbering, result types, deferred loads and player state. Count scripted boss spawns in the counters used by each profile. Use the original path capacities when opening or saving script file streams. Preserve the native formatted text widths for script drawing and logging. Record complete input recording names within the selected profile's path capacities. Retain the original AI flag names, numeric selectors and delay factor result type. Return the native empty or failed result for unknown numeric player properties. Preserve historical entity property names, numbering and boomerang arguments by profile. Store legacy animation direction as a boolean for 5134 and 6119. Preserve the original default script wall lookup altitude by profile. Preserve historical system variable names, numeric selectors and coordinate writes by profile. Preserve the 32-bit representation of script-written player inputs in 5134 and 6119. Report a rewritten sprite file name to the sprite name index so that it starts again from the names the entries hold. Index script heap allocations by pointer so free() finds a node without scanning the heap list, and store arrays unnamed so removal does not scan one shared name bucket; ownership, allocation order and the shutdown dump are unchanged. Contributed by zanac (AnyBOR-libretro pull request 14). Hand freed script sprites and screens, with the mask the original released first, to the drawing queue's deferred release.",
       "topics": [
         "collision-selector-inputs",
         "colourtable-selector-bounds",
         "defense-query-input-bounds",
         "logical-profile-compatibility",
         "player-property-inputs",
+        "queued-script-image-release",
         "record-dates-and-file-notices",
         "script-and-entity-index-bounds",
         "script-argument-offsets",
@@ -386,19 +387,24 @@
       "upstream_sha256": "76f0ac09c93503067c22e44e3745794f77e9e7f9c9187ffa451acc272734f9a2"
     },
     "source/gamelib/spriteq.c": {
-      "distributed_sha256": "105c0a69d54519f1ff2b3bab40b9ff0db3cf443ede346edda759b7bdd506771c",
+      "distributed_sha256": "c02209eec58500e74f02a02287edece3bc9319a35cf92fad462bf65c489cb310",
       "modified": true,
-      "summary": "Keep unavailable sprite images out of the drawing queue while retaining native requests, ordering and copied draw methods.",
+      "summary": "Keep unavailable sprite images out of the drawing queue while retaining native requests, ordering and copied draw methods. Release a script sprite or screen freed while queued once no queued entry refers to it, so the queued drawing reads intact memory.",
       "topics": [
+        "queued-script-image-release",
         "record-dates-and-file-notices",
         "unavailable-sprite-images"
       ],
       "upstream_sha256": "de9a12a82fa9f0a37efdd25bdcda61bb2d7e2afe0e421fc12aa5419dfd8b6755"
     },
     "source/gamelib/spriteq.h": {
-      "distributed_sha256": "d9713cf81952d3d320e414bcf8e0c72994a3195273db98b4f98113aabee882dc",
-      "modified": false,
-      "topics": [],
+      "distributed_sha256": "52c507be9de2d40d21bc83e89a6e942e29bcd6dae76c32e9eca658cbe72d70f4",
+      "modified": true,
+      "summary": "Declare the deferred release of script sprite and screen handles that the drawing queue still refers to.",
+      "topics": [
+        "queued-script-image-release",
+        "record-dates-and-file-notices"
+      ],
       "upstream_sha256": "d9713cf81952d3d320e414bcf8e0c72994a3195273db98b4f98113aabee882dc"
     },
     "source/gamelib/spritex8p16.c": {

@@ -5,6 +5,7 @@ Copyright (c) 2026 retrodiv <retrodiv@proton.me>
 """
 import re
 
+from sprite_queue_release import queue_release_code
 from test_historical_player import function
 
 
@@ -46,7 +47,7 @@ def render_menu_queue(engine, fixture):
     draw = (prefix + 'switch(order[i]->type){' + selected + 'default:abort();}}}').replace(
         'void spriteq_draw(', 'static void native_spriteq_draw(', 1)
     pieces = [globals_, function(queue, 'spriteq_sort'), function(queue, 'spriteq_add_screen'),
-              function(queue, 'spriteq_clear'), draw]
+              queue_release_code(queue), function(queue, 'spriteq_clear'), draw]
     checks = '\n'.join('check(%d,(const int[]){%s},%d,%d,%d);' % (
         r['revision'], ','.join(str(int(v)) for v in r['level_call']),
         r['only_new'], r['always_available'], r['post_on_always']) for r in rows)

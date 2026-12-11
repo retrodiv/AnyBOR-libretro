@@ -90,15 +90,16 @@
       "upstream_sha256": "af6be352e04112724da5aa2cd26be2f75169fd727ecdc5b03927ab80f41ec7df"
     },
     "openborscript.c": {
-      "distributed_sha256": "971b959517abbc5e2734be696cf167adfcbea4b0974259480c7a16de12621f7b",
+      "distributed_sha256": "75f089fa52adb5e20e0b012a35c8f93597698696837b9db36a62f3006f3119e0",
       "modified": true,
-      "summary": "Keep the dormant constant-lowering diagnostic compatible with the single-value instruction layout. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Compact compiler-only instruction records after resolving value ownership, preserving branch and export anchors, all mutable values and exactly-once pool cleanup. Retain shared interpreters through the last script reference while preserving independent variables, replacement and native callbacks. Track diagnostic comments independently so interpreter replacement can retain them. Resolve text-property names within the actual table bounds while preserving native numeric selectors. Reuse each text object's owned buffer when replacing its contents. Read a missing colourtable index as 0 and keep selector arithmetic and table reads defined. Transfer loaded stream buffers through aligned local outputs while preserving native record layout and results. Close owned input files after stream loading and on buffer allocation failure. Select the native property namespaces, script result types, legacy call routing and music/system property domains. Preserve original entity-property indices and integer movement, running, block, reaction, shadow and death values. Translate entity types and targeting masks between native script numbers and shared flags. Report a rewritten sprite file name to the sprite name index so that it starts again from the names the entries hold. Index script heap allocations by pointer so free() finds a node without scanning the heap list, and store arrays unnamed so removal does not scan one shared name bucket; ownership, allocation order and the shutdown dump are unchanged. Contributed by zanac (AnyBOR-libretro pull request 14).",
+      "summary": "Keep the dormant constant-lowering diagnostic compatible with the single-value instruction layout. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Compact compiler-only instruction records after resolving value ownership, preserving branch and export anchors, all mutable values and exactly-once pool cleanup. Retain shared interpreters through the last script reference while preserving independent variables, replacement and native callbacks. Track diagnostic comments independently so interpreter replacement can retain them. Resolve text-property names within the actual table bounds while preserving native numeric selectors. Reuse each text object's owned buffer when replacing its contents. Read a missing colourtable index as 0 and keep selector arithmetic and table reads defined. Transfer loaded stream buffers through aligned local outputs while preserving native record layout and results. Close owned input files after stream loading and on buffer allocation failure. Select the native property namespaces, script result types, legacy call routing and music/system property domains. Preserve original entity-property indices and integer movement, running, block, reaction, shadow and death values. Translate entity types and targeting masks between native script numbers and shared flags. Report a rewritten sprite file name to the sprite name index so that it starts again from the names the entries hold. Index script heap allocations by pointer so free() finds a node without scanning the heap list, and store arrays unnamed so removal does not scan one shared name bucket; ownership, allocation order and the shutdown dump are unchanged. Contributed by zanac (AnyBOR-libretro pull request 14). Hand freed script sprites and screens, with the mask the original released first, to the drawing queue's deferred release.",
       "topics": [
         "collision-selector-inputs",
         "colourtable-selector-bounds",
         "defense-query-input-bounds",
         "logical-profile-compatibility",
         "player-property-inputs",
+        "queued-script-image-release",
         "record-dates-and-file-notices",
         "script-argument-offsets",
         "script-array-storage",
@@ -379,20 +380,25 @@
       "upstream_sha256": "a777d4da515962b4dc3c10f7ae54be6eefbbeae20cb7821672939050e2326520"
     },
     "source/gamelib/spriteq.c": {
-      "distributed_sha256": "3839d111e2467e6ec00fb65f108e71b0ecf62a7108d689b1d003628e79ab13ba",
+      "distributed_sha256": "b0f11000c83cbc998dd9066cd0d074917703237597ec4996b0d8b65121c58b2d",
       "modified": true,
-      "summary": "Keep unavailable sprite images out of the drawing queue while retaining native requests, ordering and copied draw methods. Preserve each profile's drawmethod representation when copying and dispatching queued entries.",
+      "summary": "Keep unavailable sprite images out of the drawing queue while retaining native requests, ordering and copied draw methods. Preserve each profile's drawmethod representation when copying and dispatching queued entries. Release a script sprite or screen freed while queued once no queued entry refers to it, so the queued drawing reads intact memory.",
       "topics": [
         "logical-profile-compatibility",
+        "queued-script-image-release",
         "record-dates-and-file-notices",
         "unavailable-sprite-images"
       ],
       "upstream_sha256": "a400352628e60097020dd58ff294fd18eb4672a36a1b1b01d9a829501171f07f"
     },
     "source/gamelib/spriteq.h": {
-      "distributed_sha256": "4e6de6747c35d64825881edb6ad9665fae0d932b967984e748d9b32d4c32e9d5",
-      "modified": false,
-      "topics": [],
+      "distributed_sha256": "6d07881801aab0dcca1351133ec877ad48b201f6b242deef2a51a0b97f8d6798",
+      "modified": true,
+      "summary": "Declare the deferred release of script sprite and screen handles that the drawing queue still refers to.",
+      "topics": [
+        "queued-script-image-release",
+        "record-dates-and-file-notices"
+      ],
       "upstream_sha256": "4e6de6747c35d64825881edb6ad9665fae0d932b967984e748d9b32d4c32e9d5"
     },
     "source/gamelib/spritex8p16.c": {

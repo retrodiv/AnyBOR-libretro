@@ -10,6 +10,7 @@ import re
 import unittest
 
 from contract_fixtures import contract_profiles, load_contract_fixture
+from sprite_queue_release import queue_release_code
 from test_historical_common_think import ROOT, native_output
 from test_historical_player import function
 
@@ -30,7 +31,7 @@ def program(data, engine):
     if len(plain) != 1 or len(sine) != 1 or len(distortion) != 1:
         raise ValueError('Complete native draw defaults and wave lookup required')
     parts = dict(STORAGE=queue[starts[0].start():end],
-        QUEUE='\n'.join(function(queue, n) for n in ('spriteq_add_frame', 'spriteq_add_sprite',
+        QUEUE=queue_release_code(queue) + '\n'.join(function(queue, n) for n in ('spriteq_add_frame', 'spriteq_add_sprite',
             'spriteq_add_screen', 'spriteq_add_dot', 'spriteq_add_line', 'spriteq_add_box',
             'spriteq_lock', 'spriteq_unlock', 'spriteq_clear')),
         ICON=function(core, 'drawenemystatus'), PLAIN=plain[0],

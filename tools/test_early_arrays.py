@@ -19,6 +19,7 @@ from native_allocation_policy import bind_named_allocation_support
 from native_sanitizers import sanitizer_environment
 from test_color_blends import compile_checked
 from test_historical_player import function
+from sprite_queue_release import release_stubs
 from test_script_array_storage import HEAP_INDEX_STUBS
 
 ROOT = Path(os.environ.get('OBOR_TEST_SOURCE', Path(__file__).resolve().parents[1]))
@@ -186,7 +187,8 @@ static void check(unsigned revision,int enabled,int header){
 int main(void){@CHECKS@puts("early_arrays=1");return 0;}
 '''
         for key, value in dict(BODIES=bodies, REVERSE=reverse, REGISTER=registration,
-                               FREE=function(script, 'system_free'), CHECKS=checks).items():
+                               FREE=release_stubs(function(script, 'system_free')) +
+                               function(script, 'system_free'), CHECKS=checks).items():
             code = code.replace('@' + key + '@', value)
         if 'obor_heap_index_' in script:
             # The heap index only accelerates the search of the heap list, which these checks cover.

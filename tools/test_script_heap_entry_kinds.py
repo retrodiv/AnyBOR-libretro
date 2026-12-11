@@ -14,6 +14,7 @@ import unittest
 
 from contract_fixtures import load_contract_fixture
 from native_allocation_policy import bind_named_allocation_support
+from sprite_queue_release import release_stubs
 from test_historical_player import function, rename_identifiers
 from test_model_constructor_ownership import run_native
 
@@ -99,7 +100,10 @@ void Varlist_Clear(Varlist *value)
         SCRIPT_HEADER='openborscript.h' if (engine / 'openborscript.h').is_file() else 'scriptcommon.h',
         GIF_HEADER='#include "anigif.h"' if data['kind'] == 'typed' else '',
         STREAM_OWNER=str(int('obor_anigif_stream_close(' in helper)),
-        PREFIX_CHECKS='\n'.join(checks), HELPER=helper, BEFORE_HELPER=before,
+        PREFIX_CHECKS='\n'.join(checks), HELPER=helper,
+        # Nothing is queued in this probe, so a freed image is released at
+        # once, through the fixture's allocation macros like the original.
+        BEFORE_HELPER=release_stubs(helper, function(source, 'system_free'), shutdown) + before,
         FREE=function(source, 'system_free'), BEFORE_FREE=before_free,
         NATIVE_VARLIST=native_varlist, SHUTDOWN=shutdown, HAS_SCRIPT=str(int(data['kind'] != 'raw')),
         OWNED_VARLIST=str(int('obor_varlist_release(ptr, 1);' in helper)),

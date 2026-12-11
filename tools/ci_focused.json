@@ -1232,6 +1232,16 @@
       "ci": "shared"
     },
     {
+      "id": "test_queued_image_release",
+      "memory_mib": 1024,
+      "seconds": 300,
+      "command": [
+        "python3",
+        "tools/test_queued_image_release.py"
+      ],
+      "ci": "shared"
+    },
+    {
       "id": "test_bitmap_dimensions",
       "memory_mib": 1024,
       "seconds": 180,

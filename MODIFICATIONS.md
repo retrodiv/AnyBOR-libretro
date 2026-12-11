@@ -34,6 +34,14 @@ owning node and the alias map. Cleanup follows the owning list independently
 of the number of shared references. The native release order, reset count and
 retained map capacity are preserved.
 
+## Queued script image release
+
+A script sprite or screen freed after it was queued for drawing stays
+allocated until no queued entry refers to it, so the queue draws the image the
+script queued from intact memory. A loaded sprite's mask is released with it.
+Handles that are not queued are released at once. A freed handle is invalid
+for the script in either case.
+
 ## Jump effect creation
 
 Unavailable jump effects leave the jump active without an effect callback.

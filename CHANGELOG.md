@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.41
+
+- Keep a script sprite or screen that is freed after being queued with
+  `drawsprite()` or `drawscreen()` until the queue has drawn it, in every
+  engine. Content that freed its loading-screen sprites right after queueing
+  them could stop with an invalid memory access at the end of loading.
+
 ## 0.3.39
 
 - Find the array of script `get()`, `set()` and `size()` calls and the handle

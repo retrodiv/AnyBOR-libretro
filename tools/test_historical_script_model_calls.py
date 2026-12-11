@@ -11,6 +11,7 @@ import unittest
 from contract_fixtures import load_contract_fixture, contract_revisions
 from test_historical_common_think import ROOT, native_output
 from test_historical_player import function, switch_cases
+from sprite_queue_release import release_stubs
 from test_script_array_storage import stub_heap_index
 
 FIXTURE = Path(__file__).with_name('fixtures') / 'profile-model-caller-contracts.json'
@@ -126,6 +127,8 @@ class DynamicScriptHeap(unittest.TestCase):
             PROFILES=','.join('{%du,%d,%d,%d}' %
                               (r['revision'], r['dynamic_available'], r['second_string_is_comment'],
                                r['typed_return']) for r in rows))
+        # Nothing is queued in this probe, so a freed image is released at once.
+        parts['DISPOSAL'] = release_stubs(parts['DISPOSAL']) + parts['DISPOSAL']
         text = Path(__file__).with_name('script_heap_contract.c.in').read_text()
         for key, value in parts.items():
             text = text.replace('@' + key + '@', value)

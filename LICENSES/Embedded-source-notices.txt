@@ -169,6 +169,56 @@ Source: src/deps/libpng/riscv/riscv_init.c
  * and license in png.h
  */
 
+Source: src/engines/6391/openborscript.c
+/* AnyBOR modification record: 2026-11-15.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Keep the dormant constant-lowering diagnostic compatible with the single-
+ * value instruction layout. Derive output names from the content basename
+ * with explicit destination capacities, and reject overflowing output path
+ * joins. Compact compiler-only instruction records after resolving value
+ * ownership, preserving branch and export anchors, all mutable values and
+ * exactly-once pool cleanup. Supply native profile script APIs and translate
+ * numeric animation, attack, subtype and spawn IDs. Keep next-animation
+ * timestamps unchanged at the script boundary. Expose the reconstructed 6392
+ * test profile's earlier backtotitle alias only in that profile. Retain
+ * shared interpreters through the last script reference while preserving
+ * independent variables, replacement and native callbacks. Track diagnostic
+ * comments independently so interpreter replacement can retain them. Resolve
+ * text-property names within the actual table bounds while preserving native
+ * numeric selectors. Reuse each text object's owned buffer when replacing
+ * its contents. Reject missing colourtable indices and keep selector
+ * arithmetic and table reads defined. Transfer loaded stream buffers through
+ * aligned local outputs while preserving native record layout and results.
+ * Close owned input files after stream loading and on buffer allocation
+ * failure. Preserve modified 6330 LNS script property numbering, result
+ * types, deferred loads and player state. Count scripted boss spawns in the
+ * counters used by each profile. Use the original path capacities when
+ * opening or saving script file streams. Preserve the native formatted text
+ * widths for script drawing and logging. Record complete input recording
+ * names within the selected profile's path capacities. Retain the original
+ * AI flag names, numeric selectors and delay factor result type. Return the
+ * native empty or failed result for unknown numeric player properties.
+ * Preserve historical entity property names, numbering and boomerang
+ * arguments by profile. Store legacy animation direction as a boolean for
+ * 5134 and 6119. Preserve the original default script wall lookup altitude
+ * by profile. Preserve historical system variable names, numeric selectors
+ * and coordinate writes by profile. Preserve the 32-bit representation of
+ * script-written player inputs in 5134 and 6119. Report a rewritten sprite
+ * file name to the sprite name index so that it starts again from the names
+ * the entries hold. Index script heap allocations by pointer so free() finds
+ * a node without scanning the heap list, and store arrays unnamed so removal
+ * does not scan one shared name bucket; ownership, allocation order and the
+ * shutdown dump are unchanged. Contributed by zanac (AnyBOR-libretro pull
+ * request 14). Hand freed script sprites and screens, with the mask the
+ * original released first, to the drawing queue's deferred release.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/6391.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/3741/source/gamelib/loadimg.c
 /* AnyBOR modification record: 2026-10-24.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -299,6 +349,19 @@ Source: src/deps/libvorbis/lib/highlevel.h
 
  ********************************************************************/
 
+Source: src/engines/6391/source/gamelib/spriteq.h
+/* AnyBOR modification record: 2026-12-11.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Declare the deferred release of script sprite and screen handles that the
+ * drawing queue still refers to.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/6391.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/deps/libarchive/libarchive/archive_random.c
 /*
  * Copyright (c) 1996, David Mazieres <dm@uun.org>
@@ -350,19 +413,6 @@ Source: src/deps/libvorbis/lib/backends.h
            static mode headers
 
  ********************************************************************/
-
-Source: src/engines/8028/source/gamelib/spriteq.c
-/* AnyBOR modification record: 2026-10-24.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Keep unavailable sprite images out of the drawing queue while retaining
- * native requests, ordering and copied draw methods.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/8028.md
- * at the source repository root. Original notices follow below.
- */
 
 Source: src/deps/libpng/arm/palette_neon_intrinsics.c
 /* palette_neon_intrinsics.c - NEON optimised palette expansion functions
@@ -607,6 +657,19 @@ Source: src/engines/3400/source/pnglib/savepng.c
  * packed host records or a frame-sized conversion buffer.
  * SPDX-License-Identifier: BSD-3-Clause
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
+
+Source: src/engines/7533/source/gamelib/spriteq.h
+/* AnyBOR modification record: 2026-12-11.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Declare the deferred release of script sprite and screen handles that the
+ * drawing queue still refers to.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7533.md
+ * at the source repository root. Original notices follow below.
+ */
 
 Source: src/engines/6391/source/scriptlib/ImportCache.c
 /* AnyBOR modification record: 2026-11-15.
@@ -901,6 +964,21 @@ Source: src/engines/3400/source/gamelib/commands.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/3842/source/gamelib/spriteq.c
+/* AnyBOR modification record: 2026-10-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Keep unavailable sprite images out of the drawing queue while retaining
+ * native requests, ordering and copied draw methods. Release a script sprite
+ * or screen freed while queued once no queued entry refers to it, so the
+ * queued drawing reads intact memory.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3842.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/3400/source/gamelib/soundmix.h
 /* AnyBOR modification record: 2026-09-12.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -1040,6 +1118,21 @@ Source: src/deps/libarchive/libarchive/archive_read_support_format_iso9660.c
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+Source: src/engines/3741/source/gamelib/spriteq.c
+/* AnyBOR modification record: 2026-10-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Keep unavailable sprite images out of the drawing queue while retaining
+ * native requests, ordering and copied draw methods. Release a script sprite
+ * or screen freed while queued once no queued entry refers to it, so the
+ * queued drawing reads intact memory.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3741.md
+ * at the source repository root. Original notices follow below.
  */
 
 Source: src/deps/libvorbis/lib/lsp.h
@@ -1201,6 +1294,36 @@ Source: src/deps/libvorbis/lib/modes/setup_44u.h
  function: toplevel settings for 44.1/48kHz uncoupled modes
 
  ********************************************************************/
+
+Source: src/engines/8028/openborscript.c
+/* AnyBOR modification record: 2026-10-22.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Dispatch native string mapping through explicitly tagged compiled call
+ * targets. Derive output names from the content basename with explicit
+ * destination capacities, and reject overflowing output path joins. Compact
+ * compiler-only instruction records after resolving value ownership,
+ * preserving branch and export anchors, all mutable values and exactly-once
+ * pool cleanup. Retain shared interpreters through the last script reference
+ * while preserving independent variables, replacement and native callbacks.
+ * Track diagnostic comments independently so interpreter replacement can
+ * retain them. Resolve text-property names within the actual table bounds
+ * while preserving native numeric selectors. Read a missing colourtable
+ * index as 0 and keep selector arithmetic and table reads defined. Index
+ * script heap allocations by pointer so free() finds a node without scanning
+ * the heap list, and store arrays unnamed so removal does not scan one
+ * shared name bucket; ownership, allocation order and the shutdown dump are
+ * unchanged. Report a rewritten sprite file name to the sprite name index so
+ * that it starts again from the names the entries hold. Contributed by zanac
+ * (AnyBOR-libretro pull request 14). Hand freed script sprites and screens,
+ * with the mask the original released first, to the drawing queue's deferred
+ * release.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8028.md
+ * at the source repository root. Original notices follow below.
+ */
 
 Source: src/port/libretro/anybor_script_storage.h, src/glue/anybor_script_storage.h
 /* SPDX-License-Identifier: BSD-3-Clause
@@ -2791,16 +2914,20 @@ Source: src/deps/libarchive/libarchive/archive_platform_stat.h
  * All rights reserved.
  */
 
-Source: src/engines/7142/source/gamelib/spriteq.c
+Source: src/engines/4432/source/gamelib/spriteq.c
 /* AnyBOR modification record: 2026-10-24.
  * Port maintained by retrodiv <retrodiv@proton.me>.
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
  * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
  * Upstream code retains its original license and notices.
  * Keep unavailable sprite images out of the drawing queue while retaining
- * native requests, ordering and copied draw methods.
+ * native requests, ordering and copied draw methods. Preserve each
+ * historical profile's queue admission and maximum query with unchanged
+ * physical backing. Release a script sprite or screen freed while queued
+ * once no queued entry refers to it, so the queued drawing reads intact
+ * memory.
  * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/7142.md
+ * See MODIFICATIONS.md and docs/modifications/4432.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -3052,6 +3179,19 @@ Source: src/engines/3400/source/gamelib/obor_packfile_profile.h
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me>
  */
 
+Source: src/engines/3741/source/gamelib/spriteq.h
+/* AnyBOR modification record: 2026-12-11.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Declare the deferred release of script sprite and screen handles that the
+ * drawing queue still refers to.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3741.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/3842/source/preprocessorlib/pp_expr.c
 /* AnyBOR modification record: 2026-09-12.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -3062,107 +3202,6 @@ Source: src/engines/3842/source/preprocessorlib/pp_expr.c
  * result.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3842.md
- * at the source repository root. Original notices follow below.
- */
-
-Source: src/engines/4432/openborscript.c
-/* AnyBOR modification record: 2026-10-22.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Keep the dormant constant-lowering diagnostic compatible with the single-
- * value instruction layout. Derive output names from the content basename
- * with explicit destination capacities, and reject overflowing output path
- * joins. Compact compiler-only instruction records after resolving value
- * ownership, preserving branch and export anchors, all mutable values and
- * exactly-once pool cleanup. Retain shared interpreters through the last
- * script reference while preserving independent variables, replacement and
- * native callbacks. Track diagnostic comments independently so interpreter
- * replacement can retain them. Resolve text-property names within the actual
- * table bounds while preserving native numeric selectors. Reuse each text
- * object's owned buffer when replacing its contents. Reject missing
- * colourtable indices and keep selector arithmetic and table reads defined.
- * Transfer loaded stream buffers through aligned local outputs while
- * preserving native record layout and results. Close owned input files after
- * stream loading and on buffer allocation failure. Bound string suffix
- * selection to the live source text. Enable the native empty-value result
- * and computed damage query from 4682. Expose the native game-over entry
- * point and preserve numeric level-property ordinals from 4642. Select the
- * mapped legacy terrain getter and setter behavior from 4682 and bound
- * basemap cell reads. Register the native typed drawing getter from 4455 and
- * preserve older system-variable ordinals when admitting the game timer from
- * 4456. Admit setopenborvariant from 4467 with the existing setter and
- * canonical reverse name, and preserve older ordinals when exposing
- * sets_count from 4477. Expose the native set handle lookup from 4478 with
- * its original empty result for an index outside the loaded sets. Preserve
- * native set property names, ordinals, result types, fallthrough results and
- * writable collection aliases by profile. Expose native layer handles and
- * the profile's scroll, boss slowdown and damage control constants. Expose
- * native typed level property names, numeric selectors, handle rules and
- * result values by profile. Register the native typed level setter and
- * preserve its scalar assignments and result handling by profile. Preserve
- * level collection and spawn view assignment by profile, including the early
- * background selector. Preserve typed level script assignment and shared
- * local variables while keeping executing interpreters live. Preserve the
- * platform aliases and animation and array script names by profile. Reject a
- * missing fourth platform coordinate and handle an empty cursor as no
- * movement. Preserve named action admission and numeric action slots around
- * the simple animation insertion. Retain the original entity property names,
- * ordinal values and lookup order across historical script profiles. Resolve
- * those ordinals before native property dispatch. Preserve the native entity
- * property reads, writes and argument handling around the historical weapon,
- * remap, block and boomerang changes. Preserve historical script wall-height
- * argument selection before querying the terrain. Preserve script reads and
- * writes of attack and body collision coordinates by profile while retaining
- * native conversions. Retain the profile's frame record or collection
- * reference and the identity behavior of native instance queries. Preserve
- * each profile's complete system-variable names and cached numeric
- * identifiers. Retain native basemap script-name availability, the
- * registered height alias and private helper result epochs. Preserve native
- * cell selection and initial map size by profile, checking owned map storage
- * before writes. Route the optional basemap generation argument by profile.
- * Register 4905 scalar binding properties and preserve the preceding entity-
- * property order. Preserve versioned attack property numbers, named
- * constants and the combined fall velocity view. Preserve recognized body
- * collision frame and instance pointer routes by profile. Expose source-
- * defined body collision property order, coordinate aliases and defense
- * references in 4905. Report a rewritten sprite file name to the sprite name
- * index so that it starts again from the names the entries hold. Index
- * script heap allocations by pointer so free() finds a node without scanning
- * the heap list, and store arrays unnamed so removal does not scan one
- * shared name bucket; ownership, allocation order and the shutdown dump are
- * unchanged. Contributed by zanac (AnyBOR-libretro pull request 14).
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/4432.md
- * at the source repository root. Original notices follow below.
- */
-
-Source: src/engines/8028/openborscript.c
-/* AnyBOR modification record: 2026-10-22.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Dispatch native string mapping through explicitly tagged compiled call
- * targets. Derive output names from the content basename with explicit
- * destination capacities, and reject overflowing output path joins. Compact
- * compiler-only instruction records after resolving value ownership,
- * preserving branch and export anchors, all mutable values and exactly-once
- * pool cleanup. Retain shared interpreters through the last script reference
- * while preserving independent variables, replacement and native callbacks.
- * Track diagnostic comments independently so interpreter replacement can
- * retain them. Resolve text-property names within the actual table bounds
- * while preserving native numeric selectors. Read a missing colourtable
- * index as 0 and keep selector arithmetic and table reads defined. Index
- * script heap allocations by pointer so free() finds a node without scanning
- * the heap list, and store arrays unnamed so removal does not scan one
- * shared name bucket; ownership, allocation order and the shutdown dump are
- * unchanged. Report a rewritten sprite file name to the sprite name index so
- * that it starts again from the names the entries hold. Contributed by zanac
- * (AnyBOR-libretro pull request 14).
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/8028.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -3314,6 +3353,81 @@ Source: src/deps/libogg/include/ogg/ogg.h
  function: toplevel libogg include
 
  ********************************************************************/
+
+Source: src/engines/4432/openborscript.c
+/* AnyBOR modification record: 2026-10-22.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Keep the dormant constant-lowering diagnostic compatible with the single-
+ * value instruction layout. Derive output names from the content basename
+ * with explicit destination capacities, and reject overflowing output path
+ * joins. Compact compiler-only instruction records after resolving value
+ * ownership, preserving branch and export anchors, all mutable values and
+ * exactly-once pool cleanup. Retain shared interpreters through the last
+ * script reference while preserving independent variables, replacement and
+ * native callbacks. Track diagnostic comments independently so interpreter
+ * replacement can retain them. Resolve text-property names within the actual
+ * table bounds while preserving native numeric selectors. Reuse each text
+ * object's owned buffer when replacing its contents. Reject missing
+ * colourtable indices and keep selector arithmetic and table reads defined.
+ * Transfer loaded stream buffers through aligned local outputs while
+ * preserving native record layout and results. Close owned input files after
+ * stream loading and on buffer allocation failure. Bound string suffix
+ * selection to the live source text. Enable the native empty-value result
+ * and computed damage query from 4682. Expose the native game-over entry
+ * point and preserve numeric level-property ordinals from 4642. Select the
+ * mapped legacy terrain getter and setter behavior from 4682 and bound
+ * basemap cell reads. Register the native typed drawing getter from 4455 and
+ * preserve older system-variable ordinals when admitting the game timer from
+ * 4456. Admit setopenborvariant from 4467 with the existing setter and
+ * canonical reverse name, and preserve older ordinals when exposing
+ * sets_count from 4477. Expose the native set handle lookup from 4478 with
+ * its original empty result for an index outside the loaded sets. Preserve
+ * native set property names, ordinals, result types, fallthrough results and
+ * writable collection aliases by profile. Expose native layer handles and
+ * the profile's scroll, boss slowdown and damage control constants. Expose
+ * native typed level property names, numeric selectors, handle rules and
+ * result values by profile. Register the native typed level setter and
+ * preserve its scalar assignments and result handling by profile. Preserve
+ * level collection and spawn view assignment by profile, including the early
+ * background selector. Preserve typed level script assignment and shared
+ * local variables while keeping executing interpreters live. Preserve the
+ * platform aliases and animation and array script names by profile. Reject a
+ * missing fourth platform coordinate and handle an empty cursor as no
+ * movement. Preserve named action admission and numeric action slots around
+ * the simple animation insertion. Retain the original entity property names,
+ * ordinal values and lookup order across historical script profiles. Resolve
+ * those ordinals before native property dispatch. Preserve the native entity
+ * property reads, writes and argument handling around the historical weapon,
+ * remap, block and boomerang changes. Preserve historical script wall-height
+ * argument selection before querying the terrain. Preserve script reads and
+ * writes of attack and body collision coordinates by profile while retaining
+ * native conversions. Retain the profile's frame record or collection
+ * reference and the identity behavior of native instance queries. Preserve
+ * each profile's complete system-variable names and cached numeric
+ * identifiers. Retain native basemap script-name availability, the
+ * registered height alias and private helper result epochs. Preserve native
+ * cell selection and initial map size by profile, checking owned map storage
+ * before writes. Route the optional basemap generation argument by profile.
+ * Register 4905 scalar binding properties and preserve the preceding entity-
+ * property order. Preserve versioned attack property numbers, named
+ * constants and the combined fall velocity view. Preserve recognized body
+ * collision frame and instance pointer routes by profile. Expose source-
+ * defined body collision property order, coordinate aliases and defense
+ * references in 4905. Report a rewritten sprite file name to the sprite name
+ * index so that it starts again from the names the entries hold. Index
+ * script heap allocations by pointer so free() finds a node without scanning
+ * the heap list, and store arrays unnamed so removal does not scan one
+ * shared name bucket; ownership, allocation order and the shutdown dump are
+ * unchanged. Contributed by zanac (AnyBOR-libretro pull request 14). Hand
+ * freed script sprites and screens, with the mask the original released
+ * first, to the drawing queue's deferred release.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4432.md
+ * at the source repository root. Original notices follow below.
+ */
 
 Source: src/engines/6391/source/gamelib/types.h
 /* AnyBOR modification record: 2026-10-23.
@@ -3474,6 +3588,82 @@ Source: src/engines/4432/source/globals.h
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/4086/openborscript.c
+/* AnyBOR modification record: 2026-11-17.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Keep the dormant constant-lowering diagnostic compatible with the single-
+ * value instruction layout. Preserve source-defined system, player, drawing,
+ * entity and text namespaces, numeric/cached selectors, axis warnings,
+ * terrain fields, removed constants and native animation argument/result
+ * identities. Retain native antigravity, drop-velocity and height results,
+ * shutdown arguments, duration conversions, rush and ground-hit values,
+ * block-resource representation, attack staydown return types and script API
+ * availability; bound cache and diagnostic access. Preserve spawn-callback
+ * locals, grab-script output/validation epochs, takeaction table bounds and
+ * seed-script conversion/advance behavior. Derive output names from the
+ * content basename with explicit destination capacities, and reject
+ * overflowing output path joins. Compact compiler-only instruction records
+ * after resolving value ownership, preserving branch and export anchors, all
+ * mutable values and exactly-once pool cleanup. Retain shared interpreters
+ * through the last script reference while preserving independent variables,
+ * replacement and native callbacks. Track diagnostic comments independently
+ * so interpreter replacement can retain them. Resolve text-property names
+ * within bounds, preserving native search midpoints and numeric selectors.
+ * Reuse each text object's owned buffer when replacing its contents. Reject
+ * missing colourtable indices and keep selector arithmetic and table reads
+ * defined. Use the declared staydown name-table length for lookup. Transfer
+ * loaded stream buffers through aligned local outputs while preserving
+ * native record layout and results. Close owned input files after stream
+ * loading and on buffer allocation failure. Preserve native mathematical API
+ * availability, angle units and inverse-trigonometric branches, with bounded
+ * argument access. Select native walking flag access and grab restoration;
+ * retain absent versus empty binding axes and partial failure state with
+ * bounded arguments. Preserve native indexed array edits, named deletion and
+ * size selection; keep aliased values valid across growth and shifting and
+ * release deleted list owners safely. Select native byte reads, stream
+ * append offsets and counts, save paths and final-newline behavior; bound
+ * conversions, allocations, paths and cursor access. Preserve the native
+ * attack-property setter availability, reverse names and compiler mapping by
+ * profile, with bounded arguments. Restore native animation property reads
+ * and writes with profile-selected selectors and registry bindings. Select
+ * native player reverse names and custom-menu option routing and hall-of-
+ * fame registration by profile. Preserve native player-property ordinals,
+ * input arrays, map queries and direction constant admission by profile.
+ * Preserve native level-property names, ordinals, speed conversions and
+ * integer-member results under decimal tags; refuse undefined integer
+ * conversions. Retain native visible frame-count edits with checked integer
+ * conversion and physical table growth. Check animation arguments when
+ * consumed, retaining ignored trailing slots and source-defined diagnostic
+ * order. Bound native per-frame accesses by owned table capacity and
+ * validate referenced attack, movement and drawing records before use.
+ * Preserve sparse fallbacks, logical-count searches and native reset
+ * targets. Bound fixed animation records and sprite-map, node, header and
+ * filename access while retaining native pointer assignments, centre updates
+ * and accepted filename-value types. Preserve native spawn-property names,
+ * numeric order, type conversion and raw parent-value admission by profile.
+ * Preserve native integer or floating rotation storage by profile, with
+ * unchanged slot size and typed script, parser, mirror, copy and raster
+ * access. Bound integer rotation results and initial trigonometric table
+ * indices. Preserve native system-variable names, numeric order, source-
+ * defined name-search results and cached selectors by profile. Preserve
+ * native terrain-query availability, aliases, defaults, consumed arguments
+ * and altitude selection, with bounded missing-argument refusal. Report a
+ * rewritten sprite file name to the sprite name index so that it starts
+ * again from the names the entries hold. Index script heap allocations by
+ * pointer so free() finds a node without scanning the heap list, and store
+ * arrays unnamed so removal does not scan one shared name bucket; ownership,
+ * allocation order and the shutdown dump are unchanged. Contributed by zanac
+ * (AnyBOR-libretro pull request 14). Hand freed script sprites and screens,
+ * with the mask the original released first, to the drawing queue's deferred
+ * release.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4086.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/7533/source/openborscript/flash.c
 /* AnyBOR modification record: 2026-11-09.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -3499,20 +3689,6 @@ Source: src/deps/libvpx/y4minput.c, src/deps/libvpx/y4minput.h
  *
  *  Based on code from the OggTheora software codec source code,
  *  Copyright (C) 2002-2010 The Xiph.Org Foundation and contributors.
- */
-
-Source: src/engines/3400/source/gamelib/spriteq.c
-/* AnyBOR modification record: 2026-10-30.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Select the native queued-sprite Z-range filtering while preserving locked
- * queue entries and order. Preserve each profile's queued water flags, layer
- * defaults and rendering order.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3400.md
- * at the source repository root. Original notices follow below.
  */
 
 Source: src/deps/libarchive/libarchive/archive_read_support_filter_compress.c
@@ -3720,6 +3896,19 @@ Source: src/deps/libvpx/vp9/encoder/vp9_alt_ref_aq.c, src/deps/libvpx/vp9/encode
  *  the root of the source tree.
  */
 
+Source: src/engines/4086/source/gamelib/spriteq.h
+/* AnyBOR modification record: 2026-12-11.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Declare the deferred release of script sprite and screen handles that the
+ * drawing queue still refers to.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4086.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/7142/source/pnglib/savepng.c
 /* AnyBOR modification record: 2026-10-06.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -3746,6 +3935,21 @@ Source: src/engines/4432/source/gamelib/commands.c
  * animation command from 4574.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/4432.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/6391/source/gamelib/spriteq.c
+/* AnyBOR modification record: 2026-10-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Keep unavailable sprite images out of the drawing queue while retaining
+ * native requests, ordering and copied draw methods. Release a script sprite
+ * or screen freed while queued once no queued entry refers to it, so the
+ * queued drawing reads intact memory.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/6391.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -3810,6 +4014,21 @@ Source: src/engines/4432/source/gamelib/types.h
  * changing fields, offsets or sizes.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/4432.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/8028/source/gamelib/spriteq.c
+/* AnyBOR modification record: 2026-10-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Keep unavailable sprite images out of the drawing queue while retaining
+ * native requests, ordering and copied draw methods. Release a script sprite
+ * or screen freed while queued once no queued entry refers to it, so the
+ * queued drawing reads intact memory.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8028.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -4284,6 +4503,43 @@ Source: src/glue/anybor_android_loader.cpp
  * same installed file, at a page-aligned file offset, and let Android's own
  * linker load it into an exclusively reserved, stable address. No extraction,
  * executable anonymous memory, frontend extension or custom linker is needed.
+ */
+
+Source: src/engines/7142/openborscript.c
+/* AnyBOR modification record: 2026-10-22.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Keep the dormant constant-lowering diagnostic compatible with the single-
+ * value instruction layout. Derive output names from the content basename
+ * with explicit destination capacities, and reject overflowing output path
+ * joins. Compact compiler-only instruction records after resolving value
+ * ownership, preserving branch and export anchors, all mutable values and
+ * exactly-once pool cleanup. Retain shared interpreters through the last
+ * script reference while preserving independent variables, replacement and
+ * native callbacks. Track diagnostic comments independently so interpreter
+ * replacement can retain them. Resolve text-property names within the actual
+ * table bounds while preserving native numeric selectors. Reuse each text
+ * object's owned buffer when replacing its contents. Read a missing
+ * colourtable index as 0 and keep selector arithmetic and table reads
+ * defined. Preserve divergent 7086 and 2021 7123 animation, combat, model,
+ * script-selector and menu contracts by logical profile, retaining safe
+ * storage and native APIs. Transfer loaded stream buffers through aligned
+ * local outputs while preserving native record layout and results. Close
+ * owned input files after stream loading and on buffer allocation failure.
+ * Preserve the original optional animation property results and energy
+ * selector diagnostics. Report a rewritten sprite file name to the sprite
+ * name index so that it starts again from the names the entries hold. Index
+ * script heap allocations by pointer so free() finds a node without scanning
+ * the heap list, and store arrays unnamed so removal does not scan one
+ * shared name bucket; ownership, allocation order and the shutdown dump are
+ * unchanged. Contributed by zanac (AnyBOR-libretro pull request 14). Hand
+ * freed script sprites and screens, with the mask the original released
+ * first, to the drawing queue's deferred release.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7142.md
+ * at the source repository root. Original notices follow below.
  */
 
 Source: src/deps/libarchive/libarchive/archive_write_set_format_cpio_newc.c
@@ -5088,6 +5344,19 @@ Source: src/engines/7533/openbor.h
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/4432/source/gamelib/spriteq.h
+/* AnyBOR modification record: 2026-12-11.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Declare the deferred release of script sprite and screen handles that the
+ * drawing queue still refers to.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4432.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/3400/source/gamelib/spritex8p32.c
 /* AnyBOR modification record: 2026-10-30.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -5645,55 +5914,6 @@ Source: src/deps/libvpx/md5_utils.c
  * Still in the public domain.
  */
 
-Source: src/engines/6391/openborscript.c
-/* AnyBOR modification record: 2026-11-15.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Keep the dormant constant-lowering diagnostic compatible with the single-
- * value instruction layout. Derive output names from the content basename
- * with explicit destination capacities, and reject overflowing output path
- * joins. Compact compiler-only instruction records after resolving value
- * ownership, preserving branch and export anchors, all mutable values and
- * exactly-once pool cleanup. Supply native profile script APIs and translate
- * numeric animation, attack, subtype and spawn IDs. Keep next-animation
- * timestamps unchanged at the script boundary. Expose the reconstructed 6392
- * test profile's earlier backtotitle alias only in that profile. Retain
- * shared interpreters through the last script reference while preserving
- * independent variables, replacement and native callbacks. Track diagnostic
- * comments independently so interpreter replacement can retain them. Resolve
- * text-property names within the actual table bounds while preserving native
- * numeric selectors. Reuse each text object's owned buffer when replacing
- * its contents. Reject missing colourtable indices and keep selector
- * arithmetic and table reads defined. Transfer loaded stream buffers through
- * aligned local outputs while preserving native record layout and results.
- * Close owned input files after stream loading and on buffer allocation
- * failure. Preserve modified 6330 LNS script property numbering, result
- * types, deferred loads and player state. Count scripted boss spawns in the
- * counters used by each profile. Use the original path capacities when
- * opening or saving script file streams. Preserve the native formatted text
- * widths for script drawing and logging. Record complete input recording
- * names within the selected profile's path capacities. Retain the original
- * AI flag names, numeric selectors and delay factor result type. Return the
- * native empty or failed result for unknown numeric player properties.
- * Preserve historical entity property names, numbering and boomerang
- * arguments by profile. Store legacy animation direction as a boolean for
- * 5134 and 6119. Preserve the original default script wall lookup altitude
- * by profile. Preserve historical system variable names, numeric selectors
- * and coordinate writes by profile. Preserve the 32-bit representation of
- * script-written player inputs in 5134 and 6119. Report a rewritten sprite
- * file name to the sprite name index so that it starts again from the names
- * the entries hold. Index script heap allocations by pointer so free() finds
- * a node without scanning the heap list, and store arrays unnamed so removal
- * does not scan one shared name bucket; ownership, allocation order and the
- * shutdown dump are unchanged. Contributed by zanac (AnyBOR-libretro pull
- * request 14).
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/6391.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/4432/source/gamelib/threads.h
 /* AnyBOR modification record: 2026-09-30.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -6026,70 +6246,6 @@ Source: src/deps/libarchive/libarchive/archive_read_support_format_raw.c
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-Source: src/engines/3842/openborscript.c
-/* AnyBOR modification record: 2026-11-06.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Map constants from direct contiguous instructions; select fixed animation
- * names, suffix resolution, player and AI-flag properties by profile; bound
- * historical suffix reads and own complete script variable names through
- * slot reuse and shutdown. Derive output names from the content basename
- * with explicit destination capacities, and reject overflowing output path
- * joins. Compact compiler-only instruction records after resolving value
- * ownership, preserving branch and export anchors, all mutable values and
- * exactly-once pool cleanup. Select the native player, entity and level
- * selectors, sort IDs, terrain commands, type constants and script math
- * functions by profile. Select historical attack domains, environmental
- * damage, camera and scroll behavior, model-save loading, weapon and idle
- * order, nested scripts and numeric script selectors. Retain bounded
- * storage, safe ownership and the selected rejected-value contracts.
- * Validate coordinate query arguments and animation/frame indices; retain
- * each profile's native coordinate extent and defined empty results outside
- * it. Preserve source-defined argument counts, line capacities and script
- * constants for each historical profile. Select each profile's native
- * callback names, creation dispatch and post-compilation reset state.
- * Preserve native script-owner initialization and capacity-collection
- * boundaries, with safe handling of internal context labels. Retain shared
- * interpreters through the last script reference while preserving
- * independent variables, replacement and native callbacks. Track diagnostic
- * comments independently so interpreter replacement can retain them. Resolve
- * text-property names within the actual table bounds while preserving native
- * numeric selectors. Reuse each text object's owned buffer when replacing
- * its contents. Reject missing colourtable indices and keep selector
- * arithmetic and table reads defined. Validate coordinate query arguments
- * and animation/frame indices; retain each profile's native coordinate
- * extent and defined empty results outside it. Use the declared staydown
- * name-table length for lookup. Select historical level/text setter
- * tolerance and pre-3826 empty-success unknown textual constants without
- * changing later strict contracts. Select the original level runtime mapper
- * before the getter repair in 3820 and setter repair in 3821, preserving
- * literal preconversion, second-argument mutation and bounded dispatch
- * through the variant's native integer union member. Preserve numeric model-
- * cache selectors and diagnostics before name lookup begins, retaining
- * bounded cache indices and native switch results. Transfer loaded stream
- * buffers through aligned local outputs while preserving native record
- * layout and results. Close owned input files after stream loading and on
- * buffer allocation failure. Terminate fixed-cache stream line and argument
- * results and preserve appended bytes with checked conversion and output
- * allocation. Track initialized owned stream bytes independently of native
- * size, bound cursor reads and preserve buffer-base append/save behavior and
- * native slot policy. Preserve source-defined attack-property APIs, shared
- * attack values, entity-query diagnostics, graphics-query results, numeric
- * attack constants and omitted text lifetimes by profile. Group coordinate-
- * index arithmetic before forming pointers into the graphics query's value
- * table. Report a rewritten sprite file name to the sprite name index so
- * that it starts again from the names the entries hold. Index script heap
- * allocations by pointer so free() finds a node without scanning the heap
- * list, and store arrays unnamed so removal does not scan one shared name
- * bucket; ownership, allocation order and the shutdown dump are unchanged.
- * Contributed by zanac (AnyBOR-libretro pull request 14).
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3842.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/deps/zlib/compress.c
 /* compress.c -- compress a memory buffer
  * Copyright (C) 1995-2026 Jean-loup Gailly, Mark Adler
@@ -6265,6 +6421,22 @@ Source: src/engines/7142/source/openborscript/index.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/3400/source/gamelib/spriteq.c
+/* AnyBOR modification record: 2026-10-30.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Select the native queued-sprite Z-range filtering while preserving locked
+ * queue entries and order. Preserve each profile's queued water flags, layer
+ * defaults and rendering order. Release a script sprite or screen freed
+ * while queued once no queued entry refers to it, so the queued drawing
+ * reads intact memory.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3400.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/7533/source/scriptlib/ImportCache.h
 /* AnyBOR modification record: 2026-09-29.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -6370,6 +6542,71 @@ Source: src/engines/3400/openborscript.h, src/engines/3741/openborscript.h, src/
  * Copyright (c) 2004 - 2011 OpenBOR Team
  */
 
+Source: src/engines/3842/openborscript.c
+/* AnyBOR modification record: 2026-11-06.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Map constants from direct contiguous instructions; select fixed animation
+ * names, suffix resolution, player and AI-flag properties by profile; bound
+ * historical suffix reads and own complete script variable names through
+ * slot reuse and shutdown. Derive output names from the content basename
+ * with explicit destination capacities, and reject overflowing output path
+ * joins. Compact compiler-only instruction records after resolving value
+ * ownership, preserving branch and export anchors, all mutable values and
+ * exactly-once pool cleanup. Select the native player, entity and level
+ * selectors, sort IDs, terrain commands, type constants and script math
+ * functions by profile. Select historical attack domains, environmental
+ * damage, camera and scroll behavior, model-save loading, weapon and idle
+ * order, nested scripts and numeric script selectors. Retain bounded
+ * storage, safe ownership and the selected rejected-value contracts.
+ * Validate coordinate query arguments and animation/frame indices; retain
+ * each profile's native coordinate extent and defined empty results outside
+ * it. Preserve source-defined argument counts, line capacities and script
+ * constants for each historical profile. Select each profile's native
+ * callback names, creation dispatch and post-compilation reset state.
+ * Preserve native script-owner initialization and capacity-collection
+ * boundaries, with safe handling of internal context labels. Retain shared
+ * interpreters through the last script reference while preserving
+ * independent variables, replacement and native callbacks. Track diagnostic
+ * comments independently so interpreter replacement can retain them. Resolve
+ * text-property names within the actual table bounds while preserving native
+ * numeric selectors. Reuse each text object's owned buffer when replacing
+ * its contents. Reject missing colourtable indices and keep selector
+ * arithmetic and table reads defined. Validate coordinate query arguments
+ * and animation/frame indices; retain each profile's native coordinate
+ * extent and defined empty results outside it. Use the declared staydown
+ * name-table length for lookup. Select historical level/text setter
+ * tolerance and pre-3826 empty-success unknown textual constants without
+ * changing later strict contracts. Select the original level runtime mapper
+ * before the getter repair in 3820 and setter repair in 3821, preserving
+ * literal preconversion, second-argument mutation and bounded dispatch
+ * through the variant's native integer union member. Preserve numeric model-
+ * cache selectors and diagnostics before name lookup begins, retaining
+ * bounded cache indices and native switch results. Transfer loaded stream
+ * buffers through aligned local outputs while preserving native record
+ * layout and results. Close owned input files after stream loading and on
+ * buffer allocation failure. Terminate fixed-cache stream line and argument
+ * results and preserve appended bytes with checked conversion and output
+ * allocation. Track initialized owned stream bytes independently of native
+ * size, bound cursor reads and preserve buffer-base append/save behavior and
+ * native slot policy. Preserve source-defined attack-property APIs, shared
+ * attack values, entity-query diagnostics, graphics-query results, numeric
+ * attack constants and omitted text lifetimes by profile. Group coordinate-
+ * index arithmetic before forming pointers into the graphics query's value
+ * table. Report a rewritten sprite file name to the sprite name index so
+ * that it starts again from the names the entries hold. Index script heap
+ * allocations by pointer so free() finds a node without scanning the heap
+ * list, and store arrays unnamed so removal does not scan one shared name
+ * bucket; ownership, allocation order and the shutdown dump are unchanged.
+ * Contributed by zanac (AnyBOR-libretro pull request 14). Hand freed script
+ * sprites and screens to the drawing queue's deferred release.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3842.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/3400/source/gamelib/draw32.c
 /* AnyBOR modification record: 2026-10-23.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -6468,19 +6705,6 @@ Source: src/engines/3842/source/utils.h
  * Declare the capacity of content-derived filename destinations. Derive
  * output names from the content basename with explicit destination
  * capacities, and reject overflowing output path joins.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3842.md
- * at the source repository root. Original notices follow below.
- */
-
-Source: src/engines/3842/source/gamelib/spriteq.c
-/* AnyBOR modification record: 2026-10-24.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Keep unavailable sprite images out of the drawing queue while retaining
- * native requests, ordering and copied draw methods.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3842.md
  * at the source repository root. Original notices follow below.
@@ -7292,84 +7516,6 @@ Source: src/engines/6391/source/openborscript/commands.h
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/3741/openborscript.c
-/* AnyBOR modification record: 2026-10-24.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Keep the dormant constant-lowering diagnostic compatible with the single-
- * value instruction layout. Derive output names from the content basename
- * with explicit destination capacities, and reject overflowing output path
- * joins. Compact compiler-only instruction records after resolving value
- * ownership, preserving branch and export anchors, all mutable values and
- * exactly-once pool cleanup. Preserve source-defined separate or shared
- * system read/write domains and compiler mappers, package/screen query
- * availability, canvas query storage, self and maximum-query availability,
- * and waiting getter fallthrough. Validate coordinate query arguments and
- * animation/frame indices; retain each profile's native coordinate extent
- * and defined empty results outside it. Preserve source-defined argument
- * counts, line capacities and script constants for each historical profile.
- * Retain shared interpreters through the last script reference while
- * preserving independent variables, replacement and native callbacks. Track
- * diagnostic comments independently so interpreter replacement can retain
- * them. Resolve text-property names within the actual table bounds while
- * preserving native numeric selectors. Preserve separate historical player
- * getter/setter numeric domains and compiler mappers, the table before
- * colourmap, and early empty-player success while retaining native setter
- * returns. Preserve profile-defined script selection and clear-entry
- * variable ownership while retaining shared storage guards. Preserve fixed-
- * slot, dynamic-table and helper colourtable getter results with bounded
- * allocation extents and unsigned selector arithmetic. Keep separate or
- * shared logical entity read/write names and numeric domains in compiler and
- * runtime mapping, including historical escape-counter aliases and optional
- * properties. Translate main and AI-flag callback selectors once and
- * preserve getter/setter case availability. Preserve the historical
- * colourmap target, pointer and map-index mutations, including empty fixed-
- * table slots, with bounded accesses. Preserve historical shared-model and
- * entity-private defense/offense reader and setter targets, bounding reader
- * indices and missing buffers. Preserve each profile's unknown-string and
- * empty action acceptance. Preserve early entity setter result values and
- * conversion-dependent partial updates, with bounded scalar-name, input-
- * array and effect-array accesses. Own replacement sprite filenames and
- * reject missing sprite arguments, invalid frames, absent current animations
- * and uninitialized optional weapon values. Preserve native sprite and icon
- * getter centers and model/entity statistics values while bounding read
- * arguments, animation frames, sprite slots and filename results. Preserve
- * historical statistics setter targets and returns, including fractional
- * index conversion, while rejecting missing or out-of-range arguments.
- * Validate coordinate query arguments and animation/frame indices; retain
- * each profile's native coordinate extent and defined empty results outside
- * it. Use the declared staydown name-table length for lookup. Preserve each
- * profile's fresh-script validity marker and native empty variable state.
- * Preserve source-defined function registration and reverse names, legacy
- * zoom parameters and pixel queries; validate arguments and owned pixel
- * extents. Preserve native graphics property names and numeric selectors,
- * palette availability and compiler mapping by profile. Preserve each
- * profile's declared texture kind. Preserve alpha-only primitive calls
- * before draw-method inheritance and the historical blend-selector domain.
- * Preserve each profile's draw-method property names and numeric selectors.
- * Preserve native script stream capacity, slot reuse and buffer lifetime.
- * Validate callback arguments, owned extents and allocation results.
- * Preserve each profile's entity type-mask marker, constant availability and
- * property-specific conversion diagnostics. Preserve the script-visible
- * forward and backward constant values for each profile. Transfer loaded
- * stream buffers through aligned local outputs while preserving native
- * record layout and results. Terminate fixed-cache stream line and argument
- * results and preserve appended bytes with checked conversion and output
- * allocation. Preserve native conversion, type/count-error returns, result
- * clearing and diagnostics before admitting stream storage. Report a
- * rewritten sprite file name to the sprite name index so that it starts
- * again from the names the entries hold. Index script heap allocations by
- * pointer so free() finds a node without scanning the heap list, and store
- * arrays unnamed so removal does not scan one shared name bucket; ownership,
- * allocation order and the shutdown dump are unchanged. Contributed by zanac
- * (AnyBOR-libretro pull request 14).
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3741.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/7142/source/gamelib/writepixel.h
 /* AnyBOR modification record: 2026-10-06.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -7407,6 +7553,21 @@ Source: src/engines/4432/source/scriptlib/Instruction.h
  * replacements.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/4432.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/7142/source/gamelib/spriteq.c
+/* AnyBOR modification record: 2026-10-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Keep unavailable sprite images out of the drawing queue while retaining
+ * native requests, ordering and copied draw methods. Release a script sprite
+ * or screen freed while queued once no queued entry refers to it, so the
+ * queued drawing reads intact memory.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7142.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -7914,6 +8075,85 @@ Source: src/engines/7533/source/openborscript/commands.h, src/engines/8028/sourc
  * Copyright (c)  OpenBOR Team
  */
 
+Source: src/engines/3741/openborscript.c
+/* AnyBOR modification record: 2026-10-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Keep the dormant constant-lowering diagnostic compatible with the single-
+ * value instruction layout. Derive output names from the content basename
+ * with explicit destination capacities, and reject overflowing output path
+ * joins. Compact compiler-only instruction records after resolving value
+ * ownership, preserving branch and export anchors, all mutable values and
+ * exactly-once pool cleanup. Preserve source-defined separate or shared
+ * system read/write domains and compiler mappers, package/screen query
+ * availability, canvas query storage, self and maximum-query availability,
+ * and waiting getter fallthrough. Validate coordinate query arguments and
+ * animation/frame indices; retain each profile's native coordinate extent
+ * and defined empty results outside it. Preserve source-defined argument
+ * counts, line capacities and script constants for each historical profile.
+ * Retain shared interpreters through the last script reference while
+ * preserving independent variables, replacement and native callbacks. Track
+ * diagnostic comments independently so interpreter replacement can retain
+ * them. Resolve text-property names within the actual table bounds while
+ * preserving native numeric selectors. Preserve separate historical player
+ * getter/setter numeric domains and compiler mappers, the table before
+ * colourmap, and early empty-player success while retaining native setter
+ * returns. Preserve profile-defined script selection and clear-entry
+ * variable ownership while retaining shared storage guards. Preserve fixed-
+ * slot, dynamic-table and helper colourtable getter results with bounded
+ * allocation extents and unsigned selector arithmetic. Keep separate or
+ * shared logical entity read/write names and numeric domains in compiler and
+ * runtime mapping, including historical escape-counter aliases and optional
+ * properties. Translate main and AI-flag callback selectors once and
+ * preserve getter/setter case availability. Preserve the historical
+ * colourmap target, pointer and map-index mutations, including empty fixed-
+ * table slots, with bounded accesses. Preserve historical shared-model and
+ * entity-private defense/offense reader and setter targets, bounding reader
+ * indices and missing buffers. Preserve each profile's unknown-string and
+ * empty action acceptance. Preserve early entity setter result values and
+ * conversion-dependent partial updates, with bounded scalar-name, input-
+ * array and effect-array accesses. Own replacement sprite filenames and
+ * reject missing sprite arguments, invalid frames, absent current animations
+ * and uninitialized optional weapon values. Preserve native sprite and icon
+ * getter centers and model/entity statistics values while bounding read
+ * arguments, animation frames, sprite slots and filename results. Preserve
+ * historical statistics setter targets and returns, including fractional
+ * index conversion, while rejecting missing or out-of-range arguments.
+ * Validate coordinate query arguments and animation/frame indices; retain
+ * each profile's native coordinate extent and defined empty results outside
+ * it. Use the declared staydown name-table length for lookup. Preserve each
+ * profile's fresh-script validity marker and native empty variable state.
+ * Preserve source-defined function registration and reverse names, legacy
+ * zoom parameters and pixel queries; validate arguments and owned pixel
+ * extents. Preserve native graphics property names and numeric selectors,
+ * palette availability and compiler mapping by profile. Preserve each
+ * profile's declared texture kind. Preserve alpha-only primitive calls
+ * before draw-method inheritance and the historical blend-selector domain.
+ * Preserve each profile's draw-method property names and numeric selectors.
+ * Preserve native script stream capacity, slot reuse and buffer lifetime.
+ * Validate callback arguments, owned extents and allocation results.
+ * Preserve each profile's entity type-mask marker, constant availability and
+ * property-specific conversion diagnostics. Preserve the script-visible
+ * forward and backward constant values for each profile. Transfer loaded
+ * stream buffers through aligned local outputs while preserving native
+ * record layout and results. Terminate fixed-cache stream line and argument
+ * results and preserve appended bytes with checked conversion and output
+ * allocation. Preserve native conversion, type/count-error returns, result
+ * clearing and diagnostics before admitting stream storage. Report a
+ * rewritten sprite file name to the sprite name index so that it starts
+ * again from the names the entries hold. Index script heap allocations by
+ * pointer so free() finds a node without scanning the heap list, and store
+ * arrays unnamed so removal does not scan one shared name bucket; ownership,
+ * allocation order and the shutdown dump are unchanged. Contributed by zanac
+ * (AnyBOR-libretro pull request 14). Hand freed script sprites and screens
+ * to the drawing queue's deferred release.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3741.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/3842/source/scriptlib/ParserSet.c
 /* AnyBOR modification record: 2026-10-26.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -8268,42 +8508,6 @@ Source: src/deps/libarchive/libarchive/archive_write_set_format_cpio_binary.c, s
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-Source: src/engines/7533/openborscript.c
-/* AnyBOR modification record: 2026-11-09.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Keep the dormant constant-lowering diagnostic compatible with the single-
- * value instruction layout. Derive output names from the content basename
- * with explicit destination capacities, and reject overflowing output path
- * joins. Compact compiler-only instruction records after resolving value
- * ownership, preserving branch and export anchors, all mutable values and
- * exactly-once pool cleanup. Retain shared interpreters through the last
- * script reference while preserving independent variables, replacement and
- * native callbacks. Track diagnostic comments independently so interpreter
- * replacement can retain them. Resolve text-property names within the actual
- * table bounds while preserving native numeric selectors. Reuse each text
- * object's owned buffer when replacing its contents. Read a missing
- * colourtable index as 0 and keep selector arithmetic and table reads
- * defined. Transfer loaded stream buffers through aligned local outputs
- * while preserving native record layout and results. Close owned input files
- * after stream loading and on buffer allocation failure. Select the native
- * property namespaces, script result types, legacy call routing and
- * music/system property domains. Preserve original entity-property indices
- * and integer movement, running, block, reaction, shadow and death values.
- * Translate entity types and targeting masks between native script numbers
- * and shared flags. Report a rewritten sprite file name to the sprite name
- * index so that it starts again from the names the entries hold. Index
- * script heap allocations by pointer so free() finds a node without scanning
- * the heap list, and store arrays unnamed so removal does not scan one
- * shared name bucket; ownership, allocation order and the shutdown dump are
- * unchanged. Contributed by zanac (AnyBOR-libretro pull request 14).
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/7533.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/8028/source/scriptlib/ScriptVariant.c
 /* AnyBOR modification record: 2026-10-24.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -8528,6 +8732,44 @@ Source: src/engines/3400/openbor.h
  * buffer-base append/save behavior and native slot policy. Declare the
  * historical transform interface, path query and layer records used by the
  * shared runtime.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3400.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/3400/openborscript.c
+/* AnyBOR modification record: 2026-10-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Keep the dormant constant-lowering diagnostic compatible with the single-
+ * value instruction layout, map string constants from direct contiguous
+ * instruction storage, and own complete dynamically allocated script
+ * variable names through slot reuse and shutdown. Derive output names from
+ * the content basename with explicit destination capacities, and reject
+ * overflowing output path joins. Compact compiler-only instruction records
+ * after resolving value ownership, preserving branch and export anchors, all
+ * mutable values and exactly-once pool cleanup. Retain shared interpreters
+ * through the last script reference while preserving independent variables,
+ * replacement and native callbacks. Resolve text-property names within the
+ * actual table bounds while preserving native numeric selectors. Reject
+ * missing colourtable indices and keep selector arithmetic and table reads
+ * defined. Use the declared staydown name-table length for lookup. Transfer
+ * loaded stream buffers through aligned local outputs while preserving
+ * native record layout and results. Close owned input files after stream
+ * loading and on buffer allocation failure. Terminate fixed-cache stream
+ * line and argument results and preserve appended bytes with checked
+ * conversion and output allocation. Track initialized owned stream bytes
+ * independently of native size, bound cursor reads and preserve buffer-base
+ * append/save behavior and native slot policy. Report a rewritten sprite
+ * file name to the sprite name index so that it starts again from the names
+ * the entries hold. Index script heap allocations by pointer so free() finds
+ * a node without scanning the heap list, and store arrays unnamed so removal
+ * does not scan one shared name bucket; ownership, allocation order and the
+ * shutdown dump are unchanged. Contributed by zanac (AnyBOR-libretro pull
+ * request 14). Hand freed script sprites and screens to the drawing queue's
+ * deferred release.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3400.md
  * at the source repository root. Original notices follow below.
@@ -8785,19 +9027,6 @@ Source: src/deps/libarchive/libarchive/archive_read_support_filter_compress.c
  * of the Regents.)
  */
 
-Source: src/engines/6391/source/gamelib/spriteq.c
-/* AnyBOR modification record: 2026-10-24.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Keep unavailable sprite images out of the drawing queue while retaining
- * native requests, ordering and copied draw methods.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/6391.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/3400/source/gamelib/screen16.c
 /* AnyBOR modification record: 2026-09-12.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -9023,6 +9252,19 @@ Source: src/engines/7533/source/openborscript/model.c
  * results for each logical profile.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/7533.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/3400/source/gamelib/spriteq.h
+/* AnyBOR modification record: 2026-12-11.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Declare the deferred release of script sprite and screen handles that the
+ * drawing queue still refers to.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3400.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -9389,6 +9631,19 @@ Source: src/engines/4086/source/gamelib/spritex8p16.c, src/engines/4086/source/g
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/7142/source/gamelib/spriteq.h
+/* AnyBOR modification record: 2026-12-11.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Declare the deferred release of script sprite and screen handles that the
+ * drawing queue still refers to.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7142.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/3400/source/gamelib/triangle.c
 /* AnyBOR modification record: 2026-10-30.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -9437,80 +9692,6 @@ Source: src/port/libretro/anybor_endian.h
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me>
  * Fixed-width byte-order helpers for the OpenBOR interfaces. */
 
-Source: src/engines/4086/openborscript.c
-/* AnyBOR modification record: 2026-11-17.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Keep the dormant constant-lowering diagnostic compatible with the single-
- * value instruction layout. Preserve source-defined system, player, drawing,
- * entity and text namespaces, numeric/cached selectors, axis warnings,
- * terrain fields, removed constants and native animation argument/result
- * identities. Retain native antigravity, drop-velocity and height results,
- * shutdown arguments, duration conversions, rush and ground-hit values,
- * block-resource representation, attack staydown return types and script API
- * availability; bound cache and diagnostic access. Preserve spawn-callback
- * locals, grab-script output/validation epochs, takeaction table bounds and
- * seed-script conversion/advance behavior. Derive output names from the
- * content basename with explicit destination capacities, and reject
- * overflowing output path joins. Compact compiler-only instruction records
- * after resolving value ownership, preserving branch and export anchors, all
- * mutable values and exactly-once pool cleanup. Retain shared interpreters
- * through the last script reference while preserving independent variables,
- * replacement and native callbacks. Track diagnostic comments independently
- * so interpreter replacement can retain them. Resolve text-property names
- * within bounds, preserving native search midpoints and numeric selectors.
- * Reuse each text object's owned buffer when replacing its contents. Reject
- * missing colourtable indices and keep selector arithmetic and table reads
- * defined. Use the declared staydown name-table length for lookup. Transfer
- * loaded stream buffers through aligned local outputs while preserving
- * native record layout and results. Close owned input files after stream
- * loading and on buffer allocation failure. Preserve native mathematical API
- * availability, angle units and inverse-trigonometric branches, with bounded
- * argument access. Select native walking flag access and grab restoration;
- * retain absent versus empty binding axes and partial failure state with
- * bounded arguments. Preserve native indexed array edits, named deletion and
- * size selection; keep aliased values valid across growth and shifting and
- * release deleted list owners safely. Select native byte reads, stream
- * append offsets and counts, save paths and final-newline behavior; bound
- * conversions, allocations, paths and cursor access. Preserve the native
- * attack-property setter availability, reverse names and compiler mapping by
- * profile, with bounded arguments. Restore native animation property reads
- * and writes with profile-selected selectors and registry bindings. Select
- * native player reverse names and custom-menu option routing and hall-of-
- * fame registration by profile. Preserve native player-property ordinals,
- * input arrays, map queries and direction constant admission by profile.
- * Preserve native level-property names, ordinals, speed conversions and
- * integer-member results under decimal tags; refuse undefined integer
- * conversions. Retain native visible frame-count edits with checked integer
- * conversion and physical table growth. Check animation arguments when
- * consumed, retaining ignored trailing slots and source-defined diagnostic
- * order. Bound native per-frame accesses by owned table capacity and
- * validate referenced attack, movement and drawing records before use.
- * Preserve sparse fallbacks, logical-count searches and native reset
- * targets. Bound fixed animation records and sprite-map, node, header and
- * filename access while retaining native pointer assignments, centre updates
- * and accepted filename-value types. Preserve native spawn-property names,
- * numeric order, type conversion and raw parent-value admission by profile.
- * Preserve native integer or floating rotation storage by profile, with
- * unchanged slot size and typed script, parser, mirror, copy and raster
- * access. Bound integer rotation results and initial trigonometric table
- * indices. Preserve native system-variable names, numeric order, source-
- * defined name-search results and cached selectors by profile. Preserve
- * native terrain-query availability, aliases, defaults, consumed arguments
- * and altitude selection, with bounded missing-argument refusal. Report a
- * rewritten sprite file name to the sprite name index so that it starts
- * again from the names the entries hold. Index script heap allocations by
- * pointer so free() finds a node without scanning the heap list, and store
- * arrays unnamed so removal does not scan one shared name bucket; ownership,
- * allocation order and the shutdown dump are unchanged. Contributed by zanac
- * (AnyBOR-libretro pull request 14).
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/4086.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/3400/source/scriptlib/Parser.c
 /* AnyBOR modification record: 2026-11-15.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -9555,41 +9736,6 @@ Source: src/deps/libarchive/libarchive/archive_rb.c
  * POSSIBILITY OF SUCH DAMAGE.
  *
  * Based on: NetBSD: rb.c,v 1.6 2010/04/30 13:58:09 joerg Exp
- */
-
-Source: src/engines/7142/openborscript.c
-/* AnyBOR modification record: 2026-10-22.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Keep the dormant constant-lowering diagnostic compatible with the single-
- * value instruction layout. Derive output names from the content basename
- * with explicit destination capacities, and reject overflowing output path
- * joins. Compact compiler-only instruction records after resolving value
- * ownership, preserving branch and export anchors, all mutable values and
- * exactly-once pool cleanup. Retain shared interpreters through the last
- * script reference while preserving independent variables, replacement and
- * native callbacks. Track diagnostic comments independently so interpreter
- * replacement can retain them. Resolve text-property names within the actual
- * table bounds while preserving native numeric selectors. Reuse each text
- * object's owned buffer when replacing its contents. Read a missing
- * colourtable index as 0 and keep selector arithmetic and table reads
- * defined. Preserve divergent 7086 and 2021 7123 animation, combat, model,
- * script-selector and menu contracts by logical profile, retaining safe
- * storage and native APIs. Transfer loaded stream buffers through aligned
- * local outputs while preserving native record layout and results. Close
- * owned input files after stream loading and on buffer allocation failure.
- * Preserve the original optional animation property results and energy
- * selector diagnostics. Report a rewritten sprite file name to the sprite
- * name index so that it starts again from the names the entries hold. Index
- * script heap allocations by pointer so free() finds a node without scanning
- * the heap list, and store arrays unnamed so removal does not scan one
- * shared name bucket; ownership, allocation order and the shutdown dump are
- * unchanged. Contributed by zanac (AnyBOR-libretro pull request 14).
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/7142.md
- * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/3400/source/gamelib/screen.h
@@ -11268,6 +11414,22 @@ Source: src/engines/8028/source/gamelib/soundmix.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/4086/source/gamelib/spriteq.c
+/* AnyBOR modification record: 2026-10-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Keep unavailable sprite images out of the drawing queue while retaining
+ * native requests, ordering and copied draw methods. Retain native per-
+ * profile queue admission limits within fixed backing storage. Release a
+ * script sprite or screen freed while queued once no queued entry refers to
+ * it, so the queued drawing reads intact memory.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4086.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/deps/zlib/gzlib.c
 /* gzlib.c -- zlib functions common to reading and writing gzip files
  * Copyright (C) 2004-2026 Mark Adler
@@ -12237,6 +12399,19 @@ Source: src/deps/libvorbis/lib/envelope.h
 
  ********************************************************************/
 
+Source: src/engines/8028/source/gamelib/spriteq.h
+/* AnyBOR modification record: 2026-12-11.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Declare the deferred release of script sprite and screen handles that the
+ * drawing queue still refers to.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8028.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/4086/source/gamelib/loadimg.h
 /* AnyBOR modification record: 2026-10-19.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -12438,43 +12613,6 @@ Source: src/deps/zlib/zconf.h
   #pragma map(inflate_fast,"INFA")
   #pragma map(inflate_copyright,"INCOPY")
 #endif
-
-Source: src/engines/3400/openborscript.c
-/* AnyBOR modification record: 2026-10-24.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Keep the dormant constant-lowering diagnostic compatible with the single-
- * value instruction layout, map string constants from direct contiguous
- * instruction storage, and own complete dynamically allocated script
- * variable names through slot reuse and shutdown. Derive output names from
- * the content basename with explicit destination capacities, and reject
- * overflowing output path joins. Compact compiler-only instruction records
- * after resolving value ownership, preserving branch and export anchors, all
- * mutable values and exactly-once pool cleanup. Retain shared interpreters
- * through the last script reference while preserving independent variables,
- * replacement and native callbacks. Resolve text-property names within the
- * actual table bounds while preserving native numeric selectors. Reject
- * missing colourtable indices and keep selector arithmetic and table reads
- * defined. Use the declared staydown name-table length for lookup. Transfer
- * loaded stream buffers through aligned local outputs while preserving
- * native record layout and results. Close owned input files after stream
- * loading and on buffer allocation failure. Terminate fixed-cache stream
- * line and argument results and preserve appended bytes with checked
- * conversion and output allocation. Track initialized owned stream bytes
- * independently of native size, bound cursor reads and preserve buffer-base
- * append/save behavior and native slot policy. Report a rewritten sprite
- * file name to the sprite name index so that it starts again from the names
- * the entries hold. Index script heap allocations by pointer so free() finds
- * a node without scanning the heap list, and store arrays unnamed so removal
- * does not scan one shared name bucket; ownership, allocation order and the
- * shutdown dump are unchanged. Contributed by zanac (AnyBOR-libretro pull
- * request 14).
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3400.md
- * at the source repository root. Original notices follow below.
- */
 
 Source: src/engines/8028/source/gamelib/packfile.c
 /*
@@ -12882,21 +13020,6 @@ Source: src/deps/libvpx/vpx_dsp/arm/highbd_variance_sve.c
  * be found in the AUTHORS file in the root of the source tree.
  */
 
-Source: src/engines/4432/source/gamelib/spriteq.c
-/* AnyBOR modification record: 2026-10-24.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Keep unavailable sprite images out of the drawing queue while retaining
- * native requests, ordering and copied draw methods. Preserve each
- * historical profile's queue admission and maximum query with unchanged
- * physical backing.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/4432.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/3400/source/gamelib/font.c
 /* AnyBOR modification record: 2026-10-30.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -13191,6 +13314,19 @@ Source: src/engines/4432/source/gamelib/screen.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/3842/source/gamelib/spriteq.h
+/* AnyBOR modification record: 2026-12-11.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Declare the deferred release of script sprite and screen handles that the
+ * drawing queue still refers to.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3842.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/3842/source/gamelib/borendian.h
 /* AnyBOR modification record: 2026-09-12.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -13465,19 +13601,6 @@ Source: src/engines/4432/source/gamelib/packfile.h
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/3741/source/gamelib/spriteq.c
-/* AnyBOR modification record: 2026-10-24.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Keep unavailable sprite images out of the drawing queue while retaining
- * native requests, ordering and copied draw methods.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3741.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/deps/libarchive/libarchive/archive_rb.h
 /*-
  * Copyright (c) 2001 The NetBSD Foundation, Inc.
@@ -13669,6 +13792,44 @@ Source: src/engines/4432/source/webmlib/vidplay.c, src/engines/4432/source/webml
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/7533/openborscript.c
+/* AnyBOR modification record: 2026-11-09.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Keep the dormant constant-lowering diagnostic compatible with the single-
+ * value instruction layout. Derive output names from the content basename
+ * with explicit destination capacities, and reject overflowing output path
+ * joins. Compact compiler-only instruction records after resolving value
+ * ownership, preserving branch and export anchors, all mutable values and
+ * exactly-once pool cleanup. Retain shared interpreters through the last
+ * script reference while preserving independent variables, replacement and
+ * native callbacks. Track diagnostic comments independently so interpreter
+ * replacement can retain them. Resolve text-property names within the actual
+ * table bounds while preserving native numeric selectors. Reuse each text
+ * object's owned buffer when replacing its contents. Read a missing
+ * colourtable index as 0 and keep selector arithmetic and table reads
+ * defined. Transfer loaded stream buffers through aligned local outputs
+ * while preserving native record layout and results. Close owned input files
+ * after stream loading and on buffer allocation failure. Select the native
+ * property namespaces, script result types, legacy call routing and
+ * music/system property domains. Preserve original entity-property indices
+ * and integer movement, running, block, reaction, shadow and death values.
+ * Translate entity types and targeting masks between native script numbers
+ * and shared flags. Report a rewritten sprite file name to the sprite name
+ * index so that it starts again from the names the entries hold. Index
+ * script heap allocations by pointer so free() finds a node without scanning
+ * the heap list, and store arrays unnamed so removal does not scan one
+ * shared name bucket; ownership, allocation order and the shutdown dump are
+ * unchanged. Contributed by zanac (AnyBOR-libretro pull request 14). Hand
+ * freed script sprites and screens, with the mask the original released
+ * first, to the drawing queue's deferred release.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7533.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/7142/openbor.c, src/engines/7533/openborscript.c, src/engines/8028/openborscript.c, src/engines/8028/source/gamelib/packfile_handle.c, src/engines/8028/source/gamelib/packfile_handle.h, src/engines/8028/source/gamelib/sound_channel.c, src/engines/8028/source/gamelib/sound_channel.h, src/engines/8028/source/gamelib/sound_stream.c, src/engines/8028/source/gamelib/sound_stream.h
 /*
  * OpenBOR - http://www.chronocrash.com
@@ -13840,6 +14001,22 @@ Source: src/engines/4086/source/gamelib/commands.c
  * profile.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/4086.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/7533/source/gamelib/spriteq.c
+/* AnyBOR modification record: 2026-11-09.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Keep unavailable sprite images out of the drawing queue while retaining
+ * native requests, ordering and copied draw methods. Preserve each profile's
+ * drawmethod representation when copying and dispatching queued entries.
+ * Release a script sprite or screen freed while queued once no queued entry
+ * refers to it, so the queued drawing reads intact memory.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7533.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -14017,20 +14194,6 @@ Source: src/deps/libarchive/libarchive/archive_write_disk_windows.c
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
-Source: src/engines/7533/source/gamelib/spriteq.c
-/* AnyBOR modification record: 2026-11-09.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Keep unavailable sprite images out of the drawing queue while retaining
- * native requests, ordering and copied draw methods. Preserve each profile's
- * drawmethod representation when copying and dispatching queued entries.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/7533.md
- * at the source repository root. Original notices follow below.
  */
 
 Source: src/deps/libpng/pngdebug.h
@@ -14243,20 +14406,6 @@ Source: src/engines/3842/openbor.h
  * policy.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3842.md
- * at the source repository root. Original notices follow below.
- */
-
-Source: src/engines/4086/source/gamelib/spriteq.c
-/* AnyBOR modification record: 2026-10-24.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Keep unavailable sprite images out of the drawing queue while retaining
- * native requests, ordering and copied draw methods. Retain native per-
- * profile queue admission limits within fixed backing storage.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/4086.md
  * at the source repository root. Original notices follow below.
  */
 

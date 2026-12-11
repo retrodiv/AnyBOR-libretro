@@ -14,6 +14,7 @@ import unittest
 from contract_fixtures import contract_profiles, load_contract_fixture
 from test_historical_player import function
 from test_model_constructor_ownership import run_native
+from sprite_queue_release import release_stubs
 from test_script_array_storage import HEAP_INDEX_STUBS
 
 HERE = Path(__file__).resolve().parent
@@ -24,6 +25,8 @@ ROOT = Path(os.environ.get('OBOR_TEST_SOURCE', HERE.parent))
 def stub_heap_index_calls(calls):
     """The script heap lookup index only accelerates the search of the heap list;
     without it the list scan of the original runs, which this contract covers."""
+    # No sprite queue in this probe, so a freed image is released at once.
+    calls = release_stubs(calls) + calls
     if 'obor_heap_index_' not in calls:
         return calls
     return HEAP_INDEX_STUBS + calls
