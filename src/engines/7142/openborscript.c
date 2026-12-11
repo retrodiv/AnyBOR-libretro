@@ -13,20 +13,20 @@
  * native callbacks. Track diagnostic comments independently so interpreter
  * replacement can retain them. Resolve text-property names within the actual
  * table bounds while preserving native numeric selectors. Reuse each text
- * object's owned buffer when replacing its contents. Reject missing
- * colourtable indices and keep selector arithmetic and table reads defined.
- * Preserve divergent 7086 and 2021 7123 animation, combat, model, script-
- * selector and menu contracts by logical profile, retaining safe storage and
- * native APIs. Transfer loaded stream buffers through aligned local outputs
- * while preserving native record layout and results. Close owned input files
- * after stream loading and on buffer allocation failure. Preserve the
- * original optional animation property results and energy selector
- * diagnostics. Report a rewritten sprite file name to the sprite name index
- * so that it starts again from the names the entries hold. Index script heap
- * allocations by pointer so free() finds a node without scanning the heap
- * list, and store arrays unnamed so removal does not scan one shared name
- * bucket; ownership, allocation order and the shutdown dump are unchanged.
- * Contributed by zanac (AnyBOR-libretro pull request 14).
+ * object's owned buffer when replacing its contents. Read a missing
+ * colourtable index as 0 and keep selector arithmetic and table reads
+ * defined. Preserve divergent 7086 and 2021 7123 animation, combat, model,
+ * script-selector and menu contracts by logical profile, retaining safe
+ * storage and native APIs. Transfer loaded stream buffers through aligned
+ * local outputs while preserving native record layout and results. Close
+ * owned input files after stream loading and on buffer allocation failure.
+ * Preserve the original optional animation property results and energy
+ * selector diagnostics. Report a rewritten sprite file name to the sprite
+ * name index so that it starts again from the names the entries hold. Index
+ * script heap allocations by pointer so free() finds a node without scanning
+ * the heap list, and store arrays unnamed so removal does not scan one
+ * shared name bucket; ownership, allocation order and the shutdown dump are
+ * unchanged. Contributed by zanac (AnyBOR-libretro pull request 14).
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/7142.md
  * at the source repository root. Original notices follow below.
@@ -4054,10 +4054,10 @@ HRESULT openbor_getentityproperty(ScriptVariant **varlist , ScriptVariant **pret
     }
     case _ep_colourtable:
     {
-        if(paramCount < 3) break;
+        /* A missing index is read as 0, as the original reads an unset one. */
         ScriptVariant_ChangeType(*pretvar, VT_PTR);
         (*pretvar)->ptrVal = (VOID*)model_get_colourmap(&ent->modeldata,
-            (unsigned)varlist[2]->lVal + 1u);
+            paramCount >= 3 ? (unsigned)varlist[2]->lVal + 1u : 1u);
         break;
     }
     case _ep_damage_on_landing:
@@ -4083,7 +4083,7 @@ HRESULT openbor_getentityproperty(ScriptVariant **varlist , ScriptVariant **pret
     }
     case _ep_defense:
     {
-        if(paramCount < 3) break; /* No defined original subselector. */
+        if(paramCount < 3) { *pretvar = NULL; return E_FAIL; } /* Original: uninitialised selector. */
         ltemp = 0;
         if(paramCount >= 3)
         {

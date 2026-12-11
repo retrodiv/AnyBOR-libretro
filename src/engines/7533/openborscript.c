@@ -13,11 +13,11 @@
  * native callbacks. Track diagnostic comments independently so interpreter
  * replacement can retain them. Resolve text-property names within the actual
  * table bounds while preserving native numeric selectors. Reuse each text
- * object's owned buffer when replacing its contents. Reject missing
- * colourtable indices and keep selector arithmetic and table reads defined.
- * Transfer loaded stream buffers through aligned local outputs while
- * preserving native record layout and results. Close owned input files after
- * stream loading and on buffer allocation failure. Select the native
+ * object's owned buffer when replacing its contents. Read a missing
+ * colourtable index as 0 and keep selector arithmetic and table reads
+ * defined. Transfer loaded stream buffers through aligned local outputs
+ * while preserving native record layout and results. Close owned input files
+ * after stream loading and on buffer allocation failure. Select the native
  * property namespaces, script result types, legacy call routing and
  * music/system property domains. Preserve original entity-property indices
  * and integer movement, running, block, reaction, shadow and death values.
@@ -4478,10 +4478,10 @@ HRESULT openbor_getentityproperty(ScriptVariant **varlist , ScriptVariant **pret
     }
     case _ep_colourtable:
     {
-        if(paramCount < 3) break;
+        /* A missing index is read as 0, as the original reads an unset one. */
         ScriptVariant_ChangeType(*pretvar, VT_PTR);
         (*pretvar)->ptrVal = (VOID*)model_get_colourmap(&ent->modeldata,
-            (unsigned)varlist[2]->lVal + 1u);
+            paramCount >= 3 ? (unsigned)varlist[2]->lVal + 1u : 1u);
         break;
     }
     case _ep_damage_on_landing:
@@ -4507,7 +4507,7 @@ HRESULT openbor_getentityproperty(ScriptVariant **varlist , ScriptVariant **pret
     }
     case _ep_defense:
     {
-        if(paramCount < 3) break; /* No defined original subselector. */
+        if(paramCount < 3) { *pretvar = NULL; return E_FAIL; } /* Original: uninitialised selector. */
         ltemp = 0;
         if(paramCount >= 3)
         {
@@ -4625,7 +4625,7 @@ HRESULT openbor_getentityproperty(ScriptVariant **varlist , ScriptVariant **pret
     case _ep_edelay:
     {
         arg = paramCount > 2 ? varlist[2] : NULL;
-        if(!arg || arg->vt != VT_INTEGER)
+        if(arg && arg->vt != VT_INTEGER)
         {
             printf("You must provide a string name for edelay subproperty.\n\
 	~'cap_max'\n\
@@ -4637,7 +4637,7 @@ HRESULT openbor_getentityproperty(ScriptVariant **varlist , ScriptVariant **pret
             *pretvar = NULL;
             return E_FAIL;
         }
-        ltemp = arg->lVal;
+        ltemp = arg ? arg->lVal : 0;
         ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
 
         switch(ltemp)
