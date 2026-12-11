@@ -39,6 +39,9 @@ def program(engine, profiles):
         result_type = declaration[1] if declaration else 'void'
         result = ' return 1;' if result_type == 'int' else ''
         mappers.append(f'{result_type} {name}(ScriptVariant **v,int n) {{ (void)v;(void)n;{result} }}')
+    if 'obor_spr_invalidate(' in source:
+        # The sprite name index only accelerates the lookup; a rename needs no index here.
+        mappers.append('void obor_spr_invalidate(void) {}')
     selectors = ''
     selector_shift = ''
     if engine.name == '3842':
