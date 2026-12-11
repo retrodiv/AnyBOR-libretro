@@ -3269,7 +3269,7 @@ static bool load_game(const struct retro_game_info *info, bool retry, bool prepa
         size_t n = strlen(g_pak_path);
         if (n > 4 && strcasecmp(g_pak_path + n - 4, ".zip") == 0) {
             char newpath[4096];
-            obor_prepare_stage(total_progress, 0, 400, 0);
+            obor_prepare_plan_archive(total_progress);
             const char *system = NULL;
             env_cb(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &system);
             if (!obor_zip_prepare(g_pak_path, g_save_dir, newpath,
@@ -3279,7 +3279,7 @@ static bool load_game(const struct retro_game_info *info, bool retry, bool prepa
             }
             strncpy(g_pak_path, newpath, sizeof(g_pak_path) - 1);
             g_zip_engine_scanned = true;
-            packed_start = 400;
+            packed_start = OBOR_PREPARE_BULK_END;
             obor_dbg("load_game: zip -> %s", g_pak_path);
         }
     }
@@ -3333,7 +3333,7 @@ static bool load_game(const struct retro_game_info *info, bool retry, bool prepa
         snprintf(prepared, sizeof(prepared), "%s", g_pak_path);
         const char *system = NULL;
         env_cb(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &system);
-        obor_prepare_stage(total_progress, packed_start, 950, 0);
+        obor_prepare_plan_packed(total_progress, packed_start);
         if (!g_zip_engine_scanned &&
             !obor_packed_prepare(g_pak_path, g_save_dir, system, prepared, sizeof(prepared), g_content_choice.transform, &g_content_choice.function)) {
             error_reason("Could not read or prepare the packed content.");

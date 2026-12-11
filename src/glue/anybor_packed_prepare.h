@@ -24,8 +24,9 @@ struct obor_transform_file {
     uint64_t size, offset;
     size_t available;
     unsigned char *cache;
+    bool measure; /* count every block fetched from the file as preparation work */
     obor_transform_file(FILE *input, uint64_t bytes)
-        : file(input), size(bytes), offset(0), available(0), cache(NULL) {}
+        : file(input), size(bytes), offset(0), available(0), cache(NULL), measure(false) {}
     ~obor_transform_file() { free(cache); }
     static int read(void *opaque, uint64_t at, void *data, size_t bytes) {
         obor_transform_file &source = *(obor_transform_file *)opaque;
@@ -40,6 +41,7 @@ struct obor_transform_file {
                 if (obor_file_seek64(source.file, (int64_t)source.offset, SEEK_SET) ||
                     fread(source.cache, 1, amount, source.file) != amount || !obor_prepare_checkpoint()) return 0;
                 source.available = amount;
+                if (source.measure) obor_prepare_advance(amount);
             }
             size_t within = (size_t)(at-source.offset);
             size_t amount = source.available-within;
@@ -141,11 +143,15 @@ static bool obor_packed_prepare(const char *source, const char *save_dir,
     bool located = locate();
     if (located && matches()) return reused();
     size_t bytes = (size_t)original.size;
-    bool streamed = original.size > OBOR_TRANSFORM_MAX_INPUT_BYTES;
+    /* Only a small input is read whole before the program runs. A program
+     * that declines after inspecting a header must not cost a pass over the
+     * entire archive; it reads the blocks it asks for and each one is counted. */
+    bool streamed = original.size > OBOR_TRANSFORM_EAGER_BYTES;
     obor_transform_file reader(input, original.size);
     obor_transform_buffers buffers;
     if (transform.program) {
-        obor_prepare_stage(progress, 0, 100, bytes);
+        obor_prepare_stage(progress, 0, OBOR_PREPARE_READ_END, bytes);
+        reader.measure = streamed;
         if (!streamed) buffers.input = (unsigned char *)malloc(bytes ? (size_t)bytes : 1u);
         bool ok = streamed || (buffers.input && !obor_file_seek64(input, 0, SEEK_SET));
         for (size_t offset = 0; !streamed && ok && offset < (size_t)bytes;) {
@@ -157,7 +163,7 @@ static bool obor_packed_prepare(const char *source, const char *save_dir,
         }
         /* The external program's running time is unknown: hold this phase
          * until it returns instead of fabricating progress from its clock. */
-        obor_prepare_stage(progress, 100, 200, 0);
+        if (!streamed) obor_prepare_stage(progress, OBOR_PREPARE_READ_END, OBOR_PREPARE_EXEC_END, 0);
         if (ok) {
             if (streamed) ok = obor_content_transform_execute_reader(transform.program, transform.program_size,
                 transform.parameters, transform.parameter_size, obor_transform_file::read, &reader, (uint64_t)bytes,
@@ -166,6 +172,8 @@ static bool obor_packed_prepare(const char *source, const char *save_dir,
                 transform.parameters, transform.parameter_size, buffers.input, (size_t)bytes, NULL, 0, 0,
                 &buffers.result, error, sizeof(error)) != 0;
         }
+        reader.measure = false;
+        obor_prepare_stage(progress, OBOR_PREPARE_READ_END, OBOR_PREPARE_EXEC_END, 0);
         if (!ok) {
             fclose(input);
             log_cb(RETRO_LOG_ERROR, "[OpenBOR] Content preparation failed: %s\n",
@@ -204,8 +212,8 @@ static bool obor_packed_prepare(const char *source, const char *save_dir,
     FILE *output = obor_fopen(temp, "wb");
     if (!output) { fclose(input); return false; }
     bool ok = false;
-    obor_prepare_stage(progress, transform.program ? 350 : 200,
-                       transform.program ? 500 : 400,
+    obor_prepare_stage(progress, transform.program ? OBOR_PREPARE_EXEC_END : OBOR_PREPARE_SCAN_END,
+                       OBOR_PREPARE_WRITE_END,
                        (header_repair || repair) ? (uint64_t)bytes : buffers.result.size);
     if (header_repair) {
         ok = obor_pak_repair_header(input, output) != 0;
@@ -238,7 +246,7 @@ static bool obor_packed_prepare(const char *source, const char *save_dir,
     if (ok && obor_pak_validate(temp)) ok = false;
     obor_prepared_sample prepared, current;
     if (ok) {
-        obor_prepare_stage(progress, transform.program ? 500 : 400, 800, 0);
+        obor_prepare_stage(progress, OBOR_PREPARE_WRITE_END, 960, 0);
         ok = obor_prepared_sample_path(temp, prepared);
     }
     if (ok) {
@@ -252,7 +260,7 @@ static bool obor_packed_prepare(const char *source, const char *save_dir,
                error[0] ? error : "invalid PACK result or source changed");
         return false;
     }
-    obor_prepare_stage(progress, 800, 1000, 0);
+    obor_prepare_stage(progress, 960, 1000, 0);
     FILE *marker = obor_prepared_create_marker(staging.path, key);
     if (!marker) return false;
     char row[640];

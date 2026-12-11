@@ -222,13 +222,13 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
                             obor_content_choice *content_choice = NULL)
 {
     obor_prepare_range progress = obor_prepare_phase;
-    obor_prepare_stage(progress, 0, 150, 0);
+    obor_prepare_stage(progress, 0, OBOR_PREPARE_SCAN_END, 0);
     obor_zip_reader_scope reader(zip_path);
     mz_zip_archive *za = &reader.archive;
     if (!reader.opened) return 0;
     char hash[33];
     unsigned char digest[16];
-    obor_prepare_stage(progress, 0, 150, za->m_archive_size < 131072 ?
+    obor_prepare_stage(progress, 0, OBOR_PREPARE_SCAN_END, za->m_archive_size < 131072 ?
                        za->m_archive_size : 3 * 16384);
     if (!obor_imohash_read(obor_zip_hash_read, za, za->m_archive_size, digest)) return 0;
     for (unsigned i = 0; i < sizeof(digest); ++i)
@@ -294,6 +294,13 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
                                   hash, cache, sizeof(cache))) return 0;
     snprintf(marker, sizeof(marker), "%s/.complete", cache);
     if (!obor_storage_track(cache)) return 0;
+    /* Extraction (or the byte comparison that vouches for an existing cache)
+     * is the bulk of the work. An external transform will rewrite the payload
+     * afterwards, so it takes the second half of the range instead. */
+    const bool transformed_later = content_choice &&
+        (content_choice->transform[0] || content_choice->function.program_size);
+    const unsigned bulk_end = transformed_later ?
+        (OBOR_PREPARE_SCAN_END + OBOR_PREPARE_BULK_END) / 2 : OBOR_PREPARE_BULK_END;
     if (!obor_storage_directory(cache) || !obor_zip_marker_ok(marker, hash)) {
         if (!obor_zip_space_ok(parent, total_sz + (64ULL << 20))) return 0;
 #if defined(_WIN32)
@@ -307,7 +314,7 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
             !obor_storage_remove(partial.path)) return 0;
         mkdir_p(partial.path);
         if (!obor_storage_directory(partial.path)) return 0;
-        obor_prepare_stage(progress, 150, 800, total_sz);
+        obor_prepare_stage(progress, OBOR_PREPARE_SCAN_END, bulk_end, total_sz);
         unsigned extracted = 0;
         for (unsigned i = 0; i < count; ++i) {
             if (!obor_prepare_checkpoint()) return 0;
@@ -337,6 +344,7 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
         } else partial.path[0] = 0;
         log_cb(RETRO_LOG_INFO, "[OpenBOR] zip: extracted %u files\n", extracted);
     } else {
+        obor_prepare_stage(progress, OBOR_PREPARE_SCAN_END, bulk_end, total_sz);
         for (unsigned i=0;i<count;++i)
             if (!obor_archive_check_zip(cache,entries.data[i],za,entries.data[i].index)) return 0;
         if (!obor_archive_expand(cache,entries,count,total_sz,false)) return 0;
@@ -397,7 +405,7 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
     bool chosen_raw=false;
     char chosen[4096] = "";
     obor_engine_identity identity = {};
-    obor_prepare_stage(progress, 800, 1000, 0);
+    obor_prepare_stage(progress, bulk_end, 1000, 0);
     for (unsigned i = 0; i < count; ++i) {
         if (!obor_prepare_checkpoint()) return 0;
         const obor_zip_content_entry *entry = entries.data + i;

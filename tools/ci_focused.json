@@ -4730,6 +4730,16 @@
         "tools/test_historical_attack_rules.py"
       ],
       "ci": "shared"
+    },
+    {
+      "id": "test_loading_progress_model",
+      "memory_mib": 1024,
+      "seconds": 240,
+      "command": [
+        "python3",
+        "tools/test_loading_progress_model.py"
+      ],
+      "ci": "shared"
     }
   ]
 }

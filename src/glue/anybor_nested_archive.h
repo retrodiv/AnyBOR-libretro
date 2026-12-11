@@ -54,6 +54,7 @@ static size_t obor_archive_compare_zip(void *opaque, mz_uint64 offset,
         if (!obor_prepare_checkpoint() ||
             fread(buffer, 1, amount, context->file) != amount ||
             memcmp(buffer, expected, amount)) return 0;
+        obor_prepare_advance(amount);
         expected += amount;
         left -= amount;
     }

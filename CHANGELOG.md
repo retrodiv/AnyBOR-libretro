@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.42
+
+- Fill the core loading bar in proportion to the work it measures. Extracting
+  an archive, verifying an existing extraction and repairing a PACK span the
+  whole bar instead of stopping near a third of it and jumping.
+- Read an input transform's data only as far as its program looks. A program
+  that declines a PACK after checking its header no longer costs a pass over
+  the whole file on every launch; programs that read more advance the bar by
+  the blocks they read.
+
 ## 0.3.41
 
 - Keep a script sprite or screen that is freed after being queued with
