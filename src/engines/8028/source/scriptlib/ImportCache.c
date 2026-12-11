@@ -317,3 +317,26 @@ void ImportCache_Clear()
     List_Clear(&imports);
 }
 
+/*
+ * FAB profiler (fab/fab.c): name of an imported script function from its
+ * entry point, or NULL. Linear, used once per function (the profiler caches).
+ */
+const char *ImportCache_NameOf(const void *target)
+{
+    Node *n, *f;
+
+    for(n = imports.first; n; n = n->next)
+    {
+        ImportNode *node = (ImportNode *)n->value;
+
+        for(f = node->functions.first; f; f = f->next)
+        {
+            if((const void *)f->value == target)
+            {
+                return f->name;
+            }
+        }
+    }
+    return NULL;
+}
+
