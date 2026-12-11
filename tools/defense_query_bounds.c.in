@@ -178,7 +178,8 @@ static void malformed(void) {
  CHECK((out==NULL)==(obor_profile_build>=3843));
  CHECK(result.vt==VT_DECIMAL && result.dblVal==0);
  reset(0,properties[4]);
- if(@CLASSIC@) {CHECK(openbor_getentityproperty(args,&out,2)==E_FAIL && out==&result && result.vt==VT_EMPTY);}
+ if(@UNINIT@) {CHECK(openbor_getentityproperty(args,&out,2)==E_FAIL && !out);}
+ else if(@CLASSIC@) {CHECK(openbor_getentityproperty(args,&out,2)==E_FAIL && out==&result && result.vt==VT_EMPTY);}
  else {CHECK(openbor_getentityproperty(args,&out,2)==S_OK && out==&result && result.vt==VT_EMPTY);}
 }
 static void decimal_arguments(void) {

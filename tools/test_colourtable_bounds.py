@@ -75,22 +75,24 @@ static ScriptVariant query(LONG index,int paramCount) {
  return result;
 }
 static void check(int mode,unsigned extent,LONG index,int count) {
- unsigned char *expected=NULL;unsigned which=(unsigned)index+1u;
- int defined=count>=3;
+ /* A missing index reads as 0 where the engine does so, as the original reads an unset one. */
+ LONG selected=(@MISSING_AS_ZERO@ && count<3)?0:index;
+ unsigned char *expected=NULL;unsigned which=(unsigned)selected+1u;
+ int defined=count>=3 || @MISSING_AS_ZERO@;
  if(mode==2) {
-  if(index==INT32_MAX) defined=0;
+  if(selected==INT32_MAX) defined=0;
   if(which==0 || which>(unsigned)subject.modeldata.maps_loaded) expected=subject.modeldata.palette;
   else if(which>extent || !has_table(&subject.modeldata)) defined=0;
   else expected=subject.modeldata.colourmap[which-1];
- } else if(index<0 || (unsigned)index>=extent) defined=0;
- else expected=subject.modeldata.colourmap[index];
+ } else if(selected<0 || (unsigned)selected>=extent) defined=0;
+ else expected=subject.modeldata.colourmap[selected];
 #if !@GENERATED@
  if(!defined) return;
 #else
  if(!defined && !(mode==2 && (which==0 || which>(unsigned)subject.modeldata.maps_loaded))) expected=NULL;
 #endif
  ScriptVariant result=query(index,count);
- if(count<3) assert(result.vt==VT_EMPTY);
+ if(count<3 && !@MISSING_AS_ZERO@) assert(result.vt==VT_EMPTY);
  else {assert(result.vt==VT_PTR);assert(result.ptrVal==expected);}
 }
 static void run(unsigned revision,int mode) {
@@ -134,7 +136,8 @@ int main(int argc,char **argv) {
                 'status':'PASS','engine':engine,'mode':mode})) + ');return 0;}\n')
     insertions={'TABLE':table,'COUNTER':counter,'HELPER':fragments['helper'],
         'CASE':fragments['case'],'GENERATED':str(int(not original)),
-        'FIXED':str(int(row['fixed_storage']))}
+        'FIXED':str(int(row['fixed_storage'])),
+        'MISSING_AS_ZERO':str(int('paramCount >= 3 ? (unsigned)varlist[2]->lVal + 1u : 1u' in fragments['case']))}
     return re.sub(r'@('+'|'.join(insertions)+r')@',lambda m:insertions[m[1]],program)
 
 

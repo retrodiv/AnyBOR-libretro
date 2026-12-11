@@ -121,6 +121,14 @@ def ogg_configuration(template):
     return template
 
 
+def stub_sprite_index_invalidation(code):
+    """The sprite name index only accelerates the lookup of a sprite by name; a script
+    that renames a sprite reports it to the index, which these contracts do not use."""
+    if 'obor_spr_invalidate(' not in code or re.search(r'\bobor_spr_invalidate\s*\([^)]*\)\s*\{', code):
+        return code
+    return 'void obor_spr_invalidate(void);\n' + code + '\nvoid obor_spr_invalidate(void) {}\n'
+
+
 def native_output(code, data, *, extra_includes=(), extra_cflags=(), configure_ogg=False, libraries=(), engine_source=None):
     engine = Path(engine_source) if engine_source is not None else ROOT / 'src/engines' / data['engine']
     if not (engine/'openbor.h').is_file() or not (engine/'source/gamelib/types.h').is_file():
@@ -144,7 +152,7 @@ def native_output(code, data, *, extra_includes=(), extra_cflags=(), configure_o
             includes.insert(0, configured.parent.parent)
         source = Path(temporary) / 'probe.c'
         binary = Path(temporary) / 'probe'
-        source.write_text(code)
+        source.write_text(stub_sprite_index_invalidation(code))
         subprocess.run(compiler + warnings + ['-std=gnu99', '-O2', '-fsigned-char',
             '-Wall', '-Wextra', '-Werror', '-Wno-unused-variable', '-Wno-unused-function',
             '-Wno-unused-parameter',

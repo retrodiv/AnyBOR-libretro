@@ -112,7 +112,7 @@ int main(void)
         values[2].lVal = EDELAY_MODE_MULTIPLY;
         write_edelay(&actor, args, 3);
         assert(actor.modeldata.edelay.cap.min == 3 && actor.modeldata.edelay.cap.max == 10);
-        assert(read_edelay(&actor, args, 2, &output) == E_FAIL && !output);
+        @MISSING_SELECTOR@
     }
     return 0;
 }

@@ -17,6 +17,7 @@ import unittest
 from contract_fixtures import contract_profiles, load_contract_fixture
 from native_sanitizers import sanitizer_environment
 from test_early_entity_namespaces import namespace_descriptor, selected_dispatch
+from test_historical_common_think import stub_sprite_index_invalidation
 from test_historical_player import function
 
 ROOT = Path(os.environ.get('OBOR_TEST_SOURCE', Path(__file__).resolve().parents[1]))
@@ -166,7 +167,7 @@ int main(void){@CHECKS@ puts("early_spritea=1");return 0;}
         program = program.replace('@PIECES@', '\n'.join(pieces)).replace('@CHECKS@', '\n'.join(checks))
         with tempfile.TemporaryDirectory(prefix='early-spritea-') as name:
             unit, binary = Path(name) / 'probe.c', Path(name) / 'probe'
-            unit.write_text(program)
+            unit.write_text(stub_sprite_index_invalidation(program))
             cc = shlex.split(os.environ.get('HOST_CC', 'cc'))
             flags = ['-std=gnu99', '-O1', '-g', '-UNDEBUG', '-DUNIT_TEST=1', '-DSAFEALLOC_H=1', '-Dstricmp=strcasecmp',
                      '-fcommon', '-fsigned-char', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-fno-omit-frame-pointer',

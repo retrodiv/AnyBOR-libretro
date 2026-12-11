@@ -16,6 +16,7 @@ import tempfile
 import unittest
 
 from native_sanitizers import sanitizer_environment
+from test_historical_common_think import stub_sprite_index_invalidation
 from test_historical_player import function
 from test_historical_entity_returns import scalar_entry
 
@@ -622,7 +623,7 @@ class EntityComplexTests(unittest.TestCase):
     def test_complex_mutations_and_results_per_profile(self):
         with tempfile.TemporaryDirectory(prefix='anybor-entity-complex-') as temporary:
             work = Path(temporary); source = work / 'probe.c'; exe = work / 'probe'
-            source.write_text(complex_program())
+            source.write_text(stub_sprite_index_invalidation(complex_program()))
             subprocess.run(shlex.split(os.environ.get('HOST_CC', 'cc')) + [
                 '-std=c11', '-Wall', '-Wextra', '-Werror',
                 '-Wno-error=deprecated-declarations', '-Wno-unused-variable',

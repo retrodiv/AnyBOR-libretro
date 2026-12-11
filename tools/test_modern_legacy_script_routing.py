@@ -580,6 +580,17 @@ int main(void)
         self.assertIsNotNone(selectors)
         parts = dict(DEFAULTS=defaults, MODEL=command, READ=readers['_ep_edelay']['body'],
                      WRITE=writers['_ep_edelay']['body'], SELECTORS=selectors[0],
+                     # Where the engine reads a missing subselector as 0, as the original reads an
+                     # unset one, the result equals reading selector 0; otherwise it refuses.
+                     MISSING_SELECTOR=(
+                         'values[2].lVal = 0; { ScriptVariant reference = {0}, *expected_output = &reference;'
+                         ' HRESULT expected = read_edelay(&actor, args, 3, &expected_output);'
+                         ' ScriptVariant observed = {0}, *observed_output = &observed;'
+                         ' assert(read_edelay(&actor, args, 2, &observed_output) == expected &&'
+                         ' (observed_output == NULL) == (expected_output == NULL) &&'
+                         ' (observed_output == NULL || !memcmp(&observed, &reference, sizeof(observed)))); }'
+                         if 'ltemp = arg ? arg->lVal : 0;' in readers['_ep_edelay']['body'] else
+                         'assert(read_edelay(&actor, args, 2, &output) == E_FAIL && !output);'),
                      CALCULATION='\n'.join(function(core, name) for name in (
                          'obor_legacy_delay_integer', 'calculate_edelay')))
         code = Path(__file__).with_name('modern_legacy_delay_contract.c.in').read_text()

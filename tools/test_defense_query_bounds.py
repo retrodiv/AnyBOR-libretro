@@ -80,6 +80,8 @@ def program(engine, profiles, *, remove_bound=False):
         MODEL='1' if engine.name == '3400' else 'obor_profile_build<3715' if engine.name == '3741' else '0',
         EXTRA='1' if engine.name in ('3400', '7533', '8028') else 'obor_profile_build<3715' if engine.name == '3741' else '0',
         OLD='obor_profile_build<3441' if engine.name == '3400' else '0',
+        # The original reads an unset selector here; the engine then refuses without a result.
+        UNINIT='1' if 'Original: uninitialised selector' in getter else '0',
         CLASSIC='1' if engine.name == '3400' else '0',
         TRANSLATED='1' if engine.name in ('6391', '7142') else '0',
         INDEX_ERROR='1' if engine.name == '7142' else '0',
