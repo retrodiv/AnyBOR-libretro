@@ -255,7 +255,7 @@ volume lookup rules documented in the later
 it reads unchanged member bytes without importing that later engine baseline.
 
 The script heap index, the sprite name index and the v4.0 8028-fab file-cache
-change in the 8028 engine, and both indexes in the 4086, 4432, 6391, 7142 and 7533 engines, adapt
+change in the 8028 engine, and both indexes in the 3842, 4086, 4432, 6391, 7142 and 7533 engines, adapt
 changes zanac proposed in
 [pull request 14](https://github.com/retrodiv/AnyBOR-libretro/pull/14).
 OpenBOR's BSD-3-Clause licence and original OpenBOR Team copyright notices

@@ -1287,6 +1287,93 @@ Source: src/engines/3842/source/scriptlib/ScriptVariant.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/3842/openbor.c
+/* AnyBOR modification record: 2026-11-15.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Apply the port's engine corrections and select the PC video configuration
+ * on macOS. Keep damage-over-time updates within the native effect arrays
+ * while retaining valid-slot tick and expiration calculations. Derive output
+ * names from the content basename with explicit destination capacities, and
+ * reject overflowing output path joins. Select source-defined action timing,
+ * combined entity types, animation sync, entity draw callbacks, terrain
+ * heights, level exits, pause input, quake flags and panel movement by
+ * profile. Select historical attack domains, environmental damage, camera
+ * and scroll behavior, model-save loading, weapon and idle order, nested
+ * scripts and numeric script selectors. Retain bounded storage, safe
+ * ownership and the selected rejected-value contracts. Preserve source-
+ * defined argument counts, line capacities and script constants for each
+ * historical profile. Select explicit animation-sync command availability
+ * while preserving native unknown-command diagnostics and implicit animation
+ * sync. Preserve each profile's model-constant load phase, selected model-
+ * list limits and vector reconstruction during reload. Keep script-setting
+ * writes within each profile's source availability. Preserve each profile's
+ * fade pixel arithmetic, channel correction and frame count. Leave
+ * multiplayer slots without a selected model available to join even if game
+ * scripts preassign lives to them. Let a missing basename-only PAK self-
+ * check read the active frontend content after it has been validated and
+ * prepared. Allocate each model's animation pointer table through the
+ * highest animation index that model uses, and bound cache, copy and cleanup
+ * paths to that capacity. Ignore optional defense and offense entries
+ * outside the allocated model attack-type range with a log warning before
+ * accessing their tables. Yield after each newly completed model during
+ * explicit model-list or level preparation, and defer states until that
+ * preparation has cleaned up its intermediate parsers and handles. Resize
+ * repeated weapon lists and detach borrowed lists before replacing their
+ * entries. Guard an optional entity animation interpreter before reading its
+ * reset state. Share identical immutable animation-frame draw methods with
+ * reference-counted ownership. Select the pre-3800 player spawn coordinate
+ * limit and pre-3805 ordered, cached spawn scripts by logical build, with
+ * explicit level ownership and cleanup. Keep model clip coordinates absolute
+ * before 3842 and relative to frame offsets and projected entity positions
+ * from 3842, with bounded integer coordinate arithmetic. Recalculate
+ * completed-game bonuses at the original successful menu callers before 3820
+ * and in the loader from 3820, preserving the other saved-game routes and
+ * failure behavior. Return a defined null result for absent colourmap models
+ * or tables while retaining valid palette fallback. Keep selected palette-
+ * conversion reads bounded and reject missing maps or flags, while
+ * preserving unselected slots and native allocation failure callbacks. Check
+ * destination animation capacity when retaining an animation across model
+ * changes, preserving the native fallback and timing. Query and execute
+ * model-copy callbacks only in profiles whose original build provides them.
+ * Preserve the historical projectile and landing damage factor exemptions
+ * before the attack-type contract change. Preserve native unknown-command
+ * handling for unavailable model-copy scripts before their source boundary,
+ * retaining later loading and callback cleanup. Preserve native menu key-
+ * name availability, unchanged numeric indices and unknown-command
+ * diagnostics by profile. Preserve native duplicate-player name comparisons
+ * and final-player countdown predicates by profile. Preserve native unsigned
+ * spawn-score and model-AI sentinel semantics and signed multiplier clamping
+ * by profile. Apply direct external-file buffering from its native profile
+ * boundary, retaining older selected packreader behavior and active-content
+ * aliases. Access script-container pointer slots with byte copies,
+ * preserving record layout, pointer values and native copy/cleanup order.
+ * Pointer-slot allocation and release accept byte storage without imposing
+ * pointer alignment on a packed field. Preserve pre-series alternate idle
+ * query order and native context restoration. Retain source-defined missing-
+ * sample diagnostics for model sound commands. Release each sprite owner
+ * once and complete cleanup independently of alias counts. Preserve native
+ * sprite-map capacity policies, check allocation extents and retain existing
+ * storage and capacity when growth is unavailable. Validate sprite-node
+ * allocations and release partial resources without changing existing
+ * owners. Check cached sprite availability before reading metadata and
+ * ignore cache requests for absent nodes. Preserve each profile's native
+ * argument-finder comment recognition and retained parser bytes. Preserve
+ * source-defined colour-map cycling, model rotation, selection confirmation
+ * and deadlines, camera bounds, reverse scrolling and damage attribution by
+ * profile. Capture explicit shutdown failure text before cleanup and bound
+ * legacy diagnostic formatting. Receive layer screen outputs in naturally
+ * aligned storage before assigning the packed member. Index the sprite map
+ * by file name so loadsprite() finds a cached sprite without comparing every
+ * loaded one; the entries of a name are checked in the order the scan met
+ * them. Contributed by zanac (AnyBOR-libretro pull request 14).
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3842.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/6391/source/gamelib/draw32.c
 /* AnyBOR modification record: 2026-10-23.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -5804,6 +5891,70 @@ Source: src/deps/libarchive/libarchive/archive_read_support_format_raw.c
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+Source: src/engines/3842/openborscript.c
+/* AnyBOR modification record: 2026-11-06.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Map constants from direct contiguous instructions; select fixed animation
+ * names, suffix resolution, player and AI-flag properties by profile; bound
+ * historical suffix reads and own complete script variable names through
+ * slot reuse and shutdown. Derive output names from the content basename
+ * with explicit destination capacities, and reject overflowing output path
+ * joins. Compact compiler-only instruction records after resolving value
+ * ownership, preserving branch and export anchors, all mutable values and
+ * exactly-once pool cleanup. Select the native player, entity and level
+ * selectors, sort IDs, terrain commands, type constants and script math
+ * functions by profile. Select historical attack domains, environmental
+ * damage, camera and scroll behavior, model-save loading, weapon and idle
+ * order, nested scripts and numeric script selectors. Retain bounded
+ * storage, safe ownership and the selected rejected-value contracts.
+ * Validate coordinate query arguments and animation/frame indices; retain
+ * each profile's native coordinate extent and defined empty results outside
+ * it. Preserve source-defined argument counts, line capacities and script
+ * constants for each historical profile. Select each profile's native
+ * callback names, creation dispatch and post-compilation reset state.
+ * Preserve native script-owner initialization and capacity-collection
+ * boundaries, with safe handling of internal context labels. Retain shared
+ * interpreters through the last script reference while preserving
+ * independent variables, replacement and native callbacks. Track diagnostic
+ * comments independently so interpreter replacement can retain them. Resolve
+ * text-property names within the actual table bounds while preserving native
+ * numeric selectors. Reuse each text object's owned buffer when replacing
+ * its contents. Reject missing colourtable indices and keep selector
+ * arithmetic and table reads defined. Validate coordinate query arguments
+ * and animation/frame indices; retain each profile's native coordinate
+ * extent and defined empty results outside it. Use the declared staydown
+ * name-table length for lookup. Select historical level/text setter
+ * tolerance and pre-3826 empty-success unknown textual constants without
+ * changing later strict contracts. Select the original level runtime mapper
+ * before the getter repair in 3820 and setter repair in 3821, preserving
+ * literal preconversion, second-argument mutation and bounded dispatch
+ * through the variant's native integer union member. Preserve numeric model-
+ * cache selectors and diagnostics before name lookup begins, retaining
+ * bounded cache indices and native switch results. Transfer loaded stream
+ * buffers through aligned local outputs while preserving native record
+ * layout and results. Close owned input files after stream loading and on
+ * buffer allocation failure. Terminate fixed-cache stream line and argument
+ * results and preserve appended bytes with checked conversion and output
+ * allocation. Track initialized owned stream bytes independently of native
+ * size, bound cursor reads and preserve buffer-base append/save behavior and
+ * native slot policy. Preserve source-defined attack-property APIs, shared
+ * attack values, entity-query diagnostics, graphics-query results, numeric
+ * attack constants and omitted text lifetimes by profile. Group coordinate-
+ * index arithmetic before forming pointers into the graphics query's value
+ * table. Report a rewritten sprite file name to the sprite name index so
+ * that it starts again from the names the entries hold. Index script heap
+ * allocations by pointer so free() finds a node without scanning the heap
+ * list, and store arrays unnamed so removal does not scan one shared name
+ * bucket; ownership, allocation order and the shutdown dump are unchanged.
+ * Contributed by zanac (AnyBOR-libretro pull request 14).
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3842.md
+ * at the source repository root. Original notices follow below.
  */
 
 Source: src/deps/zlib/compress.c
@@ -11844,90 +11995,6 @@ Source: src/engines/4086/source/randlib/rand32.c
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/3842/openbor.c
-/* AnyBOR modification record: 2026-11-15.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Apply the port's engine corrections and select the PC video configuration
- * on macOS. Keep damage-over-time updates within the native effect arrays
- * while retaining valid-slot tick and expiration calculations. Derive output
- * names from the content basename with explicit destination capacities, and
- * reject overflowing output path joins. Select source-defined action timing,
- * combined entity types, animation sync, entity draw callbacks, terrain
- * heights, level exits, pause input, quake flags and panel movement by
- * profile. Select historical attack domains, environmental damage, camera
- * and scroll behavior, model-save loading, weapon and idle order, nested
- * scripts and numeric script selectors. Retain bounded storage, safe
- * ownership and the selected rejected-value contracts. Preserve source-
- * defined argument counts, line capacities and script constants for each
- * historical profile. Select explicit animation-sync command availability
- * while preserving native unknown-command diagnostics and implicit animation
- * sync. Preserve each profile's model-constant load phase, selected model-
- * list limits and vector reconstruction during reload. Keep script-setting
- * writes within each profile's source availability. Preserve each profile's
- * fade pixel arithmetic, channel correction and frame count. Leave
- * multiplayer slots without a selected model available to join even if game
- * scripts preassign lives to them. Let a missing basename-only PAK self-
- * check read the active frontend content after it has been validated and
- * prepared. Allocate each model's animation pointer table through the
- * highest animation index that model uses, and bound cache, copy and cleanup
- * paths to that capacity. Ignore optional defense and offense entries
- * outside the allocated model attack-type range with a log warning before
- * accessing their tables. Yield after each newly completed model during
- * explicit model-list or level preparation, and defer states until that
- * preparation has cleaned up its intermediate parsers and handles. Resize
- * repeated weapon lists and detach borrowed lists before replacing their
- * entries. Guard an optional entity animation interpreter before reading its
- * reset state. Share identical immutable animation-frame draw methods with
- * reference-counted ownership. Select the pre-3800 player spawn coordinate
- * limit and pre-3805 ordered, cached spawn scripts by logical build, with
- * explicit level ownership and cleanup. Keep model clip coordinates absolute
- * before 3842 and relative to frame offsets and projected entity positions
- * from 3842, with bounded integer coordinate arithmetic. Recalculate
- * completed-game bonuses at the original successful menu callers before 3820
- * and in the loader from 3820, preserving the other saved-game routes and
- * failure behavior. Return a defined null result for absent colourmap models
- * or tables while retaining valid palette fallback. Keep selected palette-
- * conversion reads bounded and reject missing maps or flags, while
- * preserving unselected slots and native allocation failure callbacks. Check
- * destination animation capacity when retaining an animation across model
- * changes, preserving the native fallback and timing. Query and execute
- * model-copy callbacks only in profiles whose original build provides them.
- * Preserve the historical projectile and landing damage factor exemptions
- * before the attack-type contract change. Preserve native unknown-command
- * handling for unavailable model-copy scripts before their source boundary,
- * retaining later loading and callback cleanup. Preserve native menu key-
- * name availability, unchanged numeric indices and unknown-command
- * diagnostics by profile. Preserve native duplicate-player name comparisons
- * and final-player countdown predicates by profile. Preserve native unsigned
- * spawn-score and model-AI sentinel semantics and signed multiplier clamping
- * by profile. Apply direct external-file buffering from its native profile
- * boundary, retaining older selected packreader behavior and active-content
- * aliases. Access script-container pointer slots with byte copies,
- * preserving record layout, pointer values and native copy/cleanup order.
- * Pointer-slot allocation and release accept byte storage without imposing
- * pointer alignment on a packed field. Preserve pre-series alternate idle
- * query order and native context restoration. Retain source-defined missing-
- * sample diagnostics for model sound commands. Release each sprite owner
- * once and complete cleanup independently of alias counts. Preserve native
- * sprite-map capacity policies, check allocation extents and retain existing
- * storage and capacity when growth is unavailable. Validate sprite-node
- * allocations and release partial resources without changing existing
- * owners. Check cached sprite availability before reading metadata and
- * ignore cache requests for absent nodes. Preserve each profile's native
- * argument-finder comment recognition and retained parser bytes. Preserve
- * source-defined colour-map cycling, model rotation, selection confirmation
- * and deadlines, camera bounds, reverse scrolling and damage attribution by
- * profile. Capture explicit shutdown failure text before cleanup and bound
- * legacy diagnostic formatting. Receive layer screen outputs in naturally
- * aligned storage before assigning the packed member.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3842.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/6391/source/scriptlib/Interpreter.c
 /* AnyBOR modification record: 2026-10-10.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -13722,65 +13789,6 @@ Source: src/deps/libpng/scripts/sym.c
  * This code is released under the libpng license.
  * For conditions of distribution and use, see the disclaimer
  * and license in png.h
- */
-
-Source: src/engines/3842/openborscript.c
-/* AnyBOR modification record: 2026-11-06.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Map constants from direct contiguous instructions; select fixed animation
- * names, suffix resolution, player and AI-flag properties by profile; bound
- * historical suffix reads and own complete script variable names through
- * slot reuse and shutdown. Derive output names from the content basename
- * with explicit destination capacities, and reject overflowing output path
- * joins. Compact compiler-only instruction records after resolving value
- * ownership, preserving branch and export anchors, all mutable values and
- * exactly-once pool cleanup. Select the native player, entity and level
- * selectors, sort IDs, terrain commands, type constants and script math
- * functions by profile. Select historical attack domains, environmental
- * damage, camera and scroll behavior, model-save loading, weapon and idle
- * order, nested scripts and numeric script selectors. Retain bounded
- * storage, safe ownership and the selected rejected-value contracts.
- * Validate coordinate query arguments and animation/frame indices; retain
- * each profile's native coordinate extent and defined empty results outside
- * it. Preserve source-defined argument counts, line capacities and script
- * constants for each historical profile. Select each profile's native
- * callback names, creation dispatch and post-compilation reset state.
- * Preserve native script-owner initialization and capacity-collection
- * boundaries, with safe handling of internal context labels. Retain shared
- * interpreters through the last script reference while preserving
- * independent variables, replacement and native callbacks. Track diagnostic
- * comments independently so interpreter replacement can retain them. Resolve
- * text-property names within the actual table bounds while preserving native
- * numeric selectors. Reuse each text object's owned buffer when replacing
- * its contents. Reject missing colourtable indices and keep selector
- * arithmetic and table reads defined. Validate coordinate query arguments
- * and animation/frame indices; retain each profile's native coordinate
- * extent and defined empty results outside it. Use the declared staydown
- * name-table length for lookup. Select historical level/text setter
- * tolerance and pre-3826 empty-success unknown textual constants without
- * changing later strict contracts. Select the original level runtime mapper
- * before the getter repair in 3820 and setter repair in 3821, preserving
- * literal preconversion, second-argument mutation and bounded dispatch
- * through the variant's native integer union member. Preserve numeric model-
- * cache selectors and diagnostics before name lookup begins, retaining
- * bounded cache indices and native switch results. Transfer loaded stream
- * buffers through aligned local outputs while preserving native record
- * layout and results. Close owned input files after stream loading and on
- * buffer allocation failure. Terminate fixed-cache stream line and argument
- * results and preserve appended bytes with checked conversion and output
- * allocation. Track initialized owned stream bytes independently of native
- * size, bound cursor reads and preserve buffer-base append/save behavior and
- * native slot policy. Preserve source-defined attack-property APIs, shared
- * attack values, entity-query diagnostics, graphics-query results, numeric
- * attack constants and omitted text lifetimes by profile. Group coordinate-
- * index arithmetic before forming pointers into the graphics query's value
- * table.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3842.md
- * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/4086/source/gamelib/types.h

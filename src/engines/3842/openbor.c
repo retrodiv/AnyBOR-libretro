@@ -75,7 +75,10 @@
  * and deadlines, camera bounds, reverse scrolling and damage attribution by
  * profile. Capture explicit shutdown failure text before cleanup and bound
  * legacy diagnostic formatting. Receive layer screen outputs in naturally
- * aligned storage before assigning the packed member.
+ * aligned storage before assigning the packed member. Index the sprite map
+ * by file name so loadsprite() finds a cached sprite without comparing every
+ * loaded one; the entries of a name are checked in the order the scan met
+ * them. Contributed by zanac (AnyBOR-libretro pull request 14).
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3842.md
  * at the source repository root. Original notices follow below.
@@ -4061,6 +4064,110 @@ void cachesprite(int index, int load){
 	}
 }
 
+/*
+* AnyBOR: an index of sprite_map by file name for loadsprite(). Its cache
+* lookup compared the name with every sprite loaded so far: O(n^2) string
+* compares while the models load. The index gives the entries of a name in
+* the order the scan met them; each candidate is still checked with
+* stricmp(). Index design contributed by zanac (AnyBOR-libretro pull
+* request 14).
+* It covers sprite_map[0 .. obor_spr_n): entries are only appended by
+* loadsprite(); when sprites_loaded falls below obor_spr_n the map was
+* cleared and the index starts again. A script can rewrite the file name of
+* an entry in place, which obor_spr_invalidate() reports so that the index
+* is rebuilt from the names the entries then hold.
+*/
+#define OBOR_SPR_BUCKETS 4096
+static int *obor_spr_head = NULL;     /* first index of a bucket, -1 none */
+static int *obor_spr_tail = NULL;     /* last index of a bucket */
+static int *obor_spr_next = NULL;     /* next index in the same bucket */
+static size_t obor_spr_cap = 0;
+static unsigned int obor_spr_n = 0;
+static int obor_spr_stale = 0;
+
+static unsigned obor_spr_hash(const char *name)
+{
+    unsigned h = 2166136261u;
+
+    for(; *name; name++)
+    {
+        h = (h ^ (unsigned char)tolower((unsigned char)*name)) * 16777619u;
+    }
+    return h & (OBOR_SPR_BUCKETS - 1);
+}
+
+void obor_spr_invalidate(void)
+{
+    obor_spr_stale = 1;
+}
+
+/* Bring the index up to sprites_loaded; 0 when it cannot be used. */
+static int obor_spr_sync(void)
+{
+    unsigned int i;
+
+    if(!obor_spr_head)
+    {
+        obor_spr_head = malloc(OBOR_SPR_BUCKETS * sizeof(int));
+        obor_spr_tail = malloc(OBOR_SPR_BUCKETS * sizeof(int));
+        if(!obor_spr_head || !obor_spr_tail)
+        {
+            free(obor_spr_head);
+            free(obor_spr_tail);
+            obor_spr_head = obor_spr_tail = NULL;
+            return 0;
+        }
+        memset(obor_spr_head, 0xff, OBOR_SPR_BUCKETS * sizeof(int));
+        obor_spr_n = 0;
+        obor_spr_stale = 0;
+    }
+    if(obor_spr_stale || obor_spr_n > sprites_loaded)
+    {
+        memset(obor_spr_head, 0xff, OBOR_SPR_BUCKETS * sizeof(int));
+        obor_spr_n = 0;
+        obor_spr_stale = 0;
+    }
+    if(sprites_loaded > obor_spr_cap)
+    {
+        size_t cap = obor_spr_cap ? obor_spr_cap : 4096;
+        int *n;
+
+        while(cap < sprites_loaded)
+        {
+            cap *= 2;
+        }
+        n = realloc(obor_spr_next, cap * sizeof(int));
+        if(!n)
+        {
+            return 0;
+        }
+        obor_spr_next = n;
+        obor_spr_cap = cap;
+    }
+    for(i = obor_spr_n; i < sprites_loaded; i++)
+    {
+        unsigned b;
+
+        obor_spr_next[i] = -1;
+        if(!sprite_map || !sprite_map[i].node || !sprite_map[i].node->filename)
+        {
+            continue;
+        }
+        b = obor_spr_hash(sprite_map[i].node->filename);
+        if(obor_spr_head[b] < 0)
+        {
+            obor_spr_head[b] = (int)i;
+        }
+        else
+        {
+            obor_spr_next[obor_spr_tail[b]] = (int)i;
+        }
+        obor_spr_tail[b] = (int)i;
+    }
+    obor_spr_n = sprites_loaded;
+    return 1;
+}
+
 // Returns sprite index.
 // Does not return on error, as it would shut the program down.
 // UT:
@@ -4075,8 +4182,13 @@ int loadsprite(char *filename, int ofsx, int ofsy, int bmpformat)
 	s_bitmap *bitmap = NULL;
 	int clipl, clipr, clipt, clipb;
 	s_sprite_list *curr = NULL, *head = NULL, *toshare = NULL;
+	/* AnyBOR: the entries of this name from the index (obor_spr_sync), in
+	   the order of the full scan, which stays as the fallback and the only
+	   path for a missing name */
+	int obor_spr_ok = filename && obor_spr_sync();
 
-	for(i=0; i<sprites_loaded; i++) {
+	i = obor_spr_ok ? obor_spr_head[obor_spr_hash(filename)] : 0;
+	for(; obor_spr_ok ? i >= 0 : i < (ptrdiff_t)sprites_loaded; i = obor_spr_ok ? obor_spr_next[i] : i + 1) {
 		if(sprite_map && sprite_map[i].node) {
 			if(stricmp(sprite_map[i].node->filename, filename) == 0) {
 				if(!sprite_map[i].node->sprite){

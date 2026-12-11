@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.36
+
+- Find loaded sprites through a file-name index and script heap allocations
+  through a pointer index in every profile of the 3842 engine, which shortens
+  loading and `free()` in content with many sprite frames or script arrays.
+- This change is based on zanac's contribution in
+  [pull request 14](https://github.com/retrodiv/AnyBOR-libretro/pull/14).
+
 ## 0.3.35
 
 - Find loaded sprites through a file-name index and script heap allocations
