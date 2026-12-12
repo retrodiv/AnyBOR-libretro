@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.46
+
+- Rename the Cheats option category to DIP Switches and list its options as
+  Unlock All Secrets, Allow Inserting Credits, Lives, Credits, Health and Energy.
+  Unlock All Modes is renamed Unlock All Secrets (`anybor_unlock_all_secrets`);
+  it unlocks the game's secrets (locked modes, secret characters and
+  unlockable backgrounds) as if the game had been completed, in memory only.
+  The other option keys are unchanged.
+- Label the Infinite choice of Credits "Infinite (Free Play)"; the stored value
+  stays `Infinite`. With it, the player slots and the continue prompt draw
+  Free Play in place of the credits text, at the same position and in the same
+  font. Infinite credits turned on through the game's own cheat menu, or by the
+  content, keep the original "Credit N" text.
+- Infinite Lives chosen with the Lives option shows 9 lives. The count stays at
+  9 after a death and when extra lives are earned, and players who join or
+  continue start with 9. The game's own infinite lives cheat keeps its
+  original behaviour and display. Default changes nothing.
+
 ## 0.3.45
 
 - Move Content Override Directives (`anybor_content_overrides`, On by default)

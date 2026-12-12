@@ -177,12 +177,17 @@ to the shared pool, or to the pressing player's credits when the game keeps
 them separate, while a level is played, and keeps the continue countdown at its
 full ten seconds when no credits are left. Off leaves both unchanged.
 
-The Cheats options are read when content loads. Lives and Credits replace the
+The DIP Switches options are read when content loads. Lives and Credits replace the
 per-mode values the engine reads when a game starts, which the join paths also
 use; Infinite and the Health and Energy options set the engine's own cheat
 state each frame and clear that cheat's menu entry, so the game's cheat menu
-lists only the cheats the options leave alone. Unlock All Modes makes the
-engine's completion counter read as many completions without storing it.
+lists only the cheats the options leave alone. Infinite Credits chosen with
+the Credits option makes the player slots and the continue prompt draw Free Play
+in place of the credits text, and Infinite Lives chosen with the Lives option
+keeps every joined player at 9 lives and draws 9; the game's own cheat keeps
+the original display. Unlock All Secrets makes the
+engine's completion counter read as many completions without storing it, which
+unlocks locked modes, secret characters and unlockable backgrounds.
 
 Every engine's log writer also hands the engine log text to the core's bounded
 in-memory buffer, which the load-failure message and Forward Game Log read. The

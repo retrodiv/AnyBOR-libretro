@@ -171,7 +171,7 @@ typedef struct {
      * credit while a level is played and the continue countdown lasts its full
      * length, 0 = the engine behaves as the original (default). */
     int32_t allow_credits;
-    /* Cheats options, session values that are not part of a savestate.
+    /* DIP Switches options, session values that are not part of a savestate.
      * unlock_all_modes: 1 = the game counts as completed in memory only.
      * lives and credits: 0 = the game's own value and cheat, 1..9 = replaces the
      * per-set value, -1 = the engine's infinite cheat. health and energy:

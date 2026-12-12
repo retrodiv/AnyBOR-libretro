@@ -863,13 +863,19 @@ int                 bonus				= 0;					// Used for unlocking Bonus difficulties
 
 /* AnyBOR: the core's Cheats options. A Lives, Credits, Health or Energy choice
  * other than Default replaces the game's own cheat of that name: its menu entry
- * is hidden and its state follows the option. Unlock All Modes treats the game
+ * is hidden and its state follows the option. Unlock All Secrets treats the game
  * as completed in memory only; nothing is written to the save file. */
 #define OBOR_UNLOCKED_BONUS 1000000
 static int obor_bonus(void)
 {
     return obor_unlock_all_modes ? OBOR_UNLOCKED_BONUS : bonus;
 }
+
+/* AnyBOR: Infinite Credits or Infinite Lives chosen in the core options
+ * show Free Play in place of the credits text and 9 lives. The game's own
+ * cheat, and content that turns it on, keep the original display. */
+#define OBOR_CREDIT_TEXT (obor_credits_option < 0 ? Tr("Free Play") : Tr("Credit %i"))
+#define OBOR_LIVES_SHOWN(n) (obor_lives_option < 0 && (n) > 0 ? 9 : (n))
 
 static void obor_cheat_apply(void)
 {
@@ -23798,7 +23804,7 @@ void predrawstatus()
             }
 
             font_printf(videomodes.shiftpos[i] + plifeX[i][0], savedata.windowpos + plifeX[i][1], plifeX[i][2], 0, "x");
-            font_printf(videomodes.shiftpos[i] + plifeN[i][0], savedata.windowpos + plifeN[i][1], plifeN[i][2], 0, "%i", player[i].lives);
+            font_printf(videomodes.shiftpos[i] + plifeN[i][0], savedata.windowpos + plifeN[i][1], plifeN[i][2], 0, "%i", OBOR_LIVES_SHOWN(player[i].lives));
 
             if(rush[0] && obor_has_rush_combo(&player[i].ent->rush) && _time <= player[i].ent->rush.time)
             {
@@ -23874,17 +23880,17 @@ void predrawstatus()
         {
             if(player[i].credits && ((_time / (GAME_SPEED * 2)) & 1))
             {
-                font_printf(videomodes.shiftpos[i] + pnameJ[i][4], savedata.windowpos + pnameJ[i][5], pnameJ[i][6], 0, Tr("Credit %i"), player[i].credits);
+                font_printf(videomodes.shiftpos[i] + pnameJ[i][4], savedata.windowpos + pnameJ[i][5], pnameJ[i][6], 0, OBOR_CREDIT_TEXT, player[i].credits);
             }
             else if(credits && ((_time / (GAME_SPEED * 2)) & 1))
             {
-                font_printf(videomodes.shiftpos[i] + pnameJ[i][4], savedata.windowpos + pnameJ[i][5], pnameJ[i][6], 0, Tr("Credit %i"), credits);
+                font_printf(videomodes.shiftpos[i] + pnameJ[i][4], savedata.windowpos + pnameJ[i][5], pnameJ[i][6], 0, OBOR_CREDIT_TEXT, credits);
             }
             else if(!player[i].hasplayed  && ((_time / (GAME_SPEED * 2)) & 1))
             {
                 int showcredits = (!noshare) ? credits : CONTINUES;
 
-                font_printf(videomodes.shiftpos[i] + pnameJ[i][4], savedata.windowpos + pnameJ[i][5], pnameJ[i][6], 0, Tr("Credit %i"), showcredits);
+                font_printf(videomodes.shiftpos[i] + pnameJ[i][4], savedata.windowpos + pnameJ[i][5], pnameJ[i][6], 0, OBOR_CREDIT_TEXT, showcredits);
             }
             else if(nojoin)
             {
@@ -48446,6 +48452,18 @@ void free_input_recorder()
     }
 }
 
+/* AnyBOR: Infinite Lives chosen in the core options keeps every joined
+ * player at 9 lives, so extra lives never raise the count. */
+static void obor_lives_limit(void)
+{
+	int p;
+	if(obor_lives_option >= 0)
+		return;
+	for(p = 0; p < (int)(sizeof(player) / sizeof(player[0])); p++)
+		if(player[p].lives > 0 && player[p].name[0])
+			player[p].lives = 9;
+}
+
 /* AnyBOR: while a level is played, the core's credit button adds one credit to
  * the shared pool, or to its own player's pool when the game uses noshare. */
 static void obor_credit_insert(void)
@@ -48485,6 +48503,7 @@ void update(int ingame, int usevwait)
     if(playrecstatus->status == A_REC_REC && !_pause && level) if ( !recordInputs() ) stopRecordInputs();
 
     obor_cheat_apply();
+    obor_lives_limit();
     if(ingame == 1 && playrecstatus->status != A_REC_PLAY)
         obor_credit_insert();
 
@@ -50789,6 +50808,8 @@ void playgame(int *players,  unsigned which_set, int useSavedGame)
     }
     if(obor_lives_option > 0)
         PLAYER_LIVES = obor_lives_option;
+    else if(obor_lives_option < 0)
+        PLAYER_LIVES = 9;
     if(obor_credits_option > 0)
         CONTINUES = obor_credits_option;
     if(fade == 0)

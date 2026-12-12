@@ -77,14 +77,14 @@ int obor_screenshot_suppressed OBOR_RUNTIME;
  * OpenBorLog.txt and ScriptLog.txt (the engine's logger opens and writes
  * neither). The host receives every OpenBorLog text in memory either way. */
 int obor_log_files_suppressed OBOR_RUNTIME;
-/* Session option from the Cheats category (non-zero = the credit button adds a
+/* Session option from the DIP Switches category (non-zero = the credit button adds a
  * credit while a level is played and the continue countdown keeps its full
  * length); never part of a savestate. */
 int obor_allow_credits OBOR_RUNTIME;
 /* Credit-button press edges, one per port, set when the host reports the
  * button and cleared when the engine takes the press. */
 static unsigned char credit_edge[4] OBOR_RUNTIME;
-/* Cheats options (0 = the game's own behaviour); never part of a savestate.
+/* DIP Switches options (0 = the game's own behaviour); never part of a savestate.
  * Lives and credits: 1..9 replace the per-set value, -1 = infinite cheat.
  * Health and energy: 1 = infinite cheat. */
 int obor_unlock_all_modes OBOR_RUNTIME;

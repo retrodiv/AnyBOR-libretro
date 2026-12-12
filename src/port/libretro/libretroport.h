@@ -152,7 +152,7 @@ void obor_state_owned_discard(void);
 int32_t obor_state_tracking_end(void);
 extern uint32_t obor_profile_build;
 extern uint32_t obor_profile_features;
-/* Cheats options and the credit button (libretroport.c); read by the engines. */
+/* DIP Switches options and the credit button (libretroport.c); read by the engines. */
 extern int obor_allow_credits;
 extern int obor_unlock_all_modes;
 extern int obor_lives_option;

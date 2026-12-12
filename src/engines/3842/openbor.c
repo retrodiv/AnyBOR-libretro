@@ -733,7 +733,7 @@ int                 bonus				= 0;					// Used for unlocking Bonus difficulties
 
 /* AnyBOR: the core's Cheats options. A Lives, Credits or Health choice other
  * than Default replaces the game's own cheat of that name: its menu line is
- * hidden and its state follows the option. Unlock All Modes treats the game as
+ * hidden and its state follows the option. Unlock All Secrets treats the game as
  * completed in memory only; nothing is written to the save file. */
 #define OBOR_UNLOCKED_BONUS 1000000
 static int obor_bonus(void)
@@ -771,6 +771,12 @@ static int obor_cheat_action(int selector, int first)
 			return first + cheat;
 	return selector < first ? selector : first + 3;
 }
+
+/* AnyBOR: Infinite Credits or Infinite Lives chosen in the core options
+ * show Free Play in place of the credits text and 9 lives. The game's own
+ * cheat, and content that turns it on, keep the original display. */
+#define OBOR_CREDIT_TEXT (obor_credits_option < 0 ? "Free Play" : "Credit %i")
+#define OBOR_LIVES_SHOWN(n) (obor_lives_option < 0 && (n) > 0 ? 9 : (n))
 
 static void obor_cheat_apply(void)
 {
@@ -11701,7 +11707,7 @@ void predrawstatus(){
 			}
 
 			font_printf(videomodes.shiftpos[i]+plifeX[i][0],savedata.windowpos+plifeX[i][1], plifeX[i][2], 0, "x");
-			font_printf(videomodes.shiftpos[i]+plifeN[i][0],savedata.windowpos+plifeN[i][1], plifeN[i][2], 0, "%i", player[i].lives);
+			font_printf(videomodes.shiftpos[i]+plifeN[i][0],savedata.windowpos+plifeN[i][1], plifeN[i][2], 0, "%i", OBOR_LIVES_SHOWN(player[i].lives));
 
 			if(rush[0] && player[i].ent->rush[0] > 1 && time <= player[i].ent->rushtime)
 			{
@@ -11755,8 +11761,8 @@ void predrawstatus(){
 		}
 		else if(player[i].credits || credits || (!player[i].hasplayed && noshare))
 		{
-			if(player[i].credits && (time/(GAME_SPEED*2)) & 1) font_printf(videomodes.shiftpos[i]+pnameJ[i][4], savedata.windowpos+pnameJ[i][5], pnameJ[i][6], 0, "Credit %i", player[i].credits);
-			else if(credits && (time/(GAME_SPEED*2)) & 1) font_printf(videomodes.shiftpos[i]+pnameJ[i][4], savedata.windowpos+pnameJ[i][5], pnameJ[i][6], 0, "Credit %i", credits);
+			if(player[i].credits && (time/(GAME_SPEED*2)) & 1) font_printf(videomodes.shiftpos[i]+pnameJ[i][4], savedata.windowpos+pnameJ[i][5], pnameJ[i][6], 0, OBOR_CREDIT_TEXT, player[i].credits);
+			else if(credits && (time/(GAME_SPEED*2)) & 1) font_printf(videomodes.shiftpos[i]+pnameJ[i][4], savedata.windowpos+pnameJ[i][5], pnameJ[i][6], 0, OBOR_CREDIT_TEXT, credits);
 			else if(nojoin) font_printf(videomodes.shiftpos[i]+pnameJ[i][4], savedata.windowpos+pnameJ[i][5], pnameJ[i][6], 0, "Please Wait");
 			else font_printf(videomodes.shiftpos[i]+pnameJ[i][4], savedata.windowpos+pnameJ[i][5], pnameJ[i][6], 0, "Press Start");
 
@@ -22511,6 +22517,18 @@ void draw_textobjs()
 }
 
 
+/* AnyBOR: Infinite Lives chosen in the core options keeps every joined
+ * player at 9 lives, so extra lives never raise the count. */
+static void obor_lives_limit(void)
+{
+	int p;
+	if(obor_lives_option >= 0)
+		return;
+	for(p = 0; p < (int)(sizeof(player) / sizeof(player[0])); p++)
+		if(player[p].lives > 0 && player[p].name[0])
+			player[p].lives = 9;
+}
+
 /* AnyBOR: while a level is played, the core's credit button adds one credit to
  * the shared pool, or to its own player's pool when the game uses noshare. */
 static void obor_credit_insert(void)
@@ -22551,6 +22569,7 @@ void update(int ingame, int usevwait)
 	inputrefresh();
 
 	obor_cheat_apply();
+	obor_lives_limit();
 	if(ingame == 1)
 		obor_credit_insert();
 
@@ -24332,6 +24351,8 @@ void playgame(int *players,  unsigned which_set, int useSavedGame)
 	if(CONTINUES == 0) CONTINUES = 5;
 	if(obor_lives_option > 0)
 		PLAYER_LIVES = obor_lives_option;
+	else if(obor_lives_option < 0)
+		PLAYER_LIVES = 9;
 	if(obor_credits_option > 0)
 		CONTINUES = obor_credits_option;
 	if(fade == 0) fade = 24;

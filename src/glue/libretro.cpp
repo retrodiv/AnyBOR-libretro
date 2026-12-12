@@ -756,11 +756,13 @@ static int crt_canvas_extent(const char *key, const char *const (&values)[N], in
     return fallback;
 }
 
-/* Cheats amount choices: "Default" = 0, "Infinite" = -1, "1".."9" = the digit. */
+/* Amount choices: "Default" = 0, "Infinite" = -1, "1".."9" = the digit. The
+ * Credits entry is labelled "Infinite (Free Play)" in the v1 list; both
+ * spellings select Infinite. */
 static int opt_cheat_amount(const char *key)
 {
     const char *value = option_value(key);
-    if (!strcmp(value, "Infinite")) return -1;
+    if (!strcmp(value, "Infinite") || !strcmp(value, "Infinite (Free Play)")) return -1;
     return value[0] >= '1' && value[0] <= '9' && !value[1] ? value[0] - '0' : 0;
 }
 
@@ -1239,7 +1241,7 @@ void retro_set_environment(retro_environment_t cb)
             { "video", "Video", "Video output." },
             { "input", "Input", "Controller behaviour." },
             { "system", "System", "Engine and save state settings." },
-            { "cheats", "Cheats", "Unlocks, lives, credits, health and energy." },
+            { "dip_switches", "DIP Switches", "Game mode, lives, credits, health and energy settings." },
             { "development", "Development", "Tools for exercising content." },
             { NULL, NULL, NULL },
         };
@@ -1333,22 +1335,30 @@ void retro_set_environment(retro_environment_t cb)
               "(useful to debug mods).",
               NULL, "system",
               { { "Off", NULL }, { "On", NULL }, { NULL, NULL } }, "Off" },
-            { "anybor_unlock_all_modes", "Unlock All Modes",
-              "Unlock All Modes",
-              "On treats the game as completed many times, in memory only: game "
-              "modes and characters that need completions are available. The saved "
-              "game is never changed. Off keeps the saved progress. Changes apply "
-              "when content is loaded.",
-              NULL, "cheats",
+            { "anybor_unlock_all_secrets", "Unlock All Secrets",
+              "Unlock All Secrets",
+              "On unlocks the game's secrets (locked modes, secret characters and "
+              "unlockable backgrounds) as if the game had been completed, in memory "
+              "only. The saved game is never changed. Off keeps the saved progress. "
+              "Changes apply when content is loaded.",
+              NULL, "dip_switches",
+              { { "Off", NULL }, { "On", NULL }, { NULL, NULL } }, "Off" },
+            { "anybor_allow_inserting_credits", "Allow Inserting Credits",
+              "Allow Inserting Credits",
+              "On lets the credit button add one credit while a level is being "
+              "played, and keeps the continue countdown at its full length when "
+              "no credits are left. Off leaves credits and the countdown as the "
+              "game defines them. Changes apply when content is loaded.",
+              NULL, "dip_switches",
               { { "Off", NULL }, { "On", NULL }, { NULL, NULL } }, "Off" },
             { "anybor_lives", "Lives",
               "Lives",
               "Replaces the number of lives each player starts with, in every game "
-              "mode, or turns on the engine's infinite lives. Default keeps the "
-              "game's own value. A choice other than Default removes the infinite "
-              "lives entry from the game's cheat menu. Changes apply when content "
-              "is loaded.",
-              NULL, "cheats",
+              "mode, or turns on the engine's infinite lives, which the game shows "
+              "as 9. Default keeps the game's own value. A choice other than Default "
+              "removes the infinite lives entry from the game's cheat menu. Changes "
+              "apply when content is loaded.",
+              NULL, "dip_switches",
               { { "Default", NULL }, { "1", NULL }, { "2", NULL }, { "3", NULL },
                 { "4", NULL }, { "5", NULL }, { "6", NULL }, { "7", NULL },
                 { "8", NULL }, { "9", NULL }, { "Infinite", NULL }, { NULL, NULL } },
@@ -1356,21 +1366,22 @@ void retro_set_environment(retro_environment_t cb)
             { "anybor_credits", "Credits",
               "Credits",
               "Replaces the number of credits (continues) each game mode gives, "
-              "or turns on the engine's infinite credits. Default keeps the game's "
-              "own value. A choice other than Default removes the infinite credits "
-              "entry from the game's cheat menu. Changes apply when content is "
-              "loaded.",
-              NULL, "cheats",
+              "or turns on the engine's infinite credits (Free Play), which the game "
+              "shows as Free Play in place of the credits count. Default keeps the "
+              "game's own value. A choice other than Default removes the infinite "
+              "credits entry from the game's cheat menu. Changes apply when content "
+              "is loaded.",
+              NULL, "dip_switches",
               { { "Default", NULL }, { "1", NULL }, { "2", NULL }, { "3", NULL },
                 { "4", NULL }, { "5", NULL }, { "6", NULL }, { "7", NULL },
-                { "8", NULL }, { "9", NULL }, { "Infinite", NULL }, { NULL, NULL } },
+                { "8", NULL }, { "9", NULL }, { "Infinite", "Infinite (Free Play)" }, { NULL, NULL } },
               "Default" },
             { "anybor_health", "Health",
               "Health",
               "Infinite turns on the engine's infinite health. Default keeps the "
               "game's own setting. Infinite removes the infinite health entry "
               "from the game's cheat menu. Changes apply when content is loaded.",
-              NULL, "cheats",
+              NULL, "dip_switches",
               { { "Default", NULL }, { "Infinite", NULL }, { NULL, NULL } },
               "Default" },
             { "anybor_energy", "Energy",
@@ -1379,17 +1390,9 @@ void retro_set_environment(retro_environment_t cb)
               "(v3.0 7391-dev and later); it does nothing in earlier profiles. "
               "Infinite removes the infinite energy entry from the game's cheat "
               "menu. Changes apply when content is loaded.",
-              NULL, "cheats",
+              NULL, "dip_switches",
               { { "Default", NULL }, { "Infinite", NULL }, { NULL, NULL } },
               "Default" },
-            { "anybor_allow_inserting_credits", "Allow Inserting Credits",
-              "Allow Inserting Credits",
-              "On lets the credit button add one credit while a level is being "
-              "played, and keeps the continue countdown at its full length when "
-              "no credits are left. Off leaves credits and the countdown as the "
-              "game defines them. Changes apply when content is loaded.",
-              NULL, "cheats",
-              { { "Off", NULL }, { "On", NULL }, { NULL, NULL } }, "Off" },
             { "anybor_content_overrides", "Content Override Directives", "Content Override Directives",
               "Applies the override directives of AnyBOR.ini rules and .anybor descriptors: engine profile, "
               "presentation and CRT directives, controls and labels. Off ignores them; payload selection "
@@ -1479,12 +1482,12 @@ void retro_set_environment(retro_environment_t cb)
         { "anybor_screenshot_files", "Screenshot Key Saves Images; Off|On" },
         { "anybor_file_logging", "File Logging; On|Off" },
         { "anybor_gamelog", "Forward Game Log; Off|On" },
-        { "anybor_unlock_all_modes", "Unlock All Modes; Off|On" },
+        { "anybor_unlock_all_secrets", "Unlock All Secrets; Off|On" },
+        { "anybor_allow_inserting_credits", "Allow Inserting Credits; Off|On" },
         { "anybor_lives", "Lives; Default|1|2|3|4|5|6|7|8|9|Infinite" },
-        { "anybor_credits", "Credits; Default|1|2|3|4|5|6|7|8|9|Infinite" },
+        { "anybor_credits", "Credits; Default|1|2|3|4|5|6|7|8|9|Infinite (Free Play)" },
         { "anybor_health", "Health; Default|Infinite" },
         { "anybor_energy", "Energy; Default|Infinite" },
-        { "anybor_allow_inserting_credits", "Allow Inserting Credits; Off|On" },
         { "anybor_content_overrides", "Content Override Directives; On|Off" },
         { "anybor_clear_local_data", "Clear Current Game Saved Data on Load; Off|On" },
         { "anybor_clear_game_cache", "Clear Current Game Cache on Unload; On|Off" },
@@ -1866,7 +1869,7 @@ static bool boot_engine(void)
     boot.screenshot_files = opt_is_on("anybor_screenshot_files", false) ? 1 : 0;
     boot.log_files = opt_is_on("anybor_file_logging", true) ? 1 : 0;
     boot.allow_credits = opt_is_on("anybor_allow_inserting_credits", false) ? 1 : 0;
-    boot.unlock_all_modes = opt_is_on("anybor_unlock_all_modes", false) ? 1 : 0;
+    boot.unlock_all_modes = opt_is_on("anybor_unlock_all_secrets", false) ? 1 : 0;
     boot.lives = opt_cheat_amount("anybor_lives");
     boot.credits = opt_cheat_amount("anybor_credits");
     boot.health = !strcmp(option_value("anybor_health"), "Infinite") ? 1 : 0;

@@ -24,7 +24,7 @@
  *   OBOR_FILE_LOGGING=On|Off  set File Logging (always answered; default On)
  *   OBOR_ALLOW_CREDITS / OBOR_UNLOCK_ALL_MODES (Off|On), OBOR_LIVES / OBOR_CREDITS
  *       (Default|1..9|Infinite), OBOR_HEALTH / OBOR_ENERGY (Default|Infinite)
- *       set the Cheats options; unset leaves the core default
+ *       set the DIP Switches options; unset leaves the core default
  *   OBOR_CRT_TV=On|Off / OBOR_CRT_TOGGLE_AT=N[,N...]   CRT option and live toggles
  *   OBOR_CRT_ORIENTATION=Horizontal|Vertical / OBOR_CRT_ORIENTATION_TOGGLE_AT=N[,N...]
  *   OBOR_CRT_CANVAS_WIDTH / OBOR_CRT_CANVAS_HEIGHT / OBOR_IMAGE_ROTATION          Same values as the core options
@@ -585,7 +585,7 @@ static bool env_cb(unsigned cmd, void *data)
         if (!strcmp(storage_var->key, "anybor_crt_oversize_canvas_height")) storage_env = "OBOR_CRT_CANVAS_HEIGHT";
         if (!strcmp(storage_var->key, "anybor_image_rotation")) storage_env = "OBOR_IMAGE_ROTATION";
         if (!strcmp(storage_var->key, "anybor_allow_inserting_credits")) storage_env = "OBOR_ALLOW_CREDITS";
-        if (!strcmp(storage_var->key, "anybor_unlock_all_modes")) storage_env = "OBOR_UNLOCK_ALL_MODES";
+        if (!strcmp(storage_var->key, "anybor_unlock_all_secrets")) storage_env = "OBOR_UNLOCK_ALL_MODES";
         if (!strcmp(storage_var->key, "anybor_lives")) storage_env = "OBOR_LIVES";
         if (!strcmp(storage_var->key, "anybor_credits")) storage_env = "OBOR_CREDITS";
         if (!strcmp(storage_var->key, "anybor_health")) storage_env = "OBOR_HEALTH";

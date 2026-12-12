@@ -100,8 +100,7 @@ static const char *const expected_keys[]={
     "anybor_engine_3000_3499","anybor_engine_3500_3749","anybor_engine_3750_3999",
     "anybor_engine_4000_4999","anybor_engine_5000_plus",
     "anybor_state_content","anybor_state_compression","anybor_screenshot_files","anybor_file_logging","anybor_gamelog",
-    "anybor_unlock_all_modes","anybor_lives","anybor_credits","anybor_health","anybor_energy",
-    "anybor_allow_inserting_credits","anybor_content_overrides","anybor_clear_local_data","anybor_clear_game_cache","anybor_clear_all_caches"
+    "anybor_unlock_all_secrets","anybor_allow_inserting_credits","anybor_lives","anybor_credits","anybor_health","anybor_energy","anybor_content_overrides","anybor_clear_local_data","anybor_clear_game_cache","anybor_clear_all_caches"
 };
 
 static std::vector<std::string> split(const char *text) {
@@ -151,7 +150,7 @@ static void check_values(const option_snapshot &option) {
         assert(option.default_value=="On");
         assert(option.values==std::vector<std::string>({"On","Off"}));
     }
-    if (option.key=="anybor_unlock_all_modes") {
+    if (option.key=="anybor_unlock_all_secrets") {
         assert(option.default_value=="Off");
         assert(option.values==std::vector<std::string>({"Off","On"}));
     }
@@ -186,7 +185,7 @@ static void check_values(const option_snapshot &option) {
 }
 static void read_v2(const retro_core_options_v2 *options) {
     assert(options && options->definitions && options->categories);
-    static const char *categories[]={"video","input","system","cheats","development"};
+    static const char *categories[]={"video","input","system","dip_switches","development"};
     for (size_t i=0;i<sizeof(categories)/sizeof(*categories);++i)
         assert(options->categories[i].key && !strcmp(options->categories[i].key,categories[i]));
     assert(!options->categories[5].key);
@@ -205,12 +204,16 @@ static void read_v2(const retro_core_options_v2 *options) {
         if (option.key=="anybor_crt_oversize_canvas_width")
             assert(!strcmp(def->desc,"CRT Oversize Canvas Width"));
         assert(def->category_key);
+        if (option.key=="anybor_credits") {
+            assert(def->values[10].label && !strcmp(def->values[10].label,"Infinite (Free Play)"));
+            for (int v=0;v<10;++v) assert(!def->values[v].label);
+        }
         const char *category = active->options.size()<5 ? "video" :
             (!strcmp(def->key,"anybor_analog") || !strcmp(def->key,"anybor_rumble") || !strcmp(def->key,"anybor_macros")) ? "input" :
             (!strncmp(def->key,"anybor_clear_",13) || !strcmp(def->key,"anybor_content_overrides")) ? "development" :
-            (!strcmp(def->key,"anybor_allow_inserting_credits") || !strcmp(def->key,"anybor_unlock_all_modes") ||
+            (!strcmp(def->key,"anybor_allow_inserting_credits") || !strcmp(def->key,"anybor_unlock_all_secrets") ||
              !strcmp(def->key,"anybor_lives") || !strcmp(def->key,"anybor_credits") ||
-             !strcmp(def->key,"anybor_health") || !strcmp(def->key,"anybor_energy")) ? "cheats" : "system";
+             !strcmp(def->key,"anybor_health") || !strcmp(def->key,"anybor_energy")) ? "dip_switches" : "system";
         assert(!strcmp(def->category_key,category));
         if (!strcmp(def->key,"anybor_engine")) {
             assert(!strcmp(def->desc,"Automatic Engine Selection"));
@@ -238,6 +241,9 @@ static void read_legacy(const retro_variable *variables) {
             assert(option.values==std::vector<std::string>({"On","Off"}));
         if (group_key(var->key)>=0) {
             assert(option.values[0]=="-");option.values[0]="None";
+        }
+        if (option.key=="anybor_credits") {
+            assert(option.values.back()=="Infinite (Free Play)");option.values.back()="Infinite";
         }
         option.default_value=option.values[0];check_values(option);active->options.push_back(option);
     }
@@ -426,8 +432,7 @@ class CoreOptionTests(unittest.TestCase):
                 'anybor_engine', 'anybor_engine_3000_3499', 'anybor_engine_3500_3749',
                 'anybor_engine_3750_3999', 'anybor_engine_4000_4999', 'anybor_engine_5000_plus',
                 'anybor_state_content', 'anybor_state_compression', 'anybor_screenshot_files', 'anybor_file_logging', 'anybor_gamelog',
-                'anybor_unlock_all_modes', 'anybor_lives', 'anybor_credits', 'anybor_health', 'anybor_energy',
-                'anybor_allow_inserting_credits', 'anybor_content_overrides', 'anybor_clear_local_data', 'anybor_clear_game_cache', 'anybor_clear_all_caches']
+                'anybor_unlock_all_secrets', 'anybor_allow_inserting_credits', 'anybor_lives', 'anybor_credits', 'anybor_health', 'anybor_energy', 'anybor_content_overrides', 'anybor_clear_local_data', 'anybor_clear_game_cache', 'anybor_clear_all_caches']
         for version in (0, 1, 2, 9):
             check_option_order('option_order=' + '|'.join(keys) + '\n', 252, 128, version)
             for bad in (keys[:-1], keys + ['unexpected'], keys[:4] + keys[5:],
