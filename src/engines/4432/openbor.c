@@ -755,6 +755,8 @@ int                 bonus				= 0;					// Used for unlocking Bonus difficulties
 /* AnyBOR: System Type (defined with the credit button below). */
 static int obor_arcade_first_credits(int p);
 static int obor_arcade_can_join(int p);
+static int obor_arcade_free(void);
+static const char *obor_arcade_insert(int pool);
 
 /* AnyBOR: the core's Cheats options. A Lives, Credits or Health choice other
  * than Default replaces the game's own cheat of that name: its menu line is
@@ -17841,6 +17843,13 @@ void predrawstatus()
             }
 
         }
+        else if((obor_system_type || obor_allow_credits) && !obor_arcade_free())
+        {
+            /* AnyBOR: arcade machine, or coins allowed: a slot without a credit asks
+             * for coins, with the blink of the title's PRESS START. */
+            if((time % GAME_SPEED) < (GAME_SPEED / 2))
+                font_printf(videomodes.shiftpos[i] + pnameJ[i][4], savedata.windowpos + pnameJ[i][5], pnameJ[i][6], 0, "%s", obor_arcade_insert(noshare ? i : 4));
+        }
         else
         {
             font_printf(videomodes.shiftpos[i] + pnameJ[i][4], savedata.windowpos + pnameJ[i][5], pnameJ[i][6], 0, Tr("GAME OVER"));
@@ -34194,7 +34203,7 @@ static const char *obor_arcade_insert(int pool)
 {
     static char text[64];
     int p, n = obor_arcade_partial[noshare ? (pool < 0 ? 0 : pool) : 4];
-    if(obor_coins_per_credit < 2)
+    if(!obor_system_type || obor_coins_per_credit < 2)
         return Tr("INSERT COIN");
     for(p = 1; noshare && pool < 0 && p < 4; p++)
         if(obor_arcade_partial[p] > n)

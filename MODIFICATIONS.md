@@ -182,7 +182,10 @@ to the engine's New Game path (the mode menu, or the chosen mode) and back to
 the title, and keeps the inserted credits in the engine's shared credits pool,
 or per player when the game keeps credits separate, in place of the per-mode
 credits value. Each coin adds the credits its Coins Per Credit price buys, and
-coins towards a credit that costs more than one coin are counted per pool. A later selection within the same game charges only players who
+coins towards a credit that costs more than one coin are counted per pool.
+During play the status text of a player slot without a credit shows the
+insert text in place of GAME OVER, on an arcade machine and with Allow
+Inserting Coins On. A later selection within the same game charges only players who
 join there. The engine's pause trigger in its frame update does not open the
 pause menu; Start stays available to joining players, continue prompts and
 game scripts. After reading levels.txt each engine hands the mode names to

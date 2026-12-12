@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.54
+
+- With an Arcade Machine System Type, or with Allow Inserting Coins On, a
+  player who is not playing and has no credit available sees a blinking INSERT
+  COIN during play where the engine shows GAME OVER, in the same font and
+  position; on an Arcade Machine, a credit that costs 2 to 9 coins shows INSERT
+  N COINS or INSERT 1 COIN instead. The engine's Press Start prompt returns once
+  a credit exists and stays with Coins Per Credit 0 (Free Play).
+
 ## 0.3.53
 
 - Add Coins Per Credit (`anybor_coins_per_credit`) to the DIP Switches
