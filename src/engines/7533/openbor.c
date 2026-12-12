@@ -53433,8 +53433,8 @@ void menu_options_video()
         }
 #endif
 
-#if DC || GP2X || VITA
-        _menutextm((selector == 3), 6, 0, Tr("Back"));
+#if DC || GP2X || VITA || defined(LIBRETRO)
+        _menutextm((selector == 3), (obor_profile_build >= 7416 ? 9 : 8), 0, Tr("Back"));
         if(selector < 0)
         {
             selector = 3;

@@ -59035,6 +59035,18 @@ void menu_options_video()
         _menutext((selector == 2), col1, -1, Tr("Window Offset:"));
         _menutext((selector == 2), col2, -1, "%i", savedata.windowpos);
 
+#if defined(LIBRETRO)
+        _menutextm((selector == 3), 9, 0, Tr("Back"));
+        if(selector < 0)
+        {
+            selector = 3;
+        }
+        if(selector > 3)
+        {
+            selector = 0;
+        }
+#endif
+
 #if SDL
         _menutext((selector == 3), col1, 0, Tr("Display Mode:"));
         _menutext((selector == 3), col2, 0, savedata.fullscreen ? Tr("Full") : Tr("Window"));
@@ -59306,6 +59318,18 @@ static void obor_ncc_menu_options_video()
         _menutext((selector == 1), col2, -4, "%i", savedata.gamma);
         _menutext((selector == 2), col1, -3, Tr("Window Offset:"));
         _menutext((selector == 2), col2, -3, "%i", savedata.windowpos);
+
+#if defined(LIBRETRO)
+        _menutextm((selector == 3), 7, 0, Tr("Back"));
+        if(selector < 0)
+        {
+            selector = 3;
+        }
+        if(selector > 3)
+        {
+            selector = 0;
+        }
+#endif
 
 #if SDL
         _menutext((selector == 3), col1, -2, Tr("Display Mode:"));

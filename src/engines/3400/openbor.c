@@ -25760,7 +25760,7 @@ void video_options(){
 		_menutext((selector==2), col1, -1, "Window Offset:");
 		_menutext((selector==2), col2, -1, "%i", savedata.windowpos);
 
-#if DOS || DC || GP2X || DINGOO
+#if DOS || DC || GP2X || DINGOO || defined(LIBRETRO)
 		_menutextm((selector==3), 7, 0, "Back");
 		if(selector<0) selector = 3;
 		if(selector>3) selector = 0;

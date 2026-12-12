@@ -171,6 +171,8 @@ The screenshot key is delivered to the engine and scripts read it. The
 Screenshot Key Saves Images option (Off by default) decides whether pressing it
 saves an image; Off makes the engine's screenshot function write nothing.
 
+The video options menu shows Back on the line where the desktop original of each profile draws it, after Brightness, Gamma and Window Offset in their own lines. Selecting it returns to the options menu. The desktop rows that have no effect in a core are not drawn and the selector skips them.
+
 The credit button is a core action read inside each engine's own frame update.
 The Allow Inserting Credits option (Off by default) lets a press add one credit
 to the shared pool, or to the pressing player's credits when the game keeps

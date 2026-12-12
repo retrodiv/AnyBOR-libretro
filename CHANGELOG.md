@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.47
+
+- Show Back in the in-game Video Options menu of every engine and profile, on
+  the line where that build's desktop original draws it. Brightness, Gamma and
+  Window Offset keep their lines; the desktop rows that do nothing in a core
+  (display mode, backend, scale, filters, frame limit, fullscreen type) are
+  not drawn and the selector skips them. Selecting Back returns to the options
+  menu.
+
 ## 0.3.46
 
 - Rename the Cheats option category to DIP Switches and list its options as

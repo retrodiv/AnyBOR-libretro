@@ -33680,8 +33680,8 @@ void video_options()
         }
 #endif
 
-#if DOS || DC || GP2X
-        _menutextm((selector == 3), 6, 0, Tr("Back"));
+#if DOS || DC || GP2X || defined(LIBRETRO)
+        _menutextm((selector == 3), (obor_profile_build >= 4127 ? 7 : 6), 0, Tr("Back"));
         if(selector < 0)
         {
             selector = 3;
