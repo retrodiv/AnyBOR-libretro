@@ -973,8 +973,8 @@ master controls. Their 25 original player selectors follow the 8020 numbering.
 The input editor stores each player's assignments in the main settings record
 and applies them at startup. The primary RetroPad supplies the original
 keyboard actions. The other ports have their own default bindings and follow
-the original gamepad toggle; saved settings with no binding for a player
-receive them. The profiles
+the original gamepad toggle. Saved settings keep each player's key row as
+stored, including a row with no binding. The profiles
 also preserve the original startup order, video menu positions and victory
 animation selection.
 

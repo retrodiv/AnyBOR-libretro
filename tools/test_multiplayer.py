@@ -124,28 +124,30 @@ def read_row(data, offset):
 
 
 def check_master_rows(run, engine, system, config):
-    """Players 2-4 of a master profile own their defaults, and empty rows are repaired."""
+    """Players 2-4 of a master profile own their defaults; saved rows stay as stored."""
     data = config.read_bytes()
     offsets = find_rows(data)
     for player in range(1, 4):
         assert read_row(data, offsets[player]) == default_row(player), (engine, player)
-    # A record saved while players 2-4 had no bindings holds only unbound rows.
+    # A saved row with no binding stays empty, as in the original engine:
+    # players 2-4 cannot join and their buttons never reach the game.
+    rows = [default_row(0)] + [[NONE_KEY] * ROW_KEYS for _ in range(3)]
     empty = bytearray(data)
     for player in range(1, 4):
-        struct.pack_into('<%di' % ROW_KEYS, empty, offsets[player], *([NONE_KEY] * ROW_KEYS))
+        struct.pack_into('<%di' % ROW_KEYS, empty, offsets[player], *rows[player])
     config.write_bytes(bytes(empty))
-    run(engine, 'empty saved rows repaired', system)
-    repaired = config.read_bytes()
+    run(engine, 'empty saved rows kept', system, remap(schedule()[1], rows), (1, 0, 0, 0))
+    kept = config.read_bytes()
     for player in range(1, 4):
-        assert read_row(repaired, offsets[player]) == default_row(player), (engine, player)
-    # A row with any binding stays as saved: player 3 keeps only start and an
+        assert read_row(kept, offsets[player]) == rows[player], (engine, player, 'empty row changed')
+    # A partly bound row stays as saved: player 3 keeps only start and an
     # attack on the jump button.
     rows = [default_row(p) for p in range(4)]
     custom = [NONE_KEY] * ROW_KEYS
     custom[10] = default_row(2)[10]
     custom[4] = default_row(2)[8]
     rows[2] = custom
-    partial = bytearray(repaired)
+    partial = bytearray(data)
     struct.pack_into('<%di' % ROW_KEYS, partial, offsets[2], *custom)
     config.write_bytes(bytes(partial))
     run(engine, 'partially bound row kept', system, remap(schedule()[1], rows))
@@ -155,7 +157,7 @@ def check_master_rows(run, engine, system, config):
         assert read_row(kept, offsets[player]) == default_row(player), (engine, player)
 
 
-def check_inputs(text, expected):
+def check_inputs(text, expected, joined=(1, 1, 1, 1)):
     if 'exception' in text.lower() or 'Script compile error' in text:
         raise AssertionError('Diagnostic game script failed: ' + text[-2000:])
     rows = [tuple(map(int, r)) for r in re.findall(r'PAD (\d+) (\d+) (\d+) (\d+) (\d+)', text)]
@@ -171,7 +173,7 @@ def check_inputs(text, expected):
     assert start is not None, 'Four-player synchronization vector never reached the game'
     actual, previous = [], (0, 0, 0, 0)
     for held, pressed, released, active in snapshots[start:]:
-        assert active == (1, 1, 1, 1), ('Four players did not join/stay in the game', active)
+        assert active == joined, ('Players did not join/stay in the game as expected', active, joined)
         assert pressed == tuple(h & ~p for h, p in zip(held, previous)), ('press edge', held, pressed, previous)
         assert released == tuple(p & ~h for h, p in zip(held, previous)), ('release edge', held, released, previous)
         if not actual or actual[-1] != held:
@@ -205,7 +207,7 @@ def main():
         def target(path):
             return 'Z:' + str(path).replace('/', '\\') if args.windows else str(path)
 
-        def run(engine, label, system, expected=vectors):
+        def run(engine, label, system, expected=vectors, joined=(1, 1, 1, 1)):
             system.mkdir(exist_ok=True)
             env = {k: v for k, v in os.environ.items() if not k.startswith('OBOR_')}
             env['OBOR_ENGINE'] = engine
@@ -224,8 +226,9 @@ def main():
             assert 'frames=%d' % frames in output and 'cwd_restored=1' in output, output
             logs = system / 'saves/AnyBOR' / game / engine / 'Logs'
             text = '\n'.join(p.read_text(errors='replace') for p in logs.glob('*Log.txt'))
-            check_inputs(text, expected)
-            print('PASS ' + engine + ' ' + label + ': four players, ordered buttons/sticks and press/release edges', flush=True)
+            check_inputs(text, expected, joined)
+            print('PASS ' + engine + ' ' + label + ': %d joined players, ordered buttons/sticks and press/release edges'
+                  % sum(joined), flush=True)
             return system / 'saves/AnyBOR' / game / engine / 'Saves' / (game + '.cfg')
 
         pin = release.read_json(release.ROOT / 'src/pin.json')

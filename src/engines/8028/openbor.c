@@ -3114,16 +3114,6 @@ static void obor_ncc_saveasdefault()
 }
 
 
-static void repair_unbound_players(void)
-{
-    int player;
-
-    for(player = 1; player < MAX_PLAYERS; ++player)
-    {
-        control_legacy_repair_keys(player, savedata.keys[player]);
-    }
-}
-
 static void obor_ncc_loadsettings(void);
 
 void loadsettings()
@@ -3156,7 +3146,6 @@ void loadsettings()
     {
         clearsettings();
     }
-    repair_unbound_players();
 }
 
 static void obor_ncc_loadsettings()
@@ -3220,7 +3209,6 @@ void loadfromdefault()
     {
         clearsettings();
     }
-    repair_unbound_players();
 }
 
 static void obor_ncc_loadfromdefault()

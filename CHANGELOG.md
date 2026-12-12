@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.58
+
+- Settings saved by the engine keep each player's key row as stored, even when
+  it has no binding, in the v4.0 8020-dev, 8023-dev, 8025-dev, 8028-dev and
+  8028-fab profiles, as in the original engine. Players 2-4 receive their own
+  default RetroPad bindings when no settings are saved.
+
 ## 0.3.57
 
 - While coins are accepted (an Arcade Machine System Type, or Allow Inserting
