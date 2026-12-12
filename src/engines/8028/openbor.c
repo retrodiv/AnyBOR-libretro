@@ -52086,20 +52086,37 @@ static void obor_arcade_boot(void)
     credits = noshare ? 0 : n;
 }
 
-/* The arcade text that replaces PRESS START on the title. */
-static const char *obor_arcade_title(void)
+/* The machine's credits: the shared pool, or with noshare every player's
+ * credits together. */
+static int obor_arcade_credits(void)
 {
-    static char text[64];
     int p, n = noshare ? 0 : credits;
-    if(obor_arcade_free())
-        return Tr("FREE PLAY");
     for(p = 0; noshare && p < 4; p++)
         n += obor_arcade_coins[p];
-    if(n < 1)
-        return Tr("INSERT COIN");
-    if(!((_time / (global_config.game_speed * 2)) & 1))
+    return n;
+}
+
+/* The arcade text of the title: INSERT COIN in the PRESS START slot while the
+ * machine has no credits; PRESS START one line above it once Start can begin a
+ * game. */
+static const char *obor_arcade_title(void)
+{
+    if(obor_arcade_free() || obor_arcade_credits() > 0)
         return Tr("PRESS START");
-    snprintf(text, sizeof(text), Tr("CREDIT %i"), n);
+    return Tr("INSERT COIN");
+}
+
+/* The title line one line below the PRESS START slot, drawn without the blink:
+ * FREE PLAY, CREDIT 1 or CREDITS N; NULL while the machine has no credits. */
+static const char *obor_arcade_credit_line(void)
+{
+    static char text[64];
+    int n = obor_arcade_credits();
+    if(obor_arcade_free())
+        return Tr("FREE PLAY");
+    if(n < 1)
+        return NULL;
+    snprintf(text, sizeof(text), n == 1 ? Tr("CREDIT %i") : Tr("CREDITS %i"), n);
     return text;
 }
 
@@ -60122,7 +60139,11 @@ void openborMain(int argc, char **argv)
         {
             if((_time % global_config.game_speed) < (global_config.game_speed / 2))
             {
-                _menutextm(0, 0, 0, obor_system_type ? "%s" : Tr("PRESS START"), obor_system_type ? obor_arcade_title() : "");
+                _menutextm(0, obor_system_type && obor_arcade_credit_line() ? -1 : 0, 0, obor_system_type ? "%s" : Tr("PRESS START"), obor_system_type ? obor_arcade_title() : "");
+            }
+            if(obor_system_type && obor_arcade_credit_line())
+            {
+                _menutextm(0, 1, 0, "%s", obor_arcade_credit_line());
             }
             if(obor_system_type ? obor_arcade_start(players) : (bothnewkeys & (FLAG_ANYBUTTON)))
             {
@@ -60413,7 +60434,11 @@ static void obor_ncc_openborMain(int argc, char **argv)
         {
             if((_time % global_config.game_speed) < (global_config.game_speed / 2))
             {
-                _menutextm(0, 0, 0, obor_system_type ? "%s" : Tr("PRESS START"), obor_system_type ? obor_arcade_title() : "");
+                _menutextm(0, obor_system_type && obor_arcade_credit_line() ? -1 : 0, 0, obor_system_type ? "%s" : Tr("PRESS START"), obor_system_type ? obor_arcade_title() : "");
+            }
+            if(obor_system_type && obor_arcade_credit_line())
+            {
+                _menutextm(0, 1, 0, "%s", obor_arcade_credit_line());
             }
             if(obor_system_type ? obor_arcade_start(players) : (bothnewkeys & (FLAG_ANYBUTTON)))
             {

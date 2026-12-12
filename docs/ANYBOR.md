@@ -179,9 +179,13 @@ See [save states and rewind](#save-states-and-rewind) for transport and compatib
 With an Arcade Machine System Type, every engine profile runs the game as a
 coin-operated machine:
 
-- The title shows INSERT COIN where the engine shows PRESS START, at the same
-  position, in the same font and with the same blink. With credits inserted it
-  alternates PRESS START and CREDIT N. With Credits Infinite (Free Play) it shows
+- Without credits the title shows INSERT COIN where the engine shows PRESS
+  START, in the same font and with the same blink. With credits inserted,
+  INSERT COIN gives way to two centred lines in that font: PRESS START, with
+  the engine's blink, one line above that row, and CREDIT 1 or CREDITS N,
+  without blinking, one line below it; the row between them stays empty. When
+  the game keeps credits per player (`noshare`), N counts every player's
+  credits together. With Credits Infinite (Free Play) the lower line reads
   FREE PLAY and Start alone begins a game.
 - The machine starts with no credits when Credits is Default, or with 1 to 9
   credits already in it. Each inserted coin adds one credit, up to 99, on the

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.52
+
+- With an Arcade Machine System Type, the title with credits inserted shows
+  PRESS START one line above the row of INSERT COIN and CREDIT 1, or CREDITS N
+  for more than one credit, one line below it, instead of alternating PRESS
+  START and CREDIT N on that row. PRESS START keeps the engine's blink and the
+  credit line stays on screen. With Credits Infinite (Free Play) the lower line
+  reads FREE PLAY. Without credits the title still shows INSERT COIN on the
+  engine's PRESS START row.
+
 ## 0.3.51
 
 - Keep the core options in their Video, Input, System, DIP Switches and

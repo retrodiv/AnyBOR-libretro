@@ -175,7 +175,9 @@ The video options menu shows Back on the line where the desktop original of each
 
 The System Type option is read when content loads. Default (Game Console)
 leaves every engine path unchanged. Arcade Machine replaces the title's PRESS
-START text with the arcade text, admits Start only with a credit, sends Start
+START text with INSERT COIN while there are no credits and, with credits,
+draws PRESS START one menu line above that row and the credit count one line
+below it, admits Start only with a credit, sends Start
 to the engine's New Game path (the mode menu, or the chosen mode) and back to
 the title, and keeps the inserted credits in the engine's shared credits pool,
 or per player when the game keeps credits separate, in place of the per-mode
