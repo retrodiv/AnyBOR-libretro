@@ -94,6 +94,9 @@ struct frontend_fixture {
     bool visible[5], width_visible, height_visible, orientation_visible, dip_visible[2], display_supported;
     unsigned display_calls;
     bool (*update_display)(void);
+    // A frontend may ignore every request while it calls retro_set_environment again.
+    bool ignoring;
+    unsigned ignored_calls;
 };
 static frontend_fixture *active;
 static unsigned registration_checks, selection_checks;
@@ -268,8 +271,14 @@ static void read_legacy(const retro_variable *variables) {
         option.default_value=option.values[0];check_values(option);active->options.push_back(option);
     }
 }
+// A frontend's system info callback answers no option request.
+static unsigned probe_calls;
+static bool probe_environment(unsigned command,void *data) {
+    (void)command;(void)data;++probe_calls;return false;
+}
 static bool environment(unsigned command,void *data) {
     assert(active);
+    if (active->ignoring) {++active->ignored_calls;return false;}
     if (command==RETRO_ENVIRONMENT_GET_CORE_OPTIONS_VERSION) {
         ++active->queries;*(unsigned*)data=active->version;return active->version_available;
     }
@@ -331,13 +340,15 @@ void run(void) {
         assert(strlen(kProfiles[i].disp)<sizeof(output));profiles.push_back(kProfiles[i].disp);builds.push_back(kProfiles[i].build);
     }
     std::vector<option_snapshot> baseline;
-    static const unsigned versions[]={0,1,2,9,2};
+    // The first frontend does not answer the version: a callback that answered
+    // keeps its declaration through later calls that do not.
+    static const unsigned versions[]={2,0,1,2,9};
     for (unsigned test=0;test<sizeof(versions)/sizeof(*versions);++test) {
         for (unsigned repeat=0;repeat<2;++repeat) {
             frontend_fixture fixture={};fixture.version=versions[test];
-            fixture.version_available=test!=4;fixture.categories=test==2;fixture.profiles=profiles;
-            fixture.builds=builds;fixture.display_supported=test!=1;
-            fixture.v2_expected=test!=4 && versions[test]>=2;
+            fixture.version_available=test!=0;fixture.categories=test==3;fixture.profiles=profiles;
+            fixture.builds=builds;fixture.display_supported=test!=2;
+            fixture.v2_expected=test!=0 && versions[test]>=2;
             const char *manual="Off";
             const char *empty=fixture.v2_expected?"None":"-";
             for (unsigned g=0;g<5;++g) fixture.groups[g]=empty;
@@ -450,6 +461,37 @@ void run(void) {
                     while (strcmp(var->key,"anybor_system_type")) ++var;
                     assert(!strcmp(var->value,"System Type; Default (Game Console)|Arcade Machine|"
                                    "Arcade Machine 1: Alpha|Arcade Machine 2: Be ta"));
+                }
+            }
+            // A frontend may read the running core's system info by calling retro_set_environment
+            // with its system info callback, then with its own callback while ignoring every
+            // request. The declaration in force stays, and the next declaration of the sets
+            // keeps the same form: categorized when the version answered 2 or more.
+            {
+                const unsigned before=fixture.registrations,queries=fixture.queries,probes=probe_calls;
+                retro_set_environment(probe_environment);
+                fixture.ignoring=true;retro_set_environment(environment);fixture.ignoring=false;
+                assert(probe_calls>probes && fixture.ignored_calls>0);
+                assert(fixture.registrations==before && fixture.queries==queries);
+                const char *names[]={"Alpha","Be|ta","Gamma"};
+                const unsigned hints=fixture.display_calls;
+                fixture.options.clear();fixture.retained_v2=NULL;fixture.retained_legacy=NULL;
+                engine_sets_loaded(3,names);publish_system_type_sets();
+                assert(fixture.registrations==before+1 && fixture.options.size()==captured.size());
+                assert(fixture.v2_expected ? fixture.retained_v2 && !fixture.retained_legacy :
+                                             fixture.retained_legacy && !fixture.retained_v2);
+                // Every display hint is sent again for the new declaration.
+                assert(fixture.display_calls==hints+10);
+                if (fixture.retained_v2) {
+                    const retro_core_option_v2_definition *def=fixture.retained_v2->definitions;
+                    while (strcmp(def->key,"anybor_system_type")) ++def;
+                    assert(!strcmp(def->values[4].value,"Arcade Machine 3") && !strcmp(def->values[4].label,"Arcade Machine: Gamma"));
+                    assert(!def->values[5].value);
+                } else {
+                    const retro_variable *var=fixture.retained_legacy;
+                    while (strcmp(var->key,"anybor_system_type")) ++var;
+                    assert(!strcmp(var->value,"System Type; Default (Game Console)|Arcade Machine|"
+                                   "Arcade Machine 1: Alpha|Arcade Machine 2: Be ta|Arcade Machine 3: Gamma"));
                 }
             }
             ++registration_checks;

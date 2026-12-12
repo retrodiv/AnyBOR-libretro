@@ -795,6 +795,8 @@ static char g_system_type_legacy[sizeof(OBOR_SYSTEM_TYPE_LEGACY) +
 static struct retro_core_option_v2_definition *g_system_type_definition;
 static const struct retro_core_options_v2 *g_options_v2;
 static const struct retro_variable *g_legacy_variables;
+/* The callback that answered GET_CORE_OPTIONS_VERSION for the declaration in force. */
+static retro_environment_t g_options_env;
 static int g_dip_options_visible = -1;
 
 static void engine_sets_loaded(uint32_t count, const char *const *names)
@@ -1349,6 +1351,17 @@ static void present_error_frame(void)
 void retro_set_environment(retro_environment_t cb)
 {
     env_cb = cb;
+    unsigned cov = 0;
+    bool answered = cb(RETRO_ENVIRONMENT_GET_CORE_OPTIONS_VERSION, &cov);
+    /* A frontend can read the system info of the running core by calling
+     * this again, first with a callback that answers only system info
+     * requests, then with its own callback while it ignores every request.
+     * Neither call answers the version or keeps a declaration, so once a
+     * callback has answered, the declaration made with it stays: its
+     * categories, the set values and the display hints. */
+    if (!answered && g_options_env) return;
+    if (answered) g_options_env = cb;
+    else cov = 0;
     g_engine_options_visible = -1;
     g_crt_options_visible = -1;
     g_dip_options_visible = -1;
@@ -1358,9 +1371,6 @@ void retro_set_environment(retro_environment_t cb)
     g_sets_pending = false;
     size_t n_profiles = sizeof(kProfiles) / sizeof(kProfiles[0]);
 
-    unsigned cov = 0;
-    if (!cb(RETRO_ENVIRONMENT_GET_CORE_OPTIONS_VERSION, &cov))
-        cov = 0;
     /* Each build range has its own bounded ABI value list. */
     if (cov >= 2) {
         static struct retro_core_option_v2_category cats[] = {

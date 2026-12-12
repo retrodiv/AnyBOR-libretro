@@ -28,6 +28,10 @@
  *   OBOR_SYSTEM_TYPE=Default|Arcade Machine|Arcade Machine N   System Type option
  *   OBOR_OPTIONS_TRACE=1   print the DIP Switches declarations, the System Type
  *       values and every option display hint (hints are then accepted)
+ *   OBOR_OPTIONS_REPLAY_AT=N[,N...]   before frame N (-1: right after the load)
+ *       call retro_set_environment as RetroArch does when it reads the running
+ *       core's system info: with a callback that answers only system info
+ *       requests, then with the host callback while every request is ignored
  *   OBOR_CRT_TV=On|Off / OBOR_CRT_TOGGLE_AT=N[,N...]   CRT option and live toggles
  *   OBOR_CRT_ORIENTATION=Horizontal|Vertical / OBOR_CRT_ORIENTATION_TOGGLE_AT=N[,N...]
  *   OBOR_CRT_CANVAS_WIDTH / OBOR_CRT_CANVAS_HEIGHT / OBOR_IMAGE_ROTATION          Same values as the core options
@@ -514,8 +518,21 @@ static void parse_input_env(void)
     }
 }
 
+/* RetroArch ignores every environment request while it hands its own
+ * callback back to a core it has just probed. */
+static int g_env_ignored;
+
+/* RetroArch's system info callback: it answers only system info requests. */
+static bool probe_env_cb(unsigned cmd, void *data)
+{
+    (void)data;
+    return cmd == RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME || cmd == RETRO_ENVIRONMENT_SET_SUBSYSTEM_INFO ||
+           cmd == RETRO_ENVIRONMENT_SET_CONTENT_INFO_OVERRIDE;
+}
+
 static bool env_cb(unsigned cmd, void *data)
 {
+    if (g_env_ignored) return false;
     switch (cmd) {
     case RETRO_ENVIRONMENT_GET_CORE_OPTIONS_VERSION:
         *(unsigned *)data = getenv("OBOR_OPTIONS_VERSION") ?
@@ -1143,6 +1160,14 @@ int main(int argc, char **argv)
         p_retro_deinit();
         return 1;
     }
+#define REPLAY_SET_ENVIRONMENT(frame) do { \
+        printf("replay_set_environment frame=%d\n", (frame)); \
+        p_retro_set_environment(probe_env_cb); \
+        g_env_ignored = 1; \
+        p_retro_set_environment(env_cb); \
+        g_env_ignored = 0; \
+    } while (0)
+    if (selected_frame(getenv("OBOR_OPTIONS_REPLAY_AT"), -1)) REPLAY_SET_ENVIRONMENT(-1);
     if (getenv("OBOR_VIDEO_TRACE") || getenv("OBOR_CHECK_GEOMETRY")) {
         struct retro_system_av_info av;
         p_retro_get_system_av_info(&av);
@@ -1345,6 +1370,8 @@ int main(int argc, char **argv)
             fprintf(stderr, "frontend rejected changed state capacity at frame %d\n", g_frame);
             return 1;
         }
+        if (g_frame >= 0 && selected_frame(getenv("OBOR_OPTIONS_REPLAY_AT"), g_frame))
+            REPLAY_SET_ENVIRONMENT(g_frame);
         if (selected_frame(getenv("OBOR_CRT_TOGGLE_AT"), g_frame)) {
             g_crt_opt = g_crt_opt && !strcmp(g_crt_opt, "On") ? "Off" : "On";
             g_var_dirty = 1;

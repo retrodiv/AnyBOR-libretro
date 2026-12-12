@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.51
+
+- Keep the core options in their Video, Input, System, DIP Switches and
+  Development categories after content is loaded. When the frontend read the
+  running core's information again, the options declared with the game's
+  "Arcade Machine: <mode>" values became one flat list without categories.
+  The visibility rules are unchanged.
+
 ## 0.3.50
 
 - Fix a crash in every engine and profile when an entity changes model (for
