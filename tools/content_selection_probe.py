@@ -53,6 +53,9 @@ static void log_cb(int,const char *format,...) {
  va_list ap;va_start(ap,format);vprintf(format,ap);va_end(ap);
 }
 DETECTION
+static void sample_content_override_directives(void) {
+ g_content_override_directives=!getenv("OBOR_PROBE_OVERRIDES_OFF");
+}
 DECISION
 int main(int argc,char **argv) {
 #ifdef OBOR_CONTENT_CONTRACTS_H

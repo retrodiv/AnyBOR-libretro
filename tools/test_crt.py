@@ -38,12 +38,12 @@ def check_option_order(result, profile_count, capacity, version):
     assert profile_count > 0 and capacity >= 4
     expected = ["anybor_crt_tv", "anybor_crt_oversize_canvas_width", "anybor_crt_oversize_canvas_height",
                 "anybor_os_screen_orientation",
-                "anybor_image_rotation", "anybor_content_overrides", "anybor_analog", "anybor_rumble", "anybor_macros",
+                "anybor_image_rotation", "anybor_analog", "anybor_rumble", "anybor_macros",
                 "anybor_engine", "anybor_engine_3000_3499", "anybor_engine_3500_3749",
                 "anybor_engine_3750_3999", "anybor_engine_4000_4999", "anybor_engine_5000_plus"]
     expected += ["anybor_state_content", "anybor_state_compression", "anybor_screenshot_files", "anybor_file_logging", "anybor_gamelog",
                  "anybor_unlock_all_modes", "anybor_lives", "anybor_credits", "anybor_health", "anybor_energy",
-                 "anybor_allow_inserting_credits", "anybor_clear_local_data", "anybor_clear_game_cache", "anybor_clear_all_caches"]
+                 "anybor_allow_inserting_credits", "anybor_content_overrides", "anybor_clear_local_data", "anybor_clear_game_cache", "anybor_clear_all_caches"]
     orders = re.findall(r"^option_order=([^\r\n]*)$", result, re.M)
     assert orders and all(order.split("|") == expected for order in orders), result
 
@@ -106,7 +106,7 @@ def main():
                 assert re.search(r"saved state \(\d+ bytes\) at frame " +
                                  str(options["OBOR_SAVE_AT"]) + r"\b", result), result
             if options.get("OBOR_OPTIONS_VERSION") == 2 and "category_order=" in result:
-                assert "category_order=Video|Input|System|Development\n" in result, result
+                assert "category_order=Video|Input|System|Cheats|Development\n" in result, result
                 assert "video_category=Video" in result, result
                 assert "crt_option=Adjust for 4:3 CRT TV category=video default=Off" in result, result
             else:

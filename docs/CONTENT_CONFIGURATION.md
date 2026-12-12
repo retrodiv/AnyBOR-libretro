@@ -19,11 +19,38 @@ and `engine = v3.0 6330` select the same profile. Variants retain their suffix:
 it does not silently select a neighboring build. Omitting `engine` from a
 descriptor preserves automatic detection. `Auto` is not an engine override value.
 
+## Content Override Directives
+
+The **Content Override Directives** option (`anybor_content_overrides`, in
+Development, **On** by default) governs the override channel of `AnyBOR.ini`
+rules and `.anybor` descriptors. **On** applies every declared override. **Off**
+ignores them as if none had been declared:
+
+- the `[imohash:...overrides]` engine rules of `AnyBOR.ini`;
+- the `engine` field and the presentation directives of a descriptor's
+  `[overrides]` section, including the declared CRT mode and game resolution;
+- a descriptor's `[controls]` and `[labels]`.
+
+With **Off** these still apply, because the content loads the same way: the
+descriptor's `payload` selection, the `[transforms]` section of `AnyBOR.ini`
+with named input preparation, descriptor-local functions as input preparation
+requires them, and all validation, limits and errors. A malformed descriptor or
+`AnyBOR.ini` remains an error. A manual engine core option takes priority in
+both states; with **Off** and automatic selection, detection continues with the
+verified engine-executable identities and filename/content detection.
+
+The engine, controls and labels are read when content loads or restarts.
+Presentation directives follow the option during play. The log states when
+declared overrides were ignored because the option is **Off**. Save states
+record the selected engine profile and are refused cleanly under a different
+one; the option itself is not part of a state.
+
 ## AnyBOR.ini
 
 Place `AnyBOR.ini` in the frontend's system directory. Each rule selects an
 engine for an original PAK or complete ZIP identified by its standard imohash.
-The selector includes the file kind.
+The selector includes the file kind. Rules apply while **Content Override
+Directives** is **On**.
 
 ```ini
 [imohash:pak:0123456789abcdef0123456789abcdef.overrides]
@@ -140,7 +167,7 @@ namespaces.
 
 `[overrides]` accepts presentation directives for the current game.
 **Content Override Directives** controls these directives during play and is on
-by default. `?gameres` selects AnyBOR's native game-raster path. `?crt` requires
+by default; **Off** ignores them. `?gameres` selects AnyBOR's native game-raster path. `?crt` requires
 **Adjust for 4:3 CRT TV**. The effective CRT orientation combines
 **OS Screen Orientation** with **Image Rotation**. Use `?crt=horizontal`
 or `?crt=vertical` to scope `windowraster` or `drawhold` to one orientation.
@@ -187,7 +214,8 @@ payload = Paks/content.pak
 ?crt crtmode|256|192|60
 ```
 
-The directive applies while **Adjust for 4:3 CRT TV** is on. Numeric width is
+The directive applies while **Adjust for 4:3 CRT TV** and **Content Override
+Directives** are on. Numeric width is
 16 to 640, height 16 to 480, and refresh 2 to 300 Hz. The numbers are integers.
 The core centres the native image at its original pixel size in the declared
 canvas before applying **Image Rotation**. If the image exceeds a fixed
@@ -225,7 +253,8 @@ overlapping level. `roomspeed` and `crtmode` use the plain `?crt` scope.
 ## Descriptor controls and labels
 
 `[controls]` maps the core's logical source actions to engine actions for this
-content. Names are `up`, `down`, `left`, `right`, `attack`, `attack2`, `attack3`,
+content. **Content Override Directives** must be on; the mapping and the labels
+are read when content loads. Names are `up`, `down`, `left`, `right`, `attack`, `attack2`, `attack3`,
 `attack4`, `jump`, `special`, `start`, `escape`, `screenshot` and `credit`. A
 destination of `none` disables that source. The `screenshot` action is the
 engine's screenshot key, which scripts read as `playerkeys(player, 1,

@@ -120,6 +120,30 @@ struct obor_descriptor {
     obor_presentation_directives presentation;
 };
 
+/* Content Override Directives, sampled when content loads. Off leaves the
+ * engine setting, controls and labels of INI rules and descriptors unread.
+ * Payload selection, transforms and all validation remain in effect; the
+ * presentation directives stay parsed and are gated where they are used. */
+static bool g_content_override_directives = true;
+
+static bool obor_descriptor_declares_overrides(const obor_descriptor &descriptor)
+{
+    const auto &presentation = descriptor.presentation;
+    if (descriptor.engine[0] || descriptor.controls.mapped || descriptor.controls.labelled ||
+        presentation.crt_mode.declared || presentation.number_count) return true;
+    for (unsigned axis = 0; axis < 2; ++axis)
+        if (presentation.crt_rasters[axis].width) return true;
+    for (unsigned level = 0; level < OBOR_PRESENTATION_LEVELS; ++level)
+        if (presentation.level_rates[level]) return true;
+    return false;
+}
+
+/* Expands where log_cb is visible (the glue and its probes declare it differently). */
+#define OBOR_LOG_IGNORED_DESCRIPTOR(descriptor, path) \
+    do { if (!g_content_override_directives && obor_descriptor_declares_overrides(descriptor)) \
+        log_cb(RETRO_LOG_INFO, "[OpenBOR] Content Override Directives is Off: ignoring the engine, " \
+               "presentation, controls and labels declared by %s\n", (path)); } while (0)
+
 static bool obor_same_numeric_target(const obor_numeric_override &a, const obor_numeric_override &b)
 {
     return a.scope == b.scope && a.target == b.target &&
@@ -162,6 +186,7 @@ static bool obor_descriptor_settings(obor_content_choice &choice, const obor_des
         snprintf(choice.transform,sizeof(choice.transform),"%s",descriptor.transform);
         choice.function=descriptor.function;
     }
+    if (!g_content_override_directives) return true;
     for (unsigned i=0;i<OBOR_BTN_COUNT;++i) {
         unsigned bit=1u<<i;
         if (!(choice.controls.mapped&bit) && (descriptor.controls.mapped&bit)) choice.controls.target[i]=descriptor.controls.target[i];

@@ -772,6 +772,13 @@ static bool opt_is_on(const char *key, bool defval)
     return defval;
 }
 
+/* Engine selection, controls and labels read the option when content loads or
+ * restarts; presentation directives follow the live option. */
+static void sample_content_override_directives(void)
+{
+    g_content_override_directives = opt_is_on("anybor_content_overrides", true);
+}
+
 static bool update_option_visibility(void)
 {
     bool changed = update_engine_option_visibility();
@@ -1267,10 +1274,6 @@ void retro_set_environment(retro_environment_t cb)
               NULL, "video",
               { { "None", NULL }, { "Left", NULL }, { "Right", NULL }, { "Upside Down", NULL },
                 { NULL, NULL } }, "None" },
-            { "anybor_content_overrides", "Content Override Directives", "Content Override Directives",
-              "Applies CRT and game-resolution presentation directives declared by this content.",
-              NULL, "video",
-              { { "On", NULL }, { "Off", NULL }, { NULL, NULL } }, "On" },
             { "anybor_analog", "Left Analog Stick as D-Pad",
               "Left Analog Stick as D-Pad",
               "Move with the left stick in addition to the D-pad.",
@@ -1387,6 +1390,12 @@ void retro_set_environment(retro_environment_t cb)
               "game defines them. Changes apply when content is loaded.",
               NULL, "cheats",
               { { "Off", NULL }, { "On", NULL }, { NULL, NULL } }, "Off" },
+            { "anybor_content_overrides", "Content Override Directives", "Content Override Directives",
+              "Applies the override directives of AnyBOR.ini rules and .anybor descriptors: engine profile, "
+              "presentation and CRT directives, controls and labels. Off ignores them; payload selection "
+              "and input preparation still apply. The engine and controls are read at content load.",
+              NULL, "development",
+              { { "On", NULL }, { "Off", NULL }, { NULL, NULL } }, "On" },
             { "anybor_clear_local_data", "Clear Current Game Saved Data on Load", NULL,
               "Deletes everything in this game's folder under AnyBOR before it loads, "
               "so the next run behaves like the first on this machine. Includes saved "
@@ -1456,7 +1465,6 @@ void retro_set_environment(retro_environment_t cb)
         { "anybor_crt_oversize_canvas_height", "CRT Oversize Canvas Height; 480px|Keep Game Height|240px|384px" },
         { "anybor_os_screen_orientation", "OS Screen Orientation; Horizontal|Vertical" },
         { "anybor_image_rotation", "Image Rotation; None|Left|Right|Upside Down" },
-        { "anybor_content_overrides", "Content Override Directives; On|Off" },
         { "anybor_analog", "Left Analog Stick as D-Pad; On|Off" },
         { "anybor_rumble", "Rumble; On|Off" },
         { "anybor_macros", "Special Move Macros (L3/R3); On|Off" },
@@ -1477,6 +1485,7 @@ void retro_set_environment(retro_environment_t cb)
         { "anybor_health", "Health; Default|Infinite" },
         { "anybor_energy", "Energy; Default|Infinite" },
         { "anybor_allow_inserting_credits", "Allow Inserting Credits; Off|On" },
+        { "anybor_content_overrides", "Content Override Directives; On|Off" },
         { "anybor_clear_local_data", "Clear Current Game Saved Data on Load; Off|On" },
         { "anybor_clear_game_cache", "Clear Current Game Cache on Unload; On|Off" },
         { "anybor_clear_all_caches", "Clear All Game Caches on Load; On|Off" },
@@ -1922,6 +1931,7 @@ void retro_reset(void)
         return;
     /* Archive descriptors are read from the ZIP, not from an extracted cache.
      * A descriptor may also change its payload between restarts. */
+    sample_content_override_directives();
     bool reroute = g_zip_engine_scanned || g_content_choice.descriptor[0];
     if (!reroute && g_content_choice.source[0]) {
         char target[4096];
@@ -2745,6 +2755,7 @@ static bool select_engine_vtbl(const char *engine, char *err, int err_len)
 
 static void decide_engine(void)
 {
+    sample_content_override_directives();
     g_content_triage = false;
     g_selection_error[0] = '\0';
     char opt[48];
@@ -3265,6 +3276,7 @@ static bool load_game(const struct retro_game_info *info, bool retry, bool prepa
     }
 
     char routed[4096];
+    sample_content_override_directives();
     g_content_choice.presentation = {};
     if (!obor_content_loose(g_pak_path, routed, sizeof(routed), g_content_choice)) {
         error_reason("Invalid, ambiguous or unavailable .anybor content descriptor.");
@@ -3636,6 +3648,7 @@ static bool loading_begin(const struct retro_game_info *info, bool retry)
     char path[sizeof(g_error_path)];
     abspath(info->path, path, sizeof(path));
     content_stop(retry);
+    sample_content_override_directives();
     if (!retry) request_frontend_rotation(OBOR_ROTATION_NONE);
     snprintf(g_error_path, sizeof(g_error_path), "%s", path);
     enum retro_pixel_format format = RETRO_PIXEL_FORMAT_XRGB8888;

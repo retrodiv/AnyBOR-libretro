@@ -146,7 +146,6 @@ The macros account for the active character's facing direction.
 | CRT Oversize Canvas Height | `anybor_crt_oversize_canvas_height` | Keep Game Height, 240px, 384px, or **480px**. |
 | OS Screen Orientation | `anybor_os_screen_orientation` | **Horizontal**. Choose Horizontal for a system rotation of 0° or 180° and Vertical for 90° or 270°. |
 | Image Rotation | `anybor_image_rotation` | **None**. Left and Right rotate the complete game image by 90°. Upside Down rotates it by 180°. |
-| Content Override Directives | `anybor_content_overrides` | **On**. Enables [scoped presentation from the content descriptor](CONTENT_CONFIGURATION.md#scoped-presentation-directives). |
 | Left Analog Stick as D-Pad | `anybor_analog` | **On**. Adds movement with the left stick. |
 | Rumble | `anybor_rumble` | **On**. Enables controller vibration for game effects. |
 | Special Move Macros (L3/R3) | `anybor_macros` | **On**. Executes supported character move sequences. |
@@ -167,6 +166,7 @@ The macros account for the active character's facing direction.
 | Health | `anybor_health` | **Default** keeps the game's own setting. **Infinite** turns on the engine's infinite health, removes its entry from the game's cheat menu and overrides the game's own setting of that cheat. Cheats category. Applies when content is loaded. |
 | Energy | `anybor_energy` | **Default** keeps the game's own setting. **Infinite** turns on infinite energy for players in the engine profiles that provide it (v3.0 7391-dev and later), removes its entry from the game's cheat menu and overrides the game's own setting of that cheat. Earlier profiles have no working cheat of that kind and ignore the option. Cheats category. Applies when content is loaded. |
 | Allow Inserting Credits | `anybor_allow_inserting_credits` | **Off**. The credit button does nothing and the game's credits and continue countdown are unchanged. **On** adds one credit for each press of Select while a level is played (to the shared pool, or to the pressing player's own credits when the game keeps credits separate), up to 99, and keeps the continue countdown at its full ten seconds when no credits are left, so a credit can be inserted and Start continues. Presses in menus and selection screens are ignored. Cheats category. Applies when content is loaded. |
+| Content Override Directives | `anybor_content_overrides` | **On** applies the override directives of `AnyBOR.ini` rules and `.anybor` descriptors: engine profile, [presentation and CRT directives](CONTENT_CONFIGURATION.md#scoped-presentation-directives), controls and labels. **Off** ignores them; payload selection, named input preparation and all validation still apply. The engine, controls and labels are read when content is loaded; presentation follows the option during play. In Development. See [Content Override Directives](CONTENT_CONFIGURATION.md#content-override-directives). |
 | Clear Current Game Saved Data on Load | `anybor_clear_local_data` | **Off**. In Development. Deletes the current game's entire `AnyBOR/<game>/` folder before loading, across all engine builds. |
 | Clear Current Game Cache on Unload | `anybor_clear_game_cache` | **On**. In Development. Deletes the cache directories used by this game after unloading or closing the core. The next load rebuilds them; saved data is unaffected. |
 | Clear All Game Caches on Load | `anybor_clear_all_caches` | **On**. In Development. Empties `AnyBOR-cache/` before each load and before generating new cache files; saved data is unaffected. |
@@ -348,7 +348,7 @@ Paths below are relative to the frontend's **Save Files** directory:
 | `AnyBOR-cache/files-<16-hex>/` | Prepared loose game files keyed by ZIP, game root and recipe. |
 | `anybor-license-notices.txt` | The complete notice dossier embedded in the loaded core; attempted in this directory when content is loaded. |
 
-The three cleanup options are grouped in **Development**. Turn both cache options **Off** to retain and reuse
+The three cleanup options share **Development** with Content Override Directives. Turn both cache options **Off** to retain and reuse
 cache files across sessions. Restart keeps the currently loaded cache available;
 load cleanup runs when loading content. The unload option also honors a change
 made in the frontend menu immediately before closing content.

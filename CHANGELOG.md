@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.45
+
+- Move Content Override Directives (`anybor_content_overrides`, On by default)
+  to the Development category, as its first option. It now governs the whole
+  override channel of `AnyBOR.ini` rules and `.anybor` descriptors, not only
+  the presentation directives: the engine profile, scoped presentation, declared
+  CRT mode, game resolution, controls and labels. Off ignores them and says so in
+  the log; payload selection, named input preparation and all validation
+  still apply. The engine, controls and labels are read at content load;
+  presentation follows the option during play. A manual engine option wins in
+  both states.
+
 ## 0.3.44
 
 - Require a `Signed-off-by` line certifying the Developer Certificate of Origin

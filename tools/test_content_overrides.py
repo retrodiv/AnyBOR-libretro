@@ -50,6 +50,7 @@ int main(int argc,char **argv) {
   printf("imohash:pak:");for(unsigned i=0;i<16;++i)printf("%02x",digest[i]);puts("");return 0;
  }
  if(argc!=5)return 2;
+ g_content_override_directives=!getenv("OBOR_PROBE_OVERRIDES_OFF");
  char out[4096]={0},engine[48]={0},evidence[4608]={0};
  obor_content_choice choice;
  obor_engine_identity identity={};
@@ -101,24 +102,26 @@ class ContentOverrideTests(unittest.TestCase):
         self.case.cleanup()
 
     @staticmethod
-    def process(command):
+    def process(command, **extra):
         return subprocess.run(list(map(str, command)), capture_output=True, text=True,
-                              timeout=45, env=sanitizer_environment())
+                              timeout=45, env={**sanitizer_environment(), **extra})
 
     def ini(self, engine='6330', key=None):
         text = f'[{key or self.key}.overrides]\nengine = {engine}\n'
         (self.system / 'AnyBOR.ini').write_text(text)
         return text
 
-    def route_content(self, path=None, *, zip=False):
+    def route_content(self, path=None, *, zip=False, off=False):
         run = self.process([self.route, 'zip' if zip else 'loose', path or self.pak,
-                        self.folder / 'save', self.system])
+                        self.folder / 'save', self.system],
+                        **({'OBOR_PROBE_OVERRIDES_OFF': '1'} if off else {}))
         self.assertEqual(run.returncode, 0, run.stderr)
         return dict(line.split('=', 1) for line in run.stdout.splitlines()), run.stderr
 
-    def select(self, engine='', manual='Auto', path=None):
+    def select(self, engine='', manual='Auto', path=None, off=False):
         return self.process([self.selection, '--external', path or self.pak,
-                         self.system, manual, engine])
+                         self.system, manual, engine],
+                         **({'OBOR_PROBE_OVERRIDES_OFF': '1'} if off else {}))
 
     def descriptor(self, path=None, engine='6330', payload=None):
         path = path or self.folder / 'Alias.anybor'
@@ -176,6 +179,19 @@ class ContentOverrideTests(unittest.TestCase):
         run = self.select()
         self.assertEqual(run.returncode, 0, run.stdout)
         self.assertIn('selection_profile=8023 ', run.stdout)
+
+    def test_directives_off_fall_through_to_detection_and_manual_still_wins(self):
+        self.ini('6330')
+        self.assertIn('selection_profile=3400 ', self.select('6391', manual='3400', off=True).stdout)
+        self.assertIn('selection_profile=6330 ', self.select('6391', off=False).stdout)
+        off = self.select('6391', off=True)
+        self.assertEqual(off.returncode, 0, off.stdout)
+        self.assertIn('selection_profile=8023 ', off.stdout)
+        self.assertNotIn('AnyBOR.ini ' + self.key, off.stdout)
+        self.ini('9999')
+        self.assertEqual(self.select(off=True).returncode, 0)
+        (self.system / 'AnyBOR.ini').write_text('[' + self.key + '.overrides]\nengine = 6330\nengine = 3400\n')
+        self.assertEqual(self.select(off=True).returncode, 3)
 
     def test_exact_override_missing_or_wrong_version_is_rejected(self):
         for value in ('9999', 'v4.0 6330', '6391-dev'):
@@ -532,6 +548,59 @@ class ContentOverrideTests(unittest.TestCase):
         self.assertEqual(direct['ok'],'1');self.assertEqual(direct['transform'],'')
         self.assertEqual(Path(direct['path']).read_bytes(),before)
 
+    def test_directives_off_ignore_engine_controls_and_labels_but_keep_payload_and_transform(self):
+        descriptor = self.folder / 'Alias.anybor'
+        descriptor.write_text('[anybor]\npayload=' + self.pak.name + '\n[overrides]\nengine=3143\ntransform=adjustment\n'
+                              '?crt crtmode|256|192|60\n[controls]\nattack=attack4\nspecial=attack3\nattack3=special\nattack4=none\n'
+                              '[labels]\nspecial=Dodge\n')
+        (self.system / 'AnyBOR.ini').write_text(
+            '[transforms]\nadjustment = buffer adjust() { write8(work,8,76); return slice(0,input_size); }\n'
+            '[' + self.key + '.overrides]\nengine=6330\n')
+        before = self.pak.read_bytes()
+        on, _ = self.route_content(descriptor)
+        self.assertEqual((on['engine'], on['label']), ('6330', 'Dodge'))
+        off, diagnostic = self.route_content(descriptor, off=True)
+        self.assertEqual(off['ok'], '1', diagnostic)
+        self.assertEqual((off['engine'], off['evidence'], off['label']), ('', '', ''))
+        self.assertNotEqual(off['mask'], on['mask'])
+        self.assertEqual(off['transform'], 'adjustment')
+        self.assertEqual(Path(off['path']).read_bytes()[8], 76)
+        self.assertEqual(off['source'], on['source'])
+        self.assertIn('Content Override Directives is Off: ignoring the engine', diagnostic)
+        self.assertIn('ignoring 1 AnyBOR.ini engine rule', diagnostic)
+        self.assertEqual(self.pak.read_bytes(), before)
+        plain, _ = self.route_content(self.pak, off=True)
+        self.assertEqual(off['mask'], plain['mask'])
+
+    def test_directives_off_ini_rule_and_sibling_descriptor_are_not_read(self):
+        self.ini('6330')
+        self.assertEqual(self.route_content(off=False)[0]['engine'], '6330')
+        off, diagnostic = self.route_content(off=True)
+        self.assertEqual((off['ok'], off['engine'], off['evidence']), ('1', '', ''))
+        self.assertIn('ignoring 1 AnyBOR.ini engine rule', diagnostic)
+        self.descriptor(engine='3143')
+        (self.system / 'AnyBOR.ini').unlink()
+        self.assertEqual(self.route_content(off=False)[0]['engine'], '3143')
+        off, diagnostic = self.route_content(off=True)
+        self.assertEqual((off['ok'], off['engine']), ('1', ''))
+        self.assertIn('Content Override Directives is Off', diagnostic)
+
+    def test_directives_off_zip_descriptor_selects_payload_and_ignores_engine(self):
+        archive = self.archive({'Paks/game.pak': self.pak.read_bytes(), 'other.pak': self.pak.read_bytes(),
+                                'Name.anybor': '[anybor]\npayload=Paks/game.pak\n[overrides]\nengine=6330\n'})
+        on, _ = self.route_content(archive, zip=True)
+        self.assertEqual(on['engine'], '6330')
+        off, diagnostic = self.route_content(archive, zip=True, off=True)
+        self.assertEqual((off['ok'], off['engine']), ('1', ''))
+        self.assertTrue(off['path'].endswith('Paks/game.pak') or off['source'].endswith('Paks/game.pak'), off)
+        self.assertIn('Content Override Directives is Off', diagnostic)
+
+    def test_directives_off_keep_descriptor_validation(self):
+        descriptor = self.descriptor()
+        descriptor.write_text(descriptor.read_text() + '[controls]\nattack=bogus\n')
+        self.assertEqual(self.route_content(descriptor, off=False)[0]['ok'], '0')
+        self.assertEqual(self.route_content(descriptor, off=True)[0]['ok'], '0')
+
     def test_requested_transform_missing_or_invalid_is_rejected(self):
         descriptor=self.descriptor()
         descriptor.write_text(descriptor.read_text()+'transform=missing\n')
@@ -824,6 +893,28 @@ class ContentOverrideRuntimeTests(unittest.TestCase):
         self.assertIn('-> profile 3400 -> engine 3400', self.boot(outer))
         outer.write_text('[anybor]\npayload=package.zip\n')
         self.assertIn('descriptor inside.anybor -> profile 6391', self.boot(outer))
+
+    def test_linked_core_directives_off_ignore_engine_rules_and_descriptors(self):
+        descriptor = self.folder / 'Different alias.anybor'
+        descriptor.write_text('[anybor]\npayload=' + self.pak.name + '\n[overrides]\nengine=6391\n')
+        (self.system / 'AnyBOR.ini').write_text('[' + self.key + '.overrides]\nengine=v3.0 6330\n')
+        self.assertIn('-> profile 6330 -> engine 6391', self.boot(descriptor, OBOR_CONTENT_OVERRIDES='On'))
+        log = self.boot(descriptor, OBOR_CONTENT_OVERRIDES='Off')
+        self.assertIn('-> profile 8023 -> engine 8028', log)
+        self.assertNotIn('AnyBOR.ini imohash', log)
+        self.assertIn('Content Override Directives is Off: ignoring 1 AnyBOR.ini engine rule', log)
+        self.assertIn('Content Override Directives is Off: ignoring the engine', log)
+        for state in ('On', 'Off'):
+            self.assertIn('(core option) -> profile 3400', self.boot(descriptor, OBOR_ENGINE='3400',
+                                                                  OBOR_CONTENT_OVERRIDES=state))
+        archive = self.folder / 'package.zip'
+        with zipfile.ZipFile(archive, 'w') as stream:
+            stream.write(self.pak, 'Paks/game.pak')
+            stream.write(self.pak, 'other.pak')
+            stream.writestr('Name.anybor', '[anybor]\npayload=Paks/game.pak\n[overrides]\nengine=6330\n')
+        log = self.boot(archive, OBOR_CONTENT_OVERRIDES='Off', OBOR_RESET_AT='3')
+        self.assertNotIn('descriptor Name.anybor -> profile 6330', log)
+        self.assertGreaterEqual(log.count('Content Override Directives is Off'), 2, log)
 
     def test_header_repair_keeps_ignoring_unrelated_invalid_transform(self):
         self.pak.write_bytes(b'BROK' + self.pak.read_bytes()[4:])

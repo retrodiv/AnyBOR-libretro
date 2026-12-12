@@ -96,12 +96,12 @@ static unsigned registration_checks, selection_checks;
 static const char *const expected_keys[]={
     "anybor_crt_tv","anybor_crt_oversize_canvas_width",
     "anybor_crt_oversize_canvas_height","anybor_os_screen_orientation","anybor_image_rotation",
-    "anybor_content_overrides","anybor_analog","anybor_rumble","anybor_macros","anybor_engine",
+    "anybor_analog","anybor_rumble","anybor_macros","anybor_engine",
     "anybor_engine_3000_3499","anybor_engine_3500_3749","anybor_engine_3750_3999",
     "anybor_engine_4000_4999","anybor_engine_5000_plus",
     "anybor_state_content","anybor_state_compression","anybor_screenshot_files","anybor_file_logging","anybor_gamelog",
     "anybor_unlock_all_modes","anybor_lives","anybor_credits","anybor_health","anybor_energy",
-    "anybor_allow_inserting_credits","anybor_clear_local_data","anybor_clear_game_cache","anybor_clear_all_caches"
+    "anybor_allow_inserting_credits","anybor_content_overrides","anybor_clear_local_data","anybor_clear_game_cache","anybor_clear_all_caches"
 };
 
 static std::vector<std::string> split(const char *text) {
@@ -125,7 +125,7 @@ static int group_for(int build) {
     assert(!"unassigned profile");return -1;
 }
 static int group_key(const char *key) {
-    for (unsigned i=0;i<5;++i) if (!strcmp(key,expected_keys[10+i])) return (int)i;
+    for (unsigned i=0;i<5;++i) if (!strcmp(key,expected_keys[9+i])) return (int)i;
     return -1;
 }
 static void check_values(const option_snapshot &option) {
@@ -205,9 +205,9 @@ static void read_v2(const retro_core_options_v2 *options) {
         if (option.key=="anybor_crt_oversize_canvas_width")
             assert(!strcmp(def->desc,"CRT Oversize Canvas Width"));
         assert(def->category_key);
-        const char *category = active->options.size()<6 ? "video" :
+        const char *category = active->options.size()<5 ? "video" :
             (!strcmp(def->key,"anybor_analog") || !strcmp(def->key,"anybor_rumble") || !strcmp(def->key,"anybor_macros")) ? "input" :
-            !strncmp(def->key,"anybor_clear_",13) ? "development" :
+            (!strncmp(def->key,"anybor_clear_",13) || !strcmp(def->key,"anybor_content_overrides")) ? "development" :
             (!strcmp(def->key,"anybor_allow_inserting_credits") || !strcmp(def->key,"anybor_unlock_all_modes") ||
              !strcmp(def->key,"anybor_lives") || !strcmp(def->key,"anybor_credits") ||
              !strcmp(def->key,"anybor_health") || !strcmp(def->key,"anybor_energy")) ? "cheats" : "system";
@@ -422,12 +422,12 @@ class CoreOptionTests(unittest.TestCase):
         from test_crt import check_option_order
         keys = ['anybor_crt_tv', 'anybor_crt_oversize_canvas_width', 'anybor_crt_oversize_canvas_height',
                 'anybor_os_screen_orientation',
-                'anybor_image_rotation', 'anybor_content_overrides', 'anybor_analog', 'anybor_rumble', 'anybor_macros',
+                'anybor_image_rotation', 'anybor_analog', 'anybor_rumble', 'anybor_macros',
                 'anybor_engine', 'anybor_engine_3000_3499', 'anybor_engine_3500_3749',
                 'anybor_engine_3750_3999', 'anybor_engine_4000_4999', 'anybor_engine_5000_plus',
                 'anybor_state_content', 'anybor_state_compression', 'anybor_screenshot_files', 'anybor_file_logging', 'anybor_gamelog',
                 'anybor_unlock_all_modes', 'anybor_lives', 'anybor_credits', 'anybor_health', 'anybor_energy',
-                'anybor_allow_inserting_credits', 'anybor_clear_local_data', 'anybor_clear_game_cache', 'anybor_clear_all_caches']
+                'anybor_allow_inserting_credits', 'anybor_content_overrides', 'anybor_clear_local_data', 'anybor_clear_game_cache', 'anybor_clear_all_caches']
         for version in (0, 1, 2, 9):
             check_option_order('option_order=' + '|'.join(keys) + '\n', 252, 128, version)
             for bad in (keys[:-1], keys + ['unexpected'], keys[:4] + keys[5:],

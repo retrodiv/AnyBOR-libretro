@@ -467,7 +467,9 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
     }
     if (content_choice) {
         snprintf(content_choice->archive, sizeof(content_choice->archive), "%s", zip_path);
-        snprintf(content_choice->zip_engine, sizeof(content_choice->zip_engine), "%s", descriptor.engine);
+        OBOR_LOG_IGNORED_DESCRIPTOR(descriptor, descriptor_name);
+        if (g_content_override_directives)
+            snprintf(content_choice->zip_engine, sizeof(content_choice->zip_engine), "%s", descriptor.engine);
         snprintf(content_choice->zip_descriptor, sizeof(content_choice->zip_descriptor), "%s", descriptor_name);
         if (!obor_descriptor_settings(*content_choice, descriptor)) return 0;
     }

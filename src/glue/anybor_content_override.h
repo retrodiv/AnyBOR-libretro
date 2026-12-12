@@ -60,7 +60,9 @@ static bool obor_content_loose(const char *path, char *out, size_t cap, obor_con
             log_cb(RETRO_LOG_ERROR,"[OpenBOR] invalid descriptor or missing payload: %s\n",path);
             return false;
         }
-        snprintf(choice.engine,sizeof(choice.engine),"%s",descriptor.engine);
+        OBOR_LOG_IGNORED_DESCRIPTOR(descriptor,path);
+        if (g_content_override_directives)
+            snprintf(choice.engine,sizeof(choice.engine),"%s",descriptor.engine);
         if (!obor_descriptor_settings(choice, descriptor)) return false;
         snprintf(choice.descriptor,sizeof(choice.descriptor),"%s",path);
     } else if (obor_content_suffix(path,".pak") || obor_content_suffix(path,".spk") ||
@@ -93,7 +95,9 @@ static bool obor_content_loose(const char *path, char *out, size_t cap, obor_con
 #endif
             if (!same) continue;
             ++matched;
-            snprintf(choice.engine,sizeof(choice.engine),"%s",descriptor.engine);
+            OBOR_LOG_IGNORED_DESCRIPTOR(descriptor,descriptor_path);
+            if (g_content_override_directives)
+                snprintf(choice.engine,sizeof(choice.engine),"%s",descriptor.engine);
             if (!obor_descriptor_settings(choice, descriptor)) { ok=false; break; }
             snprintf(choice.descriptor,sizeof(choice.descriptor),"%s",descriptor_path);
         }
@@ -155,6 +159,13 @@ static bool obor_content_override(const char *system, const obor_content_choice 
             free(text); fclose(file);
             if (!ok) { log_cb(RETRO_LOG_ERROR,"[OpenBOR] AnyBOR.ini: %s\n",error); return false; }
         } else if (errno!=ENOENT) return false;
+    }
+    if (!g_content_override_directives) {
+        /* The file was still validated above. Without directives no rule is
+         * matched, so no sampled identity is read. */
+        if (rules.count)
+            log_cb(RETRO_LOG_INFO,"[OpenBOR] Content Override Directives is Off: ignoring %u AnyBOR.ini engine rule(s)\n",rules.count);
+        return true;
     }
     /* The outer ZIP rule wins over the selected, untransformed PAK rule. */
     for (unsigned kind=0; kind<2; ++kind) {
