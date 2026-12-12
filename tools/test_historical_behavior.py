@@ -3,6 +3,7 @@
 SPDX-License-Identifier: BSD-3-Clause
 Copyright (c) 2026 retrodiv <retrodiv@proton.me>
 """
+from core_service_stubs import stub_core_services
 from contract_fixtures import load_contract_fixture, contract_profiles, contract_revisions
 import hashlib
 import json
@@ -47,7 +48,7 @@ def native(program, include_dirs=(), extra_flags=()):
     with tempfile.TemporaryDirectory(prefix='anybor-historical-behavior-') as temp:
         work = Path(temp)
         source = work / 'probe.c'
-        source.write_text(program)
+        source.write_text(stub_core_services(program))
         includes = [item for directory in include_dirs for item in ('-I', str(directory))]
         subprocess.run(shlex.split(os.environ.get('HOST_CC', 'cc')) + includes + [
             '-std=c11', '-Wall', '-Wextra', '-Werror', '-Wno-error=deprecated-declarations', '-g', *extra_flags,
@@ -980,7 +981,7 @@ int main(void)
             'GAMEOVER': gameover[gameover.index('    if(custScenes != NULL)'):gameover.index('    while(!done)')],
             'HALLFAME': braced_statement(function(game, 'hallfame'), 'if(hiscorebg)'),
             'COMPLETE': braced_statement(function(game, 'showcomplete'), 'if(completebg)'),
-            'UNLOCK': braced_statement(function(game, 'selectplayer'), 'if(unlockbg && bonus)'),
+            'UNLOCK': braced_statement(function(game, 'selectplayer'), 'if(unlockbg && obor_bonus())' if 'if(unlockbg && obor_bonus())' in function(game, 'selectplayer') else 'if(unlockbg && bonus)'),
             'PROFILES': ',\n'.join('{%du,%d,{%s}}' % (row['revision'], row['media_capacity'],
                 ','.join(map(str, row['resource_capacities']))) for row in rows),
         }

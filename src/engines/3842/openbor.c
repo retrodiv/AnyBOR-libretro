@@ -25949,7 +25949,7 @@ void video_options(){
 		if(selector>4) selector = 0;
 #endif
 
-#if DOS || DC || GP2X || defined(LIBRETRO)
+#if DOS || DC || GP2X || (defined(LIBRETRO) && !(OPENDINGUX || WII || SDL || PSP || DOS || DINGOO || DC || GP2X || VITA))
 		_menutextm((selector==3), 6, 0, "Back");
 		if(selector<0) selector = 3;
 		if(selector>3) selector = 0;

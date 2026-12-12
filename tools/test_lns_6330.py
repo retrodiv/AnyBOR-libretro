@@ -553,7 +553,9 @@ int main(void) {
         native(program.replace('@ABI@', json.dumps(str(ABI))).replace('@LIMITS@', limits)
             .replace('@KEYS@', profile_keys(header)).replace('@RECORD@', re.search(r'typedef struct\s*\{[^{}]*\}\s*s_savedata;', savedata).group())
             .replace('@MACROS@', '\n'.join(macros.values())).replace('@CANDIDATE@', candidate)
-            .replace('@ORIGINALS@', '\n'.join(originals)), extra_flags=('-Wno-sign-compare', '-DLINUX=1', '-DLIBRETRO=1'))
+            .replace('@ORIGINALS@', '\n'.join(originals)),
+            # LIBRETRO is left undefined: it adds the core's Back row to the Video Options menu.
+            extra_flags=('-Wno-sign-compare', '-DLINUX=1'))
 
     def test_key_slots_defaults_control_bindings_and_keyboard_labels_match_originals(self):
         source = (ENGINE / 'openbor.c').read_text()

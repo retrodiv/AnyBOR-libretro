@@ -16,6 +16,7 @@ import unittest
 
 from contract_fixtures import contract_profiles, load_contract_fixture
 from native_sanitizers import sanitizer_environment
+from core_service_stubs import stub_core_services
 from test_historical_player import function, switch_cases
 
 ROOT = Path(os.environ.get('OBOR_TEST_SOURCE', Path(__file__).resolve().parents[1]))
@@ -215,7 +216,7 @@ int main(void){@CHECKS@ puts("early_system_callbacks=1");return 0;}
             program = program.replace('@' + key + '@', value)
         with tempfile.TemporaryDirectory(prefix='early-system-callbacks-') as name:
             unit, binary = Path(name) / 'probe.c', Path(name) / 'probe'
-            unit.write_text(program)
+            unit.write_text(stub_core_services(program))
             cc = shlex.split(os.environ.get('HOST_CC', 'cc'))
             flags = ['-std=gnu99', '-O1', '-g', '-UNDEBUG', '-DUNIT_TEST=1', '-DSAFEALLOC_H=1', '-Dstricmp=strcasecmp',
                      '-fcommon', '-fsigned-char', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-fno-omit-frame-pointer',
@@ -302,7 +303,7 @@ int main(void){@CHECKS@ puts("early_stream_missing=1");return 0;}
         program = program.replace('@PIECES@', '\n'.join(pieces)).replace('@CHECKS@', '\n'.join(checks))
         with tempfile.TemporaryDirectory(prefix='early-stream-missing-') as name:
             unit, binary = Path(name) / 'probe.c', Path(name) / 'probe'
-            unit.write_text(program)
+            unit.write_text(stub_core_services(program))
             cc = shlex.split(os.environ.get('HOST_CC', 'cc'))
             flags = ['-std=gnu99', '-O1', '-g', '-UNDEBUG', '-DUNIT_TEST=1', '-DSAFEALLOC_H=1',
                      '-fcommon', '-fsigned-char', '-fsanitize=address,undefined',

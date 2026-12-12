@@ -33846,8 +33846,12 @@ void video_options()
         }
 #endif
 
-#if DOS || DC || GP2X || defined(LIBRETRO)
+#if DOS || DC || GP2X || (defined(LIBRETRO) && !(OPENDINGUX || WII || SDL || PSP || DOS || DINGOO || DC || GP2X || VITA))
+#if DOS || DC || GP2X
+        _menutextm((selector == 3), 6, 0, Tr("Back"));
+#else
         _menutextm((selector == 3), (obor_profile_build >= 4127 ? 7 : 6), 0, Tr("Back"));
+#endif
         if(selector < 0)
         {
             selector = 3;

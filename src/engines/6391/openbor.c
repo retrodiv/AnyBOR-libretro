@@ -42638,8 +42638,12 @@ void menu_options_video()
         }
 #endif
 
-#if DC || GP2X || VITA || defined(LIBRETRO)
+#if DC || GP2X || VITA || (defined(LIBRETRO) && !(OPENDINGUX || WII || SDL || PSP || DOS || DINGOO || DC || GP2X || VITA))
+#if DC || GP2X || VITA
+        _menutextm((selector == 3), 6, 0, Tr("Back"));
+#else
         _menutextm((selector == 3), 7, 0, Tr("Back"));
+#endif
         if(selector < 0)
         {
             selector = 3;

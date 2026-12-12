@@ -67,7 +67,7 @@ class HistoricalHudStatusTests(unittest.TestCase):
         source = (engine / 'openbor.c').read_text(encoding='latin1')
         predraw = function(source, 'predrawstatus')
         branch = re.search(r'(?ms)^        else (if\(player\[i\]\.credits \|\| credits \|\| '
-                           r'\(!player\[i\]\.hasplayed && noshare\)\).*?)(?=^    \}// end of for)', predraw)[1]
+                           r'\(!player\[i\]\.hasplayed && noshare(?: && obor_arcade_can_join\(i\))?\)\).*?)(?=^    \}// end of for)', predraw)[1]
         checks = []
         for row in rows:
             for case, expected in zip(data['cases'], data['messages'][row['family']], strict=True):

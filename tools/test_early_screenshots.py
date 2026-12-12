@@ -14,6 +14,7 @@ import unittest
 
 from contract_fixtures import contract_profiles, load_contract_fixture
 from native_sanitizers import sanitizer_environment
+from core_service_stubs import stub_core_services
 from test_bitmap_dimensions import native_context
 from test_historical_player import function
 
@@ -98,7 +99,7 @@ class EarlyScreenshotTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='early-screenshots-') as directory:
             work = Path(directory)
             source, binary = work/'probe.c', work/'probe'
-            source.write_text(program)
+            source.write_text(stub_core_services(program))
             command = compiler + flags + [str(source), str(engine/'source/pnglib/savepng.c'),
                                          '-o', str(binary)] + links
             build = subprocess.run(command, capture_output=True, text=True, timeout=60)

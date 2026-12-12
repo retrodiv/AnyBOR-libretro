@@ -20,6 +20,8 @@ enum { FLAG_ESC = 1 };
 
 static uint32_t obor_profile_build, obor_profile_features, bothnewkeys;
 static char *currentScene;
+/* The core's unlock option is off: the saved bonus count is what the engine reads. */
+static int obor_bonus(void) { return 1; }
 static struct { unsigned disablekeys, newkeys, playkeys; } player[MAX_PLAYERS];
 static char script[MAX_BUFFER_LEN + 48];
 static char requested[MAX_BUFFER_LEN];

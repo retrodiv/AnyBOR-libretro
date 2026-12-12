@@ -84,6 +84,8 @@ def expected(row, scene, platform, menu):
             for x in (1.5, 3.5, 5.5): col(0, b + x, 3, '.')
             for i in range(4): col(0, b + i * 2, 3, '%02d' % (i + 1))
             mid(0, 6, 'Back')
+        else:
+            mid(0, 7, 'Back')
     elif menu == 'debug':
         if not v['debug_present']: return None
         mid(2, v['debug_title'], 'Debug Settings')

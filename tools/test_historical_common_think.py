@@ -16,6 +16,7 @@ import unittest
 
 from contract_fixtures import load_contract_fixture, contract_revisions
 from native_sanitizers import sanitizer_environment
+from core_service_stubs import stub_core_services
 from test_early_jump_walkoff import braced_statement
 from test_historical_player import function, switch_cases
 
@@ -152,7 +153,7 @@ def native_output(code, data, *, extra_includes=(), extra_cflags=(), configure_o
             includes.insert(0, configured.parent.parent)
         source = Path(temporary) / 'probe.c'
         binary = Path(temporary) / 'probe'
-        source.write_text(stub_sprite_index_invalidation(code))
+        source.write_text(stub_core_services(stub_sprite_index_invalidation(code)))
         subprocess.run(compiler + warnings + ['-std=gnu99', '-O2', '-fsigned-char',
             '-Wall', '-Wextra', '-Werror', '-Wno-unused-variable', '-Wno-unused-function',
             '-Wno-unused-parameter',

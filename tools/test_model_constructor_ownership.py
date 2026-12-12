@@ -15,6 +15,7 @@ import unittest
 
 from native_allocation_policy import bind_named_allocation_support
 from native_sanitizers import sanitizer_environment
+from core_service_stubs import stub_core_services
 from test_historical_player import function
 
 
@@ -97,7 +98,7 @@ def run_native(engine, text):
     with tempfile.TemporaryDirectory(prefix='native-model-ownership-') as name:
         work = Path(name)
         source, binary = work / 'probe.c', work / 'probe'
-        source.write_text(text)
+        source.write_text(stub_core_services(text))
         includes = [ROOT / 'src/port/libretro', engine, engine / 'source',
                     *sorted(p for p in (engine / 'source').iterdir() if p.is_dir())]
         links = ['-Wl,-dead_strip'] if sys.platform == 'darwin' else ['-no-pie', '-Wl,--gc-sections']

@@ -59217,7 +59217,7 @@ void menu_options_video()
         _menutext((selector == 2), col1, -1, Tr("Window Offset:"));
         _menutext((selector == 2), col2, -1, "%i", savedata.windowpos);
 
-#if defined(LIBRETRO)
+#if defined(LIBRETRO) && !(OPENDINGUX || WII || SDL || PSP || DOS || DINGOO || DC || GP2X || VITA)
         _menutextm((selector == 3), 9, 0, Tr("Back"));
         if(selector < 0)
         {
@@ -59501,7 +59501,7 @@ static void obor_ncc_menu_options_video()
         _menutext((selector == 2), col1, -3, Tr("Window Offset:"));
         _menutext((selector == 2), col2, -3, "%i", savedata.windowpos);
 
-#if defined(LIBRETRO)
+#if defined(LIBRETRO) && !(OPENDINGUX || WII || SDL || PSP || DOS || DINGOO || DC || GP2X || VITA)
         _menutextm((selector == 3), 7, 0, Tr("Back"));
         if(selector < 0)
         {

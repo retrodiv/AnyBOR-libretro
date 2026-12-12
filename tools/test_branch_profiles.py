@@ -16,6 +16,7 @@ import unittest
 import zlib
 
 from contract_fixtures import load_contract_fixture
+from core_service_stubs import stub_core_services
 from test_historical_model_defaults import model_command_functions
 from test_historical_player import function
 
@@ -46,7 +47,7 @@ def native_engine(program, libraries=()):
     with tempfile.TemporaryDirectory(prefix='anybor-branch-contract-') as temp:
         work = Path(temp)
         probe = work / 'probe.c'
-        probe.write_text(program)
+        probe.write_text(stub_core_services(program))
         command = shlex.split(os.environ.get('HOST_CC', 'cc')) + [
             '-std=gnu99', '-g', '-O1', '-fsanitize=address,undefined',
             '-fno-omit-frame-pointer', '-DLIBRETRO=1', '-DOBOR_ENGINE_BUILD=7142',

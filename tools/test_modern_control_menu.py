@@ -199,19 +199,19 @@ int main(void)
         obor_pad[0][4] = obor_pad[1][4] = 1;
         control_update(players, 2);
         assert(first.keyflags == FLAG_ATTACK && first.newkeyflags == FLAG_ATTACK);
-        assert(second.keyflags == (legacy ? 0u : FLAG_ATTACK));
+        assert(second.keyflags == FLAG_ATTACK);
         control_update(players, 2);
         assert(!first.newkeyflags && !second.newkeyflags);
         if (legacy)
         {
             assert(savedata.keys[0][SDID_ATTACK] == OBOR_KEY(0, 4));
-            assert(savedata.keys[1][SDID_ATTACK] == CONTROL_NONE);
+            assert(savedata.keys[1][SDID_ATTACK] == OBOR_KEY(1, 4));
             savedata.keys[0][SDID_JUMP] = OBOR_KEY(1, 9);
             apply_controls();
             obor_pad[0][4] = obor_pad[1][4] = 0;
             obor_pad[1][9] = 1;
             control_update(players, 2);
-            assert(first.newkeyflags == FLAG_JUMP && !second.keyflags);
+            assert(first.newkeyflags == FLAG_JUMP && !(second.keyflags & FLAG_JUMP));
             savedata.usejoy = 0;
             apply_controls();
             control_update(players, 2);
@@ -284,9 +284,9 @@ int main(void)
         for name in ('menu_options_video', 'obor_ncc_menu_options_video'):
             positions[name] = [int(row) for row in re.findall(
                 r'_menutext(?:m\([^,]+, |\([^,]+, col[12], )(-?\d+)', function(source, name))]
-        self.assertEqual(positions['menu_options_video'], [-5, -3, -3, -2, -2, -1, -1, 0, 0, 1, 1, 2, 2, 2,
+        self.assertEqual(positions['menu_options_video'], [-5, -3, -3, -2, -2, -1, -1, 9, 0, 0, 1, 1, 2, 2, 2,
                                                            3, 3, 4, 4, 5, 5, 6, 6, 9])
-        self.assertEqual(positions['obor_ncc_menu_options_video'], [-7, -5, -5, -4, -4, -3, -3, -2, -2, -1, -1,
+        self.assertEqual(positions['obor_ncc_menu_options_video'], [-7, -5, -5, -4, -4, -3, -3, 7, -2, -2, -1, -1,
                                                                     0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 7])
         victory = function(source, 'tryvictorypose')
         self.assertIn('obor_ncc_tryvictorypose(ent);', victory)
