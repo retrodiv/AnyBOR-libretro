@@ -25,6 +25,9 @@
  *   OBOR_ALLOW_CREDITS / OBOR_UNLOCK_ALL_MODES (Off|On), OBOR_LIVES / OBOR_CREDITS
  *       (Default|1..9|Infinite), OBOR_HEALTH / OBOR_ENERGY (Default|Infinite)
  *       set the DIP Switches options; unset leaves the core default
+ *   OBOR_SYSTEM_TYPE=Default|Arcade Machine|Arcade Machine N   System Type option
+ *   OBOR_OPTIONS_TRACE=1   print the DIP Switches declarations, the System Type
+ *       values and every option display hint (hints are then accepted)
  *   OBOR_CRT_TV=On|Off / OBOR_CRT_TOGGLE_AT=N[,N...]   CRT option and live toggles
  *   OBOR_CRT_ORIENTATION=Horizontal|Vertical / OBOR_CRT_ORIENTATION_TOGGLE_AT=N[,N...]
  *   OBOR_CRT_CANVAS_WIDTH / OBOR_CRT_CANVAS_HEIGHT / OBOR_IMAGE_ROTATION          Same values as the core options
@@ -520,6 +523,30 @@ static bool env_cb(unsigned cmd, void *data)
         return true;
     case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2: {
         const struct retro_core_options_v2 *opts = data;
+        if (getenv("OBOR_OPTIONS_TRACE")) {
+            /* The DIP Switches options in declaration order, and the System
+             * Type values with their labels. */
+            printf("options_v2 frame=%d dip=", g_frame);
+            const struct retro_core_option_v2_definition *def = opts->definitions;
+            int first = 1;
+            for (; def->key; ++def)
+                if (def->category_key && !strcmp(def->category_key, "dip_switches")) {
+                    printf("%s%s", first ? "" : "|", def->key);
+                    first = 0;
+                }
+            printf("\n");
+            for (const struct retro_core_option_v2_category *cat = opts->categories; cat->key; ++cat)
+                if (!strcmp(cat->key, "dip_switches"))
+                    printf("dip_category=%s\n", cat->info);
+            for (def = opts->definitions; def->key; ++def) {
+                if (strcmp(def->key, "anybor_system_type")) continue;
+                printf("system_type default=%s values=", def->default_value);
+                for (int i = 0; def->values[i].value; ++i)
+                    printf("%s%s=%s", i ? "|" : "", def->values[i].value,
+                           def->values[i].label ? def->values[i].label : "");
+                printf("\n");
+            }
+        }
         if (getenv("OBOR_VIDEO_TRACE")) {
             const struct retro_core_option_v2_category *cat = opts->categories;
             const struct retro_core_option_v2_definition *def = opts->definitions;
@@ -584,12 +611,13 @@ static bool env_cb(unsigned cmd, void *data)
         if (!strcmp(storage_var->key, "anybor_crt_oversize_canvas_width")) storage_env = "OBOR_CRT_CANVAS_WIDTH";
         if (!strcmp(storage_var->key, "anybor_crt_oversize_canvas_height")) storage_env = "OBOR_CRT_CANVAS_HEIGHT";
         if (!strcmp(storage_var->key, "anybor_image_rotation")) storage_env = "OBOR_IMAGE_ROTATION";
-        if (!strcmp(storage_var->key, "anybor_allow_inserting_credits")) storage_env = "OBOR_ALLOW_CREDITS";
+        if (!strcmp(storage_var->key, "anybor_allow_inserting_coins")) storage_env = "OBOR_ALLOW_CREDITS";
         if (!strcmp(storage_var->key, "anybor_unlock_all_secrets")) storage_env = "OBOR_UNLOCK_ALL_MODES";
         if (!strcmp(storage_var->key, "anybor_lives")) storage_env = "OBOR_LIVES";
         if (!strcmp(storage_var->key, "anybor_credits")) storage_env = "OBOR_CREDITS";
         if (!strcmp(storage_var->key, "anybor_health")) storage_env = "OBOR_HEALTH";
         if (!strcmp(storage_var->key, "anybor_energy")) storage_env = "OBOR_ENERGY";
+        if (!strcmp(storage_var->key, "anybor_system_type")) storage_env = "OBOR_SYSTEM_TYPE";
         if (storage_env && getenv(storage_env)) {
             storage_var->value = getenv(storage_env);
             return true;
@@ -674,6 +702,10 @@ static bool env_cb(unsigned cmd, void *data)
         }
         return true;
     case RETRO_ENVIRONMENT_SET_VARIABLES:
+        if (getenv("OBOR_OPTIONS_TRACE"))
+            for (const struct retro_variable *var = data; var->key; ++var)
+                if (!strcmp(var->key, "anybor_system_type"))
+                    printf("variables frame=%d system_type=%s\n", g_frame, var->value);
         if (getenv("OBOR_VIDEO_TRACE")) {
             const struct retro_variable *var = data;
             printf("option_order=");
@@ -690,6 +722,12 @@ static bool env_cb(unsigned cmd, void *data)
                     printf("state_legacy=%s %s\n", var->key, var->value);
         }
         return true;
+    case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_DISPLAY: {
+        const struct retro_core_option_display *display = data;
+        if (!getenv("OBOR_OPTIONS_TRACE")) return false;
+        printf("display frame=%d %s=%d\n", g_frame, display->key, display->visible ? 1 : 0);
+        return true;
+    }
     case RETRO_ENVIRONMENT_GET_LOG_INTERFACE: {
         struct retro_log_callback *cb = (struct retro_log_callback *)data;
         cb->log = host_log;

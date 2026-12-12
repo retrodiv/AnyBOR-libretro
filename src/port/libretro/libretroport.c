@@ -92,6 +92,17 @@ int obor_lives_option OBOR_RUNTIME;
 int obor_credits_option OBOR_RUNTIME;
 int obor_health_option OBOR_RUNTIME;
 int obor_energy_option OBOR_RUNTIME;
+/* DIP Switches System Type (0 = Default, -1 = Arcade Machine with the set
+ * menu, n > 0 = Arcade Machine in set n); never part of a savestate. */
+int obor_system_type OBOR_RUNTIME;
+static void (*sets_loaded)(uint32_t count, const char *const *names) OBOR_RUNTIME;
+
+/* Hand the game's set names to the host once levels.txt has been read. */
+void obor_report_sets(int count, const char *const *names)
+{
+    if (sets_loaded && count >= 0 && (count == 0 || names))
+        sets_loaded((uint32_t)count, names);
+}
 
 /* Engine side of the credit button: returns 1 once for each press of the
  * port's credit button, 0 when the option is Off or nothing was pressed. */
@@ -651,6 +662,8 @@ int32_t obor_boot(const obor_boot_info *info)
     obor_credits_option = info->credits >= -1 && info->credits <= 9 ? info->credits : 0;
     obor_health_option = info->health != 0;
     obor_energy_option = info->energy != 0;
+    obor_system_type = info->system_type < -1 ? -1 : info->system_type;
+    sets_loaded = info->sets_loaded;
     game_log_write = info->log_write;
     preload_depth = 0;
     startup_progress_callback = info->startup_progress;

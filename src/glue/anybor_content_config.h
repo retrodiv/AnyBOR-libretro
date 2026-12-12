@@ -33,7 +33,7 @@ struct obor_content_controls {
 static int obor_content_button(const char *name, size_t size)
 {
     static const char *names[] = {"up","down","left","right","attack","attack2",
-        "attack3","attack4","jump","special","start","escape","screenshot","credit","none"};
+        "attack3","attack4","jump","special","start","escape","screenshot","coin","none"};
     for (unsigned i=0;i<sizeof(names)/sizeof(*names);++i)
         if (strlen(names[i])==size && !memcmp(name,names[i],size)) return (int)i;
     return -1;

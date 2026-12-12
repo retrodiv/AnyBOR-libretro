@@ -415,7 +415,7 @@ static void obor_padmap_apply(retro_environment_t env, const char *pak_path,
         {RETRO_DEVICE_ID_JOYPAD_START, "Start / Pause", OBOR_BTN_START},
         {RETRO_DEVICE_ID_JOYPAD_L2, "Menu / Quit (Esc)", OBOR_BTN_ESC},
         {RETRO_DEVICE_ID_JOYPAD_R2, "Screenshot", OBOR_BTN_SCREENSHOT},
-        {RETRO_DEVICE_ID_JOYPAD_SELECT, "Insert Credit", OBOR_BTN_CREDIT},
+        {RETRO_DEVICE_ID_JOYPAD_SELECT, "Insert Coin", OBOR_BTN_CREDIT},
     };
     const size_t bound = sizeof(m) / sizeof(m[0]);
     static struct retro_input_descriptor desc[4 * (sizeof(m) / sizeof(m[0])) + 1];

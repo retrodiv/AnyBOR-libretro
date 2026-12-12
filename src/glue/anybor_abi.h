@@ -181,6 +181,16 @@ typedef struct {
     int32_t credits;
     int32_t health;
     int32_t energy;
+    /* DIP Switches System Type, a session value that is not part of a savestate:
+     * 0 = Default (Game Console), the game as its original build runs it;
+     * -1 = Arcade Machine with the game's set menu; n > 0 = Arcade Machine
+     * started directly in the n-th set of levels.txt (the set menu when the game
+     * has fewer sets). */
+    int32_t system_type;
+    /* Receives the names of the game's sets, in levels.txt order, once the
+     * engine has read levels.txt. The strings are valid only during the call.
+     * May be NULL. */
+    void (*sets_loaded)(uint32_t count, const char *const *names);
 } obor_boot_info;
 
 /* Every function below is implemented by each linked engine object and wired

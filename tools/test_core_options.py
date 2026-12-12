@@ -36,7 +36,11 @@ def program(glue, header):
                  glue.index('\nvoid retro_set_environment(')]
     registration = function(glue, 'retro_set_environment')
     helpers = glue[glue.index('struct engine_option_group {'):glue.index('static bool g_analog')]
-    option_readers = '\n'.join(function(glue, name)
+    # The System Type value reader, its per-set value lists and its republication.
+    publish = function(glue, 'publish_system_type_sets')
+    system_type = (function(glue, 'option_value') + '\n' +
+                   glue[glue.index('/* DIP Switches System Type.'):glue.index(publish) + len(publish)])
+    option_readers = system_type + '\n' + '\n'.join(function(glue, name)
                                for name in ('opt_is_on', 'state_option', 'update_option_visibility'))
     fixtures = [('actual', actual)]
     for count in (0, 1, capacity - 3, capacity - 2):
@@ -87,7 +91,7 @@ struct frontend_fixture {
     const retro_variable *retained_legacy;
     const char *selected, *option_value, *crt, *groups[5];
     std::vector<int> builds;
-    bool visible[5], width_visible, height_visible, orientation_visible, display_supported;
+    bool visible[5], width_visible, height_visible, orientation_visible, dip_visible[2], display_supported;
     unsigned display_calls;
     bool (*update_display)(void);
 };
@@ -100,7 +104,7 @@ static const char *const expected_keys[]={
     "anybor_engine_3000_3499","anybor_engine_3500_3749","anybor_engine_3750_3999",
     "anybor_engine_4000_4999","anybor_engine_5000_plus",
     "anybor_state_content","anybor_state_compression","anybor_screenshot_files","anybor_file_logging","anybor_gamelog",
-    "anybor_unlock_all_secrets","anybor_allow_inserting_credits","anybor_lives","anybor_credits","anybor_health","anybor_energy","anybor_content_overrides","anybor_clear_local_data","anybor_clear_game_cache","anybor_clear_all_caches"
+    "anybor_system_type","anybor_unlock_all_secrets","anybor_allow_inserting_coins","anybor_lives","anybor_credits","anybor_health","anybor_energy","anybor_content_overrides","anybor_clear_local_data","anybor_clear_game_cache","anybor_clear_all_caches"
 };
 
 static std::vector<std::string> split(const char *text) {
@@ -162,7 +166,13 @@ static void check_values(const option_snapshot &option) {
         assert(option.default_value=="Default");
         assert(option.values==std::vector<std::string>({"Default","Infinite"}));
     }
-    if (option.key=="anybor_allow_inserting_credits") {
+    if (option.key=="anybor_system_type") {
+        // Default, Arcade Machine and, once the game's sets are known, one value per set.
+        assert(option.default_value=="Default" && option.values.size()>=2);
+        assert(option.values[0]=="Default" && option.values[1]=="Arcade Machine");
+        for (size_t v=2;v<option.values.size();++v) assert(option.values[v]=="Arcade Machine "+std::to_string(v-1));
+    }
+    if (option.key=="anybor_allow_inserting_coins") {
         assert(option.default_value=="Off");
         assert(option.values==std::vector<std::string>({"Off","On"}));
     }
@@ -204,6 +214,10 @@ static void read_v2(const retro_core_options_v2 *options) {
         if (option.key=="anybor_crt_oversize_canvas_width")
             assert(!strcmp(def->desc,"CRT Oversize Canvas Width"));
         assert(def->category_key);
+        if (option.key=="anybor_system_type") {
+            assert(def->values[0].label && !strcmp(def->values[0].label,"Default (Game Console)"));
+            assert(!def->values[1].label);
+        }
         if (option.key=="anybor_credits") {
             assert(def->values[10].label && !strcmp(def->values[10].label,"Infinite (Free Play)"));
             for (int v=0;v<10;++v) assert(!def->values[v].label);
@@ -211,7 +225,8 @@ static void read_v2(const retro_core_options_v2 *options) {
         const char *category = active->options.size()<5 ? "video" :
             (!strcmp(def->key,"anybor_analog") || !strcmp(def->key,"anybor_rumble") || !strcmp(def->key,"anybor_macros")) ? "input" :
             (!strncmp(def->key,"anybor_clear_",13) || !strcmp(def->key,"anybor_content_overrides")) ? "development" :
-            (!strcmp(def->key,"anybor_allow_inserting_credits") || !strcmp(def->key,"anybor_unlock_all_secrets") ||
+            (!strcmp(def->key,"anybor_system_type") ||
+             !strcmp(def->key,"anybor_allow_inserting_coins") || !strcmp(def->key,"anybor_unlock_all_secrets") ||
              !strcmp(def->key,"anybor_lives") || !strcmp(def->key,"anybor_credits") ||
              !strcmp(def->key,"anybor_health") || !strcmp(def->key,"anybor_energy")) ? "dip_switches" : "system";
         assert(!strcmp(def->category_key,category));
@@ -244,6 +259,11 @@ static void read_legacy(const retro_variable *variables) {
         }
         if (option.key=="anybor_credits") {
             assert(option.values.back()=="Infinite (Free Play)");option.values.back()="Infinite";
+        }
+        if (option.key=="anybor_system_type") {
+            assert(option.values[0]=="Default (Game Console)");option.values[0]="Default";
+            // "Arcade Machine N: <set>" selects the stored value "Arcade Machine N".
+            for (size_t v=2;v<option.values.size();++v) option.values[v]=option.values[v].substr(0,option.values[v].find(':'));
         }
         option.default_value=option.values[0];check_values(option);active->options.push_back(option);
     }
@@ -288,6 +308,8 @@ static bool environment(unsigned command,void *data) {
         else if (!strcmp(display->key,"anybor_crt_oversize_canvas_width")) active->width_visible=display->visible;
         else if (!strcmp(display->key,"anybor_crt_oversize_canvas_height")) active->height_visible=display->visible;
         else if (!strcmp(display->key,"anybor_os_screen_orientation")) active->orientation_visible=display->visible;
+        else if (!strcmp(display->key,"anybor_unlock_all_secrets")) active->dip_visible[0]=display->visible;
+        else if (!strcmp(display->key,"anybor_allow_inserting_coins")) active->dip_visible[1]=display->visible;
         else assert(!"unexpected visibility hint");
         ++active->display_calls;
         return active->display_supported;
@@ -330,7 +352,9 @@ void run(void) {
             // Storage remains valid after registration returns and on repeated registration.
             if (fixture.retained_v2) read_v2(fixture.retained_v2);else read_legacy(fixture.retained_legacy);
             assert(fixture.options==captured);
-            assert(fixture.update_display && fixture.display_calls==8);
+            // Three CRT hints, five engine groups and the two options System Type hides.
+            assert(fixture.update_display && fixture.display_calls==10);
+            assert(fixture.dip_visible[0] && fixture.dip_visible[1]);
             assert(!fixture.width_visible && !fixture.height_visible && !fixture.orientation_visible);
             fixture.crt="On";
             assert(fixture.update_display()==fixture.display_supported);
@@ -408,6 +432,26 @@ void run(void) {
                     fixture.option_value="Off";assert(!opt_is_on(option.key.c_str(),true));
                 }
             }
+            // The game's sets declare the options again, with one System Type value per set.
+            {
+                const char *names[]={"Alpha","Be|ta"};
+                const unsigned before=fixture.registrations;
+                fixture.options.clear();engine_sets_loaded(2,names);publish_system_type_sets();
+                assert(fixture.registrations==before+1 && fixture.options.size()==captured.size());
+                publish_system_type_sets();assert(fixture.registrations==before+1);
+                if (fixture.retained_v2) {
+                    const retro_core_option_v2_definition *def=fixture.retained_v2->definitions;
+                    while (strcmp(def->key,"anybor_system_type")) ++def;
+                    assert(!strcmp(def->values[2].value,"Arcade Machine 1") && !strcmp(def->values[2].label,"Arcade Machine: Alpha"));
+                    assert(!strcmp(def->values[3].value,"Arcade Machine 2") && !strcmp(def->values[3].label,"Arcade Machine: Be ta"));
+                    assert(!def->values[4].value);
+                } else {
+                    const retro_variable *var=fixture.retained_legacy;
+                    while (strcmp(var->key,"anybor_system_type")) ++var;
+                    assert(!strcmp(var->value,"System Type; Default (Game Console)|Arcade Machine|"
+                                   "Arcade Machine 1: Alpha|Arcade Machine 2: Be ta"));
+                }
+            }
             ++registration_checks;
         }
     }
@@ -432,7 +476,7 @@ class CoreOptionTests(unittest.TestCase):
                 'anybor_engine', 'anybor_engine_3000_3499', 'anybor_engine_3500_3749',
                 'anybor_engine_3750_3999', 'anybor_engine_4000_4999', 'anybor_engine_5000_plus',
                 'anybor_state_content', 'anybor_state_compression', 'anybor_screenshot_files', 'anybor_file_logging', 'anybor_gamelog',
-                'anybor_unlock_all_secrets', 'anybor_allow_inserting_credits', 'anybor_lives', 'anybor_credits', 'anybor_health', 'anybor_energy', 'anybor_content_overrides', 'anybor_clear_local_data', 'anybor_clear_game_cache', 'anybor_clear_all_caches']
+                'anybor_system_type', 'anybor_unlock_all_secrets', 'anybor_allow_inserting_coins', 'anybor_lives', 'anybor_credits', 'anybor_health', 'anybor_energy', 'anybor_content_overrides', 'anybor_clear_local_data', 'anybor_clear_game_cache', 'anybor_clear_all_caches']
         for version in (0, 1, 2, 9):
             check_option_order('option_order=' + '|'.join(keys) + '\n', 252, 128, version)
             for bad in (keys[:-1], keys + ['unexpected'], keys[:4] + keys[5:],

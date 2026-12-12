@@ -756,6 +756,113 @@ static int crt_canvas_extent(const char *key, const char *const (&values)[N], in
     return fallback;
 }
 
+/* DIP Switches System Type. "Default" (labelled "Default (Game Console)") = 0,
+ * the game as its engine build runs it. "Arcade Machine" = -1, the arcade
+ * machine with the game's set menu. "Arcade Machine N" = N, the arcade machine
+ * started in the N-th set of levels.txt; these values are declared once the
+ * engine has read the game's sets, with the set names as labels. The legacy
+ * variable list has no labels and shows "Arcade Machine N: <set name>", which
+ * selects the same set. An unknown value selects the arcade machine with the
+ * set menu; the engine also uses the menu for a set the game does not have. */
+#define OBOR_SYSTEM_TYPE_SETS (RETRO_NUM_CORE_OPTION_VALUES_MAX - 3)
+#define OBOR_SYSTEM_TYPE_NAME 96
+#define OBOR_SYSTEM_TYPE_LEGACY "System Type; Default (Game Console)|Arcade Machine"
+static int system_type_option(void)
+{
+    const char *value = option_value("anybor_system_type");
+    if (!value[0] || !strcmp(value, "Default") || !strcmp(value, "Default (Game Console)")) return 0;
+    static const char kPrefix[] = "Arcade Machine ";
+    if (strncmp(value, kPrefix, sizeof(kPrefix) - 1)) return -1;
+    const char *digits = value + sizeof(kPrefix) - 1;
+    int set = 0;
+    for (; *digits >= '0' && *digits <= '9' && set <= OBOR_SYSTEM_TYPE_SETS; ++digits)
+        set = set * 10 + (*digits - '0');
+    bool ended = !*digits || *digits == ':';
+    return ended && digits != value + sizeof(kPrefix) - 1 && set >= 1 && set <= OBOR_SYSTEM_TYPE_SETS ? set : -1;
+}
+
+/* The engine reports its sets from inside a frame; the names are copied there
+ * and the options are declared again from retro_run. */
+static char g_set_names[OBOR_SYSTEM_TYPE_SETS][OBOR_SYSTEM_TYPE_NAME];
+static unsigned g_set_count;
+static bool g_sets_pending;
+static char g_set_values[OBOR_SYSTEM_TYPE_SETS][32];
+static char g_set_labels[OBOR_SYSTEM_TYPE_SETS][OBOR_SYSTEM_TYPE_NAME + 24];
+static char g_published_sets[OBOR_SYSTEM_TYPE_SETS][OBOR_SYSTEM_TYPE_NAME];
+static unsigned g_published_set_count;
+static char g_system_type_legacy[sizeof(OBOR_SYSTEM_TYPE_LEGACY) +
+                                 OBOR_SYSTEM_TYPE_SETS * (OBOR_SYSTEM_TYPE_NAME + 24)];
+static struct retro_core_option_v2_definition *g_system_type_definition;
+static const struct retro_core_options_v2 *g_options_v2;
+static const struct retro_variable *g_legacy_variables;
+static int g_dip_options_visible = -1;
+
+static void engine_sets_loaded(uint32_t count, const char *const *names)
+{
+    if (count > OBOR_SYSTEM_TYPE_SETS) count = OBOR_SYSTEM_TYPE_SETS;
+    for (uint32_t i = 0; i < count; ++i) {
+        const char *name = names && names[i] ? names[i] : "";
+        size_t length = strnlen(name, OBOR_SYSTEM_TYPE_NAME - 1);
+        memcpy(g_set_names[i], name, length);
+        g_set_names[i][length] = '\0';
+        /* A value list cannot hold separators or control bytes. */
+        for (size_t c = 0; c < length; ++c)
+            if (g_set_names[i][c] == '|' || (unsigned char)g_set_names[i][c] < 0x20) g_set_names[i][c] = ' ';
+    }
+    g_set_count = count;
+    g_sets_pending = true;
+}
+
+/* Fill the System Type values: Default and Arcade Machine, then one value per set. */
+static void system_type_values(unsigned count)
+{
+    snprintf(g_system_type_legacy, sizeof(g_system_type_legacy), "%s", OBOR_SYSTEM_TYPE_LEGACY);
+    size_t used = strlen(g_system_type_legacy);
+    for (unsigned i = 0; i < count; ++i) {
+        snprintf(g_set_values[i], sizeof(g_set_values[i]), "Arcade Machine %u", i + 1);
+        if (g_published_sets[i][0])
+            snprintf(g_set_labels[i], sizeof(g_set_labels[i]), "Arcade Machine: %.*s",
+                     OBOR_SYSTEM_TYPE_NAME - 1, g_published_sets[i]);
+        else
+            snprintf(g_set_labels[i], sizeof(g_set_labels[i]), "%.*s", (int)sizeof(g_set_values[i]) - 1, g_set_values[i]);
+        int added = g_published_sets[i][0] ?
+            snprintf(g_system_type_legacy + used, sizeof(g_system_type_legacy) - used, "|%s: %.*s",
+                     g_set_values[i], OBOR_SYSTEM_TYPE_NAME - 1, g_published_sets[i]) :
+            snprintf(g_system_type_legacy + used, sizeof(g_system_type_legacy) - used, "|%s", g_set_values[i]);
+        if (added > 0 && (size_t)added < sizeof(g_system_type_legacy) - used) used += (size_t)added;
+    }
+    if (!g_system_type_definition) return;
+    auto *values = g_system_type_definition->values;
+    values[0] = { "Default", "Default (Game Console)" };
+    values[1] = { "Arcade Machine", NULL };
+    for (unsigned i = 0; i < count; ++i) values[2 + i] = { g_set_values[i], g_set_labels[i] };
+    values[2 + count] = { NULL, NULL };
+}
+
+static bool update_option_visibility(void);
+
+/* Declare the options again with the game's sets. The frontend replaces its
+ * copy, so every display hint is sent again. */
+static void publish_system_type_sets(void)
+{
+    if (!g_sets_pending) return;
+    g_sets_pending = false;
+    if (g_set_count == g_published_set_count &&
+        !memcmp(g_set_names, g_published_sets, sizeof(g_set_names[0]) * g_set_count))
+        return;
+    memcpy(g_published_sets, g_set_names, sizeof(g_set_names[0]) * g_set_count);
+    g_published_set_count = g_set_count;
+    system_type_values(g_published_set_count);
+    if (!env_cb) return;
+    if (g_options_v2) env_cb(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2, (void *)g_options_v2);
+    else if (g_legacy_variables) env_cb(RETRO_ENVIRONMENT_SET_VARIABLES, (void *)g_legacy_variables);
+    else return;
+    g_engine_options_visible = -1;
+    g_crt_options_visible = -1;
+    g_dip_options_visible = -1;
+    update_option_visibility();
+}
+
 /* Amount choices: "Default" = 0, "Infinite" = -1, "1".."9" = the digit. The
  * Credits entry is labelled "Infinite (Free Play)" in the v1 list; both
  * spellings select Infinite. */
@@ -797,6 +904,20 @@ static bool update_option_visibility(void)
             changed = changed || accepted;
         }
         if (delivered) g_crt_options_visible = (int)visible;
+    }
+    /* The arcade machine treats Unlock All Secrets and Allow Inserting Coins as
+     * On; their stored values stay and reappear with Default (Game Console). */
+    visible = system_type_option() == 0;
+    if (g_dip_options_visible != (int)visible) {
+        bool delivered = true;
+        const char *const keys[] = { "anybor_unlock_all_secrets", "anybor_allow_inserting_coins" };
+        for (const char *key : keys) {
+            struct retro_core_option_display display = { key, visible };
+            bool accepted = env_cb(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_DISPLAY, &display);
+            delivered = accepted && delivered;
+            changed = changed || accepted;
+        }
+        if (delivered) g_dip_options_visible = (int)visible;
     }
     return changed;
 }
@@ -1230,6 +1351,11 @@ void retro_set_environment(retro_environment_t cb)
     env_cb = cb;
     g_engine_options_visible = -1;
     g_crt_options_visible = -1;
+    g_dip_options_visible = -1;
+    g_options_v2 = NULL;
+    g_legacy_variables = NULL;
+    g_published_set_count = 0;
+    g_sets_pending = false;
     size_t n_profiles = sizeof(kProfiles) / sizeof(kProfiles[0]);
 
     unsigned cov = 0;
@@ -1241,7 +1367,7 @@ void retro_set_environment(retro_environment_t cb)
             { "video", "Video", "Video output." },
             { "input", "Input", "Controller behaviour." },
             { "system", "System", "Engine and save state settings." },
-            { "dip_switches", "DIP Switches", "Game mode, lives, credits, health and energy settings." },
+            { "dip_switches", "DIP Switches", "Machine type, secrets, credits, lives, health and energy settings." },
             { "development", "Development", "Tools for exercising content." },
             { NULL, NULL, NULL },
         };
@@ -1335,6 +1461,21 @@ void retro_set_environment(retro_environment_t cb)
               "(useful to debug mods).",
               NULL, "system",
               { { "Off", NULL }, { "On", NULL }, { NULL, NULL } }, "Off" },
+            { "anybor_system_type", "System Type",
+              "System Type",
+              "Default (Game Console) plays the game as its engine build does. Arcade "
+              "Machine plays it as a coin-operated machine: the title shows INSERT COIN, "
+              "or FREE PLAY with Credits Infinite (Free Play); each coin adds one "
+              "credit, and Start with a credit "
+              "leads to the game's mode menu, and the main menu and options are not "
+              "reachable. Start during play does not pause the game. A finished game "
+              "returns to the title. Once the game is loaded, "
+              "one Arcade Machine value per mode starts that mode directly. Arcade "
+              "Machine hides Unlock All Secrets and Allow Inserting Coins and treats "
+              "both as On. Changes apply when content is loaded.",
+              NULL, "dip_switches",
+              { { "Default", "Default (Game Console)" }, { "Arcade Machine", NULL }, { NULL, NULL } },
+              "Default" },
             { "anybor_unlock_all_secrets", "Unlock All Secrets",
               "Unlock All Secrets",
               "On unlocks the game's secrets (locked modes, secret characters and "
@@ -1343,9 +1484,9 @@ void retro_set_environment(retro_environment_t cb)
               "Changes apply when content is loaded.",
               NULL, "dip_switches",
               { { "Off", NULL }, { "On", NULL }, { NULL, NULL } }, "Off" },
-            { "anybor_allow_inserting_credits", "Allow Inserting Credits",
-              "Allow Inserting Credits",
-              "On lets the credit button add one credit while a level is being "
+            { "anybor_allow_inserting_coins", "Allow Inserting Coins",
+              "Allow Inserting Coins",
+              "On lets each inserted coin add one credit while a level is being "
               "played, and keeps the continue countdown at its full length when "
               "no credits are left. Off leaves credits and the countdown as the "
               "game defines them. Changes apply when content is loaded.",
@@ -1443,7 +1584,12 @@ void retro_set_environment(retro_environment_t cb)
             }
         }
         expanded[output] = {};
+        g_system_type_definition = NULL;
+        for (size_t i = 0; i < output; ++i)
+            if (!strcmp(expanded[i].key, "anybor_system_type")) g_system_type_definition = &expanded[i];
+        system_type_values(0);
         static struct retro_core_options_v2 opts = { cats, expanded };
+        g_options_v2 = &opts;
         cb(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2, &opts);
         struct retro_core_options_update_display_callback display = { update_option_visibility };
         cb(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_UPDATE_DISPLAY_CALLBACK, &display);
@@ -1482,8 +1628,9 @@ void retro_set_environment(retro_environment_t cb)
         { "anybor_screenshot_files", "Screenshot Key Saves Images; Off|On" },
         { "anybor_file_logging", "File Logging; On|Off" },
         { "anybor_gamelog", "Forward Game Log; Off|On" },
+        { "anybor_system_type", g_system_type_legacy },
         { "anybor_unlock_all_secrets", "Unlock All Secrets; Off|On" },
-        { "anybor_allow_inserting_credits", "Allow Inserting Credits; Off|On" },
+        { "anybor_allow_inserting_coins", "Allow Inserting Coins; Off|On" },
         { "anybor_lives", "Lives; Default|1|2|3|4|5|6|7|8|9|Infinite" },
         { "anybor_credits", "Credits; Default|1|2|3|4|5|6|7|8|9|Infinite (Free Play)" },
         { "anybor_health", "Health; Default|Infinite" },
@@ -1494,6 +1641,9 @@ void retro_set_environment(retro_environment_t cb)
         { "anybor_clear_all_caches", "Clear All Game Caches on Load; On|Off" },
         { NULL, NULL },
     };
+    g_system_type_definition = NULL;
+    system_type_values(0);
+    g_legacy_variables = vars;
     cb(RETRO_ENVIRONMENT_SET_VARIABLES, (void *)vars);
     struct retro_core_options_update_display_callback display = { update_option_visibility };
     cb(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_UPDATE_DISPLAY_CALLBACK, &display);
@@ -1868,12 +2018,19 @@ static bool boot_engine(void)
     boot.content_numeric_overrides = content_numeric_overrides;
     boot.screenshot_files = opt_is_on("anybor_screenshot_files", false) ? 1 : 0;
     boot.log_files = opt_is_on("anybor_file_logging", true) ? 1 : 0;
-    boot.allow_credits = opt_is_on("anybor_allow_inserting_credits", false) ? 1 : 0;
+    boot.allow_credits = opt_is_on("anybor_allow_inserting_coins", false) ? 1 : 0;
     boot.unlock_all_modes = opt_is_on("anybor_unlock_all_secrets", false) ? 1 : 0;
     boot.lives = opt_cheat_amount("anybor_lives");
     boot.credits = opt_cheat_amount("anybor_credits");
     boot.health = !strcmp(option_value("anybor_health"), "Infinite") ? 1 : 0;
     boot.energy = !strcmp(option_value("anybor_energy"), "Infinite") ? 1 : 0;
+    boot.system_type = system_type_option();
+    boot.sets_loaded = engine_sets_loaded;
+    if (boot.system_type) {
+        /* The arcade machine treats both hidden options as On. */
+        boot.allow_credits = 1;
+        boot.unlock_all_modes = 1;
+    }
     boot.log_write = game_log_sink;
     g_content_level = -1;
     obor_engine_region regions[OBOR_MAX_ENGINE_REGIONS];
@@ -2351,6 +2508,7 @@ static bool run_game_tick(bool frontend_rewind, bool deliver_video)
 
 void retro_run(void)
 {
+    publish_system_type_sets();
     if (g_loading) {
         loading_run();
         return;

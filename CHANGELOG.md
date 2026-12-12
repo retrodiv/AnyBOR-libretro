@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.48
+
+- Add System Type (`anybor_system_type`) as the first DIP Switches option.
+  Default (Game Console) changes nothing. Arcade Machine runs the game as a
+  coin-operated machine in every engine profile: the title shows INSERT COIN,
+  or FREE PLAY with Credits Infinite (Free Play); each inserted coin adds
+  one credit on every screen; Start with a credit leads to the game's mode menu,
+  without the main menu or the options; Start during play does not pause the
+  game, while a player who is not playing still joins or continues with Start;
+  and a finished game returns to the title. Credits Default starts the
+  machine with no credits, 1 to 9 with that many inserted. Once the game is loaded, one "Arcade Machine: <mode>" value
+  per mode of the game starts that mode directly. Arcade Machine hides Unlock
+  All Secrets and Allow Inserting Coins and treats both as On. The DIP
+  Switches category reads "Machine type, secrets, credits, lives, health and
+  energy settings."
+- Rename Allow Inserting Credits to Allow Inserting Coins, with the key
+  `anybor_allow_inserting_coins` (was `anybor_allow_inserting_credits`); the
+  Select action in the controls list to Insert Coin; and the `credit` name of
+  `[controls]` and `[labels]` in `.anybor` descriptors to `coin`. Each coin
+  adds one credit. The Credits option keeps its name and key.
+
 ## 0.3.47
 
 - Show Back in the in-game Video Options menu of every engine and profile, on
@@ -12,7 +33,7 @@
 ## 0.3.46
 
 - Rename the Cheats option category to DIP Switches and list its options as
-  Unlock All Secrets, Allow Inserting Credits, Lives, Credits, Health and Energy.
+  Unlock All Secrets, Allow Inserting Coins, Lives, Credits, Health and Energy.
   Unlock All Modes is renamed Unlock All Secrets (`anybor_unlock_all_secrets`);
   it unlocks the game's secrets (locked modes, secret characters and
   unlockable backgrounds) as if the game had been completed, in memory only.

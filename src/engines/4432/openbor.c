@@ -749,6 +749,10 @@ int                 pmp[4][2]			= {{0, 0}, {0, 0}, {0, 0}, {0, 0}}; // Used for 
 int                 spdirection[4]		= {1, 0, 1, 0};			// Used for Select Player Direction for select player screen
 int                 bonus				= 0;					// Used for unlocking Bonus difficulties
 
+/* AnyBOR: System Type (defined with the credit button below). */
+static int obor_arcade_first_credits(int p);
+static int obor_arcade_can_join(int p);
+
 /* AnyBOR: the core's Cheats options. A Lives, Credits or Health choice other
  * than Default replaces the game's own cheat of that name: its menu line is
  * hidden and its state follows the option. Unlock All Secrets treats the game as
@@ -17151,7 +17155,7 @@ void updatestatus()
             }
         }
         else if((!nojoin || (obor_profile_build >= 4283 && obor_profile_build < 4403)) &&
-                (player[i].credits || credits || (!player[i].hasplayed && noshare)))
+                (player[i].credits || credits || (!player[i].hasplayed && noshare && obor_arcade_can_join(i))))
         {
             if(player[i].playkeys & FLAG_START)
             {
@@ -17193,9 +17197,9 @@ void updatestatus()
                     timeleft = level->settime * COUNTER_SPEED;    // Feb 24, 2005 - This line moved here to set custom time
                 }
 
-                if(!player[i].hasplayed && noshare)
+                if(!player[i].hasplayed && noshare && obor_arcade_can_join(i))
                 {
-                    player[i].credits = CONTINUES;
+                    player[i].credits = obor_arcade_first_credits(i);
                 }
 
                 if(!creditscheat)
@@ -17789,7 +17793,7 @@ void predrawstatus()
             }
             }
         }
-        else if(player[i].credits || credits || (!player[i].hasplayed && noshare))
+        else if(player[i].credits || credits || (!player[i].hasplayed && noshare && obor_arcade_can_join(i)))
         {
             if(player[i].credits && (time / (GAME_SPEED * 2)) & 1)
             {
@@ -34070,12 +34074,150 @@ static void obor_lives_limit(void)
 			player[p].lives = 9;
 }
 
+/* AnyBOR: System Type. With obor_system_type 0 (Default) every function below
+ * leaves the game as its original build runs it. Any other value is the arcade
+ * machine: the title asks for a coin, Start leads to the set menu or straight
+ * into the chosen set, and a finished game returns to the title. Credits are the
+ * machine's: with shared credits they are the game's credits pool itself, kept
+ * from one game to the next; with noshare each player's credits wait in
+ * obor_arcade_coins until that player joins, and what a player leaves unused
+ * returns there when the game ends. The game's own per-set credits value is not
+ * used. */
+static int obor_arcade_coins[4];
+static int obor_arcade_granted;
+static int obor_arcade_playing;
+static int obor_arcade_reselect;
+
+static int obor_arcade_free(void)
+{
+    return obor_credits_option < 0;
+}
+
+/* Credits of a player who joins for the first time with noshare. */
+static int obor_arcade_first_credits(int p)
+{
+    int n;
+    if(!obor_system_type)
+        return CONTINUES;
+    n = obor_arcade_coins[p] + (player[p].credits > 0 ? player[p].credits : 0);
+    obor_arcade_coins[p] = 0;
+    return n < 1 && obor_arcade_free() ? 1 : n;
+}
+
+/* Whether a player who has not played yet may join with noshare. */
+static int obor_arcade_can_join(int p)
+{
+    return !obor_system_type || obor_arcade_free() || obor_arcade_coins[p] > 0;
+}
+
+/* After levels.txt is read: the set names for the core options and, in the
+ * arcade machine, the credits already inserted at power-on (Credits 1-9;
+ * Default inserts none). */
+static void obor_arcade_boot(void)
+{
+    const char *names[125];
+    int i, n;
+    for(i = 0; i < num_difficulties && i < 125; i++)
+        names[i] = levelsets[i].name ? levelsets[i].name : "";
+    obor_report_sets(i, names);
+    if(!obor_system_type)
+        return;
+    n = obor_credits_option > 0 ? obor_credits_option : obor_arcade_free();
+    for(i = 0; i < 4; i++)
+        obor_arcade_coins[i] = noshare ? n : 0;
+    credits = noshare ? 0 : n;
+}
+
+/* The arcade text that replaces PRESS START on the title. */
+static const char *obor_arcade_title(void)
+{
+    static char text[64];
+    int p, n = noshare ? 0 : credits;
+    if(obor_arcade_free())
+        return Tr("FREE PLAY");
+    for(p = 0; noshare && p < 4; p++)
+        n += obor_arcade_coins[p];
+    if(n < 1)
+        return Tr("INSERT COIN");
+    if(!((time / (GAME_SPEED * 2)) & 1))
+        return Tr("PRESS START");
+    snprintf(text, sizeof(text), Tr("CREDIT %i"), n);
+    return text;
+}
+
+/* Start on the title: every player who presses Start with a credit joins. */
+static int obor_arcade_start(int *players)
+{
+    int p, left = noshare ? 0 : credits;
+    obor_arcade_granted = 0;
+    for(p = 0; p < 4; p++)
+    {
+        players[p] = 0;
+        if(!(player[p].newkeys & FLAG_START))
+            continue;
+        if(obor_arcade_free() || (noshare ? obor_arcade_coins[p] > 0 : left-- > 0))
+            players[p] = obor_arcade_granted = 1;
+    }
+    return obor_arcade_granted;
+}
+
+/* The set the arcade machine starts in, or -1 for the set menu. */
+static int obor_arcade_set(void)
+{
+    return obor_system_type > 0 && obor_system_type <= num_difficulties ? obor_system_type - 1 : -1;
+}
+
+/* A selection: the first of a game, or a later one in the same game (a
+ * select screen or skipselect in the set's level order), which charges nobody
+ * already playing. A player who joins there still uses a credit. */
+static void obor_arcade_select(void)
+{
+    obor_arcade_reselect = obor_system_type && obor_arcade_playing;
+    obor_arcade_playing = obor_system_type != 0;
+}
+
+/* Around the engine's reset of the players at a later selection: noshare
+ * players keep the credits they hold. */
+static void obor_arcade_keep(int save)
+{
+    static int kept[4];
+    int p;
+    if(!obor_arcade_reselect || !noshare)
+        return;
+    for(p = 0; p < 4; p++)
+    {
+        if(save)
+            kept[p] = player[p].credits;
+        else
+            player[p].credits = kept[p];
+    }
+}
+
+/* End of a game: unused noshare credits return to the machine. */
+static void obor_arcade_finish(void)
+{
+    int p;
+    obor_arcade_playing = 0;
+    obor_arcade_reselect = 0;
+    if(!obor_system_type || !noshare)
+        return;
+    for(p = 0; p < 4; p++)
+    {
+        if(player[p].credits > 0)
+            obor_arcade_coins[p] += player[p].credits;
+        if(obor_arcade_coins[p] > 99)
+            obor_arcade_coins[p] = 99;
+        player[p].credits = 0;
+        player[p].hasplayed = 0;
+    }
+}
+
 /* AnyBOR: while a level is played, the core's credit button adds one credit to
  * the shared pool, or to its own player's pool when the game uses noshare. */
 static void obor_credit_insert(void)
 {
     int p;
-    if(level == NULL)
+    if(level == NULL && !obor_system_type)
         return;
     for(p = 0; p < 4; p++)
     {
@@ -34086,6 +34228,12 @@ static void obor_credit_insert(void)
             if(credits >= 99)
                 continue;
             credits++;
+        }
+        else if(obor_system_type && !player[p].hasplayed)
+        {
+            if(obor_arcade_coins[p] >= 99)
+                continue;
+            obor_arcade_coins[p]++;
         }
         else
         {
@@ -34107,7 +34255,7 @@ void update(int ingame, int usevwait)
 
     obor_cheat_apply();
     obor_lives_limit();
-    if(ingame == 1 && playrecstatus->status != A_REC_PLAY)
+    if((ingame == 1 || obor_system_type) && playrecstatus->status != A_REC_PLAY)
         obor_credit_insert();
 
     if ((!pause && ingame == 1) || alwaysupdate)
@@ -34234,7 +34382,8 @@ void update(int ingame, int usevwait)
     }
 
     // 2011/10/22 UT: move pause menu logic here
-    if(ingame == 1 && !pause && !nopause &&
+    /* AnyBOR: an arcade machine has no pause: Start during play stays with the game. */
+    if(ingame == 1 && !pause && !nopause && !obor_system_type &&
             ((player[0].ent && (player[0].newkeys & FLAG_START)) ||
              (player[1].ent && (player[1].newkeys & FLAG_START)) ||
              (player[2].ent && (player[2].newkeys & FLAG_START)) ||
@@ -35871,7 +36020,10 @@ int selectplayer(int *players, char *filename, int useSavedGame)
     {
         reset_playable_list(1);
     }
+    obor_arcade_select();
+    obor_arcade_keep(1);
     memset(player, 0, sizeof(*player) * 4);
+    obor_arcade_keep(0);
 
     if(useSavedGame && save && save->selectFlag)
     {
@@ -35980,7 +36132,7 @@ int selectplayer(int *players, char *filename, int useSavedGame)
                 }
             }
         }
-        if(!noshare)
+        if(!noshare && !obor_system_type)
         {
             credits = CONTINUES;
         }
@@ -35988,7 +36140,7 @@ int selectplayer(int *players, char *filename, int useSavedGame)
         {
             if(players[i])
             {
-                player[i].credits = CONTINUES;
+                player[i].credits = obor_arcade_first_credits(i);
             }
         }
 
@@ -36011,7 +36163,7 @@ int selectplayer(int *players, char *filename, int useSavedGame)
                         (obor_profile_build >= 4574 && obor_profile_build < 4642 && !set->noselect) ||
                         (obor_profile_build >= 4642 && obor_profile_build < 4682 && player[i].lives > 0);
                     player[i].lives = restore_lives && save ? save->pLives[i] : (unsigned)PLAYER_LIVES;
-                    if(!creditscheat)
+                    if(!creditscheat && !obor_arcade_reselect)
                     {
                         if(noshare)
                         {
@@ -36072,7 +36224,7 @@ int selectplayer(int *players, char *filename, int useSavedGame)
             if(defaultselect)
             {
                 player[i].lives = PLAYER_LIVES;
-                if(!creditscheat)
+                if(!creditscheat && !obor_arcade_reselect)
                 {
                     if(noshare)
                     {
@@ -36100,13 +36252,13 @@ int selectplayer(int *players, char *filename, int useSavedGame)
         {
             if(!ready[i])
             {
-                if(!player[i].hasplayed && (noshare || credits > 0) && (player[i].newkeys & FLAG_ANYBUTTON))
+                if(!player[i].hasplayed && (noshare ? obor_arcade_can_join(i) : credits > 0) && (player[i].newkeys & FLAG_ANYBUTTON))
                 {
                     players[i] = player[i].hasplayed = 1;
                     //printf("%d %d %d\n", i, player[i].lives, immediate[i]);
                     if(noshare)
                     {
-                        player[i].credits = CONTINUES;
+                        player[i].credits = obor_arcade_first_credits(i);
                     }
 
                     if(!creditscheat)
@@ -36442,6 +36594,7 @@ void playgame(int *players,  unsigned which_set, int useSavedGame)
     }
 
 endgame:
+    obor_arcade_finish();
     // clear global script variant list
     branch_name[0] = 0;
     sound_close_music();
@@ -36748,6 +36901,19 @@ int choose_mode(int *players)
 
     startgameMenu = 1;
     bothnewkeys = 0;
+
+    if(obor_system_type)
+    {
+        /* AnyBOR: arcade machine: New Game at once, in the chosen set or through
+         * the set menu, and the title again when it ends. */
+        status = obor_arcade_set();
+        if(status < 0)
+            status = menu_difficulty();
+        if(status != -1)
+            playgame(players, status, 0);
+        relback = 1;
+        quit = 1;
+    }
 
     while(!quit)
     {
@@ -39853,6 +40019,7 @@ void openborMain(int argc, char **argv)
     video_set_color_correction(savedata.gamma, savedata.brightness);
 #endif
     startup();
+    obor_arcade_boot();
 
     if(skiptoset < 0)
     {
@@ -39936,9 +40103,9 @@ void openborMain(int argc, char **argv)
         {
             if((time % GAME_SPEED) < (GAME_SPEED / 2))
             {
-                _menutextm(0, 0, 0, Tr("PRESS START"));
+                _menutextm(0, 0, 0, obor_system_type ? "%s" : Tr("PRESS START"), obor_system_type ? obor_arcade_title() : "");
             }
-            if(bothnewkeys & (FLAG_ANYBUTTON))
+            if(obor_system_type ? obor_arcade_start(players) : (bothnewkeys & (FLAG_ANYBUTTON)))
             {
                 started = 1;
                 relback = 1;
@@ -39948,6 +40115,16 @@ void openborMain(int argc, char **argv)
         {
             loadGameFile();
             playgame(players, useSet >= 0 ? useSet : skiptoset, useSave);
+        }
+        else if(obor_system_type)
+        {
+            /* AnyBOR: arcade machine: Start leads to the game, never to the main menu. */
+            if(obor_arcade_granted)
+                choose_mode(players);
+            obor_arcade_granted = 0;
+            started = 0;
+            relback = 1;
+            introtime = time + GAME_SPEED * 20;
         }
         else
         {

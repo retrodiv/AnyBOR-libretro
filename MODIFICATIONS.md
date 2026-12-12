@@ -173,8 +173,20 @@ saves an image; Off makes the engine's screenshot function write nothing.
 
 The video options menu shows Back on the line where the desktop original of each profile draws it, after Brightness, Gamma and Window Offset in their own lines. Selecting it returns to the options menu. The desktop rows that have no effect in a core are not drawn and the selector skips them.
 
-The credit button is a core action read inside each engine's own frame update.
-The Allow Inserting Credits option (Off by default) lets a press add one credit
+The System Type option is read when content loads. Default (Game Console)
+leaves every engine path unchanged. Arcade Machine replaces the title's PRESS
+START text with the arcade text, admits Start only with a credit, sends Start
+to the engine's New Game path (the mode menu, or the chosen mode) and back to
+the title, and keeps the inserted credits in the engine's shared credits pool,
+or per player when the game keeps credits separate, in place of the per-mode
+credits value. A later selection within the same game charges only players who
+join there. The engine's pause trigger in its frame update does not open the
+pause menu; Start stays available to joining players, continue prompts and
+game scripts. After reading levels.txt each engine hands the mode names to
+the core, which declares one option value per mode.
+
+The coin button is a core action read inside each engine's own frame update.
+The Allow Inserting Coins option (Off by default) lets each coin add one credit
 to the shared pool, or to the pressing player's credits when the game keeps
 them separate, while a level is played, and keeps the continue countdown at its
 full ten seconds when no credits are left. Off leaves both unchanged.

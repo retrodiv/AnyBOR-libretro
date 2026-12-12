@@ -130,7 +130,7 @@ Configure controller assignments and button remapping in the frontend.
 | Start | Start |
 | L2 | Escape/menu |
 | R2 | Screenshot key, read by scripts and menus; saves an image when Screenshot Key Saves Images is On |
-| Select | Insert Credit: adds one credit while a level is played when Allow Inserting Credits is On; no action when Off |
+| Select | Insert Coin: adds one credit while a level is played when Allow Inserting Coins is On, and on every screen with an Arcade Machine System Type; no action otherwise |
 | L3 / R3 | Special-move macros when enabled and available in the active character's move list: the first and the second sequence of the active character |
 
 Games can assign different meanings to the engine's attack inputs. The core
@@ -160,8 +160,9 @@ The macros account for the active character's facing direction.
 | Screenshot Key Saves Images | `anybor_screenshot_files` | **Off**. The screenshot key saves no image; scripts and menus still read the key. **On** saves `<game> - NNNN.png` to the game's `ScreenShots` folder whenever the game allows it. Applies when content is loaded. |
 | File Logging | `anybor_file_logging` | **On**. Writes the engine's `OpenBorLog.txt` and `ScriptLog.txt` to the game's `Logs` folder as the game runs, flushing every line. **Off** creates and writes neither file. The core keeps the most recent engine log text in memory in both modes, so the load-failure message and Forward Game Log work identically. Applies when content is loaded. |
 | Forward Game Log | `anybor_gamelog` | **Off**. Mirrors the engine log, read from memory, into the frontend log. |
+| System Type | `anybor_system_type` | **Default (Game Console)** plays the game as its engine build does; the choice is stored as `Default`. **Arcade Machine** plays it as a coin-operated machine with the game's mode menu; see [Arcade machine](#arcade-machine). Once the game is loaded, one **Arcade Machine: <mode>** value per mode of the game starts that mode directly; these are stored as `Arcade Machine 1`, `Arcade Machine 2` and so on, and an unknown stored value selects Arcade Machine. Any Arcade Machine value hides Unlock All Secrets and Allow Inserting Coins and treats both as On without changing their stored values. DIP Switches category. Applies when content is loaded. |
 | Unlock All Secrets | `anybor_unlock_all_secrets` | **Off**. **On** unlocks the game's secrets (locked modes, secret characters and unlockable backgrounds) as if the game had been completed, in memory only. The saved game is never changed. DIP Switches category. Applies when content is loaded. |
-| Allow Inserting Credits | `anybor_allow_inserting_credits` | **Off**. The credit button does nothing and the game's credits and continue countdown are unchanged. **On** adds one credit for each press of Select while a level is played (to the shared pool, or to the pressing player's own credits when the game keeps credits separate), up to 99, and keeps the continue countdown at its full ten seconds when no credits are left, so a credit can be inserted and Start continues. Presses in menus and selection screens are ignored. DIP Switches category. Applies when content is loaded. |
+| Allow Inserting Coins | `anybor_allow_inserting_coins` | **Off**. The coin button does nothing and the game's credits and continue countdown are unchanged. **On** adds one credit for each coin inserted with Select while a level is played (to the shared pool, or to the pressing player's own credits when the game keeps credits separate), up to 99, and keeps the continue countdown at its full ten seconds when no credits are left, so a coin can be inserted and Start continues. Presses in menus and selection screens are ignored. DIP Switches category. Applies when content is loaded. |
 | Lives | `anybor_lives` | **Default** keeps each game mode's own number of lives. 1 to 9 replaces it for every mode when a game starts and when a player joins. **Infinite** turns on the engine's infinite lives; the game shows 9 lives, which stay at 9 after a death and when extra lives are earned, and a player who joins or continues starts with 9. Any choice other than Default removes the infinite lives entry from the game's cheat menu and overrides the game's own setting of that cheat. DIP Switches category. Applies when content is loaded. |
 | Credits | `anybor_credits` | **Default** keeps each game mode's own number of credits (continues). 1 to 9 replaces it for every mode when a game starts and when a player joins. **Infinite (Free Play)** turns on the engine's infinite credits; the game shows Free Play in place of its credits text, at the same position and in the same font. The choice is stored as `Infinite`. Any choice other than Default removes the infinite credits entry from the game's cheat menu and overrides the game's own setting of that cheat. DIP Switches category. Applies when content is loaded. |
 | Health | `anybor_health` | **Default** keeps the game's own setting. **Infinite** turns on the engine's infinite health, removes its entry from the game's cheat menu and overrides the game's own setting of that cheat. DIP Switches category. Applies when content is loaded. |
@@ -172,6 +173,47 @@ The macros account for the active character's facing direction.
 | Clear All Game Caches on Load | `anybor_clear_all_caches` | **On**. In Development. Empties `AnyBOR-cache/` before each load and before generating new cache files; saved data is unaffected. |
 
 See [save states and rewind](#save-states-and-rewind) for transport and compatibility.
+
+### Arcade machine
+
+With an Arcade Machine System Type, every engine profile runs the game as a
+coin-operated machine:
+
+- The title shows INSERT COIN where the engine shows PRESS START, at the same
+  position, in the same font and with the same blink. With credits inserted it
+  alternates PRESS START and CREDIT N. With Credits Infinite (Free Play) it shows
+  FREE PLAY and Start alone begins a game.
+- The machine starts with no credits when Credits is Default, or with 1 to 9
+  credits already in it. Each inserted coin adds one credit, up to 99, on the
+  title, in the mode menu, on the selection screen and during play.
+- Start with a credit leads to the game's mode menu, or straight into the mode
+  chosen with **Arcade Machine: <mode>**; a game with one mode starts it at once.
+  The selection screen and the game follow. Each player who joins or continues
+  uses one credit, as the engine does, and the continue countdown keeps its
+  full ten seconds. A later selection within the same game (a selection screen
+  or `skipselect` in the mode's level order) uses no credit of the players
+  already playing; a player who joins there uses one.
+- Start during play does not pause the game: the pause menu, with its options
+  and End Game, never opens, and the game keeps running. A player who is not
+  playing still joins or continues with Start and a credit, and game scripts
+  still read Start. Default (Game Console) pauses with Start as the engine
+  does.
+- The main menu, Load Game and the options menus are not reachable. A finished
+  or lost game returns to the title; the intro and the other title sequences
+  play as in the game.
+- Unused credits stay in the machine for the next game. When the game keeps
+  credits per player (`noshare`), each player's coins add to that
+  player's own credits, a player needs one of them to join, and Credits 1 to 9
+  gives each player that many.
+- The inserted credits replace the game's own credits value for each mode.
+  Every mode, including modes the game unlocks by completion, is listed and
+  playable. A game that starts directly in a mode (`skiptoset`) keeps its own
+  start: the engine title and menus stay skipped, its mode is kept, and a
+  player still needs a credit to join. Lives, Health and Energy work as with
+  Default (Game Console).
+- The **Arcade Machine: <mode>** values exist once the game is loaded, because
+  the modes are read from the game. A frontend that reopens the core before the
+  game is loaded can return such a stored value to Default (Game Console).
 
 Automatic selection uses filename version tags, nearby engine-version data
 and PAK content markers, with profile v3.0 6391 as the current fallback. An explicit

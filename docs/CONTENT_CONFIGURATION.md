@@ -255,12 +255,13 @@ overlapping level. `roomspeed` and `crtmode` use the plain `?crt` scope.
 `[controls]` maps the core's logical source actions to engine actions for this
 content. **Content Override Directives** must be on; the mapping and the labels
 are read when content loads. Names are `up`, `down`, `left`, `right`, `attack`, `attack2`, `attack3`,
-`attack4`, `jump`, `special`, `start`, `escape`, `screenshot` and `credit`. A
+`attack4`, `jump`, `special`, `start`, `escape`, `screenshot` and `coin`. A
 destination of `none` disables that source. The `screenshot` action is the
 engine's screenshot key, which scripts read as `playerkeys(player, 1,
 "screenshot")`; `escape = screenshot` sends the L2 button (Escape) to it. The
-`credit` action is the core's Insert Credit button (Select by default), which
-acts only when Allow Inserting Credits is On. Unspecified sources retain their mapping. Simultaneous
+`coin` action is the core's Insert Coin button (Select by default); each coin
+adds one credit when Allow Inserting Coins is On or with an Arcade Machine
+System Type. Unspecified sources retain their mapping. Simultaneous
 sources mapped to one action combine without releasing each other.
 
 `[labels]` supplies optional functional labels for those same source actions.
