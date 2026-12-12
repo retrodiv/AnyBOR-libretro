@@ -636,6 +636,7 @@ static bool env_cb(unsigned cmd, void *data)
         if (!strcmp(storage_var->key, "anybor_energy")) storage_env = "OBOR_ENERGY";
         if (!strcmp(storage_var->key, "anybor_system_type")) storage_env = "OBOR_SYSTEM_TYPE";
         if (!strcmp(storage_var->key, "anybor_coins_per_credit")) storage_env = "OBOR_COINS_PER_CREDIT";
+        if (!strcmp(storage_var->key, "anybor_coin_slots")) storage_env = "OBOR_COIN_SLOTS";
         if (storage_env && getenv(storage_env)) {
             storage_var->value = getenv(storage_env);
             return true;

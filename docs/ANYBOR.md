@@ -162,6 +162,7 @@ The macros account for the active character's facing direction.
 | Forward Game Log | `anybor_gamelog` | **Off**. Mirrors the engine log, read from memory, into the frontend log. |
 | System Type | `anybor_system_type` | **Default (Game Console)** plays the game as its engine build does; the choice is stored as `Default`. **Arcade Machine** plays it as a coin-operated machine with the game's mode menu; see [Arcade machine](#arcade-machine). Once the game is loaded, one **Arcade Machine: <mode>** value per mode of the game starts that mode directly; these are stored as `Arcade Machine 1`, `Arcade Machine 2` and so on, and an unknown stored value selects Arcade Machine. Any Arcade Machine value hides Unlock All Secrets and Allow Inserting Coins and treats both as On, and hides Credits and ignores it, without changing their stored values. DIP Switches category. Applies when content is loaded. |
 | Coins Per Credit | `anybor_coins_per_credit` | The price of a credit with an Arcade Machine System Type, shown only then. **1/4** and **1/2** give four or two credits for each coin. **0 (Free Play)**, stored as `0`, lets Start alone begin a game and the title shows FREE PLAY. **1**, the default, gives one credit for each coin. **2** to **9** need that many coins for each credit; the coins inserted towards the next credit stay until they complete it, also from one game to the next. DIP Switches category. Applies when content is loaded. |
+| Coin Slots | `anybor_coin_slots` | How the coins of an Arcade Machine are shared, shown only with an Arcade Machine System Type. **Default** follows the game: one credit pool for all players, or one per player when the game keeps credits per player (`noshare`). **Shared** gives all players one coin slot and one credit pool. **Individual** gives each player a coin slot, that player's Insert Coin, and a credit pool and count of coins towards a credit of their own. DIP Switches category. Applies when content is loaded. |
 | Unlock All Secrets | `anybor_unlock_all_secrets` | **Off**. **On** unlocks the game's secrets (locked modes, secret characters and unlockable backgrounds) as if the game had been completed, in memory only. The saved game is never changed. DIP Switches category. Applies when content is loaded. |
 | Allow Inserting Coins | `anybor_allow_inserting_coins` | **Off**. The coin button does nothing and the game's credits and continue countdown are unchanged. **On** adds one credit for each coin inserted with Select while a level is played (to the shared pool, or to the pressing player's own credits when the game keeps credits separate), up to 99, and keeps the continue countdown at its full ten seconds when no credits are left, so a coin can be inserted and Start continues. Presses in menus and selection screens are ignored. During play, a player who is not playing and has no credit available sees a blinking INSERT COIN in place of GAME OVER, as with an Arcade Machine System Type; Press Start returns once a credit exists. DIP Switches category. Applies when content is loaded. |
 | Lives | `anybor_lives` | **Default** keeps each game mode's own number of lives. 1 to 9 replaces it for every mode when a game starts and when a player joins. **Infinite** turns on the engine's infinite lives; the game shows 9 lives, which stay at 9 after a death and when extra lives are earned, and a player who joins or continues starts with 9. Any choice other than Default removes the infinite lives entry from the game's cheat menu and overrides the game's own setting of that cheat. DIP Switches category. Applies when content is loaded. |
@@ -219,11 +220,14 @@ coin-operated machine:
 - The main menu, Load Game and the options menus are not reachable. A finished
   or lost game returns to the title; the intro and the other title sequences
   play as in the game.
-- Unused credits stay in the machine for the next game. When the game keeps
-  credits per player (`noshare`), each player's coins add to that
-  player's own credits, with that player's own count of coins towards a
-  credit, and a player needs one of them to join. Without credits, the title
-  then shows the coins missing for the player closest to a credit.
+- Unused credits stay in the machine for the next game. Coin Slots sets
+  whether the players share one credit pool or each have their own; with
+  Default the game decides. When each player has their own (`noshare`, or Coin
+  Slots Individual), each player's coins add to that player's own credits,
+  with that player's own count of coins towards a credit, and a player needs
+  one of them to join. The title has one credit line for the whole machine,
+  so it counts the credits of all players together and, without credits,
+  shows the coins missing for the player closest to a credit.
 - The inserted credits replace the game's own credits value for each mode.
   Every mode, including modes the game unlocks by completion, is listed and
   playable. A game that starts directly in a mode (`skiptoset`) keeps its own

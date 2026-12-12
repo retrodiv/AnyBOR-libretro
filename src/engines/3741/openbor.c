@@ -26349,6 +26349,9 @@ static void obor_arcade_boot(void)
 	obor_report_sets(i, names);
 	if(!obor_system_type)
 		return;
+	/* Coin Slots: Shared or Individual replace the game's noshare. */
+	if(obor_coin_slots)
+		noshare = obor_coin_slots == 2;
 	n = obor_credits_option > 0 ? obor_credits_option : obor_arcade_free();
 	for(i = 0; i < 4; i++)
 		obor_arcade_coins[i] = noshare ? n : 0;

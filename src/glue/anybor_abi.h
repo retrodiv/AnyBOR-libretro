@@ -27,7 +27,7 @@
 extern "C" {
 #endif
 
-#define OBOR_ABI_VERSION 15u
+#define OBOR_ABI_VERSION 16u
 
 #define OBOR_EXIT_MEMORY_FAULT (-2)
 #define OBOR_LOW_RAM_MESSAGE "Not enough RAM to run this game."
@@ -195,6 +195,10 @@ typedef struct {
      * savestate and is used only with an Arcade Machine System Type: n > 0 =
      * n coins for each credit, 0 = free play, -n = n credits for each coin. */
     int32_t coins_per_credit;
+    /* DIP Switches Coin Slots, a session value that is not part of a savestate
+     * and is used only with an Arcade Machine System Type: 0 = the game's
+     * noshare, 1 = one shared credit pool, 2 = one credit pool per player. */
+    int32_t coin_slots;
 } obor_boot_info;
 
 /* Every function below is implemented by each linked engine object and wired

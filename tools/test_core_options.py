@@ -91,7 +91,7 @@ struct frontend_fixture {
     const retro_variable *retained_legacy;
     const char *selected, *option_value, *crt, *groups[5];
     std::vector<int> builds;
-    bool visible[5], width_visible, height_visible, orientation_visible, dip_visible[4], display_supported;
+    bool visible[5], width_visible, height_visible, orientation_visible, dip_visible[5], display_supported;
     unsigned display_calls;
     bool (*update_display)(void);
     // A frontend may ignore every request while it calls retro_set_environment again.
@@ -107,7 +107,7 @@ static const char *const expected_keys[]={
     "anybor_engine_3000_3499","anybor_engine_3500_3749","anybor_engine_3750_3999",
     "anybor_engine_4000_4999","anybor_engine_5000_plus",
     "anybor_state_content","anybor_state_compression","anybor_screenshot_files","anybor_file_logging","anybor_gamelog",
-    "anybor_system_type","anybor_coins_per_credit","anybor_unlock_all_secrets","anybor_allow_inserting_coins","anybor_lives","anybor_credits","anybor_health","anybor_energy","anybor_content_overrides","anybor_clear_local_data","anybor_clear_game_cache","anybor_clear_all_caches"
+    "anybor_system_type","anybor_coins_per_credit","anybor_coin_slots","anybor_unlock_all_secrets","anybor_allow_inserting_coins","anybor_lives","anybor_credits","anybor_health","anybor_energy","anybor_content_overrides","anybor_clear_local_data","anybor_clear_game_cache","anybor_clear_all_caches"
 };
 
 static std::vector<std::string> split(const char *text) {
@@ -180,6 +180,10 @@ static void check_values(const option_snapshot &option) {
         assert(option.default_value=="1");
         assert(option.values==std::vector<std::string>({"1","2","3","4","5","6","7","8","9","1/4","1/2","0"}));
     }
+    if (option.key=="anybor_coin_slots") {
+        assert(option.default_value=="Default");
+        assert(option.values==std::vector<std::string>({"Default","Shared","Individual"}));
+    }
     if (option.key=="anybor_allow_inserting_coins") {
         assert(option.default_value=="Off");
         assert(option.values==std::vector<std::string>({"Off","On"}));
@@ -240,6 +244,7 @@ static void read_v2(const retro_core_options_v2 *options) {
             (!strcmp(def->key,"anybor_analog") || !strcmp(def->key,"anybor_rumble") || !strcmp(def->key,"anybor_macros")) ? "input" :
             (!strncmp(def->key,"anybor_clear_",13) || !strcmp(def->key,"anybor_content_overrides")) ? "development" :
             (!strcmp(def->key,"anybor_system_type") || !strcmp(def->key,"anybor_coins_per_credit") ||
+             !strcmp(def->key,"anybor_coin_slots") ||
              !strcmp(def->key,"anybor_allow_inserting_coins") || !strcmp(def->key,"anybor_unlock_all_secrets") ||
              !strcmp(def->key,"anybor_lives") || !strcmp(def->key,"anybor_credits") ||
              !strcmp(def->key,"anybor_health") || !strcmp(def->key,"anybor_energy")) ? "dip_switches" : "system";
@@ -335,6 +340,7 @@ static bool environment(unsigned command,void *data) {
         else if (!strcmp(display->key,"anybor_allow_inserting_coins")) active->dip_visible[1]=display->visible;
         else if (!strcmp(display->key,"anybor_credits")) active->dip_visible[2]=display->visible;
         else if (!strcmp(display->key,"anybor_coins_per_credit")) active->dip_visible[3]=display->visible;
+        else if (!strcmp(display->key,"anybor_coin_slots")) active->dip_visible[4]=display->visible;
         else assert(!"unexpected visibility hint");
         ++active->display_calls;
         return active->display_supported;
@@ -379,10 +385,11 @@ void run(void) {
             // Storage remains valid after registration returns and on repeated registration.
             if (fixture.retained_v2) read_v2(fixture.retained_v2);else read_legacy(fixture.retained_legacy);
             assert(fixture.options==captured);
-            // Three CRT hints, five engine groups, the three options System Type hides and Coins Per Credit,
-            // which only the arcade machine shows.
-            assert(fixture.update_display && fixture.display_calls==12);
-            assert(fixture.dip_visible[0] && fixture.dip_visible[1] && fixture.dip_visible[2] && !fixture.dip_visible[3]);
+            // Three CRT hints, five engine groups, the three options System Type hides and Coins Per Credit and
+            // Coin Slots, which only the arcade machine shows.
+            assert(fixture.update_display && fixture.display_calls==13);
+            assert(fixture.dip_visible[0] && fixture.dip_visible[1] && fixture.dip_visible[2]);
+            assert(!fixture.dip_visible[3] && !fixture.dip_visible[4]);
             assert(!fixture.width_visible && !fixture.height_visible && !fixture.orientation_visible);
             fixture.crt="On";
             assert(fixture.update_display()==fixture.display_supported);
@@ -498,7 +505,7 @@ void run(void) {
                 assert(fixture.v2_expected ? fixture.retained_v2 && !fixture.retained_legacy :
                                              fixture.retained_legacy && !fixture.retained_v2);
                 // Every display hint is sent again for the new declaration.
-                assert(fixture.display_calls==hints+12);
+                assert(fixture.display_calls==hints+13);
                 if (fixture.retained_v2) {
                     const retro_core_option_v2_definition *def=fixture.retained_v2->definitions;
                     while (strcmp(def->key,"anybor_system_type")) ++def;
@@ -535,7 +542,7 @@ class CoreOptionTests(unittest.TestCase):
                 'anybor_engine', 'anybor_engine_3000_3499', 'anybor_engine_3500_3749',
                 'anybor_engine_3750_3999', 'anybor_engine_4000_4999', 'anybor_engine_5000_plus',
                 'anybor_state_content', 'anybor_state_compression', 'anybor_screenshot_files', 'anybor_file_logging', 'anybor_gamelog',
-                'anybor_system_type', 'anybor_coins_per_credit', 'anybor_unlock_all_secrets', 'anybor_allow_inserting_coins', 'anybor_lives', 'anybor_credits', 'anybor_health', 'anybor_energy', 'anybor_content_overrides', 'anybor_clear_local_data', 'anybor_clear_game_cache', 'anybor_clear_all_caches']
+                'anybor_system_type', 'anybor_coins_per_credit', 'anybor_coin_slots', 'anybor_unlock_all_secrets', 'anybor_allow_inserting_coins', 'anybor_lives', 'anybor_credits', 'anybor_health', 'anybor_energy', 'anybor_content_overrides', 'anybor_clear_local_data', 'anybor_clear_game_cache', 'anybor_clear_all_caches']
         for version in (0, 1, 2, 9):
             check_option_order('option_order=' + '|'.join(keys) + '\n', 252, 128, version)
             for bad in (keys[:-1], keys + ['unexpected'], keys[:4] + keys[5:],

@@ -887,6 +887,15 @@ static int coins_per_credit_option(void)
     return value[0] >= '1' && value[0] <= '9' && !value[1] ? value[0] - '0' : 1;
 }
 
+/* Coin Slots: "Default" = 0 (the game's noshare), "Shared" = 1, "Individual" = 2.
+ * Anything else is Default. */
+static int coin_slots_option(void)
+{
+    const char *value = option_value("anybor_coin_slots");
+    if (!strcmp(value, "Shared")) return 1;
+    return !strcmp(value, "Individual") ? 2 : 0;
+}
+
 static bool opt_is_on(const char *key, bool defval)
 {
     struct retro_variable var = { key, NULL };
@@ -921,14 +930,16 @@ static bool update_option_visibility(void)
     }
     /* The arcade machine treats Unlock All Secrets and Allow Inserting Coins as
      * On and ignores Credits; their stored values stay and reappear with Default
-     * (Game Console). Coins Per Credit exists only in the arcade machine. */
+     * (Game Console). Coins Per Credit and Coin Slots exist only in the arcade
+     * machine. */
     visible = system_type_option() == 0;
     if (g_dip_options_visible != (int)visible) {
         bool delivered = true;
         const char *const keys[] = { "anybor_unlock_all_secrets", "anybor_allow_inserting_coins", "anybor_credits",
-                                     "anybor_coins_per_credit" };
+                                     "anybor_coins_per_credit", "anybor_coin_slots" };
         for (const char *key : keys) {
-            bool shown = strcmp(key, "anybor_coins_per_credit") ? visible : !visible;
+            bool arcade = !strcmp(key, "anybor_coins_per_credit") || !strcmp(key, "anybor_coin_slots");
+            bool shown = arcade ? !visible : visible;
             struct retro_core_option_display display = { key, shown };
             bool accepted = env_cb(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_DISPLAY, &display);
             delivered = accepted && delivered;
@@ -1515,6 +1526,18 @@ void retro_set_environment(retro_environment_t cb)
                 { "2", NULL }, { "3", NULL }, { "4", NULL }, { "5", NULL }, { "6", NULL },
                 { "7", NULL }, { "8", NULL }, { "9", NULL }, { NULL, NULL } },
               "1" },
+            { "anybor_coin_slots", "Coin Slots",
+              "Coin Slots",
+              "How the coins of an Arcade Machine are shared. Default follows the "
+              "game: one credit pool for all players, or one per player when the "
+              "game keeps credits per player. Shared gives all players one coin "
+              "slot and one credit pool. Individual gives each player a coin slot, "
+              "that player's Insert Coin, and a credit pool of their own. Shown only "
+              "with an Arcade Machine System Type. Changes apply when content is "
+              "loaded.",
+              NULL, "dip_switches",
+              { { "Default", NULL }, { "Shared", NULL }, { "Individual", NULL }, { NULL, NULL } },
+              "Default" },
             { "anybor_unlock_all_secrets", "Unlock All Secrets",
               "Unlock All Secrets",
               "On unlocks the game's secrets (locked modes, secret characters and "
@@ -1669,6 +1692,7 @@ void retro_set_environment(retro_environment_t cb)
         { "anybor_gamelog", "Forward Game Log; Off|On" },
         { "anybor_system_type", g_system_type_legacy },
         { "anybor_coins_per_credit", "Coins Per Credit; 1|2|3|4|5|6|7|8|9|1/4|1/2|0 (Free Play)" },
+        { "anybor_coin_slots", "Coin Slots; Default|Shared|Individual" },
         { "anybor_unlock_all_secrets", "Unlock All Secrets; Off|On" },
         { "anybor_allow_inserting_coins", "Allow Inserting Coins; Off|On" },
         { "anybor_lives", "Lives; Default|1|2|3|4|5|6|7|8|9|Infinite" },
@@ -2067,6 +2091,7 @@ static bool boot_engine(void)
     boot.system_type = system_type_option();
     boot.sets_loaded = engine_sets_loaded;
     boot.coins_per_credit = coins_per_credit_option();
+    boot.coin_slots = coin_slots_option();
     if (boot.system_type) {
         /* The arcade machine treats both hidden options as On. Credits is hidden
          * too: the machine starts with no credits, and free play comes from

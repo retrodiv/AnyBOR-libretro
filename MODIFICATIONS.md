@@ -185,7 +185,8 @@ credits value. Each coin adds the credits its Coins Per Credit price buys, and
 coins towards a credit that costs more than one coin are counted per pool.
 During play the status text of a player slot without a credit shows the
 insert text in place of GAME OVER, on an arcade machine and with Allow
-Inserting Coins On. A later selection within the same game charges only players who
+Inserting Coins On. Coin Slots Shared or Individual sets the engine's
+`noshare` when the arcade machine powers on. A later selection within the same game charges only players who
 join there. The engine's pause trigger in its frame update does not open the
 pause menu; Start stays available to joining players, continue prompts and
 game scripts. After reading levels.txt each engine hands the mode names to

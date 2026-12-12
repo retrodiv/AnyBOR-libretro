@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.55
+
+- Add Coin Slots (`anybor_coin_slots`) to the DIP Switches category, after
+  Coins Per Credit and shown only with an Arcade Machine System Type. Default
+  follows the game's `noshare`; Shared gives all players one coin slot and one
+  credit pool; Individual gives each player their own coin slot, credit pool
+  and count of coins towards a credit. The title, Coins Per Credit and the
+  in-game insert text follow the chosen pools.
+
 ## 0.3.54
 
 - With an Arcade Machine System Type, or with Allow Inserting Coins On, a

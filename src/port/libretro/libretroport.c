@@ -98,6 +98,9 @@ int obor_system_type OBOR_RUNTIME;
 /* DIP Switches Coins Per Credit for the arcade machine (n > 0 = n coins for a
  * credit, 0 = free play, -n = n credits for a coin); never part of a savestate. */
 int obor_coins_per_credit OBOR_RUNTIME;
+/* DIP Switches Coin Slots for the arcade machine (0 = the game's noshare,
+ * 1 = shared, 2 = individual); never part of a savestate. */
+int obor_coin_slots OBOR_RUNTIME;
 static void (*sets_loaded)(uint32_t count, const char *const *names) OBOR_RUNTIME;
 
 /* Hand the game's set names to the host once levels.txt has been read. */
@@ -668,6 +671,7 @@ int32_t obor_boot(const obor_boot_info *info)
     obor_system_type = info->system_type < -1 ? -1 : info->system_type;
     sets_loaded = info->sets_loaded;
     obor_coins_per_credit = info->coins_per_credit >= -4 && info->coins_per_credit <= 9 ? info->coins_per_credit : 1;
+    obor_coin_slots = info->coin_slots >= 0 && info->coin_slots <= 2 ? info->coin_slots : 0;
     game_log_write = info->log_write;
     preload_depth = 0;
     startup_progress_callback = info->startup_progress;
