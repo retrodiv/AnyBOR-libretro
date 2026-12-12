@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.59
+
+- State in the README that DIP switch settings are supported and that
+  compatible games can run as a game console, the default, or as a
+  coin-operated arcade machine.
+
 ## 0.3.58
 
 - Settings saved by the engine keep each player's key row as stored, even when

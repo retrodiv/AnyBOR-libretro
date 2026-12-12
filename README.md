@@ -68,12 +68,13 @@ An independent libretro core for OpenBOR games, offering 360 selectable engine p
 Automatic engine selection uses build tags and content clues to choose a profile.
 Turn it off in Core Options to choose one manually when a game needs it.
 See [choosing a profile](docs/HISTORICAL_PROFILES.md) for details.
-Save states, rewind and four players are supported. OpenBOR, Senile Team and
-libretro credits identify upstream work; they do not imply endorsement of
-this port. AnyBOR is not maintained by the OpenBOR Team: report problems with
-this core in this repository's issue tracker, not to the OpenBOR Team or its
-forums. A game that behaves differently than in its original OpenBOR build is
-an AnyBOR issue.
+Save states, rewind, four players and DIP switch settings are supported, and
+compatible games can run as a game console (the default) or as a coin-operated
+arcade machine. OpenBOR, Senile Team and libretro credits identify upstream
+work; they do not imply endorsement of this port. AnyBOR is not maintained by
+the OpenBOR Team: report problems with this core in this repository's issue
+tracker, not to the OpenBOR Team or its forums. A game that behaves
+differently than in its original OpenBOR build is an AnyBOR issue.
 
 Original AnyBOR work by retrodiv is [BSD-3-Clause-licensed](LICENSE). Bundled components and
 dependencies retain their own licenses. The combined core includes OpenBOR 3400,
