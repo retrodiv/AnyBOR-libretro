@@ -24,19 +24,32 @@ static int key_down(int code)
 }
 
 static unsigned char prev_pad[4][16];
+/* The pad state read by the engine's last control_update. The glue refreshes
+ * obor_pad before the engine resumes from its frame yield, which comes after
+ * that update in the menu loops. The key scan must see the same press as the
+ * menu's bothnewkeys, as the original SDL port took both from one event poll:
+ * reading the live pad would report a press one loop pass early, so the
+ * engine's own bothnewkeys guard would clear the wrong pass and the press
+ * would act once more as a menu action. */
+static unsigned char scan_pad[4][16];
+
+static void capture_scan_pad(void)
+{
+    memcpy(scan_pad, obor_pad, sizeof(scan_pad));
+}
 
 static int scan_virtual_key(int ports)
 {
     int hit = 0;
     for (int port = 0; port < ports && !hit; ++port) {
         for (int button = 0; button < 16; ++button) {
-            if (obor_pad[port][button] && !prev_pad[port][button]) {
+            if (scan_pad[port][button] && !prev_pad[port][button]) {
                 hit = OBOR_KEY(port, button);
                 break;
             }
         }
     }
-    memcpy(prev_pad, obor_pad, sizeof(prev_pad));
+    memcpy(prev_pad, scan_pad, sizeof(prev_pad));
     return hit;
 }
 
@@ -253,7 +266,7 @@ void control_legacy_usejoy(int enabled)
 
 void control_legacy_begin_scan(void)
 {
-    memcpy(prev_pad, obor_pad, sizeof(prev_pad));
+    memcpy(prev_pad, scan_pad, sizeof(prev_pad));
 }
 
 int control_legacy_scan_key(void)
@@ -269,6 +282,7 @@ const char *control_legacy_key_name(int keycode)
 static void update_legacy_input(s_playercontrols **players, int count)
 {
     obor_poll_tick();
+    capture_scan_pad();
     for (int i = 0; i < count; ++i) {
         s_playercontrols *player = players[i];
         const int device = player->deviceID;
@@ -372,6 +386,7 @@ void control_init(int joy_enable)
 {
     usejoy = joy_enable;
     memset(prev_pad, 0, sizeof(prev_pad));
+    memset(scan_pad, 0, sizeof(scan_pad));
 #if OBOR_ENGINE_BUILD == 7533
     if (control_uses_device_mappings() && !initialized) {
         begin_device_input();
@@ -448,6 +463,7 @@ void control_update(s_playercontrols **playercontrols, int numplayers)
     }
 #endif
     obor_poll_tick();
+    capture_scan_pad();
     for (int player = 0; player < numplayers; player++) {
         s_playercontrols *pcontrols = playercontrols[player];
         u64 k = 0;

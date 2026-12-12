@@ -618,9 +618,22 @@ play while the gamepad toggle is on. See [`openbor.c`](src/engines/8028/openbor.
 The default bindings of players 2-4 in these profiles were contributed by zanac in
 [pull request 17](https://github.com/retrodiv/AnyBOR-libretro/pull/17).
 
+The engine's key setup menu binds a RetroPad button to a player's key row. Its
+key scan reads the pad state of the engine's last input update, the same press
+the menu sees, as the original port read both from one event poll. The frontend
+refreshes the pads before the engine resumes from its frame yield, which comes
+after that update in the menu loop; the engine's own guard then clears that
+press, so it does not also act on the menu, and escape while a row waits
+cancels only that row. See `scan_virtual_key` in
+[`control.c`](src/port/libretro/control.c).
+
 The multiplayer regression uses four independent frontend input timelines
 and an original diagnostic game that reports each player's held, newly pressed
 and released keys. It checks the game-visible inputs, not just frontend polling.
+The key setup regression drives the title, Options, Control Options and key
+setup menus of every physical engine. It cancels a waiting row with escape,
+binds a button to two rows, saves with OK and reads the bound buttons through
+scripts after a new boot; the per-device menus are controls.
 
 ## Packfile state and resource lifecycle
 

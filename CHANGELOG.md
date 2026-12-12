@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.61
+
+- In the engine's own key setup menu, a button pressed while a row waits for a
+  key binds to that row and stays bound, in every profile that edits each
+  player's key row. The menu and the key scan now read the same press, so the
+  press no longer acts a second time on the menu: it does not clear the row
+  again, move the cursor or, with the escape button, leave the menu and discard
+  the changes. Escape while a row waits cancels only that row, as in the
+  original engines.
+
 ## 0.3.60
 
 - Settings saved by the engine keep each player's key row as stored, even when

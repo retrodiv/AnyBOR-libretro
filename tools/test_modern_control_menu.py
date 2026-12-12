@@ -220,17 +220,28 @@ int main(void)
             control_update(players, 2);
             assert(first.newkeyflags == FLAG_ESC && second.newkeyflags == FLAG_ESC);
 
+            // The key scan reads the pads of the last input update, as the
+            // menu's own keys do: a press the frontend reports after that
+            // update waits for the next one.
             memset(obor_pad, 0, sizeof(obor_pad));
             obor_pad[0][4] = 1;
+            control_update(players, 2);
             control_legacy_begin_scan();
             assert(control_legacy_scan_key() == 0);
             obor_pad[1][6] = 1;
+            control_update(players, 2);
             assert(control_legacy_scan_key() == 0);
             obor_pad[0][6] = 1;
+            assert(control_legacy_scan_key() == 0);
+            control_update(players, 2);
+            assert(first.newkeyflags == FLAG_ATTACK3);
             assert(control_legacy_scan_key() == OBOR_KEY(0, 6));
+            assert(control_legacy_scan_key() == 0);
             assert(!strcmp(control_legacy_key_name(OBOR_KEY(0, 6)), "P1 Attack3"));
             control_legacy_usejoy(1);
             obor_pad[1][9] = 1;
+            assert(control_legacy_scan_key() == 0);
+            control_update(players, 2);
             assert(control_legacy_scan_key() == OBOR_KEY(1, 9));
         }
     }
