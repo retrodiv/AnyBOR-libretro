@@ -19,7 +19,7 @@
  * tables. Yield after each newly completed model during explicit model-list
  * or level preparation, and defer states until that preparation has cleaned
  * up its intermediate parsers and handles. Initialize all four RetroPads and
- * repair legacy unbound player profiles without replacing custom bindings.
+ * give each its own default key row, keeping each saved key row as stored.
  * Return a defined null result for absent colourmap models or tables while
  * retaining valid palette fallback. Keep selected palette-conversion reads
  * bounded and reject missing maps or flags, while preserving unselected
@@ -2566,19 +2566,6 @@ static void libretro_default_buttons(int player)
     for(button = 0; button < SDID_ESC; ++button)
         savedata.keys[player][button] = keys[button] + player * OBOR_KEYSPAN;
 }
-
-static void libretro_restore_unbound_players(void)
-{
-    int player, button;
-    for(player = 1; player < MAX_PLAYERS; ++player)
-    {
-        for(button = 0; button < SDID_ESC; ++button)
-            if(savedata.keys[player][button] != CONTROL_NONE)
-                break;
-        if(button == SDID_ESC)
-            libretro_default_buttons(player);
-    }
-}
 #endif
 
 void clearbuttons(int player)
@@ -2817,9 +2804,6 @@ void loadsettings()
 #else
     clearsettings();
 #endif
-#ifdef LIBRETRO
-    libretro_restore_unbound_players();
-#endif
 }
 
 void loadfromdefault()
@@ -2843,9 +2827,6 @@ void loadfromdefault()
     }
 #else
     clearsettings();
-#endif
-#ifdef LIBRETRO
-    libretro_restore_unbound_players();
 #endif
 }
 

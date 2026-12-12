@@ -123,8 +123,8 @@ def read_row(data, offset):
     return list(struct.unpack_from('<%di' % ROW_KEYS, data, offset))
 
 
-def check_master_rows(run, engine, system, config):
-    """Players 2-4 of a master profile own their defaults; saved rows stay as stored."""
+def check_saved_rows(run, engine, system, config):
+    """Players 2-4 own their defaults in the settings record; saved rows stay as stored."""
     data = config.read_bytes()
     offsets = find_rows(data)
     for player in range(1, 4):
@@ -234,12 +234,15 @@ def main():
         pin = release.read_json(release.ROOT / 'src/pin.json')
         # The 8028 engine runs four independent pads through its controller
         # branch profile; its master profiles keep upstream's gamepad toggle
-        # and bind each pad's own default row in the settings record.
+        # and bind each pad's own default row in the settings record, as do
+        # all profiles of the 7142 and 7533 engines. Each of those profiles
+        # checks its saved rows, unless it keeps per-device mappings instead.
         ncc = [p for p in pin['profiles'] if 'ncc_8023' in p.get('features', [])]
         ncc_engines = {p['engine'] for p in ncc}
-        masters = [p['build'] for p in pin['profiles']
-                   if p['engine'] in ncc_engines and p not in ncc]
-        engines = [e['build'] for e in pin['engines'] if e['build'] not in ncc_engines] + masters + [
+        keyed_engines = ncc_engines | {'7142', '7533'}
+        keyed = [p['build'] for p in pin['profiles']
+                 if p['engine'] in keyed_engines and p not in ncc]
+        engines = [e['build'] for e in pin['engines'] if e['build'] not in keyed_engines] + keyed + [
             p['build'] for p in ncc]
         for engine in args.engine or engines:
             system = work / engine
@@ -260,8 +263,11 @@ def main():
                 controls.write_bytes(custom[:-1])
                 run(engine, 'truncated controls reset to defaults', system)
                 continue
-            if engine in masters:
-                check_master_rows(run, engine, system, config)
+            if engine in keyed:
+                if config.with_suffix('.controls').exists():
+                    print('NOTE ' + engine + ': per-device mappings; no key rows in the settings record', flush=True)
+                else:
+                    check_saved_rows(run, engine, system, config)
     print('Four-player runtime regressions: OK', flush=True)
 
 

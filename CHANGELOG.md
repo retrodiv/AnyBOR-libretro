@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.60
+
+- Settings saved by the engine keep each player's key row as stored, even when
+  it has no binding, in the v3.0 6997-dev, 7039-dev, 7086-dev, 7091-dev,
+  7123-dev, v4.0 7142-alpha, v3.0 7420-dev, v4.0 7530, 7533, 7555, 7556,
+  7612-dev and 7735 profiles, as in the original engine. Players 2-4 receive
+  their own default RetroPad bindings when no settings are saved.
+
 ## 0.3.59
 
 - State in the README that DIP switch settings are supported and that

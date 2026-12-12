@@ -606,11 +606,9 @@ path.
 
 Every profile gives each RetroPad its own default bindings for its own port. The
 upstream 7533 and master engines leave players 2-4 without default bindings; the
-port initializes those rows. With the 7142 and 7533 engines it also repairs
-settings whose rows for players 2-4 are all unbound; a row with at least one
-binding is kept as saved. The 8020-dev, 8023-dev, 8025-dev, 8028-dev and
-8028-fab profiles keep each saved row as stored, including a row with no
-binding, as upstream master does. The 8023-ncc-dev controller branch uses four
+port initializes those rows. Saved settings keep each player's key row as
+stored, including a row with no binding, as the original engines do. The
+8023-ncc-dev controller branch uses four
 independent RetroPad devices and persists per-device button mappings in
 `.controls` files. Its in-game control menu can
 reassign devices and buttons. The frontend can remap each RetroPad as usual.

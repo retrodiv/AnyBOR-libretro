@@ -16,7 +16,7 @@ s_savescore savescore;
 int num_difficulties = 2;
 int bonus;
 static FILE *active_file;
-static int failed_open, missing, opens, closes, clears, restores, default_path;
+static int failed_open, missing, opens, closes, clears, default_path;
 void *checkAlloc(void *ptr,size_t size,const char *func,const char *file,int line)
 { (void)func;(void)file;(void)line;if(size && !ptr) abort();return ptr; }
 
@@ -31,7 +31,6 @@ void clearsettings(void)
     ++clears;memset(&savedata,0x5a,sizeof(savedata));
     savedata.compatibleversion=COMPATIBLEVERSION;savedata.vsync=99;savedata.fpslimit=1;
 }
-void libretro_restore_unbound_players(void) { ++restores; }
 static FILE *observed_fopen(const char *path, const char *mode)
 {
     ++opens;default_path=strcmp(path,"saves/default.cfg")==0;
@@ -115,7 +114,7 @@ int main(void)
             size_t size=0,length=0,file_size=0,position=0,memory_size;
             int result=9;const void *memory;
             active_file=tmpfile();if(!active_file) abort();
-            opens=closes=clears=restores=default_path=0;
+            opens=closes=clears=default_path=0;
             failed_open=in->failed_open;missing=in->missing;bonus=31;
             memset(&savedata,0x5a,sizeof(savedata));
             memset(live_games,0xa5,sizeof(live_games));
@@ -173,8 +172,8 @@ int main(void)
             if(fseek(active_file,0,SEEK_END) || ftell(active_file)<0) abort();
             file_size=(size_t)ftell(active_file);rewind(active_file);
             if(file_size>sizeof(original_games)+16 || fread(file_bytes,1,file_size,active_file)!=file_size) abort();
-            printf("%s{\"result\":%d,\"bonus\":%d,\"services\":[%d,%d,%d,%d,%d],\"position\":%zu,\"size\":%zu,\"file\":\"%016" PRIx64 "\",\"memory\":\"%016" PRIx64 "\"}",
-                   c ? ",":"",result,bonus,opens,closes,clears,restores,default_path,position,file_size,
+            printf("%s{\"result\":%d,\"bonus\":%d,\"services\":[%d,%d,%d,%d],\"position\":%zu,\"size\":%zu,\"file\":\"%016" PRIx64 "\",\"memory\":\"%016" PRIx64 "\"}",
+                   c ? ",":"",result,bonus,opens,closes,clears,default_path,position,file_size,
                    digest(file_bytes,file_size),digest(memory,memory_size));
             fclose(active_file);active_file=NULL;
         }
