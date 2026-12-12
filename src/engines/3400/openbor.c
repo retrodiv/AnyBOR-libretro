@@ -12,33 +12,36 @@
  * them. Let a missing basename-only PAK self-check read the active frontend
  * content after it has been validated and prepared. Allocate each model's
  * animation pointer table through the highest animation index that model
- * uses, and bound cache, copy and cleanup paths to that capacity. Ignore
- * optional defense and offense entries outside the configured attack-type
- * range with a log warning before accessing their tables. Yield after each
- * newly completed model during explicit model-list or level preparation, and
- * defer states until that preparation has cleaned up its intermediate
- * parsers and handles. Validate playable-model lookup before using the
- * result and retain the missing-model diagnostic with controlled engine
- * stop. Fall back when legacy content names missing model, level, scene or
- * background overrides. Keep selected palette-conversion reads bounded and
- * reject missing maps or flags, while preserving unselected slots and native
- * allocation failure callbacks. Access script-container pointer slots with
- * byte copies, preserving record layout, pointer values and native
- * copy/cleanup order. Release each sprite owner once and complete cleanup
- * independently of alias counts. Preserve native sprite-map capacity
- * policies, check allocation extents and retain existing storage and
- * capacity when growth is unavailable. Validate sprite-node allocations and
- * release partial resources without changing existing owners. Retire only
- * the released level's owned stream bytes and extent metadata. Preserve
- * source-defined model-allocation failure feedback. Preserve script-save
- * values with explicit 32-bit fields, owned names, live references and
- * profile-defined indexed capacity. Preserve native session-save ordering,
- * movie-menu availability, layer loading, water clocks, shadow predicates
- * and camera progress for each profile. Capture explicit shutdown failure
- * text before cleanup and bound legacy diagnostic formatting. Index the
- * sprite map by file name so loadsprite() finds a cached sprite without
- * comparing every loaded one; the entries of a name are checked in the order
- * the scan met them. Contributed by zanac (AnyBOR-libretro pull request 14).
+ * uses, and bound cache, copy and cleanup paths to that capacity. Move a
+ * grown table to new storage and repoint every cached model and entity that
+ * shares it before releasing the old table; entity repointing contributed by
+ * zanac (AnyBOR-libretro pull request 18). Ignore optional defense and
+ * offense entries outside the configured attack-type range with a log
+ * warning before accessing their tables. Yield after each newly completed
+ * model during explicit model-list or level preparation, and defer states
+ * until that preparation has cleaned up its intermediate parsers and
+ * handles. Validate playable-model lookup before using the result and retain
+ * the missing-model diagnostic with controlled engine stop. Fall back when
+ * legacy content names missing model, level, scene or background overrides.
+ * Keep selected palette-conversion reads bounded and reject missing maps or
+ * flags, while preserving unselected slots and native allocation failure
+ * callbacks. Access script-container pointer slots with byte copies,
+ * preserving record layout, pointer values and native copy/cleanup order.
+ * Release each sprite owner once and complete cleanup independently of alias
+ * counts. Preserve native sprite-map capacity policies, check allocation
+ * extents and retain existing storage and capacity when growth is
+ * unavailable. Validate sprite-node allocations and release partial
+ * resources without changing existing owners. Retire only the released
+ * level's owned stream bytes and extent metadata. Preserve source-defined
+ * model-allocation failure feedback. Preserve script-save values with
+ * explicit 32-bit fields, owned names, live references and profile-defined
+ * indexed capacity. Preserve native session-save ordering, movie-menu
+ * availability, layer loading, water clocks, shadow predicates and camera
+ * progress for each profile. Capture explicit shutdown failure text before
+ * cleanup and bound legacy diagnostic formatting. Index the sprite map by
+ * file name so loadsprite() finds a cached sprite without comparing every
+ * loaded one; the entries of a name are checked in the order the scan met
+ * them. Contributed by zanac (AnyBOR-libretro pull request 14).
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3400.md
  * at the source repository root. Original notices follow below.
@@ -5470,16 +5473,41 @@ static int model_animation_reserve(s_model* model, int animation_id)
 {
 	int capacity;
 	s_anim** animation;
+	s_anim** previous;
+	size_t i;
 	if(!model || animation_id < 0 || animation_id >= max_animations) return 0;
 	if(animation_id < model->animation_capacity) return 1;
 	capacity = (animation_id + 64) & ~63;
 	if(capacity > max_animations) capacity = max_animations;
-	animation = realloc(model->animation, sizeof(*animation) * capacity);
+	/* A grown table moves to new storage. Subclassed models share their
+	 * parent's table and every entity copies its model by value, so each
+	 * holder of the previous table is repointed before it is released. */
+	animation = calloc(capacity, sizeof(*animation));
 	if(!animation) return 0;
-	memset(animation + model->animation_capacity, 0,
-	       sizeof(*animation) * (capacity - model->animation_capacity));
+	previous = model->animation;
+	if(previous)
+	{
+		memcpy(animation, previous, sizeof(*animation) * model->animation_capacity);
+		for(i = 0; model_cache && i < (size_t)models_cached; i++)
+		{
+			if(model_cache[i].model && model_cache[i].model->animation == previous)
+			{
+				model_cache[i].model->animation = animation;
+				model_cache[i].model->animation_capacity = capacity;
+			}
+		}
+		for(i = 0; i < MAX_ENTS; i++)
+		{
+			if(ent_list[i] && ent_list[i]->modeldata.animation == previous)
+			{
+				ent_list[i]->modeldata.animation = animation;
+				ent_list[i]->modeldata.animation_capacity = capacity;
+			}
+		}
+	}
 	model->animation = animation;
 	model->animation_capacity = capacity;
+	free(previous);
 	return 1;
 }
 

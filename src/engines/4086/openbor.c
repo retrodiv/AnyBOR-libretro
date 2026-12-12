@@ -23,74 +23,76 @@
  * PAK self-check read the active frontend content after it has been
  * validated and prepared. Allocate each model's animation pointer table
  * through the highest animation index that model uses, and bound cache, copy
- * and cleanup paths to that capacity. Ignore optional defense and offense
- * entries outside the configured attack-type range with a log warning before
- * accessing their tables. Yield after each newly completed model during
- * explicit model-list or level preparation, and defer states until that
- * preparation has cleaned up its intermediate parsers and handles. Resize
- * repeated weapon lists and detach borrowed lists before replacing their
- * entries. Return a defined null result for absent colourmap models or
- * tables while retaining valid palette fallback. Keep selected palette-
- * conversion reads bounded and reject missing maps or flags, while
- * preserving unselected slots and native allocation failure callbacks. Check
- * destination animation capacity when retaining an animation across model
- * changes, preserving the native fallback and timing. Access script-
- * container pointer slots with byte copies, preserving record layout,
- * pointer values and native copy/cleanup order. Pointer-slot allocation and
- * release accept byte storage without imposing pointer alignment on a packed
- * field. Release each sprite owner once and complete cleanup independently
- * of alias counts. Preserve native sprite-map capacity policies, check
- * allocation extents and retain existing storage and capacity when growth is
- * unavailable. Validate sprite-node allocations and release partial
- * resources without changing existing owners. Check cached sprite
- * availability before reading metadata and ignore cache requests for absent
- * nodes. Capture explicit shutdown failure text before cleanup and bound
- * legacy diagnostic formatting. Preserve native settings file layouts at the
- * shared-filter and auxiliary-pair boundaries, partial reads, and profile-
- * specific built-in/custom video-mode initialization. Preserve native
- * walking transitions, saved grab defaults and per-axis binding movement by
- * profile. Preserve the native unsigned byte reader. Preserve native saved-
- * player credits, level-local selection ownership and transitions, and
- * tokenized saved-selection replay by profile. Keep each profile's saved-
- * game row size and partial-read semantics independent of shared live
- * storage. Preserve native character-repeat flags, join and preview palette
- * collision scans, loop-stop epochs and engine-credit rows by profile.
- * Refuse legacy selection palette reads through an absent current model
- * while retaining NULL-current navigation when no palette is consumed.
- * Preserve native pause sample loading, fallback and entry order, and song-
- * title debug placement, expiration and unload resets by profile. Preserve
- * native vertical background command admission, travel accumulation and
- * upward/diagonal layer geometry by profile. Check background coordinate
- * conversions and local translations before integer use, skipping layers
- * whose positions are undefined. Track owned animation frame extents
- * independently of visible counts, preserve existing rows during checked
- * growth and release every owned row after count edits. Preserve native per-
- * frame offset presence and values with owned storage and checked allocation
- * failures. Validate animation actors through active pool or callback scopes
- * and check model-table allocation extents and registered animation owners.
- * Select native enemy-icon palette use by profile. Preserve native spawn
- * type and parent assignment before spawn callbacks by profile. Preserve
- * native integer or floating rotation storage by profile, with unchanged
- * slot size and typed script, parser, mirror, copy and raster access. Bound
- * integer rotation results and initial trigonometric table indices. Preserve
- * native broken-down running, bounding-box and attack command effects,
- * script loader labels and active script-slot allocation order by profile.
- * Reject undefined floating-to-integer run flag conversions without changing
- * the record. Preserve native cheat-state and level-count system queries,
- * refusing absent level storage safely. Preserve native attack-tag callback
- * locals, caller forwarding, cleanup and unconfirmed-contact entity context
- * by profile. Preserve source-defined wall/platform edge inclusion, hole-
- * height loading, altitude searches, base adjustment and movement checks by
- * profile. Preserve platform, wall-index and hole callback locals, cleanup
- * and corresponding movement events. Initialize the complete platform
- * variant before retaining its native decimal-tagged pointer representation.
- * Preserve native platform-relative entity sort order, shadow geometry and
- * depth, and height-aware shadow hole tests by profile. Receive layer screen
- * outputs in naturally aligned storage before assigning the packed member.
- * Index the sprite map by file name so loadsprite() finds a cached sprite
- * without comparing every loaded one; the entries of a name are checked in
- * the order the scan met them. Contributed by zanac (AnyBOR-libretro pull
- * request 14).
+ * and cleanup paths to that capacity. Move a grown table to new storage and
+ * repoint every cached model and entity that shares it before releasing the
+ * old table; entity repointing contributed by zanac (AnyBOR-libretro pull
+ * request 18). Ignore optional defense and offense entries outside the
+ * configured attack-type range with a log warning before accessing their
+ * tables. Yield after each newly completed model during explicit model-list
+ * or level preparation, and defer states until that preparation has cleaned
+ * up its intermediate parsers and handles. Resize repeated weapon lists and
+ * detach borrowed lists before replacing their entries. Return a defined
+ * null result for absent colourmap models or tables while retaining valid
+ * palette fallback. Keep selected palette-conversion reads bounded and
+ * reject missing maps or flags, while preserving unselected slots and native
+ * allocation failure callbacks. Check destination animation capacity when
+ * retaining an animation across model changes, preserving the native
+ * fallback and timing. Access script-container pointer slots with byte
+ * copies, preserving record layout, pointer values and native copy/cleanup
+ * order. Pointer-slot allocation and release accept byte storage without
+ * imposing pointer alignment on a packed field. Release each sprite owner
+ * once and complete cleanup independently of alias counts. Preserve native
+ * sprite-map capacity policies, check allocation extents and retain existing
+ * storage and capacity when growth is unavailable. Validate sprite-node
+ * allocations and release partial resources without changing existing
+ * owners. Check cached sprite availability before reading metadata and
+ * ignore cache requests for absent nodes. Capture explicit shutdown failure
+ * text before cleanup and bound legacy diagnostic formatting. Preserve
+ * native settings file layouts at the shared-filter and auxiliary-pair
+ * boundaries, partial reads, and profile-specific built-in/custom video-mode
+ * initialization. Preserve native walking transitions, saved grab defaults
+ * and per-axis binding movement by profile. Preserve the native unsigned
+ * byte reader. Preserve native saved-player credits, level-local selection
+ * ownership and transitions, and tokenized saved-selection replay by
+ * profile. Keep each profile's saved-game row size and partial-read
+ * semantics independent of shared live storage. Preserve native character-
+ * repeat flags, join and preview palette collision scans, loop-stop epochs
+ * and engine-credit rows by profile. Refuse legacy selection palette reads
+ * through an absent current model while retaining NULL-current navigation
+ * when no palette is consumed. Preserve native pause sample loading,
+ * fallback and entry order, and song-title debug placement, expiration and
+ * unload resets by profile. Preserve native vertical background command
+ * admission, travel accumulation and upward/diagonal layer geometry by
+ * profile. Check background coordinate conversions and local translations
+ * before integer use, skipping layers whose positions are undefined. Track
+ * owned animation frame extents independently of visible counts, preserve
+ * existing rows during checked growth and release every owned row after
+ * count edits. Preserve native per-frame offset presence and values with
+ * owned storage and checked allocation failures. Validate animation actors
+ * through active pool or callback scopes and check model-table allocation
+ * extents and registered animation owners. Select native enemy-icon palette
+ * use by profile. Preserve native spawn type and parent assignment before
+ * spawn callbacks by profile. Preserve native integer or floating rotation
+ * storage by profile, with unchanged slot size and typed script, parser,
+ * mirror, copy and raster access. Bound integer rotation results and initial
+ * trigonometric table indices. Preserve native broken-down running,
+ * bounding-box and attack command effects, script loader labels and active
+ * script-slot allocation order by profile. Reject undefined floating-to-
+ * integer run flag conversions without changing the record. Preserve native
+ * cheat-state and level-count system queries, refusing absent level storage
+ * safely. Preserve native attack-tag callback locals, caller forwarding,
+ * cleanup and unconfirmed-contact entity context by profile. Preserve
+ * source-defined wall/platform edge inclusion, hole-height loading, altitude
+ * searches, base adjustment and movement checks by profile. Preserve
+ * platform, wall-index and hole callback locals, cleanup and corresponding
+ * movement events. Initialize the complete platform variant before retaining
+ * its native decimal-tagged pointer representation. Preserve native
+ * platform-relative entity sort order, shadow geometry and depth, and
+ * height-aware shadow hole tests by profile. Receive layer screen outputs in
+ * naturally aligned storage before assigning the packed member. Index the
+ * sprite map by file name so loadsprite() finds a cached sprite without
+ * comparing every loaded one; the entries of a name are checked in the order
+ * the scan met them. Contributed by zanac (AnyBOR-libretro pull request 14).
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/4086.md
  * at the source repository root. Original notices follow below.
@@ -8055,16 +8057,41 @@ static int model_animation_reserve(s_model *model, int animation_id)
 {
     int capacity;
     s_anim **animation;
+    s_anim **previous;
+    size_t i;
     if(!model || animation_id < 0 || animation_id >= max_animations) return 0;
     if(animation_id < model->animation_capacity) return 1;
     capacity = (animation_id + 64) & ~63;
     if(capacity > max_animations) capacity = max_animations;
-    animation = realloc(model->animation, sizeof(*animation) * capacity);
+    /* A grown table moves to new storage. Subclassed models share their
+     * parent's table and every entity copies its model by value, so each
+     * holder of the previous table is repointed before it is released. */
+    animation = calloc(capacity, sizeof(*animation));
     if(!animation) return 0;
-    memset(animation + model->animation_capacity, 0,
-           sizeof(*animation) * (capacity - model->animation_capacity));
+    previous = model->animation;
+    if(previous)
+    {
+        memcpy(animation, previous, sizeof(*animation) * model->animation_capacity);
+        for(i = 0; model_cache && i < (size_t)models_cached; i++)
+        {
+            if(model_cache[i].model && model_cache[i].model->animation == previous)
+            {
+                model_cache[i].model->animation = animation;
+                model_cache[i].model->animation_capacity = capacity;
+            }
+        }
+        for(i = 0; ent_list && i < (size_t)ent_list_size; i++)
+        {
+            if(ent_list[i] && ent_list[i]->modeldata.animation == previous)
+            {
+                ent_list[i]->modeldata.animation = animation;
+                ent_list[i]->modeldata.animation_capacity = capacity;
+            }
+        }
+    }
     model->animation = animation;
     model->animation_capacity = capacity;
+    free(previous);
     return 1;
 }
 

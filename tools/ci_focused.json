@@ -3562,6 +3562,16 @@
       "ci": "shared"
     },
     {
+      "id": "test_model_animation_table_move",
+      "memory_mib": 1024,
+      "seconds": 180,
+      "command": [
+        "python3",
+        "tools/test_model_animation_table_move.py"
+      ],
+      "ci": "shared"
+    },
+    {
       "id": "test_sprite_array_inputs",
       "memory_mib": 1024,
       "seconds": 180,

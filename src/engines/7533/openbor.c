@@ -11,35 +11,37 @@
  * check read the active frontend content after it has been validated and
  * prepared. Allocate each model's animation pointer table through the
  * highest animation index that model uses, and bound cache, copy and cleanup
- * paths to that capacity. Ignore optional defense and offense entries
- * outside the configured attack-type range with a log warning before
- * accessing their tables. Yield after each newly completed model during
- * explicit model-list or level preparation, and defer states until that
- * preparation has cleaned up its intermediate parsers and handles.
- * Initialize all four RetroPads and repair legacy unbound player profiles
- * without replacing custom bindings. Return a defined null result for absent
- * colourmap models or tables while retaining valid palette fallback. Keep
- * selected palette-conversion reads bounded and reject missing maps or
- * flags, while preserving unselected slots and native allocation failure
- * callbacks. Check destination animation capacity when retaining an
- * animation across model changes, preserving the native fallback and timing.
- * Access script-container pointer slots with byte copies, preserving record
- * layout, pointer values and native copy/cleanup order. Pointer-slot
- * allocation and release accept byte storage without imposing pointer
- * alignment on a packed field. Release each sprite owner once and complete
- * cleanup independently of alias counts. Preserve native sprite-map capacity
- * policies, check allocation extents and retain existing storage and
- * capacity when growth is unavailable. Validate sprite-node allocations and
- * release partial resources without changing existing owners. Check cached
- * sprite availability before reading metadata and ignore cache requests for
- * absent nodes. Select source-defined combat, drawing, palette, music,
- * startup/menu/default and saved-record behavior for profiles 7530, 7555,
- * 7556 and 7735. Preserve native binding animation selection, direction
- * adjustments, position recipient, authored body-box depth, collision and
- * wall placement, entity-removal script arguments, volume defaults and
- * settings record sizes for earlier profiles. Preserve native cheat
- * selection, menu labels, default flags, hit factors, blocking, model
- * directives, shadow settings and drawing, reaction settings and death
+ * paths to that capacity. Move a grown table to new storage and repoint
+ * every cached model and entity that shares it before releasing the old
+ * table; entity repointing contributed by zanac (AnyBOR-libretro pull
+ * request 18). Ignore optional defense and offense entries outside the
+ * configured attack-type range with a log warning before accessing their
+ * tables. Yield after each newly completed model during explicit model-list
+ * or level preparation, and defer states until that preparation has cleaned
+ * up its intermediate parsers and handles. Initialize all four RetroPads and
+ * repair legacy unbound player profiles without replacing custom bindings.
+ * Return a defined null result for absent colourmap models or tables while
+ * retaining valid palette fallback. Keep selected palette-conversion reads
+ * bounded and reject missing maps or flags, while preserving unselected
+ * slots and native allocation failure callbacks. Check destination animation
+ * capacity when retaining an animation across model changes, preserving the
+ * native fallback and timing. Access script-container pointer slots with
+ * byte copies, preserving record layout, pointer values and native
+ * copy/cleanup order. Pointer-slot allocation and release accept byte
+ * storage without imposing pointer alignment on a packed field. Release each
+ * sprite owner once and complete cleanup independently of alias counts.
+ * Preserve native sprite-map capacity policies, check allocation extents and
+ * retain existing storage and capacity when growth is unavailable. Validate
+ * sprite-node allocations and release partial resources without changing
+ * existing owners. Check cached sprite availability before reading metadata
+ * and ignore cache requests for absent nodes. Select source-defined combat,
+ * drawing, palette, music, startup/menu/default and saved-record behavior
+ * for profiles 7530, 7555, 7556 and 7735. Preserve native binding animation
+ * selection, direction adjustments, position recipient, authored body-box
+ * depth, collision and wall placement, entity-removal script arguments,
+ * volume defaults and settings record sizes for earlier profiles. Preserve
+ * native cheat selection, menu labels, default flags, hit factors, blocking,
+ * model directives, shadow settings and drawing, reaction settings and death
  * sequences. Restore original running model values, player movement, NPC
  * chase and follow, combat target checks, and model type-mask defaults and
  * inheritance. Preserve historical HUD bar options, alignment and per-actor
@@ -13631,16 +13633,41 @@ static int model_animation_reserve(s_model *model, int animation_id)
 {
     int capacity;
     s_anim **animation;
+    s_anim **previous;
+    size_t i;
     if(!model || animation_id < 0 || animation_id >= max_animations) return 0;
     if(animation_id < model->animation_capacity) return 1;
     capacity = (animation_id + 64) & ~63;
     if(capacity > max_animations) capacity = max_animations;
-    animation = realloc(model->animation, sizeof(*animation) * capacity);
+    /* A grown table moves to new storage. Subclassed models share their
+     * parent's table and every entity copies its model by value, so each
+     * holder of the previous table is repointed before it is released. */
+    animation = calloc(capacity, sizeof(*animation));
     if(!animation) return 0;
-    memset(animation + model->animation_capacity, 0,
-           sizeof(*animation) * (capacity - model->animation_capacity));
+    previous = model->animation;
+    if(previous)
+    {
+        memcpy(animation, previous, sizeof(*animation) * model->animation_capacity);
+        for(i = 0; model_cache && i < (size_t)models_cached; i++)
+        {
+            if(model_cache[i].model && model_cache[i].model->animation == previous)
+            {
+                model_cache[i].model->animation = animation;
+                model_cache[i].model->animation_capacity = capacity;
+            }
+        }
+        for(i = 0; ent_list && i < (size_t)ent_list_size; i++)
+        {
+            if(ent_list[i] && ent_list[i]->modeldata.animation == previous)
+            {
+                ent_list[i]->modeldata.animation = animation;
+                ent_list[i]->modeldata.animation_capacity = capacity;
+            }
+        }
+    }
     model->animation = animation;
     model->animation_capacity = capacity;
+    free(previous);
     return 1;
 }
 

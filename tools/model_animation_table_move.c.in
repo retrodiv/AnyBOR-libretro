@@ -1,0 +1,147 @@
+/* SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me>
+ * Native animation-table growth with its model and entity holders: a subclass
+ * sharing its parent's table, by-value entity copies and unrelated tables.
+ */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+@CONFIG@
+#include "openbor.h"
+#undef printf
+#undef malloc
+#undef calloc
+#undef realloc
+#undef free
+#undef assert
+#define CHECK(c) do {if(!(c)){fprintf(stderr,"Animation table move step=%u line=%d: %s\n",step,__LINE__,#c);abort();}}while(0)
+uint32_t obor_profile_build;
+int max_animations;
+s_modelcache *model_cache;
+@HOLDERS@
+static unsigned step,checks,refuse_next;
+static void *fixture_calloc(size_t count,size_t size) {
+ if(refuse_next) {refuse_next=0;return NULL;}
+ return calloc(count,size);
+}
+#define calloc fixture_calloc
+/* An unsigned native animation index makes its negative test constant. */
+#pragma GCC diagnostic ignored "-Wtype-limits"
+@RESERVE@
+#undef calloc
+enum {ENTITIES=6,MODELS=5};
+static entity *actors[ENTITIES];
+static void install_entities(void) {
+#if @FIXED_ENTITY_LIST@
+ CHECK(MAX_ENTS>ENTITIES);
+ memset(ent_list,0,sizeof(ent_list));
+#else
+ ent_list=calloc(ENTITIES+1,sizeof(*ent_list));CHECK(ent_list);
+ ent_list_size=ENTITIES+1;
+#endif
+ for(int i=0;i<ENTITIES;++i) {actors[i]=calloc(1,sizeof(*actors[i]));CHECK(actors[i]);ent_list[i]=actors[i];}
+}
+static s_model *new_model(int capacity) {
+ s_model *model=calloc(1,sizeof(*model));CHECK(model);
+ if(capacity) {model->animation=calloc((size_t)capacity,sizeof(*model->animation));CHECK(model->animation);}
+ model->animation_capacity=capacity;return model;
+}
+static void holds(const s_anim *const *table,int capacity,s_anim **seen,int seen_capacity) {
+ CHECK(seen==(s_anim **)table && seen_capacity==capacity);++checks;
+}
+int main(void) {
+ static s_anim first,high,other_first;
+ s_model *parent,*child,*other,*empty;
+ s_anim **previous,**unrelated;
+ int initial,grown;
+ max_animations=MAX_ANIS+193;
+ initial=max_animations<MAX_ANIS?max_animations:MAX_ANIS;
+ grown=(initial+64)&~63;if(grown>max_animations)grown=max_animations;
+ CHECK(initial>1 && grown>initial && grown<max_animations);
+ first.numframes=high.numframes=other_first.numframes=1;
+ parent=new_model(initial);other=new_model(initial);empty=new_model(0);
+ child=calloc(1,sizeof(*child));CHECK(child);*child=*parent;
+ parent->animation[0]=&first;other->animation[0]=&other_first;
+ model_cache=calloc(MODELS,sizeof(*model_cache));CHECK(model_cache);
+ model_cache[0].model=parent;model_cache[1].model=child;model_cache[2].model=other;
+ model_cache[4].model=empty;models_cached=MODELS;
+ install_entities();
+ actors[0]->modeldata=*parent;actors[1]->modeldata=*parent;actors[2]->modeldata=*child;
+ actors[3]->modeldata=*other;actors[5]->modeldata=*empty;
+ previous=parent->animation;unrelated=other->animation;
+
+ step=1;/* An index inside the table keeps every holder unchanged. */
+ CHECK(model_animation_reserve(parent,initial-1));
+ CHECK(model_animation_reserve(child,0));
+ holds((const s_anim *const *)previous,initial,parent->animation,parent->animation_capacity);
+ holds((const s_anim *const *)previous,initial,actors[0]->modeldata.animation,actors[0]->modeldata.animation_capacity);
+
+ step=2;/* Refused indexes change nothing. */
+ CHECK(!model_animation_reserve(NULL,0));
+ CHECK(!model_animation_reserve(parent,-1));
+ CHECK(!model_animation_reserve(parent,max_animations));
+ holds((const s_anim *const *)previous,initial,child->animation,child->animation_capacity);
+
+ step=3;/* An unavailable allocation keeps the existing table everywhere. */
+ refuse_next=1;
+ CHECK(!model_animation_reserve(child,max_animations-1));
+ CHECK(!refuse_next);
+ holds((const s_anim *const *)previous,initial,parent->animation,parent->animation_capacity);
+ holds((const s_anim *const *)previous,initial,child->animation,child->animation_capacity);
+ for(int i=0;i<3;++i)
+  holds((const s_anim *const *)previous,initial,actors[i]->modeldata.animation,actors[i]->modeldata.animation_capacity);
+ CHECK(validanim(actors[0],0) && previous[0]==&first);
+
+ step=4;/* A subclass grows the table it shares with its parent. */
+ CHECK(model_animation_reserve(child,initial));
+ /* Entities are read first: a stale copy reads the released table here. */
+ CHECK(validanim(actors[0],0) && validanim(actors[1],0) && validanim(actors[2],0));
+ CHECK(!validanim(actors[2],initial));
+ CHECK(child->animation!=previous && child->animation_capacity==grown);
+ holds((const s_anim *const *)child->animation,grown,parent->animation,parent->animation_capacity);
+ for(int i=0;i<3;++i)
+  holds((const s_anim *const *)child->animation,grown,actors[i]->modeldata.animation,actors[i]->modeldata.animation_capacity);
+ CHECK(child->animation[0]==&first);
+ for(int i=1;i<grown;++i) {CHECK(!child->animation[i]);++checks;}
+ holds((const s_anim *const *)unrelated,initial,other->animation,other->animation_capacity);
+ holds((const s_anim *const *)unrelated,initial,actors[3]->modeldata.animation,actors[3]->modeldata.animation_capacity);
+ CHECK(!actors[4]->modeldata.animation && !actors[4]->modeldata.animation_capacity);
+ CHECK(!empty->animation && !actors[5]->modeldata.animation);
+
+ step=5;/* A model change grows its destination and retains an animation. */
+ previous=parent->animation;
+ CHECK(model_animation_reserve(parent,max_animations-1));
+ CHECK(validanim(actors[0],0) && validanim(actors[2],0));
+ CHECK(parent->animation!=previous && parent->animation_capacity==max_animations);
+ parent->animation[max_animations-1]=&high;
+ holds((const s_anim *const *)parent->animation,max_animations,child->animation,child->animation_capacity);
+ for(int i=0;i<3;++i) {
+  holds((const s_anim *const *)parent->animation,max_animations,actors[i]->modeldata.animation,actors[i]->modeldata.animation_capacity);
+  CHECK(validanim(actors[i],max_animations-1));++checks;
+ }
+ CHECK(!validanim(actors[3],max_animations-1));
+
+ step=6;/* An unrelated table moves with only its own holders. */
+ CHECK(model_animation_reserve(other,initial));
+ CHECK(validanim(actors[3],0) && other->animation!=unrelated && other->animation[0]==&other_first);
+ holds((const s_anim *const *)other->animation,grown,actors[3]->modeldata.animation,actors[3]->modeldata.animation_capacity);
+ holds((const s_anim *const *)parent->animation,max_animations,actors[0]->modeldata.animation,actors[0]->modeldata.animation_capacity);
+
+ step=7;/* An absent table is allocated without adopting empty holders. */
+ CHECK(model_animation_reserve(empty,0));
+ CHECK(empty->animation && empty->animation_capacity==64 && !empty->animation[0]);
+ CHECK(!actors[4]->modeldata.animation && !actors[4]->modeldata.animation_capacity);
+ CHECK(!actors[5]->modeldata.animation && !actors[5]->modeldata.animation_capacity);
+ ++checks;
+
+ free(parent->animation);free(other->animation);free(empty->animation);
+ free(parent);free(child);free(other);free(empty);
+ for(int i=0;i<ENTITIES;++i)free(actors[i]);
+#if !@FIXED_ENTITY_LIST@
+ free(ent_list);
+#endif
+ free(model_cache);
+ printf("{\"status\":\"PASS\",\"checks\":%u}\n",checks);
+ return 0;
+}

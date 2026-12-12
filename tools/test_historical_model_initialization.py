@@ -19,6 +19,7 @@ import unittest
 from historical_model_special_allocation import render_model_special_allocation
 from native_sanitizers import sanitizer_environment
 from test_historical_player import function
+from test_model_animation_table_move import holder_declarations
 
 SOURCE = Path(os.environ.get('OBOR_TEST_SOURCE', Path(__file__).resolve().parents[1]))
 CONTRACT_PATH = Path(__file__).parent / 'fixtures/profile-model-initialization-contracts.json'
@@ -30,8 +31,9 @@ def source_parts(engine):
     default = re.search(r'const\s+s_defense\s+default_defense\s*=\s*\{[^}]*\};', source)
     if default is None:
         raise ValueError('Native record default required')
+    reserve = function(source, 'model_animation_reserve')
     return dict(init_model=function(source, 'init_model'), default_defense=default[0],
-                model_animation_reserve=function(source, 'model_animation_reserve'))
+                model_animation_reserve=holder_declarations(source, reserve) + '\n' + reserve)
 
 
 def program(engine, rows, contracts):

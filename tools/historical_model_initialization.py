@@ -150,6 +150,13 @@ static void *observed_realloc(void *pointer,size_t size) {
  }
  assert(!"Unowned animation allocation");return NULL;
 }
+static void observed_release(void *pointer) {
+ if(!pointer)return;
+ for(unsigned index=0;index<allocated;++index)if(allocations[index]==pointer) {
+  free(pointer);allocations[index]=NULL;allocation_sizes[index]=0;return;
+ }
+ assert(!"Unowned animation release");
+}
 static void observed_scripts(@SCRIPT_PARAMETER@) {
  ++script_calls;script_argument=scripts;@SCRIPT_ALLOCATION@
 }
@@ -172,7 +179,9 @@ static void observed_shutdown(int status,const char *format,...) {
 #define get_cached_model_index observed_lookup
 @DEFAULT@
 @HELPERS@
+#define free observed_release
 @ANIMATION_RESERVE@
+#undef free
 @CONSTRUCTOR@
 #undef calloc
 #undef realloc

@@ -558,6 +558,7 @@ jobs:
           run_check python3 tools/test_preprocessor_macro_ownership.py
           run_check python3 tools/test_script_global_slots.py
           run_check python3 tools/test_model_constructor_ownership.py
+          run_check python3 tools/test_model_animation_table_move.py
           run_check python3 tools/test_sprite_array_inputs.py
           run_check python3 tools/test_zoom_pixels.py
           run_check python3 tools/test_lowercase_bytes.py

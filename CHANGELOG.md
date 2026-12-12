@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.50
+
+- Fix a crash in every engine and profile when an entity changes model (for
+  example by picking up or dropping a weapon) and the destination model's
+  animation table has to grow: other entities using that model, and models
+  that share the table through `subclass`, kept the address of the released
+  table. A grown table now moves to new storage, and every model and entity
+  that uses it follows it before the old table is released.
+- This change is based on zanac's contribution in
+  [pull request 18](https://github.com/retrodiv/AnyBOR-libretro/pull/18).
+
 ## 0.3.48
 
 - Add System Type (`anybor_system_type`) as the first DIP Switches option.

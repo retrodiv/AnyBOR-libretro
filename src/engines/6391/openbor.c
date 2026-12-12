@@ -16,15 +16,18 @@
  * a missing basename-only PAK self-check read the active frontend content
  * after it has been validated and prepared. Allocate each model's animation
  * pointer table through the highest animation index that model uses, and
- * bound cache, copy and cleanup paths to that capacity. Ignore optional
- * defense and offense entries outside the configured attack-type range with
- * a log warning before accessing their tables. Yield after each newly
- * completed model during explicit model-list or level preparation, and defer
- * states until that preparation has cleaned up its intermediate parsers and
- * handles. Resize repeated weapon lists and detach borrowed lists before
- * replacing their entries. Return a defined null result for absent colourmap
- * models or tables while retaining valid palette fallback. Keep selected
- * palette-conversion reads bounded and reject missing maps or flags, while
+ * bound cache, copy and cleanup paths to that capacity. Move a grown table
+ * to new storage and repoint every cached model and entity that shares it
+ * before releasing the old table; entity repointing contributed by zanac
+ * (AnyBOR-libretro pull request 18). Ignore optional defense and offense
+ * entries outside the configured attack-type range with a log warning before
+ * accessing their tables. Yield after each newly completed model during
+ * explicit model-list or level preparation, and defer states until that
+ * preparation has cleaned up its intermediate parsers and handles. Resize
+ * repeated weapon lists and detach borrowed lists before replacing their
+ * entries. Return a defined null result for absent colourmap models or
+ * tables while retaining valid palette fallback. Keep selected palette-
+ * conversion reads bounded and reject missing maps or flags, while
  * preserving unselected slots and native allocation failure callbacks. Check
  * destination animation capacity when retaining an animation across model
  * changes, preserving the native fallback and timing. Access script-
@@ -9889,16 +9892,41 @@ static int model_animation_reserve(s_model *model, int animation_id)
 {
     int capacity;
     s_anim **animation;
+    s_anim **previous;
+    size_t i;
     if(!model || animation_id < 0 || animation_id >= max_animations) return 0;
     if(animation_id < model->animation_capacity) return 1;
     capacity = (animation_id + 64) & ~63;
     if(capacity > max_animations) capacity = max_animations;
-    animation = realloc(model->animation, sizeof(*animation) * capacity);
+    /* A grown table moves to new storage. Subclassed models share their
+     * parent's table and every entity copies its model by value, so each
+     * holder of the previous table is repointed before it is released. */
+    animation = calloc(capacity, sizeof(*animation));
     if(!animation) return 0;
-    memset(animation + model->animation_capacity, 0,
-           sizeof(*animation) * (capacity - model->animation_capacity));
+    previous = model->animation;
+    if(previous)
+    {
+        memcpy(animation, previous, sizeof(*animation) * model->animation_capacity);
+        for(i = 0; model_cache && i < (size_t)models_cached; i++)
+        {
+            if(model_cache[i].model && model_cache[i].model->animation == previous)
+            {
+                model_cache[i].model->animation = animation;
+                model_cache[i].model->animation_capacity = capacity;
+            }
+        }
+        for(i = 0; ent_list && i < (size_t)ent_list_size; i++)
+        {
+            if(ent_list[i] && ent_list[i]->modeldata.animation == previous)
+            {
+                ent_list[i]->modeldata.animation = animation;
+                ent_list[i]->modeldata.animation_capacity = capacity;
+            }
+        }
+    }
     model->animation = animation;
     model->animation_capacity = capacity;
+    free(previous);
     return 1;
 }
 

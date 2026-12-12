@@ -419,6 +419,14 @@ largest table for every loaded model.
 Model changes check the destination table before retaining an existing
 animation. Each profile preserves its reset, synchronization and timing
 behavior within that allocated capacity.
+A model's table is shared by every entity that copies the model and by models
+that inherit it through `subclass`. Growing it allocates a new table, copies the
+existing entries, repoints every cached model and entity that holds the old
+table, including its capacity, and only then releases the old table. Entities
+therefore never read a released table, and each holder sees the same entries
+the shared table of the original build would hold. The repointing of entities
+was contributed by zanac in
+[pull request 18](https://github.com/retrodiv/AnyBOR-libretro/pull/18).
 
 ## Playable model validation
 
