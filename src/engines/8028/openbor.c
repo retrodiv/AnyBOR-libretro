@@ -16126,6 +16126,22 @@ static bool model_animation_reserve(s_model *model, animation_id_t animation_id)
     }
     memset(animation + model->animation_capacity, 0,
            (size_t)(capacity - model->animation_capacity) * sizeof(*animation));
+    if(model->animation != animation)
+    {
+        /* realloc moved the array: entities that copied this model's data (modeldata is a
+           by-value copy) still point at the freed block, so repoint them. */
+        int i;
+        s_anim **old_animation = model->animation;
+        extern entity **ent_list;
+        for(i = 0; old_animation && ent_list && i < ent_list_size; i++)
+        {
+            if(ent_list[i] && ent_list[i]->modeldata.animation == old_animation)
+            {
+                ent_list[i]->modeldata.animation = animation;
+                ent_list[i]->modeldata.animation_capacity = capacity;
+            }
+        }
+    }
     model->animation = animation;
     model->animation_capacity = capacity;
     return true;
