@@ -588,11 +588,12 @@ int main(int argc,char **argv) {
 '''
 
 
-def keyboard_program(source):
+def keyboard_program(source, platform='LIBRETRO'):
+    """Opening a key row; the desktop originals are SDL builds, the core is LIBRETRO."""
     body = function(source, 'keyboard_setup')
     start = body.index('                    setting = selector;')
     body = body[start:body.index('\n                }', start)]
-    return r'''
+    return '#define ' + platform + ' 1\n' + r'''
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>

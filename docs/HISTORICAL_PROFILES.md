@@ -485,7 +485,6 @@ Official automatic profiles cover declared revisions through 4213. Source commit
 | 4134 | Positive playback frequencies are unrestricted by the earlier three-rate whitelist. |
 | 4137 | The scene `video` command uses the native WebM decoder. Earlier profiles ignore that scene command. |
 | 4141 | Sound-menu completion clears its own active flag; configuration-menu completion retains its native flag behavior. |
-| 4146 | Controller assignment consumes the pending key through the platform input adapter. |
 
 The six-integer hitbox layout retains the native field order, frame conversion,
 storage and collision results. Temporary parser expressions, resolved import

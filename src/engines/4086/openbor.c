@@ -33131,10 +33131,8 @@ void keyboard_setup(int player)
                     setting = selector;
                     ok = savedata.keys[player][setting];
                     savedata.keys[player][setting] = 0;
-#if DOS || SDL || PSP || WII
+#if DOS || SDL || PSP || WII || defined(LIBRETRO)
                     keyboard_getlastkey();
-#else
-                    if(obor_profile_build >= 4146) keyboard_getlastkey();
 #endif
                 }
             }

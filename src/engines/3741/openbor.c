@@ -29187,7 +29187,7 @@ void keyboard_setup(int player){
 					setting = selector;
 					ok = savedata.keys[player][setting];
 					savedata.keys[player][setting] = 0;
-#if DOS || SDL || PSP || WII
+#if DOS || SDL || PSP || WII || defined(LIBRETRO)
 					keyboard_getlastkey();
 #endif
 				}

@@ -631,7 +631,8 @@ The multiplayer regression uses four independent frontend input timelines
 and an original diagnostic game that reports each player's held, newly pressed
 and released keys. It checks the game-visible inputs, not just frontend polling.
 The key setup regression drives the title, Options, Control Options and key
-setup menus of every physical engine. It cancels a waiting row with escape,
+setup menus of every physical engine. It opens each row with a held button,
+which must not be bound to it, cancels a waiting row with escape,
 binds a button to two rows, saves with OK and reads the bound buttons through
 scripts after a new boot; the per-device menus are controls.
 
@@ -844,6 +845,9 @@ Model defense and offense accept the attack labels and group selectors
 defined by the selected profile.
 Renamed controls in 5134 and 6119 retain up to 16 characters in the
 control menu.
+Opening a key row of the control menu discards the pending key in every
+profile, as the desktop builds did, so the button that opened the row is
+not bound to it.
 Boss completion in 5134 and 6119 follows the original zero-count
 condition and victory-pose policy.
 Scripted boss spawns update the original profile counters, and clearing enemies after a boss defeat reports the original attack type.

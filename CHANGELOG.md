@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.62
+
+- Opening a row of the key setup menu discards the pending key in the v3.0
+  profiles from 3020-dev to 4129, as the desktop builds of those versions did,
+  so the button that opened the row is no longer bound to it at once.
+
 ## 0.3.61
 
 - In the engine's own key setup menu, a button pressed while a row waits for a

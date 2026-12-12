@@ -5,7 +5,9 @@ SPDX-License-Identifier: BSD-3-Clause
 Copyright (c) 2026 retrodiv <retrodiv@proton.me>
 
 The host drives the real menus: title, main menu, Options, Control Options and
-the player 1 key setup. While a row waits for a key, the escape button cancels
+the player 1 key setup. Each row opens with a held button that must not be
+bound to it: the engines discard the pending key when a row opens, as the
+desktop builds did. While a row waits for a key, the escape button cancels
 that row and keeps the menu open, as in the original engines. The attack 4
 button is then bound to the Jump row and to the Screenshot row. After OK the
 settings record holds the new row, and a second boot reads the bound buttons
@@ -40,6 +42,7 @@ BOUND_ROW = [UP, DOWN, LEFT, RIGHT, ATTACK, ATTACK2, ATTACK3, JUMP,
 TITLE = 450          # the title blinks from frame 370 in every engine
 GAP = 12             # frames between two presses inside a menu
 SCREEN = 40          # frames for a new menu to open
+ENTRY = 6            # a row opens with a press held over several frames
 
 PROFILES = (
     # Physical engine anchors.
@@ -106,13 +109,13 @@ def menu_schedule(build, device):
     if not device:
         # Escape while the Jump row waits: the row keeps its key and the menu
         # stays open.
-        timeline.press('attack', 1)
+        timeline.press('attack', ENTRY)
         timeline.press('esc', 6)
-        timeline.press('attack', 1)
+        timeline.press('attack', ENTRY)
         timeline.press('attack4', 6)
     for _ in range(ROW_SCREENSHOT - ROW_JUMP):
         timeline.press('down')
-    timeline.press('attack', 1)
+    timeline.press('attack', ENTRY)
     timeline.press('attack4', 6)
     timeline.press('down')
     timeline.press('attack', 2)     # OK: apply and save

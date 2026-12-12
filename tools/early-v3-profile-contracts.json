@@ -1580,12 +1580,12 @@
         ]
       },
       "keyboard": {
-        "program_sha256": "5a3602ef8c3d74fe1004573cbf100ede5a3340b469a3e840fc76728154e04556",
+        "program_sha256": "d28897e3f4fb65de54324a54d59ba1f6cd9f79ad535fd6609222c9cca88152df",
         "cases": [
           {
             "input": [],
             "output": {
-              "calls": 0,
+              "calls": 1,
               "setting": 3,
               "old_key": 7,
               "new_key": 0
@@ -1593,7 +1593,7 @@
           }
         ],
         "output": {
-          "calls": 0,
+          "calls": 1,
           "setting": 3,
           "old_key": 7,
           "new_key": 0
@@ -3730,12 +3730,12 @@
         ]
       },
       "keyboard": {
-        "program_sha256": "5a3602ef8c3d74fe1004573cbf100ede5a3340b469a3e840fc76728154e04556",
+        "program_sha256": "d28897e3f4fb65de54324a54d59ba1f6cd9f79ad535fd6609222c9cca88152df",
         "cases": [
           {
             "input": [],
             "output": {
-              "calls": 0,
+              "calls": 1,
               "setting": 3,
               "old_key": 7,
               "new_key": 0
@@ -3743,7 +3743,7 @@
           }
         ],
         "output": {
-          "calls": 0,
+          "calls": 1,
           "setting": 3,
           "old_key": 7,
           "new_key": 0
@@ -5881,12 +5881,12 @@
         ]
       },
       "keyboard": {
-        "program_sha256": "5a3602ef8c3d74fe1004573cbf100ede5a3340b469a3e840fc76728154e04556",
+        "program_sha256": "d28897e3f4fb65de54324a54d59ba1f6cd9f79ad535fd6609222c9cca88152df",
         "cases": [
           {
             "input": [],
             "output": {
-              "calls": 0,
+              "calls": 1,
               "setting": 3,
               "old_key": 7,
               "new_key": 0
@@ -5894,7 +5894,7 @@
           }
         ],
         "output": {
-          "calls": 0,
+          "calls": 1,
           "setting": 3,
           "old_key": 7,
           "new_key": 0
@@ -8032,12 +8032,12 @@
         ]
       },
       "keyboard": {
-        "program_sha256": "5a3602ef8c3d74fe1004573cbf100ede5a3340b469a3e840fc76728154e04556",
+        "program_sha256": "d28897e3f4fb65de54324a54d59ba1f6cd9f79ad535fd6609222c9cca88152df",
         "cases": [
           {
             "input": [],
             "output": {
-              "calls": 0,
+              "calls": 1,
               "setting": 3,
               "old_key": 7,
               "new_key": 0
@@ -8045,7 +8045,7 @@
           }
         ],
         "output": {
-          "calls": 0,
+          "calls": 1,
           "setting": 3,
           "old_key": 7,
           "new_key": 0
@@ -10183,12 +10183,12 @@
         ]
       },
       "keyboard": {
-        "program_sha256": "5a3602ef8c3d74fe1004573cbf100ede5a3340b469a3e840fc76728154e04556",
+        "program_sha256": "d28897e3f4fb65de54324a54d59ba1f6cd9f79ad535fd6609222c9cca88152df",
         "cases": [
           {
             "input": [],
             "output": {
-              "calls": 0,
+              "calls": 1,
               "setting": 3,
               "old_key": 7,
               "new_key": 0
@@ -10196,7 +10196,7 @@
           }
         ],
         "output": {
-          "calls": 0,
+          "calls": 1,
           "setting": 3,
           "old_key": 7,
           "new_key": 0
@@ -12334,7 +12334,7 @@
         ]
       },
       "keyboard": {
-        "program_sha256": "fb962b09a6683901823ce323eee33972c01e18267972ae74d80566be4ec3b181",
+        "program_sha256": "e5eb77a99922068829e3a1f14da9151e870b1ee97a584dbf991401968bfd93b5",
         "cases": [
           {
             "input": [],

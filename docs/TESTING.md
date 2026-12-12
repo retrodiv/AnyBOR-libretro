@@ -161,7 +161,8 @@ physical controller pairing remains the frontend's responsibility.
 
 The key setup suite opens Control Options from the main menu and edits player
 1's keys in the engine's own menu, for each physical engine and the profiles
-where that menu changes. Escape cancels a waiting row and keeps the menu open;
+where that menu changes. Each row opens with a held button, which is not bound
+to it. Escape cancels a waiting row and keeps the menu open;
 one button is then bound to two rows and saved with OK. The suite reads the
 saved row from the settings record and, after a new boot, the bound buttons
 through `playerkeys` in a level. The 7391-dev and 8023-ncc-dev per-device
