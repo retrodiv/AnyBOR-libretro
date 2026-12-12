@@ -5,14 +5,14 @@
  * register collections. Raw script properties can hold an opaque value.
  */
 
-enum { OBOR_VARLIST_BUCKETS = 256 };
+enum { OBOR_VARLIST_BUCKETS = 65536 };
 static Varlist *obor_varlist_buckets[OBOR_VARLIST_BUCKETS];
 
 static Varlist **obor_varlist_find_slot(const void *value)
 {
     uintptr_t address = (uintptr_t)value;
-    size_t bucket = ((address >> 4) ^ (address >> 12)) &
-                    (OBOR_VARLIST_BUCKETS - 1);
+    uint64_t mixed = (uint64_t)(address >> 4) * 0x9E3779B97F4A7C15ull;
+    size_t bucket = (size_t)(mixed >> 48) & (OBOR_VARLIST_BUCKETS - 1);
     Varlist **slot = &obor_varlist_buckets[bucket];
     while(*slot && *slot != value)
         slot = &(*slot)->obor_owner_next;
