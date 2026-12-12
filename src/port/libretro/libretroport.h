@@ -160,6 +160,7 @@ extern int obor_credits_option;
 extern int obor_health_option;
 extern int obor_energy_option;
 extern int obor_system_type;
+extern int obor_coins_per_credit;
 int obor_credit_take(int player);
 void obor_report_sets(int count, const char *const *names);
 

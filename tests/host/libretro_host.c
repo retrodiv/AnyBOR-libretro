@@ -556,8 +556,8 @@ static bool env_cb(unsigned cmd, void *data)
                 if (!strcmp(cat->key, "dip_switches"))
                     printf("dip_category=%s\n", cat->info);
             for (def = opts->definitions; def->key; ++def) {
-                if (strcmp(def->key, "anybor_system_type")) continue;
-                printf("system_type default=%s values=", def->default_value);
+                if (strcmp(def->key, "anybor_system_type") && strcmp(def->key, "anybor_coins_per_credit")) continue;
+                printf("%s default=%s values=", def->key + 7, def->default_value);
                 for (int i = 0; def->values[i].value; ++i)
                     printf("%s%s=%s", i ? "|" : "", def->values[i].value,
                            def->values[i].label ? def->values[i].label : "");
@@ -635,6 +635,7 @@ static bool env_cb(unsigned cmd, void *data)
         if (!strcmp(storage_var->key, "anybor_health")) storage_env = "OBOR_HEALTH";
         if (!strcmp(storage_var->key, "anybor_energy")) storage_env = "OBOR_ENERGY";
         if (!strcmp(storage_var->key, "anybor_system_type")) storage_env = "OBOR_SYSTEM_TYPE";
+        if (!strcmp(storage_var->key, "anybor_coins_per_credit")) storage_env = "OBOR_COINS_PER_CREDIT";
         if (storage_env && getenv(storage_env)) {
             storage_var->value = getenv(storage_env);
             return true;
@@ -721,8 +722,8 @@ static bool env_cb(unsigned cmd, void *data)
     case RETRO_ENVIRONMENT_SET_VARIABLES:
         if (getenv("OBOR_OPTIONS_TRACE"))
             for (const struct retro_variable *var = data; var->key; ++var)
-                if (!strcmp(var->key, "anybor_system_type"))
-                    printf("variables frame=%d system_type=%s\n", g_frame, var->value);
+                if (!strcmp(var->key, "anybor_system_type") || !strcmp(var->key, "anybor_coins_per_credit"))
+                    printf("variables frame=%d %s=%s\n", g_frame, var->key + 7, var->value);
         if (getenv("OBOR_VIDEO_TRACE")) {
             const struct retro_variable *var = data;
             printf("option_order=");

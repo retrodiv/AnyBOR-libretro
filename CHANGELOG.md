@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.53
+
+- Add Coins Per Credit (`anybor_coins_per_credit`) to the DIP Switches
+  category, after System Type and shown only with an Arcade Machine System
+  Type: 1/4 and 1/2 give four or two credits for each coin, 0 (Free Play) lets
+  Start alone begin a game with FREE PLAY on the title, 1 (the default) gives
+  one credit per coin, and 2 to 9 need that many coins for each credit. Until
+  a credit is complete the title shows INSERT N COINS or INSERT 1 COIN with the
+  coins still missing; those coins are kept until they complete a credit, also
+  between games, and with `noshare` each player counts their own. An Arcade
+  Machine hides the Credits option and ignores it: the machine starts with no
+  credits, and free play comes only from Coins Per Credit 0.
+
 ## 0.3.52
 
 - With an Arcade Machine System Type, the title with credits inserted shows

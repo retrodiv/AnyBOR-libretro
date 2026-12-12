@@ -160,11 +160,12 @@ The macros account for the active character's facing direction.
 | Screenshot Key Saves Images | `anybor_screenshot_files` | **Off**. The screenshot key saves no image; scripts and menus still read the key. **On** saves `<game> - NNNN.png` to the game's `ScreenShots` folder whenever the game allows it. Applies when content is loaded. |
 | File Logging | `anybor_file_logging` | **On**. Writes the engine's `OpenBorLog.txt` and `ScriptLog.txt` to the game's `Logs` folder as the game runs, flushing every line. **Off** creates and writes neither file. The core keeps the most recent engine log text in memory in both modes, so the load-failure message and Forward Game Log work identically. Applies when content is loaded. |
 | Forward Game Log | `anybor_gamelog` | **Off**. Mirrors the engine log, read from memory, into the frontend log. |
-| System Type | `anybor_system_type` | **Default (Game Console)** plays the game as its engine build does; the choice is stored as `Default`. **Arcade Machine** plays it as a coin-operated machine with the game's mode menu; see [Arcade machine](#arcade-machine). Once the game is loaded, one **Arcade Machine: <mode>** value per mode of the game starts that mode directly; these are stored as `Arcade Machine 1`, `Arcade Machine 2` and so on, and an unknown stored value selects Arcade Machine. Any Arcade Machine value hides Unlock All Secrets and Allow Inserting Coins and treats both as On without changing their stored values. DIP Switches category. Applies when content is loaded. |
+| System Type | `anybor_system_type` | **Default (Game Console)** plays the game as its engine build does; the choice is stored as `Default`. **Arcade Machine** plays it as a coin-operated machine with the game's mode menu; see [Arcade machine](#arcade-machine). Once the game is loaded, one **Arcade Machine: <mode>** value per mode of the game starts that mode directly; these are stored as `Arcade Machine 1`, `Arcade Machine 2` and so on, and an unknown stored value selects Arcade Machine. Any Arcade Machine value hides Unlock All Secrets and Allow Inserting Coins and treats both as On, and hides Credits and ignores it, without changing their stored values. DIP Switches category. Applies when content is loaded. |
+| Coins Per Credit | `anybor_coins_per_credit` | The price of a credit with an Arcade Machine System Type, shown only then. **1/4** and **1/2** give four or two credits for each coin. **0 (Free Play)**, stored as `0`, lets Start alone begin a game and the title shows FREE PLAY. **1**, the default, gives one credit for each coin. **2** to **9** need that many coins for each credit; the coins inserted towards the next credit stay until they complete it, also from one game to the next. DIP Switches category. Applies when content is loaded. |
 | Unlock All Secrets | `anybor_unlock_all_secrets` | **Off**. **On** unlocks the game's secrets (locked modes, secret characters and unlockable backgrounds) as if the game had been completed, in memory only. The saved game is never changed. DIP Switches category. Applies when content is loaded. |
 | Allow Inserting Coins | `anybor_allow_inserting_coins` | **Off**. The coin button does nothing and the game's credits and continue countdown are unchanged. **On** adds one credit for each coin inserted with Select while a level is played (to the shared pool, or to the pressing player's own credits when the game keeps credits separate), up to 99, and keeps the continue countdown at its full ten seconds when no credits are left, so a coin can be inserted and Start continues. Presses in menus and selection screens are ignored. DIP Switches category. Applies when content is loaded. |
 | Lives | `anybor_lives` | **Default** keeps each game mode's own number of lives. 1 to 9 replaces it for every mode when a game starts and when a player joins. **Infinite** turns on the engine's infinite lives; the game shows 9 lives, which stay at 9 after a death and when extra lives are earned, and a player who joins or continues starts with 9. Any choice other than Default removes the infinite lives entry from the game's cheat menu and overrides the game's own setting of that cheat. DIP Switches category. Applies when content is loaded. |
-| Credits | `anybor_credits` | **Default** keeps each game mode's own number of credits (continues). 1 to 9 replaces it for every mode when a game starts and when a player joins. **Infinite (Free Play)** turns on the engine's infinite credits; the game shows Free Play in place of its credits text, at the same position and in the same font. The choice is stored as `Infinite`. Any choice other than Default removes the infinite credits entry from the game's cheat menu and overrides the game's own setting of that cheat. DIP Switches category. Applies when content is loaded. |
+| Credits | `anybor_credits` | **Default** keeps each game mode's own number of credits (continues). 1 to 9 replaces it for every mode when a game starts and when a player joins. **Infinite (Free Play)** turns on the engine's infinite credits; the game shows Free Play in place of its credits text, at the same position and in the same font. The choice is stored as `Infinite`. Any choice other than Default removes the infinite credits entry from the game's cheat menu and overrides the game's own setting of that cheat. Hidden and ignored with an Arcade Machine System Type. DIP Switches category. Applies when content is loaded. |
 | Health | `anybor_health` | **Default** keeps the game's own setting. **Infinite** turns on the engine's infinite health, removes its entry from the game's cheat menu and overrides the game's own setting of that cheat. DIP Switches category. Applies when content is loaded. |
 | Energy | `anybor_energy` | **Default** keeps the game's own setting. **Infinite** turns on infinite energy for players in the engine profiles that provide it (v3.0 7391-dev and later), removes its entry from the game's cheat menu and overrides the game's own setting of that cheat. Earlier profiles have no working cheat of that kind and ignore the option. DIP Switches category. Applies when content is loaded. |
 | Content Override Directives | `anybor_content_overrides` | **On** applies the override directives of `AnyBOR.ini` rules and `.anybor` descriptors: engine profile, [presentation and CRT directives](CONTENT_CONFIGURATION.md#scoped-presentation-directives), controls and labels. **Off** ignores them; payload selection, named input preparation and all validation still apply. The engine, controls and labels are read when content is loaded; presentation follows the option during play. In Development. See [Content Override Directives](CONTENT_CONFIGURATION.md#content-override-directives). |
@@ -180,16 +181,21 @@ With an Arcade Machine System Type, every engine profile runs the game as a
 coin-operated machine:
 
 - Without credits the title shows INSERT COIN where the engine shows PRESS
-  START, in the same font and with the same blink. With credits inserted,
+  START, in the same font and with the same blink. When a credit costs 2 to 9
+  coins it shows the coins still missing for the next credit instead: INSERT 2
+  COINS, INSERT 1 COIN and so on. With credits inserted,
   INSERT COIN gives way to two centred lines in that font: PRESS START, with
   the engine's blink, one line above that row, and CREDIT 1 or CREDITS N,
   without blinking, one line below it; the row between them stays empty. When
   the game keeps credits per player (`noshare`), N counts every player's
-  credits together. With Credits Infinite (Free Play) the lower line reads
+  credits together. With Coins Per Credit 0 (Free Play) the lower line reads
   FREE PLAY and Start alone begins a game.
-- The machine starts with no credits when Credits is Default, or with 1 to 9
-  credits already in it. Each inserted coin adds one credit, up to 99, on the
-  title, in the mode menu, on the selection screen and during play.
+- The machine starts with no credits; the Credits option is hidden and has no
+  effect. Coins buy credits at the Coins Per Credit price, up to 99 credits, on
+  the title, in the mode menu, on the selection screen and during play: one
+  coin gives four, two or one credits, or a credit needs 2 to 9 coins. Coins
+  towards the next credit are kept until they complete it, also from one game
+  to the next, and are not shown while full credits exist.
 - Start with a credit leads to the game's mode menu, or straight into the mode
   chosen with **Arcade Machine: <mode>**; a game with one mode starts it at once.
   The selection screen and the game follow. Each player who joins or continues
@@ -207,8 +213,9 @@ coin-operated machine:
   play as in the game.
 - Unused credits stay in the machine for the next game. When the game keeps
   credits per player (`noshare`), each player's coins add to that
-  player's own credits, a player needs one of them to join, and Credits 1 to 9
-  gives each player that many.
+  player's own credits, with that player's own count of coins towards a
+  credit, and a player needs one of them to join. Without credits, the title
+  then shows the coins missing for the player closest to a credit.
 - The inserted credits replace the game's own credits value for each mode.
   Every mode, including modes the game unlocks by completion, is listed and
   playable. A game that starts directly in a mode (`skiptoset`) keeps its own

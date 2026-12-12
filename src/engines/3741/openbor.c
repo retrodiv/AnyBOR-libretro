@@ -26291,6 +26291,10 @@ static void obor_lives_limit(void)
  * returns there when the game ends. The game's own per-set credits value is not
  * used. */
 static int obor_arcade_coins[4];
+/* Coins towards the next credit while a credit costs more than one coin: [4]
+ * for the shared pool, [p] for player p's with noshare. They stay from one game
+ * to the next until they complete a credit. */
+static int obor_arcade_partial[5];
 static int obor_arcade_granted;
 static int obor_arcade_playing;
 static int obor_arcade_reselect;
@@ -26332,6 +26336,8 @@ static void obor_arcade_boot(void)
 	n = obor_credits_option > 0 ? obor_credits_option : obor_arcade_free();
 	for(i = 0; i < 4; i++)
 		obor_arcade_coins[i] = noshare ? n : 0;
+	for(i = 0; i < 5; i++)
+		obor_arcade_partial[i] = 0;
 	credits = noshare ? 0 : n;
 }
 
@@ -26345,14 +26351,48 @@ static int obor_arcade_credits(void)
 	return n;
 }
 
-/* The arcade text of the title: INSERT COIN in the PRESS START slot while the
- * machine has no credits; PRESS START one line above it once Start can begin a
- * game. */
+/* A coin into a pool (4 = the shared pool, otherwise player p's): the credits
+ * it adds at the Coins Per Credit price. The game console adds one. */
+static int obor_arcade_coin(int pool)
+{
+	if(!obor_system_type || obor_coins_per_credit == 0 || obor_coins_per_credit == 1)
+		return 1;
+	if(obor_coins_per_credit < 0)
+		return -obor_coins_per_credit;
+	if(++obor_arcade_partial[pool] < obor_coins_per_credit)
+		return 0;
+	obor_arcade_partial[pool] = 0;
+	return 1;
+}
+
+/* The INSERT text of a pool without a credit (4 = the shared pool, p = player
+ * p's, -1 = the machine, which with noshare is the player closest to a credit):
+ * INSERT COIN, or with a price of two coins or more the coins still missing for
+ * the next credit, INSERT 1 COIN or INSERT N COINS. */
+static const char *obor_arcade_insert(int pool)
+{
+	static char text[64];
+	int p, n = obor_arcade_partial[noshare ? (pool < 0 ? 0 : pool) : 4];
+	if(obor_coins_per_credit < 2)
+		return "INSERT COIN";
+	for(p = 1; noshare && pool < 0 && p < 4; p++)
+		if(obor_arcade_partial[p] > n)
+			n = obor_arcade_partial[p];
+	n = obor_coins_per_credit - n;
+	if(n == 1)
+		return "INSERT 1 COIN";
+	snprintf(text, sizeof(text), "INSERT %i COINS", n);
+	return text;
+}
+
+/* The arcade text of the title: the INSERT text in the PRESS START slot while
+ * the machine has no credits; PRESS START one line above it once Start can
+ * begin a game. */
 static const char *obor_arcade_title(void)
 {
 	if(obor_arcade_free() || obor_arcade_credits() > 0)
 		return "PRESS START";
-	return "INSERT COIN";
+	return obor_arcade_insert(-1);
 }
 
 /* The title line one line below the PRESS START slot, drawn without the blink:
@@ -26434,19 +26474,25 @@ static void obor_credit_insert(void)
 		{
 			if(credits >= 99)
 				continue;
-			credits++;
+			credits += obor_arcade_coin(4);
+			if(credits > 99)
+				credits = 99;
 		}
 		else if(obor_system_type && !player[p].hasplayed)
 		{
 			if(obor_arcade_coins[p] >= 99)
 				continue;
-			obor_arcade_coins[p]++;
+			obor_arcade_coins[p] += obor_arcade_coin(p);
+			if(obor_arcade_coins[p] > 99)
+				obor_arcade_coins[p] = 99;
 		}
 		else
 		{
 			if(player[p].credits >= 99)
 				continue;
-			player[p].credits++;
+			player[p].credits += obor_arcade_coin(p);
+			if(player[p].credits > 99)
+				player[p].credits = 99;
 		}
 		if(SAMPLE_1UP >= 0)
 			sound_play_sample(SAMPLE_1UP, 0, savedata.effectvol, savedata.effectvol, 100);

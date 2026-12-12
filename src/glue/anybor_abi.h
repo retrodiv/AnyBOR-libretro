@@ -27,7 +27,7 @@
 extern "C" {
 #endif
 
-#define OBOR_ABI_VERSION 14u
+#define OBOR_ABI_VERSION 15u
 
 #define OBOR_EXIT_MEMORY_FAULT (-2)
 #define OBOR_LOW_RAM_MESSAGE "Not enough RAM to run this game."
@@ -191,6 +191,10 @@ typedef struct {
      * engine has read levels.txt. The strings are valid only during the call.
      * May be NULL. */
     void (*sets_loaded)(uint32_t count, const char *const *names);
+    /* DIP Switches Coins Per Credit, a session value that is not part of a
+     * savestate and is used only with an Arcade Machine System Type: n > 0 =
+     * n coins for each credit, 0 = free play, -n = n credits for each coin. */
+    int32_t coins_per_credit;
 } obor_boot_info;
 
 /* Every function below is implemented by each linked engine object and wired

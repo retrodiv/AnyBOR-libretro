@@ -875,6 +875,18 @@ static int opt_cheat_amount(const char *key)
     return value[0] >= '1' && value[0] <= '9' && !value[1] ? value[0] - '0' : 0;
 }
 
+/* Coins Per Credit: "1/4" = -4 and "1/2" = -2 (credits per coin), "0" (labelled
+ * "0 (Free Play)" in the v1 list) = 0, free play, and "1".."9" = coins per
+ * credit. Anything else is 1. */
+static int coins_per_credit_option(void)
+{
+    const char *value = option_value("anybor_coins_per_credit");
+    if (!strcmp(value, "1/4")) return -4;
+    if (!strcmp(value, "1/2")) return -2;
+    if (!strcmp(value, "0") || !strcmp(value, "0 (Free Play)")) return 0;
+    return value[0] >= '1' && value[0] <= '9' && !value[1] ? value[0] - '0' : 1;
+}
+
 static bool opt_is_on(const char *key, bool defval)
 {
     struct retro_variable var = { key, NULL };
@@ -908,13 +920,16 @@ static bool update_option_visibility(void)
         if (delivered) g_crt_options_visible = (int)visible;
     }
     /* The arcade machine treats Unlock All Secrets and Allow Inserting Coins as
-     * On; their stored values stay and reappear with Default (Game Console). */
+     * On and ignores Credits; their stored values stay and reappear with Default
+     * (Game Console). Coins Per Credit exists only in the arcade machine. */
     visible = system_type_option() == 0;
     if (g_dip_options_visible != (int)visible) {
         bool delivered = true;
-        const char *const keys[] = { "anybor_unlock_all_secrets", "anybor_allow_inserting_coins" };
+        const char *const keys[] = { "anybor_unlock_all_secrets", "anybor_allow_inserting_coins", "anybor_credits",
+                                     "anybor_coins_per_credit" };
         for (const char *key : keys) {
-            struct retro_core_option_display display = { key, visible };
+            bool shown = strcmp(key, "anybor_coins_per_credit") ? visible : !visible;
+            struct retro_core_option_display display = { key, shown };
             bool accepted = env_cb(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_DISPLAY, &display);
             delivered = accepted && delivered;
             changed = changed || accepted;
@@ -1475,17 +1490,31 @@ void retro_set_environment(retro_environment_t cb)
               "System Type",
               "Default (Game Console) plays the game as its engine build does. Arcade "
               "Machine plays it as a coin-operated machine: the title shows INSERT COIN, "
-              "or FREE PLAY with Credits Infinite (Free Play); each coin adds one "
-              "credit, and Start with a credit "
+              "or FREE PLAY with Coins Per Credit 0 (Free Play); coins buy credits as "
+              "Coins Per Credit sets, and Start with a credit "
               "leads to the game's mode menu, and the main menu and options are not "
               "reachable. Start during play does not pause the game. A finished game "
               "returns to the title. Once the game is loaded, "
               "one Arcade Machine value per mode starts that mode directly. Arcade "
               "Machine hides Unlock All Secrets and Allow Inserting Coins and treats "
-              "both as On. Changes apply when content is loaded.",
+              "both as On, and hides Credits: the machine starts with no credits. "
+              "Changes apply when content is loaded.",
               NULL, "dip_switches",
               { { "Default", "Default (Game Console)" }, { "Arcade Machine", NULL }, { NULL, NULL } },
               "Default" },
+            { "anybor_coins_per_credit", "Coins Per Credit",
+              "Coins Per Credit",
+              "The price of a credit on an Arcade Machine. 1/4 and 1/2 give four or "
+              "two credits for each coin, 1 one credit per coin, and 2 to 9 need that "
+              "many coins for each credit; until a credit is complete the title shows "
+              "how many coins are still missing. 0 (Free Play) lets Start alone begin "
+              "a game, and the title shows FREE PLAY. Shown only with an Arcade "
+              "Machine System Type. Changes apply when content is loaded.",
+              NULL, "dip_switches",
+              { { "1/4", NULL }, { "1/2", NULL }, { "0", "0 (Free Play)" }, { "1", NULL },
+                { "2", NULL }, { "3", NULL }, { "4", NULL }, { "5", NULL }, { "6", NULL },
+                { "7", NULL }, { "8", NULL }, { "9", NULL }, { NULL, NULL } },
+              "1" },
             { "anybor_unlock_all_secrets", "Unlock All Secrets",
               "Unlock All Secrets",
               "On unlocks the game's secrets (locked modes, secret characters and "
@@ -1639,6 +1668,7 @@ void retro_set_environment(retro_environment_t cb)
         { "anybor_file_logging", "File Logging; On|Off" },
         { "anybor_gamelog", "Forward Game Log; Off|On" },
         { "anybor_system_type", g_system_type_legacy },
+        { "anybor_coins_per_credit", "Coins Per Credit; 1|2|3|4|5|6|7|8|9|1/4|1/2|0 (Free Play)" },
         { "anybor_unlock_all_secrets", "Unlock All Secrets; Off|On" },
         { "anybor_allow_inserting_coins", "Allow Inserting Coins; Off|On" },
         { "anybor_lives", "Lives; Default|1|2|3|4|5|6|7|8|9|Infinite" },
@@ -2036,10 +2066,14 @@ static bool boot_engine(void)
     boot.energy = !strcmp(option_value("anybor_energy"), "Infinite") ? 1 : 0;
     boot.system_type = system_type_option();
     boot.sets_loaded = engine_sets_loaded;
+    boot.coins_per_credit = coins_per_credit_option();
     if (boot.system_type) {
-        /* The arcade machine treats both hidden options as On. */
+        /* The arcade machine treats both hidden options as On. Credits is hidden
+         * too: the machine starts with no credits, and free play comes from
+         * Coins Per Credit 0. */
         boot.allow_credits = 1;
         boot.unlock_all_modes = 1;
+        boot.credits = boot.coins_per_credit ? 0 : -1;
     }
     boot.log_write = game_log_sink;
     g_content_level = -1;
