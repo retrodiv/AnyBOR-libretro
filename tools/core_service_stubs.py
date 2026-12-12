@@ -26,6 +26,10 @@ FUNCTIONS = {
     'obor_cheat_action': ('int obor_cheat_action(int selector, int first);',
                           'int obor_cheat_action(int selector, int first)'
                           ' { return selector < first ? selector : selector < first + 3 ? selector : first + 3; }'),
+    'obor_arcade_free': ('int obor_arcade_free(void);', 'int obor_arcade_free(void) { return 0; }'),
+    'obor_arcade_insert': ('const char *obor_arcade_insert(int pool);',
+                           'const char *obor_arcade_insert(int pool) { (void)pool; return "INSERT COIN"; }'),
+    'capture_scan_pad': ('void capture_scan_pad(void);', 'void capture_scan_pad(void) {}'),
     'obor_cheat_apply': ('void obor_cheat_apply(void);', 'void obor_cheat_apply(void) {}'),
     'obor_lives_limit': ('void obor_lives_limit(void);', 'void obor_lives_limit(void) {}'),
     'obor_credit_insert': ('void obor_credit_insert(void);', 'void obor_credit_insert(void) {}'),
