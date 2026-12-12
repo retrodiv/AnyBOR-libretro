@@ -32,6 +32,14 @@ Flag incorporated third-party material and retain its terms. Changes to external
 must identify the original source and the modifications. A contribution
 does not relicense code or assets owned by other parties.
 
+Every commit in a pull request must carry a `Signed-off-by` line with the
+author's real name and email address (`git commit -s`). The sign-off certifies
+the [Developer Certificate of Origin 1.1](https://developercertificate.org/):
+the contribution is the author's own work, or the author has the right to
+submit it under the license that applies to it, and it does not include code,
+data or assets derived from software or content the author has no right to
+redistribute. Pull requests without a sign-off on every commit are not merged.
+
 Source hashes in SOURCES.json describe the distributed snapshot. The build
 receipt records the actual source hashes, toolchain and binary; packaging
 rejects binaries whose source tree or notice dossier has changed since the

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.44
+
+- Require a `Signed-off-by` line certifying the Developer Certificate of Origin
+  1.1 on every commit of a pull request, as described in CONTRIBUTING.md.
+
 ## 0.3.43
 
 - Give players 2-4 their own default RetroPad bindings in the v4.0 8020-dev,
