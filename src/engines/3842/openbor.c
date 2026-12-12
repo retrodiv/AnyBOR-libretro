@@ -22753,6 +22753,46 @@ static void obor_arcade_finish(void)
 
 /* AnyBOR: while a level is played, the core's credit button adds one credit to
  * the shared pool, or to its own player's pool when the game uses noshare. */
+/* AnyBOR: while coins are accepted and every player is out, a coin restarts
+ * the engine's countdown at its starting value, and a press of attack, jump,
+ * special or Start skips the rest of its current unit. Nothing is skipped
+ * while a player joins, or when a player presses Start with a credit for them,
+ * so joining and continuing work as in the engine. Everything comes from the
+ * engine's own state, which a save state holds: a level without any player
+ * entity is the engine's countdown, and the last player's death starts it at
+ * 10 units whenever coins are accepted (its half-unit start needs coins
+ * refused; an Arcade Machine System Type accepts them). */
+static void obor_out_countdown_input(int coin)
+{
+	int p;
+	if(!obor_allow_credits || level == NULL || player[0].ent || player[1].ent || player[2].ent ||
+	   player[3].ent)
+		return;
+	if(coin)
+	{
+		timeleft = 10 * COUNTER_SPEED;
+		return;
+	}
+	for(p = 0; p < 4; p++)
+	{
+		if(player[p].joining)
+			return;
+		if((player[p].newkeys & FLAG_START) &&
+		   (player[p].credits || credits || (!player[p].hasplayed && noshare && obor_arcade_can_join(p))))
+			return;
+	}
+	for(p = 0; p < 4; p++)
+	{
+		if(player[p].newkeys & (FLAG_ATTACK | FLAG_ATTACK2 | FLAG_ATTACK3 | FLAG_ATTACK4 | FLAG_JUMP |
+		                        FLAG_SPECIAL | FLAG_START))
+		{
+			if(timeleft > 0)
+				timeleft = (timeleft - 1) / COUNTER_SPEED * COUNTER_SPEED;
+			return;
+		}
+	}
+}
+
 static void obor_credit_insert(void)
 {
 	int p;
@@ -22786,9 +22826,11 @@ static void obor_credit_insert(void)
 			if(player[p].credits > 99)
 				player[p].credits = 99;
 		}
+		obor_out_countdown_input(1);
 		if(SAMPLE_1UP >= 0)
 			sound_play_sample(SAMPLE_1UP, 0, savedata.effectvol, savedata.effectvol, 100);
 	}
+	obor_out_countdown_input(0);
 }
 
 void update(int ingame, int usevwait)

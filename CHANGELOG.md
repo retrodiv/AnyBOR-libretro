@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.57
+
+- While coins are accepted (an Arcade Machine System Type, or Allow Inserting
+  Coins On) and every player is out, a coin restarts the engine's countdown
+  before the end of the game from its full value, and a press of attack, jump,
+  special or Start skips the rest of its current unit. Start from a player
+  with a credit available still joins or continues. The game console without
+  coins is unchanged.
+
 ## 0.3.56
 
 - Rename the Default value of Lives, Credits, Health, Energy and Coin Slots to
