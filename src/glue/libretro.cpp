@@ -865,7 +865,7 @@ static void publish_system_type_sets(void)
     update_option_visibility();
 }
 
-/* Amount choices: "Default" = 0, "Infinite" = -1, "1".."9" = the digit. The
+/* Amount choices: "Game-Defined" = 0, "Infinite" = -1, "1".."9" = the digit. The
  * Credits entry is labelled "Infinite (Free Play)" in the v1 list; both
  * spellings select Infinite. */
 static int opt_cheat_amount(const char *key)
@@ -887,8 +887,8 @@ static int coins_per_credit_option(void)
     return value[0] >= '1' && value[0] <= '9' && !value[1] ? value[0] - '0' : 1;
 }
 
-/* Coin Slots: "Default" = 0 (the game's noshare), "Shared" = 1, "Individual" = 2.
- * Anything else is Default. */
+/* Coin Slots: "Game-Defined" = 0 (the game's noshare), "Shared" = 1, "Individual"
+ * = 2. Anything else is Game-Defined. */
 static int coin_slots_option(void)
 {
     const char *value = option_value("anybor_coin_slots");
@@ -1528,7 +1528,7 @@ void retro_set_environment(retro_environment_t cb)
               "1" },
             { "anybor_coin_slots", "Coin Slots",
               "Coin Slots",
-              "How the coins of an Arcade Machine are shared. Default follows the "
+              "How the coins of an Arcade Machine are shared. Game-Defined follows the "
               "game: one credit pool for all players, or one per player when the "
               "game keeps credits per player. Shared gives all players one coin "
               "slot and one credit pool. Individual gives each player a coin slot, "
@@ -1536,8 +1536,8 @@ void retro_set_environment(retro_environment_t cb)
               "with an Arcade Machine System Type. Changes apply when content is "
               "loaded.",
               NULL, "dip_switches",
-              { { "Default", NULL }, { "Shared", NULL }, { "Individual", NULL }, { NULL, NULL } },
-              "Default" },
+              { { "Game-Defined", NULL }, { "Shared", NULL }, { "Individual", NULL }, { NULL, NULL } },
+              "Game-Defined" },
             { "anybor_unlock_all_secrets", "Unlock All Secrets",
               "Unlock All Secrets",
               "On unlocks the game's secrets (locked modes, secret characters and "
@@ -1558,35 +1558,35 @@ void retro_set_environment(retro_environment_t cb)
               "Lives",
               "Replaces the number of lives each player starts with, in every game "
               "mode, or turns on the engine's infinite lives, which the game shows "
-              "as 9. Default keeps the game's own value. A choice other than Default "
+              "as 9. Game-Defined keeps the game's own value. A choice other than Game-Defined "
               "removes the infinite lives entry from the game's cheat menu. Changes "
               "apply when content is loaded.",
               NULL, "dip_switches",
-              { { "Default", NULL }, { "1", NULL }, { "2", NULL }, { "3", NULL },
+              { { "Game-Defined", NULL }, { "1", NULL }, { "2", NULL }, { "3", NULL },
                 { "4", NULL }, { "5", NULL }, { "6", NULL }, { "7", NULL },
                 { "8", NULL }, { "9", NULL }, { "Infinite", NULL }, { NULL, NULL } },
-              "Default" },
+              "Game-Defined" },
             { "anybor_credits", "Credits",
               "Credits",
               "Replaces the number of credits (continues) each game mode gives, "
               "or turns on the engine's infinite credits (Free Play), which the game "
-              "shows as Free Play in place of the credits count. Default keeps the "
-              "game's own value. A choice other than Default removes the infinite "
+              "shows as Free Play in place of the credits count. Game-Defined keeps the "
+              "game's own value. A choice other than Game-Defined removes the infinite "
               "credits entry from the game's cheat menu. Changes apply when content "
               "is loaded.",
               NULL, "dip_switches",
-              { { "Default", NULL }, { "1", NULL }, { "2", NULL }, { "3", NULL },
+              { { "Game-Defined", NULL }, { "1", NULL }, { "2", NULL }, { "3", NULL },
                 { "4", NULL }, { "5", NULL }, { "6", NULL }, { "7", NULL },
                 { "8", NULL }, { "9", NULL }, { "Infinite", "Infinite (Free Play)" }, { NULL, NULL } },
-              "Default" },
+              "Game-Defined" },
             { "anybor_health", "Health",
               "Health",
-              "Infinite turns on the engine's infinite health. Default keeps the "
+              "Infinite turns on the engine's infinite health. Game-Defined keeps the "
               "game's own setting. Infinite removes the infinite health entry "
               "from the game's cheat menu. Changes apply when content is loaded.",
               NULL, "dip_switches",
-              { { "Default", NULL }, { "Infinite", NULL }, { NULL, NULL } },
-              "Default" },
+              { { "Game-Defined", NULL }, { "Infinite", NULL }, { NULL, NULL } },
+              "Game-Defined" },
             { "anybor_energy", "Energy",
               "Energy",
               "Infinite energy for players, in engine profiles that provide it "
@@ -1594,8 +1594,8 @@ void retro_set_environment(retro_environment_t cb)
               "Infinite removes the infinite energy entry from the game's cheat "
               "menu. Changes apply when content is loaded.",
               NULL, "dip_switches",
-              { { "Default", NULL }, { "Infinite", NULL }, { NULL, NULL } },
-              "Default" },
+              { { "Game-Defined", NULL }, { "Infinite", NULL }, { NULL, NULL } },
+              "Game-Defined" },
             { "anybor_content_overrides", "Content Override Directives", "Content Override Directives",
               "Applies the override directives of AnyBOR.ini rules and .anybor descriptors: engine profile, "
               "presentation and CRT directives, controls and labels. Off ignores them; payload selection "
@@ -1692,13 +1692,13 @@ void retro_set_environment(retro_environment_t cb)
         { "anybor_gamelog", "Forward Game Log; Off|On" },
         { "anybor_system_type", g_system_type_legacy },
         { "anybor_coins_per_credit", "Coins Per Credit; 1|2|3|4|5|6|7|8|9|1/4|1/2|0 (Free Play)" },
-        { "anybor_coin_slots", "Coin Slots; Default|Shared|Individual" },
+        { "anybor_coin_slots", "Coin Slots; Game-Defined|Shared|Individual" },
         { "anybor_unlock_all_secrets", "Unlock All Secrets; Off|On" },
         { "anybor_allow_inserting_coins", "Allow Inserting Coins; Off|On" },
-        { "anybor_lives", "Lives; Default|1|2|3|4|5|6|7|8|9|Infinite" },
-        { "anybor_credits", "Credits; Default|1|2|3|4|5|6|7|8|9|Infinite (Free Play)" },
-        { "anybor_health", "Health; Default|Infinite" },
-        { "anybor_energy", "Energy; Default|Infinite" },
+        { "anybor_lives", "Lives; Game-Defined|1|2|3|4|5|6|7|8|9|Infinite" },
+        { "anybor_credits", "Credits; Game-Defined|1|2|3|4|5|6|7|8|9|Infinite (Free Play)" },
+        { "anybor_health", "Health; Game-Defined|Infinite" },
+        { "anybor_energy", "Energy; Game-Defined|Infinite" },
         { "anybor_content_overrides", "Content Override Directives; On|Off" },
         { "anybor_clear_local_data", "Clear Current Game Saved Data on Load; Off|On" },
         { "anybor_clear_game_cache", "Clear Current Game Cache on Unload; On|Off" },

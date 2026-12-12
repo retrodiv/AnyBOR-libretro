@@ -23,7 +23,7 @@
  *   OBOR_GAMELOG=On|Off   set the Forward game log core option
  *   OBOR_FILE_LOGGING=On|Off  set File Logging (always answered; default On)
  *   OBOR_ALLOW_CREDITS / OBOR_UNLOCK_ALL_MODES (Off|On), OBOR_LIVES / OBOR_CREDITS
- *       (Default|1..9|Infinite), OBOR_HEALTH / OBOR_ENERGY (Default|Infinite)
+ *       (Game-Defined|1..9|Infinite), OBOR_HEALTH / OBOR_ENERGY (Game-Defined|Infinite)
  *       set the DIP Switches options; unset leaves the core default
  *   OBOR_SYSTEM_TYPE=Default|Arcade Machine|Arcade Machine N   System Type option
  *   OBOR_OPTIONS_TRACE=1   print the DIP Switches declarations, the System Type

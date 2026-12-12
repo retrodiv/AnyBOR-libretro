@@ -162,12 +162,12 @@ static void check_values(const option_snapshot &option) {
         assert(option.values==std::vector<std::string>({"Off","On"}));
     }
     if (option.key=="anybor_lives" || option.key=="anybor_credits") {
-        assert(option.default_value=="Default");
-        assert(option.values==std::vector<std::string>({"Default","1","2","3","4","5","6","7","8","9","Infinite"}));
+        assert(option.default_value=="Game-Defined");
+        assert(option.values==std::vector<std::string>({"Game-Defined","1","2","3","4","5","6","7","8","9","Infinite"}));
     }
     if (option.key=="anybor_health" || option.key=="anybor_energy") {
-        assert(option.default_value=="Default");
-        assert(option.values==std::vector<std::string>({"Default","Infinite"}));
+        assert(option.default_value=="Game-Defined");
+        assert(option.values==std::vector<std::string>({"Game-Defined","Infinite"}));
     }
     if (option.key=="anybor_system_type") {
         // Default, Arcade Machine and, once the game's sets are known, one value per set.
@@ -181,8 +181,8 @@ static void check_values(const option_snapshot &option) {
         assert(option.values==std::vector<std::string>({"1","2","3","4","5","6","7","8","9","1/4","1/2","0"}));
     }
     if (option.key=="anybor_coin_slots") {
-        assert(option.default_value=="Default");
-        assert(option.values==std::vector<std::string>({"Default","Shared","Individual"}));
+        assert(option.default_value=="Game-Defined");
+        assert(option.values==std::vector<std::string>({"Game-Defined","Shared","Individual"}));
     }
     if (option.key=="anybor_allow_inserting_coins") {
         assert(option.default_value=="Off");

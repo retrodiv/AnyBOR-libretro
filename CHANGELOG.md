@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.56
+
+- Rename the Default value of Lives, Credits, Health, Energy and Coin Slots to
+  Game-Defined, which is also the stored value; a stored `Default` is no longer
+  recognised and selects Game-Defined, the default. System Type keeps Default
+  (Game Console) and Coins Per Credit keeps 1 as its default.
+
 ## 0.3.55
 
 - Add Coin Slots (`anybor_coin_slots`) to the DIP Switches category, after
