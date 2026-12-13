@@ -913,6 +913,24 @@ static void obor_cheat_apply(void)
         active |= obor_profile_cheat_mask(CHEAT_OPTIONS_ENERGY_ACTIVE);
         on |= obor_profile_cheat_mask(CHEAT_OPTIONS_ENERGY_ACTIVE);
     }
+    if(obor_extra_cheats & OBOR_CHEAT_IMPLACABLE)
+    {
+        menu |= obor_profile_cheat_mask(CHEAT_OPTIONS_IMPLACABLE_MENU);
+        active |= obor_profile_cheat_mask(CHEAT_OPTIONS_IMPLACABLE_ACTIVE);
+        on |= obor_profile_cheat_mask(CHEAT_OPTIONS_IMPLACABLE_ACTIVE);
+    }
+    if(obor_extra_cheats & OBOR_CHEAT_MULTIHIT)
+    {
+        menu |= obor_profile_cheat_mask(CHEAT_OPTIONS_MULTIHIT_MENU);
+        active |= obor_profile_cheat_mask(CHEAT_OPTIONS_MULTIHIT_ACTIVE);
+        on |= obor_profile_cheat_mask(CHEAT_OPTIONS_MULTIHIT_ACTIVE);
+    }
+    if(obor_extra_cheats & OBOR_CHEAT_TOD)
+    {
+        menu |= obor_profile_cheat_mask(CHEAT_OPTIONS_TOD_MENU);
+        active |= obor_profile_cheat_mask(CHEAT_OPTIONS_TOD_ACTIVE);
+        on |= obor_profile_cheat_mask(CHEAT_OPTIONS_TOD_ACTIVE);
+    }
     global_config.cheats = (global_config.cheats & ~(menu | active)) | on;
 }
 
@@ -48531,11 +48549,15 @@ static int obor_arcade_can_join(int p)
  * Default inserts none). */
 static void obor_arcade_boot(void)
 {
-    const char *names[125];
+    obor_game_mode modes[125];
     int i, n;
     for(i = 0; i < num_difficulties && i < 125; i++)
-        names[i] = levelsets[i].name ? Tr(levelsets[i].name) : "";
-    obor_report_sets(i, names);
+    {
+        modes[i].name = levelsets[i].name ? Tr(levelsets[i].name) : "";
+        modes[i].lives = levelsets[i].lives;
+        modes[i].credits = levelsets[i].credits;
+    }
+    obor_report_sets(i, modes, noshare);
     if(!obor_system_type)
         return;
     /* Coin Slots: Shared or Individual replace the game's noshare. */
@@ -48671,6 +48693,7 @@ static void obor_arcade_finish(void)
     int p;
     obor_arcade_playing = 0;
     obor_arcade_reselect = 0;
+    obor_report_set(-1);
     if(!obor_system_type || !noshare)
         return;
     for(p = 0; p < 4; p++)
@@ -51090,6 +51113,7 @@ void playgame(int *players,  unsigned which_set, int useSavedGame)
     {
         CONTINUES = 5; // default
     }
+    obor_report_set(which_set);
     if(obor_lives_option > 0)
         PLAYER_LIVES = obor_lives_option;
     else if(obor_lives_option < 0)

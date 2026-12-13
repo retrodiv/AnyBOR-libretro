@@ -92,6 +92,7 @@ int obor_lives_option OBOR_RUNTIME;
 int obor_credits_option OBOR_RUNTIME;
 int obor_health_option OBOR_RUNTIME;
 int obor_energy_option OBOR_RUNTIME;
+uint32_t obor_extra_cheats OBOR_RUNTIME;
 /* DIP Switches System Type (0 = Default, -1 = Arcade Machine with the set
  * menu, n > 0 = Arcade Machine in set n); never part of a savestate. */
 int obor_system_type OBOR_RUNTIME;
@@ -101,13 +102,19 @@ int obor_coins_per_credit OBOR_RUNTIME;
 /* DIP Switches Coin Slots for the arcade machine (0 = the game's noshare,
  * 1 = shared, 2 = individual); never part of a savestate. */
 int obor_coin_slots OBOR_RUNTIME;
-static void (*sets_loaded)(uint32_t count, const char *const *names) OBOR_RUNTIME;
+static void (*sets_loaded)(uint32_t count, const obor_game_mode *modes, int32_t noshare) OBOR_RUNTIME;
+static void (*set_selected)(int32_t index) OBOR_RUNTIME;
 
-/* Hand the game's set names to the host once levels.txt has been read. */
-void obor_report_sets(int count, const char *const *names)
+void obor_report_sets(int count, const obor_game_mode *modes, int32_t noshare)
 {
-    if (sets_loaded && count >= 0 && (count == 0 || names))
-        sets_loaded((uint32_t)count, names);
+    if (sets_loaded && count >= 0 && (count == 0 || modes))
+        sets_loaded((uint32_t)count, modes, noshare);
+}
+
+void obor_report_set(int32_t index)
+{
+    if (set_selected)
+        set_selected(index);
 }
 
 /* Engine side of the credit button: returns 1 once for each press of the
@@ -670,6 +677,8 @@ int32_t obor_boot(const obor_boot_info *info)
     obor_energy_option = info->energy != 0;
     obor_system_type = info->system_type < -1 ? -1 : info->system_type;
     sets_loaded = info->sets_loaded;
+    set_selected = info->set_selected;
+    obor_extra_cheats = info->extra_cheats;
     obor_coins_per_credit = info->coins_per_credit >= -4 && info->coins_per_credit <= 9 ? info->coins_per_credit : 1;
     obor_coin_slots = info->coin_slots >= 0 && info->coin_slots <= 2 ? info->coin_slots : 0;
     game_log_write = info->log_write;

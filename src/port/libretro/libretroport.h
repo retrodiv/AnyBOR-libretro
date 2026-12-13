@@ -159,11 +159,13 @@ extern int obor_lives_option;
 extern int obor_credits_option;
 extern int obor_health_option;
 extern int obor_energy_option;
+extern uint32_t obor_extra_cheats;
 extern int obor_system_type;
 extern int obor_coins_per_credit;
 extern int obor_coin_slots;
 int obor_credit_take(int player);
-void obor_report_sets(int count, const char *const *names);
+void obor_report_sets(int count, const obor_game_mode *modes, int32_t noshare);
+void obor_report_set(int32_t index);
 
 /* Snapshot arena (anybor_alloc.c). */
 int obor_arena_init(void);

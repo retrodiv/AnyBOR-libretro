@@ -22684,11 +22684,15 @@ static int obor_arcade_can_join(int p)
  * Default inserts none). */
 static void obor_arcade_boot(void)
 {
-	const char *names[125];
+	obor_game_mode modes[125];
 	int i, n;
 	for(i = 0; i < num_difficulties && i < 125; i++)
-		names[i] = set_names[i];
-	obor_report_sets(i, names);
+	{
+		modes[i].name = set_names[i];
+		modes[i].lives = difflives[i];
+		modes[i].credits = diffcreds[i];
+	}
+	obor_report_sets(i, modes, noshare);
 	if(!obor_system_type)
 		return;
 	/* Coin Slots: Shared or Individual replace the game's noshare. */
@@ -22807,6 +22811,7 @@ static void obor_arcade_finish(void)
 	int p;
 	obor_arcade_playing = 0;
 	obor_arcade_reselect = 0;
+	obor_report_set(-1);
 	if(!obor_system_type || !noshare)
 		return;
 	for(p = 0; p < 4; p++)
@@ -24581,6 +24586,7 @@ void playgame(int *players,  unsigned which_set, int useSavedGame)
 	magic_type = typemp[which_set];
 	if(PLAYER_LIVES == 0) PLAYER_LIVES = 3;
 	if(CONTINUES == 0) CONTINUES = 5;
+	obor_report_set(which_set);
 	if(obor_lives_option > 0)
 		PLAYER_LIVES = obor_lives_option;
 	else if(obor_lives_option < 0)
