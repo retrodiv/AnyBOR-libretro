@@ -9209,6 +9209,9 @@ HRESULT openbor_changeplayerproperty(ScriptVariant **varlist , ScriptVariant **p
     {
         if(SUCCEEDED(ScriptVariant_IntegerValue(arg, &ltemp)))
         {
+            /* Arcade credits belong to the machine. */
+            if(obor_system_type)
+                break;
             if(noshare)
             {
                 player[index].credits = (LONG)ltemp;

@@ -237,6 +237,7 @@ coin-operated machine:
   so it counts the credits of all players together and, without credits,
   shows the coins missing for the player closest to a credit.
 - The inserted credits replace the game's own credits value for each mode.
+  In this mode, the machine controls the balance that game scripts read.
   Every mode, including modes the game unlocks by completion, is listed and
   playable. A game that starts directly in a mode (`skiptoset`) keeps its own
   start: the engine title and menus stay skipped, its mode is kept, and a

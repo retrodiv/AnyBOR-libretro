@@ -851,6 +851,7 @@ int                 bonus				= 0;					// Used for unlocking Bonus difficulties
 /* AnyBOR: System Type (defined with the credit button below). */
 static int obor_arcade_first_credits(int p);
 static int obor_arcade_can_join(int p);
+static int obor_arcade_waiting_credits(int p);
 static int obor_arcade_free(void);
 static const char *obor_arcade_insert(int pool);
 
@@ -27257,7 +27258,7 @@ void predrawstatus()
             }
             else if(!player[i].hasplayed  && ((_time / (global_config.game_speed * 2)) & 1))
             {
-                int showcredits = (!noshare) ? credits : CONTINUES;
+                int showcredits = !noshare ? credits : obor_arcade_waiting_credits(i);
 
                 font_printf(videomodes.shiftpos[i] + pnameJ[i][4], savedata.windowpos + pnameJ[i][5], pnameJ[i][6], 0, OBOR_CREDIT_TEXT, showcredits);
             }
@@ -52267,6 +52268,12 @@ static void obor_out_countdown_input(int coin)
             return;
         }
     }
+}
+
+/* The HUD of an unused individual slot reads its own coin pool. */
+static int obor_arcade_waiting_credits(int p)
+{
+    return obor_system_type ? obor_arcade_coins[p] : CONTINUES;
 }
 
 static void obor_credit_insert(void)

@@ -35,6 +35,8 @@ FUNCTIONS = {
     'obor_credit_insert': ('void obor_credit_insert(void);', 'void obor_credit_insert(void) {}'),
     'obor_arcade_first_credits': ('int obor_arcade_first_credits(int p);',
                                   'int obor_arcade_first_credits(int p) { (void)p; return @CONTINUES@; }'),
+    'obor_arcade_waiting_credits': ('int obor_arcade_waiting_credits(int p);',
+                                   'int obor_arcade_waiting_credits(int p) { (void)p; return @CONTINUES@; }'),
     'obor_arcade_can_join': ('int obor_arcade_can_join(int p);',
                              'int obor_arcade_can_join(int p) { (void)p; return 1; }'),
     'obor_arcade_set': ('int obor_arcade_set(void);', 'int obor_arcade_set(void) { return -1; }'),
