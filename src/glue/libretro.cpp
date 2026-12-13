@@ -756,7 +756,7 @@ static int crt_canvas_extent(const char *key, const char *const (&values)[N], in
     return fallback;
 }
 
-/* DIP Switches System Type. "Default" (labelled "Default (Game Console)") = 0,
+/* DIP Switches System Type. "Default" (labelled "Game-Defined (Game Console)") = 0,
  * the game as its engine build runs it. "Arcade Machine" = -1, the arcade
  * machine with the game's set menu. "Arcade Machine N" = N, the arcade machine
  * started in the N-th set of levels.txt; these values are declared once the
@@ -766,11 +766,12 @@ static int crt_canvas_extent(const char *key, const char *const (&values)[N], in
  * set menu; the engine also uses the menu for a set the game does not have. */
 #define OBOR_SYSTEM_TYPE_SETS (RETRO_NUM_CORE_OPTION_VALUES_MAX - 3)
 #define OBOR_SYSTEM_TYPE_NAME 96
-#define OBOR_SYSTEM_TYPE_LEGACY "System Type; Default (Game Console)|Arcade Machine"
+#define OBOR_SYSTEM_TYPE_LEGACY "System Type; Game-Defined (Game Console)|Arcade Machine"
 static int system_type_option(void)
 {
     const char *value = option_value("anybor_system_type");
-    if (!value[0] || !strcmp(value, "Default") || !strcmp(value, "Default (Game Console)")) return 0;
+    if (!value[0] || !strcmp(value, "Default") || !strcmp(value, "Game-Defined (Game Console)") ||
+        !strcmp(value, "Default (Game Console)")) return 0;
     static const char kPrefix[] = "Arcade Machine ";
     if (strncmp(value, kPrefix, sizeof(kPrefix) - 1)) return -1;
     const char *digits = value + sizeof(kPrefix) - 1;
@@ -916,7 +917,7 @@ static void system_type_values(unsigned count)
     }
     if (!g_system_type_definition) return;
     auto *values = g_system_type_definition->values;
-    values[0] = { "Default", "Default (Game Console)" };
+    values[0] = { "Default", "Game-Defined (Game Console)" };
     values[1] = { "Arcade Machine", NULL };
     for (unsigned i = 0; i < count; ++i) values[2 + i] = { g_set_values[i], g_set_labels[i] };
     values[2 + count] = { NULL, NULL };
@@ -1017,27 +1018,27 @@ static bool update_option_visibility(void)
         }
         if (delivered) g_crt_options_visible = (int)visible;
     }
-    /* The arcade machine treats Unlock All Secrets and Allow Inserting Coins as
-     * On and ignores Credits; their stored values stay and reappear with Default
-     * (Game Console). Coins Per Credit and Coin Slots exist only in the arcade
-     * machine. */
     const int system_type = system_type_option();
     if (g_set_count && g_requested_set != system_type - 1)
         g_sets_pending = true;
-    visible = system_type == 0;
-    if (g_dip_options_visible != (int)visible) {
+    const bool game_console = system_type == 0;
+    const bool coin_slots = !game_console || opt_is_on("anybor_allow_inserting_coins", false);
+    const int dip_visibility = (game_console ? 1 : 0) | (coin_slots ? 2 : 0);
+    if (g_dip_options_visible != dip_visibility) {
         bool delivered = true;
-        const char *const keys[] = { "anybor_unlock_all_secrets", "anybor_allow_inserting_coins", "anybor_credits",
-                                     "anybor_coins_per_credit", "anybor_coin_slots" };
-        for (const char *key : keys) {
-            bool arcade = !strcmp(key, "anybor_coins_per_credit") || !strcmp(key, "anybor_coin_slots");
-            bool shown = arcade ? !visible : visible;
-            struct retro_core_option_display display = { key, shown };
+        const struct retro_core_option_display displays[] = {
+            { "anybor_unlock_all_secrets", game_console },
+            { "anybor_allow_inserting_coins", game_console },
+            { "anybor_credits", game_console },
+            { "anybor_coins_per_credit", !game_console },
+            { "anybor_coin_slots", coin_slots },
+        };
+        for (auto display : displays) {
             bool accepted = env_cb(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_DISPLAY, &display);
             delivered = accepted && delivered;
             changed = changed || accepted;
         }
-        if (delivered) g_dip_options_visible = (int)visible;
+        if (delivered) g_dip_options_visible = dip_visibility;
     }
     if (g_cheat_options_visible != (int)g_cheat_options) {
         bool delivered = true;
@@ -1604,7 +1605,7 @@ void retro_set_environment(retro_environment_t cb)
               { { "Off", NULL }, { "On", NULL }, { NULL, NULL } }, "Off" },
             { "anybor_system_type", "System Type",
               "System Type",
-              "Default (Game Console) plays the game as its engine build does. Arcade "
+              "Game-Defined (Game Console) plays the game as its engine build does. Arcade "
               "Machine plays it as a coin-operated machine: the title shows INSERT COIN, "
               "or FREE PLAY with Coins Per Credit 0 (Free Play); coins buy credits as "
               "Coins Per Credit sets, and Start with a credit "
@@ -1616,7 +1617,7 @@ void retro_set_environment(retro_environment_t cb)
               "both as On, and hides Credits: the machine starts with no credits. "
               "Changes apply when content is loaded.",
               NULL, "dip_switches",
-              { { "Default", "Default (Game Console)" }, { "Arcade Machine", NULL }, { NULL, NULL } },
+              { { "Default", "Game-Defined (Game Console)" }, { "Arcade Machine", NULL }, { NULL, NULL } },
               "Default" },
             { "anybor_coins_per_credit", "Coins Per Credit",
               "Coins Per Credit",
@@ -1633,13 +1634,13 @@ void retro_set_environment(retro_environment_t cb)
               "1" },
             { "anybor_coin_slots", "Coin Slots",
               "Coin Slots",
-              "How the coins of an Arcade Machine are shared. Game-Defined follows the "
+              "How inserted coins are shared. Game-Defined follows the "
               "game: one credit pool for all players, or one per player when the "
               "game keeps credits per player. Shared gives all players one coin "
               "slot and one credit pool. Individual gives each player a coin slot, "
-              "that player's Insert Coin, and a credit pool of their own. Shown only "
-              "with an Arcade Machine System Type. Changes apply when content is "
-              "loaded.",
+              "that player's Insert Coin, and a credit pool of their own. Shown in "
+              "Arcade Machine mode and when Allow Inserting Coins is On in "
+              "Game Console mode. Changes apply when content is loaded.",
               NULL, "dip_switches",
               { { "Game-Defined", NULL }, { "Shared", NULL }, { "Individual", NULL }, { NULL, NULL } },
               "Game-Defined" },
@@ -1676,7 +1677,8 @@ void retro_set_environment(retro_environment_t cb)
               "Replaces the number of credits (continues) each game mode gives, "
               "or turns on the engine's infinite credits (Free Play), which the game "
               "shows as Free Play in place of the credits count. Game-Defined keeps the "
-              "game's own value. A choice other than Game-Defined removes the infinite "
+              "game's declared value. The game's own rules can change the live count. "
+              "A choice other than Game-Defined removes the infinite "
               "credits entry from the game's cheat menu. Changes apply when content "
               "is loaded.",
               NULL, "dip_switches",

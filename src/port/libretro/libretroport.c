@@ -99,7 +99,7 @@ int obor_system_type OBOR_RUNTIME;
 /* DIP Switches Coins Per Credit for the arcade machine (n > 0 = n coins for a
  * credit, 0 = free play, -n = n credits for a coin); never part of a savestate. */
 int obor_coins_per_credit OBOR_RUNTIME;
-/* DIP Switches Coin Slots for the arcade machine (0 = the game's noshare,
+/* DIP Switches Coin Slots when coins are enabled (0 = the game's noshare,
  * 1 = shared, 2 = individual); never part of a savestate. */
 int obor_coin_slots OBOR_RUNTIME;
 static void (*sets_loaded)(uint32_t count, const obor_game_mode *modes, int32_t noshare) OBOR_RUNTIME;

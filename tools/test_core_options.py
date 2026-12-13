@@ -90,7 +90,7 @@ struct frontend_fixture {
     std::vector<option_snapshot> options;
     const retro_core_options_v2 *retained_v2;
     const retro_variable *retained_legacy;
-    const char *selected, *option_value, *crt, *groups[5];
+    const char *selected, *option_value, *crt, *allow_coins, *groups[5];
     std::vector<int> builds;
     bool cheat_visible[4], visible[5], width_visible, height_visible, orientation_visible, dip_visible[5], display_supported;
     unsigned display_calls;
@@ -235,7 +235,7 @@ static void read_v2(const retro_core_options_v2 *options) {
         }
         assert(def->category_key);
         if (option.key=="anybor_system_type") {
-            assert(def->values[0].label && !strcmp(def->values[0].label,"Default (Game Console)"));
+            assert(def->values[0].label && !strcmp(def->values[0].label,"Game-Defined (Game Console)"));
             assert(!def->values[1].label);
         }
         if (option.key=="anybor_credits") {
@@ -287,7 +287,7 @@ static void read_legacy(const retro_variable *variables) {
             assert(option.values.back()=="0 (Free Play)");option.values.back()="0";
         }
         if (option.key=="anybor_system_type") {
-            assert(option.values[0]=="Default (Game Console)");option.values[0]="Default";
+            assert(option.values[0]=="Game-Defined (Game Console)");option.values[0]="Default";
             // "Arcade Machine N: <set>" selects the stored value "Arcade Machine N".
             for (size_t v=2;v<option.values.size();++v) option.values[v]=option.values[v].substr(0,option.values[v].find(':'));
         }
@@ -327,6 +327,10 @@ static bool environment(unsigned command,void *data) {
         int group=group_key(var->key);
         if (group>=0) {var->value=active->groups[group];return var->value!=NULL;}
         assert(known);
+        if (!strcmp(var->key,"anybor_allow_inserting_coins") && active->allow_coins) {
+            var->value=active->allow_coins;
+            return true;
+        }
         var->value=!strcmp(var->key,"anybor_engine")?active->selected:
                    !strcmp(var->key,"anybor_crt_tv") && active->crt?active->crt:active->option_value;
         return true;
@@ -397,10 +401,17 @@ void run(void) {
             if (fixture.retained_v2) read_v2(fixture.retained_v2);else read_legacy(fixture.retained_legacy);
             assert(fixture.options==captured);
             // Three CRT hints, five engine groups, the three options System Type hides and Coins Per Credit and
-            // Coin Slots, which only the arcade machine shows, and four profile-specific cheats.
+            // Coin Slots, and four profile-specific cheats.
             assert(fixture.update_display && fixture.display_calls==17);
             assert(fixture.dip_visible[0] && fixture.dip_visible[1] && fixture.dip_visible[2]);
             assert(!fixture.dip_visible[3] && !fixture.dip_visible[4]);
+            fixture.allow_coins="On";
+            assert(fixture.update_display()==fixture.display_supported);
+            assert(!fixture.dip_visible[3] && fixture.dip_visible[4]);
+            fixture.allow_coins="Off";
+            assert(fixture.update_display()==fixture.display_supported);
+            assert(!fixture.dip_visible[3] && !fixture.dip_visible[4]);
+            fixture.allow_coins=NULL;
             assert(!fixture.width_visible && !fixture.height_visible && !fixture.orientation_visible);
             fixture.crt="On";
             assert(fixture.update_display()==fixture.display_supported);
@@ -495,7 +506,7 @@ void run(void) {
                 } else {
                     const retro_variable *var=fixture.retained_legacy;
                     while (strcmp(var->key,"anybor_system_type")) ++var;
-                    assert(!strcmp(var->value,"System Type; Default (Game Console)|Arcade Machine|"
+                    assert(!strcmp(var->value,"System Type; Game-Defined (Game Console)|Arcade Machine|"
                                    "Arcade Machine 1: Alpha|Arcade Machine 2: Be ta"));
                 }
             }
@@ -526,7 +537,7 @@ void run(void) {
                 } else {
                     const retro_variable *var=fixture.retained_legacy;
                     while (strcmp(var->key,"anybor_system_type")) ++var;
-                    assert(!strcmp(var->value,"System Type; Default (Game Console)|Arcade Machine|"
+                    assert(!strcmp(var->value,"System Type; Game-Defined (Game Console)|Arcade Machine|"
                                    "Arcade Machine 1: Alpha|Arcade Machine 2: Be ta|Arcade Machine 3: Gamma"));
                 }
             }

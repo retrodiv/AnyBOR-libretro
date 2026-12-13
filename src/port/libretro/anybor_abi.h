@@ -195,7 +195,7 @@ typedef struct {
     int32_t health;
     int32_t energy;
     /* DIP Switches System Type, a session value that is not part of a savestate:
-     * 0 = Default (Game Console), the game as its original build runs it;
+     * 0 = Game-Defined (Game Console), the game as its original build runs it;
      * -1 = Arcade Machine with the game's set menu; n > 0 = Arcade Machine
      * started directly in the n-th set of levels.txt (the set menu when the game
      * has fewer sets). */
@@ -208,9 +208,9 @@ typedef struct {
      * savestate and is used only with an Arcade Machine System Type: n > 0 =
      * n coins for each credit, 0 = free play, -n = n credits for each coin. */
     int32_t coins_per_credit;
-    /* DIP Switches Coin Slots, a session value that is not part of a savestate
-     * and is used only with an Arcade Machine System Type: 0 = the game's
-     * noshare, 1 = one shared credit pool, 2 = one credit pool per player. */
+    /* DIP Switches Coin Slots, a session value that is not part of a savestate.
+     * With coins enabled: 0 = the game's noshare, 1 = one shared credit pool,
+     * 2 = one credit pool per player. */
     int32_t coin_slots;
     /* Zero-based active mode, or -1 on return to the menu. May be NULL. */
     void (*set_selected)(int32_t index);

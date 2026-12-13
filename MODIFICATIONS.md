@@ -173,8 +173,8 @@ saves an image; Off makes the engine's screenshot function write nothing.
 
 The video options menu shows Back on the line where the desktop original of each profile draws it, after Brightness, Gamma and Window Offset in their own lines. Selecting it returns to the options menu. The desktop rows that have no effect in a core are not drawn and the selector skips them.
 
-The System Type option is read when content loads. Default (Game Console)
-leaves every engine path unchanged. Arcade Machine replaces the title's PRESS
+The System Type option is read when content loads. Game-Defined (Game Console)
+uses the engine's menu and game startup. Arcade Machine replaces the title's PRESS
 START text with INSERT COIN while there are no credits and, with credits,
 draws PRESS START one menu line above that row and the credit count one line
 below it, admits Start only with a credit, sends Start
@@ -186,7 +186,7 @@ coins towards a credit that costs more than one coin are counted per pool.
 During play the status text of a player slot without a credit shows the
 insert text in place of GAME OVER, on an arcade machine and with Allow
 Inserting Coins On. Coin Slots Shared or Individual sets the engine's
-`noshare` when the arcade machine powers on. While coins are accepted and every
+`noshare` after reading the game's settings when coins are accepted. While coins are accepted and every
 player is out, a coin restores the countdown the engine set and a button
 press skips the rest of its current unit. A later selection within the same game charges only players who
 join there. The engine's pause trigger in its frame update does not open the
