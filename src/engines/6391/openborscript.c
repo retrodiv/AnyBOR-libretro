@@ -17460,6 +17460,19 @@ HRESULT openbor_recordinputs(ScriptVariant **varlist , ScriptVariant **pretvar, 
     return S_OK;
 }
 
+/* The select roster uses authored completion tiers rather than the engine's
+ * internal unlimited unlock value. Read the highest tier of selectable models. */
+static int obor_lns_roster_unlock_count(void)
+{
+    int count = 0;
+    for(int i = 0; model_cache && i < models_cached; ++i)
+    {
+        if(model_cache[i].selectable && model_cache[i].clearcount > count)
+            count = model_cache[i].clearcount;
+    }
+    return count;
+}
+
 // getsaveinfo(set, prop);
 HRESULT openbor_getsaveinfo(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount)
 {
@@ -17483,12 +17496,16 @@ HRESULT openbor_getsaveinfo(ScriptVariant **varlist , ScriptVariant **pretvar, i
     }
 
     prop = (char *)StrCache_Get(varlist[1]->strVal);
-    if((obor_profile_features & OBOR_PROFILE_LNS_6330) && cheatcode != 0 &&
+    if((obor_profile_features & OBOR_PROFILE_LNS_6330) &&
        0 == stricmp(prop, "times_completed"))
     {
-        ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
-        (*pretvar)->lVal = (ltemp == 0) ? bonus : 0;
-        return S_OK;
+        int unlocked = obor_unlock_all_modes && selectScreen ? obor_lns_roster_unlock_count() : 0;
+        if(unlocked > 0 || cheatcode != 0)
+        {
+            ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+            (*pretvar)->lVal = ltemp == 0 ? (unlocked > 0 ? unlocked : bonus) : 0;
+            return S_OK;
+        }
     }
     slot = savelevel + ltemp;
 

@@ -504,6 +504,9 @@ selection, Hall of Fame initials/times/difficulties, menus and cheat codes,
 a 100-entry incoming-attack history, model/script properties and HUD colours.
 The cached reader retains unsigned coordinates and a separate large-file ABI.
 Memory-safety and lifecycle corrections apply across the physical family.
+During character selection, Unlock All Secrets makes the script completion
+query report the highest unlock requirement of the selectable roster. The
+saved completion records are preserved.
 
 **Build 6330-lns-010g** selects this profile,
 as does a manual choice. A bare **Build 6330** retains ordinary routing;

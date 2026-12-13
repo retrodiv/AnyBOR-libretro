@@ -14,6 +14,7 @@ import shlex
 import subprocess
 import tempfile
 import unittest
+from core_service_stubs import stub_core_services
 from native_sanitizers import sanitizer_environment
 from test_historical_player import function
 
@@ -405,7 +406,7 @@ class PlayerDomainTests(unittest.TestCase):
             with tempfile.TemporaryDirectory(prefix='anybor-player-domains-') as temporary:
                 work = Path(temporary)
                 source, executable = work / 'probe.c', work / 'probe'
-                source.write_text(program)
+                source.write_text(stub_core_services(program))
                 subprocess.run(shlex.split(os.environ.get('HOST_CC', 'cc')) + [
                     '-std=c11', '-Wall', '-Wextra', '-Werror',
                     '-Wno-error=deprecated-declarations', '-g',

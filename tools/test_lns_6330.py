@@ -1503,6 +1503,7 @@ static int obor_select_colourmap(s_model *model, int colour, int slot,
         data = json.loads((FIXTURE.parent / 'lns-6330-script-original.json').read_text())
         program = (FIXTURE.parent / 'lns-6330-save-query-contract.c.in').read_text()
         native(program.replace('@ABI@', json.dumps(str(ABI)))
+               .replace('@ROSTER_UNLOCK_COUNT@', function(source, 'obor_lns_roster_unlock_count'))
                .replace('@SAVEINFO@', function(source, 'openbor_getsaveinfo'))
                .replace('@LOAD@', function(game, 'loadGameFile'))
                .replace('@ORIGINAL_SAVEINFO@', data['contexts']['lns']['saveinfo'].replace(
