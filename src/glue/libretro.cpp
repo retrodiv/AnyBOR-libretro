@@ -33,7 +33,6 @@
 #include "anybor_engine_resources.h"
 #include "anybor_notices.h"
 #include "anybor_crt.h"
-#include "anybor_error_screen.h"
 #include "anybor_loading_screen.h"
 #include "anybor_video_config.h"
 #include "anybor_prepare_co.h"
@@ -55,6 +54,7 @@ static void mkdir_p(const char *path);
 
 static bool g_arena_owned;
 #include "anybor_engines.h"
+#include "anybor_error_screen.h"
 #include "anybor_capture_cadence.h"
 #include "anybor_debug.h"
 #include "anybor_padmap.h"

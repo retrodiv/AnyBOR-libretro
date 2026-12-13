@@ -68,7 +68,8 @@ static void obor_error_render(uint32_t *pixels, const char *game,
         if (*p == '/' || *p == '\\')
             filename = p + 1;
     memset(pixels, 0, OBOR_ERROR_WIDTH * OBOR_ERROR_HEIGHT * sizeof(*pixels));
-    obor_error_line(pixels, 10, 10, "ANYBOR - ERROR LOADING GAME");
+    obor_error_line(pixels, 10, 10,
+                    "ANYBOR v" OBOR_CORE_VERSION " - ERROR LOADING GAME");
     obor_error_line(pixels, 10, 34, "GAME:");
     obor_error_wrapped(pixels, 46, filename, 58);
     obor_error_line(pixels, 10, 70, "ENGINE:");
