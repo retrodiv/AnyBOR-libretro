@@ -108,7 +108,7 @@ static const char *const expected_keys[]={
     "anybor_engine_3000_3499","anybor_engine_3500_3749","anybor_engine_3750_3999",
     "anybor_engine_4000_4999","anybor_engine_5000_plus",
     "anybor_state_content","anybor_state_compression","anybor_screenshot_files","anybor_file_logging","anybor_gamelog",
-    "anybor_system_type","anybor_coins_per_credit","anybor_coin_slots","anybor_unlock_all_secrets","anybor_allow_inserting_coins","anybor_lives","anybor_credits","anybor_health","anybor_energy","anybor_implacable_march","anybor_multihit_glitch","anybor_touch_of_death","anybor_content_overrides","anybor_clear_local_data","anybor_clear_game_cache","anybor_clear_all_caches"
+    "anybor_system_type","anybor_coins_per_credit","anybor_unlock_all_secrets","anybor_allow_inserting_coins", "anybor_coin_slots","anybor_lives","anybor_credits","anybor_health","anybor_energy","anybor_implacable_march","anybor_multihit_glitch","anybor_touch_of_death","anybor_content_overrides","anybor_clear_local_data","anybor_clear_game_cache","anybor_clear_all_caches"
 };
 
 static std::vector<std::string> split(const char *text) {
@@ -612,7 +612,7 @@ class CoreOptionTests(unittest.TestCase):
                 'anybor_engine', 'anybor_engine_3000_3499', 'anybor_engine_3500_3749',
                 'anybor_engine_3750_3999', 'anybor_engine_4000_4999', 'anybor_engine_5000_plus',
                 'anybor_state_content', 'anybor_state_compression', 'anybor_screenshot_files', 'anybor_file_logging', 'anybor_gamelog',
-                'anybor_system_type', 'anybor_coins_per_credit', 'anybor_coin_slots', 'anybor_unlock_all_secrets', 'anybor_allow_inserting_coins', 'anybor_lives', 'anybor_credits', 'anybor_health', 'anybor_energy', 'anybor_implacable_march', 'anybor_multihit_glitch', 'anybor_touch_of_death', 'anybor_content_overrides', 'anybor_clear_local_data', 'anybor_clear_game_cache', 'anybor_clear_all_caches']
+                'anybor_system_type', 'anybor_coins_per_credit', 'anybor_unlock_all_secrets', 'anybor_allow_inserting_coins', 'anybor_coin_slots', 'anybor_lives', 'anybor_credits', 'anybor_health', 'anybor_energy', 'anybor_implacable_march', 'anybor_multihit_glitch', 'anybor_touch_of_death', 'anybor_content_overrides', 'anybor_clear_local_data', 'anybor_clear_game_cache', 'anybor_clear_all_caches']
         for version in (0, 1, 2, 9):
             check_option_order('option_order=' + '|'.join(keys) + '\n', 252, 128, version)
             for bad in (keys[:-1], keys + ['unexpected'], keys[:4] + keys[5:],

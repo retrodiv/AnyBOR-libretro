@@ -1632,18 +1632,6 @@ void retro_set_environment(retro_environment_t cb)
                 { "2", NULL }, { "3", NULL }, { "4", NULL }, { "5", NULL }, { "6", NULL },
                 { "7", NULL }, { "8", NULL }, { "9", NULL }, { NULL, NULL } },
               "1" },
-            { "anybor_coin_slots", "Coin Slots",
-              "Coin Slots",
-              "How inserted coins are shared. Game-Defined follows the "
-              "game: one credit pool for all players, or one per player when the "
-              "game keeps credits per player. Shared gives all players one coin "
-              "slot and one credit pool. Individual gives each player a coin slot, "
-              "that player's Insert Coin, and a credit pool of their own. Shown in "
-              "Arcade Machine mode and when Allow Inserting Coins is On in "
-              "Game Console mode. Changes apply when content is loaded.",
-              NULL, "dip_switches",
-              { { "Game-Defined", NULL }, { "Shared", NULL }, { "Individual", NULL }, { NULL, NULL } },
-              "Game-Defined" },
             { "anybor_unlock_all_secrets", "Unlock All Secrets",
               "Unlock All Secrets",
               "On unlocks the game's secrets (locked modes, secret characters and "
@@ -1660,6 +1648,18 @@ void retro_set_environment(retro_environment_t cb)
               "game defines them. Changes apply when content is loaded.",
               NULL, "dip_switches",
               { { "Off", NULL }, { "On", NULL }, { NULL, NULL } }, "Off" },
+            { "anybor_coin_slots", "Coin Slots",
+              "Coin Slots",
+              "How inserted coins are shared. Game-Defined follows the "
+              "game: one credit pool for all players, or one per player when the "
+              "game keeps credits per player. Shared gives all players one coin "
+              "slot and one credit pool. Individual gives each player a coin slot, "
+              "that player's Insert Coin, and a credit pool of their own. Shown in "
+              "Arcade Machine mode and when Allow Inserting Coins is On in "
+              "Game Console mode. Changes apply when content is loaded.",
+              NULL, "dip_switches",
+              { { "Game-Defined", NULL }, { "Shared", NULL }, { "Individual", NULL }, { NULL, NULL } },
+              "Game-Defined" },
             { "anybor_lives", "Lives",
               "Lives",
               "Replaces the number of lives each player starts with, in every game "
@@ -1819,9 +1819,9 @@ void retro_set_environment(retro_environment_t cb)
         { "anybor_gamelog", "Forward Game Log; Off|On" },
         { "anybor_system_type", g_system_type_legacy },
         { "anybor_coins_per_credit", "Coins Per Credit; 1|2|3|4|5|6|7|8|9|1/4|1/2|0 (Free Play)" },
-        { "anybor_coin_slots", "Coin Slots; Game-Defined|Shared|Individual" },
         { "anybor_unlock_all_secrets", "Unlock All Secrets; Off|On" },
         { "anybor_allow_inserting_coins", "Allow Inserting Coins; Off|On" },
+        { "anybor_coin_slots", "Coin Slots; Game-Defined|Shared|Individual" },
         { "anybor_lives", "Lives; Game-Defined|1|2|3|4|5|6|7|8|9|Infinite" },
         { "anybor_credits", "Credits; Game-Defined|1|2|3|4|5|6|7|8|9|Infinite (Free Play)" },
         { "anybor_health", "Health; Game-Defined|Infinite" },
