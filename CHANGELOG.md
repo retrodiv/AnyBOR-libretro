@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.64
+
+- Find the array of script `get()`, `set()` and `size()` calls faster in
+  content that keeps many script arrays alive, in the v3.0 6997-dev, 7039-dev,
+  7086-dev, 7091-dev, 7123-dev, v4.0 7142-alpha, v3.0 7369-dev, 7391-dev,
+  7420-dev, v4.0 7530, 7533, 7555, 7556, 7612-dev, 7735, 8020-dev, 8023-dev,
+  8023-ncc-dev, 8025-dev, 8028-dev and 8028-fab profiles. Results, save states
+  and rewind are unchanged.
+- This change is based on zanac's contribution in
+  [pull request 19](https://github.com/retrodiv/AnyBOR-libretro/pull/19).
+
 ## 0.3.62
 
 - Opening a row of the key setup menu discards the pending key in the v3.0

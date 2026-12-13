@@ -5,14 +5,20 @@
  * register collections. Raw script properties can hold an opaque value.
  */
 
-enum { OBOR_VARLIST_BUCKETS = 256 };
+/* Static engine data is part of every state and rewind frame. 4096 chained
+ * buckets (32 KiB) keep chains short for tens of thousands of live arrays; a
+ * multiplicative hash spreads the aligned allocation addresses over them.
+ * Lookups compare addresses only, so the bucket order is not observable.
+ * Hash contributed by zanac (AnyBOR-libretro pull request 19). */
+enum { OBOR_VARLIST_BUCKET_BITS = 12,
+       OBOR_VARLIST_BUCKETS = 1 << OBOR_VARLIST_BUCKET_BITS };
 static Varlist *obor_varlist_buckets[OBOR_VARLIST_BUCKETS];
 
 static Varlist **obor_varlist_find_slot(const void *value)
 {
     uintptr_t address = (uintptr_t)value;
-    size_t bucket = ((address >> 4) ^ (address >> 12)) &
-                    (OBOR_VARLIST_BUCKETS - 1);
+    uint64_t mixed = (uint64_t)(address >> 4) * UINT64_C(0x9E3779B97F4A7C15);
+    size_t bucket = (size_t)(mixed >> (64 - OBOR_VARLIST_BUCKET_BITS));
     Varlist **slot = &obor_varlist_buckets[bucket];
     while(*slot && *slot != value)
         slot = &(*slot)->obor_owner_next;

@@ -2151,6 +2151,16 @@ Entities and arrays can share the same variable collection. Releasing one
 owner keeps the collection alive for the others, including a model-copy
 callback that borrows the previous entity's collection.
 
+A registry of chained buckets maps each array handle to its collection.
+Static engine data is part of every save state and rewind frame, so the
+registry has a fixed 4096 buckets (32 KiB on 64-bit targets): 65536 buckets
+would add 512 KiB to every state while making lookups with tens of thousands
+of live arrays only slightly faster. A multiplicative hash of the handle
+address spreads arrays evenly over the buckets. Lookups compare addresses
+only, so bucket order is never observable. The multiplicative hash was
+contributed by zanac in
+[pull request 19](https://github.com/retrodiv/AnyBOR-libretro/pull/19).
+
 ## Text table ownership
 
 Text operations use the initialized entries of the level's own tables.

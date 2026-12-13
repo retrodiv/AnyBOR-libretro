@@ -30,6 +30,7 @@ python3 tools/test_rewind.py
 python3 tools/test_state_options.py
 python3 tools/test_multiplayer.py
 python3 tools/test_key_setup_menu.py
+python3 tools/test_script_array_lookup.py
 python3 tools/test_6330_6510.py --core anybor_libretro.so
 python3 tools/test_animation_scripts.py --core anybor_libretro.so
 python3 tools/test_script_timestamps.py
