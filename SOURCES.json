@@ -90,7 +90,7 @@
     "NOTICE.txt": "830eb41ef52fe9cb0627d5101bb149207aafd050fae024c9c351f047f605f4b7",
     "PROVENANCE.md": "466ce2160e065ca81097b84e19537960346cb0e35875365a19e07c09268b348c",
     "README.md": "137685dbcb647152c1d76c7fc9e399db4c572b55be4bb5ae9aab230ac708a15b",
-    "SBOM.spdx.json": "bc968f2ede4e968be9a39590e78a4a4eed2611971170a3c3e19d05f3984b5abf",
+    "SBOM.spdx.json": "598413384fe9266739bd2e9b5de0c5e106a313170616be1dd35ec7f270d0f4dc",
     "SECURITY.md": "3aaf7f8f89ef7abc1cac8d4f25f358a5529410673fa04d97ddc123ae21f96f4b",
     "anybor_libretro.info": "db4f68083ea9ae4419761f3569b524bb921a17cfb1cd431a67860d7f8e39308b",
     "docs/ANYBOR.md": "6df8f4c0604d6dc0a7f462737eba360e76444d661832a833fe62792d1fbd5e27",
@@ -2979,7 +2979,7 @@
     "src/glue/anybor_engine_executables.h": "7614b46be69675b8213800e3e7da388a7c37c1cffb57d3f1cb5fb7bcc2163805",
     "src/glue/anybor_engine_identity.h": "bfb8da7038d2ccc517373f76ae7bb1953a993e2a8086fd936dba7ea7c4d8ec28",
     "src/glue/anybor_engine_resources.h": "8196f17ba5110e51c4b71388f005e3beb26c2cc72aaf0fb559a255c10842223b",
-    "src/glue/anybor_engines.h": "c5fb6bec1758b5501a7ac341fc6b984d61188287d02a6c010dcbc12f17e912b2",
+    "src/glue/anybor_engines.h": "8a8aa9b457d3b8a2acbe91780bc59cdf653a6140e80cf0f6477aa98916f634a9",
     "src/glue/anybor_error_screen.h": "fecbcac98fa9dc7305c8219bee35b4b3bf266bc1e26410daa0571d7ae2d5a490",
     "src/glue/anybor_file64.h": "cc85ee17c861670ba08272bbd80495c34fb262f7be31f711b769af4ee210780a",
     "src/glue/anybor_file_io.h": "575e074bbc6b99075200042c3579a580276320c7f6c32cf189539acec29dd68d",
@@ -3032,7 +3032,7 @@
     "src/glue/exports.macho": "97150280ad24c4636b55e7fa760bbb3060bd9b200716547c5b939899751fde31",
     "src/glue/exports.map": "6313cbda366a9d3f60c42ace4a660baf39b6037f40a92bf486741a424c754c50",
     "src/glue/libretro.cpp": "669d52c9f4cf78fe034fb5aa02e231035790d9bd951c976b9f42732bdd57ade8",
-    "src/pin.json": "60cb931cfddba59fe30af55e41248c5d49c5081b3ff312d7f24fc7aa11364206",
+    "src/pin.json": "f934b2b23a95300ad8858e44609cd29af6923f22ad3104653bd2ac8e770edb41",
     "src/port/libretro/anybor_abi.h": "11a69a2395214de46e053dc05c36074387d79fcee1b61c8ba30883e06a46dcac",
     "src/port/libretro/anybor_adpcm.c": "40eed9f1f6f51f7b3a8d06083b7033945c014d763b896e6319e5e637b475ccc6",
     "src/port/libretro/anybor_alloc.c": "cd4632a00f3ec1e880f085fb2ec7c26c9616412975fca6bed5388ed280d1d135",
@@ -3327,7 +3327,7 @@
     "tools/content_key.py": "5e14bf9be7787a6206da3b691193c2de1621b927d22f618b9c1bc8049edf5314",
     "tools/content_selection_probe.py": "67fa93588d56a0c5b58b4a882fdcc67d9b3db299bc90e14c65977ed837d8dd0f",
     "tools/contract_fixtures.py": "2d94fda508c8d025079e384757e9933478e3bc62a58dc5624e1d094c22201641",
-    "tools/core_service_stubs.py": "3e197d926ed389df0d253ef480199173a99f72df062b85aa908c3852f86aa434",
+    "tools/core_service_stubs.py": "40beb74214d7319bb85822a7d131498f3223898acf26fea3c04192207cc26412",
     "tools/crt_reference.py": "265eb5f6395b78e8bd805777b3c7fc108065fba041dfb0302f91b1fbc10e7245",
     "tools/custom_boomerang_launch_contract.c.in": "323f9c09568cff4df4e87dfc6e4ee9c3739ed0fc7b84ca54837c8c8cbf6527c0",
     "tools/damage_fall_death_callbacks_contract.c.in": "b6f7495fb0d7f71b42932b04a2d77fc3103db0d3a5f2eacb96d00594ffd2bb89",
@@ -5270,7 +5270,7 @@
     "tools/test_lns_6330.py": "811f556b903113a67e18061b1d485b005d8e8b9e2e9332b55d1889180aa10639",
     "tools/test_loading_background.py": "ed37e44bfb33b745d5efcbc4e31524cee9c64e0fcaef564d7808d593b31c4fd2",
     "tools/test_loading_capacity.py": "4636ab8605b8769c83b4fb9cb3764b0b8f8285eb7f537c398b87b7882ea30462",
-    "tools/test_loading_progress_model.py": "738ba70168a3ea0b0414eed7333c8ae386edfb6af69f2ced6d5b16e7b643c8b8",
+    "tools/test_loading_progress_model.py": "294692d9bdb877b7cbafdbf8319d4d07158699c17755afc8433492824f2f2472",
     "tools/test_lowercase_bytes.py": "19bb8f1c35275b8cea92f22f9239a25ae9c4ea83ea3fc598be15f67c8210a854",
     "tools/test_master_revision_profiles.py": "f5641eb7fc2c45f303dcd2d20637fee45e424ffc05cdd14e66ab6a052f4b7b1c",
     "tools/test_media_allocation_links.py": "9699658758c7c4861093639583759f67f1668032144ed90247fa8de8909debbc",
@@ -5456,5 +5456,5 @@
     "tools/zoom_pixels.c.in": "b1964154c7ee6eb28300e75a8cfff5bc7cc59d1e8f544e42bfa7f1fd3ba21763"
   },
   "schema": 1,
-  "version": "0.3.69"
+  "version": "0.3.70"
 }

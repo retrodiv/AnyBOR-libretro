@@ -123,8 +123,9 @@ class ProgressModelTests(unittest.TestCase):
         return [value for value, done, total in records if total == size and done]
 
     def assert_follows_the_work(self, records, size, label):
-        values = self.bulk(records, size)
-        self.assertGreater(len(values), 20, label)
+        samples = [(value, done) for value, done, total in records if total == size and done]
+        values = [value for value, _ in samples]
+        self.assertGreater(len({done for _, done in samples}), 20, label)
         self.assertEqual(values, sorted(values), label)
         # By the last measured byte the bar is where the work says it is.
         # An earlier plan reserved most of the bar for work that never ran and
@@ -132,8 +133,11 @@ class ProgressModelTests(unittest.TestCase):
         self.assertGreaterEqual(values[-1], 850, label)
         # It moves steadily, not in one step at the end of the stage.
         self.assertLessEqual(max(b - a for a, b in zip(values, values[1:])), 40, label)
-        # About half of the bytes: about half of the way across the stage.
-        self.assertTrue(350 <= values[len(values) // 2] <= 600, label)
+        # Flush and sync can repaint without moving any bytes. Pick the
+        # checkpoint by completed bytes so those repaints cannot bias it.
+        midpoint, done = min(samples, key=lambda sample: abs(2 * sample[1] - size))
+        self.assertLessEqual(abs(2 * done - size), size // 10, label)
+        self.assertTrue(350 <= midpoint <= 600, (label, done, size, midpoint))
 
     def zip_file(self, name='content.zip'):
         archive = self.folder / name
@@ -158,6 +162,9 @@ class ProgressModelTests(unittest.TestCase):
         self.pak.write_bytes(b'BROK' + self.pak.read_bytes()[4:])
         records, end = self.run_probe('pak', self.pak)
         self.assert_follows_the_work(records, self.size, 'repair copy')
+        last_copy = next(row for row in reversed(records) if row[2] == self.size)
+        self.assert_follows_the_work(records + [last_copy] * len(records), self.size,
+                                     'repair copy with extra sync repaints')
         self.assertGreaterEqual(end, 900)  # the final bookkeeping stage begins here
 
     def transform(self, body):

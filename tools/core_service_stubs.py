@@ -40,6 +40,8 @@ FUNCTIONS = {
     'obor_arcade_can_join': ('int obor_arcade_can_join(int p);',
                              'int obor_arcade_can_join(int p) { (void)p; return 1; }'),
     'obor_arcade_set': ('int obor_arcade_set(void);', 'int obor_arcade_set(void) { return -1; }'),
+    'obor_report_set': ('#include <stdint.h>\nvoid obor_report_set(int32_t index);',
+                        'void obor_report_set(int32_t index) { (void)index; }'),
     'obor_arcade_select': ('void obor_arcade_select(void);', 'void obor_arcade_select(void) {}'),
     'obor_arcade_finish': ('void obor_arcade_finish(void);', 'void obor_arcade_finish(void) {}'),
     'obor_arcade_keep': ('void obor_arcade_keep(int save);', 'void obor_arcade_keep(int save) { (void)save; }'),
