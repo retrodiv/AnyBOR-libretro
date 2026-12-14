@@ -2051,6 +2051,12 @@ numbering and give unsupported integer endpoints a defined invalid result.
 Attack and counter reactions select an animation only when its follow-up
 entry is available.
 
+## Entity property argument presence
+
+An entity property query given only an entity and a property name sees an empty
+value wherever a property reads an optional third argument, instead of storage
+beyond the call. Calls that supply the argument keep their results.
+
 ## Player property inputs
 
 Player queries and changes validate slots, name capacity and optional indices

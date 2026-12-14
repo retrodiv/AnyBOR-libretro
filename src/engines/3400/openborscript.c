@@ -3811,6 +3811,8 @@ HRESULT openbor_getentityproperty(ScriptVariant** varlist , ScriptVariant** pret
 	int propind ;
 	int tempint			= 0;
 	short *coords;
+	ScriptVariant obor_missing_argument;
+	ScriptVariant* obor_padded_arguments[3];
 
 	if(paramCount < 2)  {
 		*pretvar = NULL;
@@ -3818,6 +3820,17 @@ HRESULT openbor_getentityproperty(ScriptVariant** varlist , ScriptVariant** pret
 	}
 
 	ScriptVariant_Clear(*pretvar);
+	if(paramCount == 2)
+	{
+		/* Some properties read a third argument without checking that it
+		   exists; a call that omits it sees an empty value instead of
+		   storage that does not belong to the call. */
+		ScriptVariant_Init(&obor_missing_argument);
+		obor_padded_arguments[0] = varlist[0];
+		obor_padded_arguments[1] = varlist[1];
+		obor_padded_arguments[2] = &obor_missing_argument;
+		varlist = obor_padded_arguments;
+	}
 	mapstrings_getentityproperty(varlist, paramCount);
 
 	arg = varlist[0];
