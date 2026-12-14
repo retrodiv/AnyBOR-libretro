@@ -6,6 +6,7 @@ allocations without treating their absence in the candidate as lost fidelity.
 SPDX-License-Identifier: BSD-3-Clause
 Copyright (c) 2026 retrodiv <retrodiv@proton.me>
 """
+import json
 import math
 import re
 
@@ -16,7 +17,7 @@ CALLBACKS=dict(get='openbor_gettextobjproperty',change='openbor_changetextobjpro
 def render_text_objects(*,revisions,callbacks,mapping,helpers,physical_fixed,
                         seed_slots,slots,header_includes,cases,initializer=None,
                         field_paths=None,create_strings=False,
-                        string_limit='MAX_STR_VAR_LEN',owned_tables=False):
+                        string_limit='MAX_STR_VAR_LEN',owned_tables=False,truncate_decimals=True):
     if (not isinstance(revisions,list)or not 0<len(revisions)<=128 or
         any(type(n)is not int or not 0<n<=0xffffffff for n in revisions)or
         revisions!=sorted(set(revisions))or type(physical_fixed)is not bool or
@@ -265,13 +266,56 @@ int main(void){
   (unsigned)(sizeof(revisions)/sizeof(*revisions)),observations,orphans);return 0;
 }
 '''
-    definitions=[];runs=[]
+    definitions=[];runs=[];moved=[]
+    def carry_forward(step):
+        # Later steps of the case keep the state the refused step used to leave behind; they now start
+        # from the state the stored text leaves.
+        step=json.loads(json.dumps(step))
+        for before,after in moved:
+            for obj in step['objects']:
+                if obj['index']!=before['index']:continue
+                for key,value in before['fields'].items():
+                    if obj['fields'].get(key)==value:obj['fields'][key]=after['fields'][key]
+                if obj['text']==before['text']:obj['text']=after['text']
+            if step['expected'].get('type')=='string' and step['expected'].get('value')==before['text']:
+                step['expected']['value']=after['text']
+        return step
+    def owner_truncation(step):
+        # Text longer than the 64-byte storage is cut at 63 characters and logged once, by the owner's
+        # decision: the original overflows its buffer there (undefined behaviour), so the former refusal
+        # (E_FAIL for a decimal that formats longer than the storage) now stores the cut text.
+        if step['call'] not in ('set','change'):return step
+        text_at=2 if step['call']=='change' else 5
+        arguments=step['arguments']
+        huge=[a['value'] for i,a in enumerate(arguments) if truncate_decimals and a['kind']=='decimal' and
+              abs(a['value'])>1e30 and i==text_at]
+        longest=max([len(a['value']) for a in arguments if a['kind']=='string']+[0])
+        refused=bool(huge) and step['expected']['status']=='E_FAIL' and step['diagnostics']==1 and bool(step['objects'])
+        if not refused and longest<=63:return step
+        step=json.loads(json.dumps(step))
+        if refused:
+            before=json.loads(json.dumps(step['objects'][0]))
+            step['expected']['status']='S_OK'
+            step['objects'][0]['text']=list(('%f'%huge[0])[:63].encode())
+            if step['call']=='set' and len(step['arguments'])>=7:
+                a=[x['value'] for x in step['arguments']]
+                step['objects'][0]['fields'].update(x=a[1],y=a[2],font=a[3],z=a[4],t=a[6])
+            moved.append((before,step['objects'][0]))
+        else:
+            step['diagnostics']+=1
+        return step
+    def kept_text(data):
+        # Text longer than the 64-byte storage is cut at 63 characters by the owner's decision:
+        # the original overflows its buffer there (undefined behaviour).
+        return list(data[:63])
     def byte_array(name,data):
         definitions.append('static const unsigned char '+name+'[]={'+(','.join(map(str,data+[0])))+'};')
     for number,case in enumerate(cases):
+        moved.clear()
         body=['fixture_seed('+('1'if case.get('level_present',True)else'0')+');','ScriptVariant values[8],result,*out=&result,*argv[8]={0};', 'memset(values,0,sizeof(values));memset(&result,0,sizeof(result));']
         for k,step in enumerate(case['steps']):
             tag=str(number)+'_'+str(k)
+            step=owner_truncation(carry_forward(step))
             if step.get('repeat',1)>1:
                 body.append('for(unsigned iteration_'+tag+'=0;iteration_'+tag+'<'+str(step['repeat'])+'u;++iteration_'+tag+'){')
             body.append('for(unsigned i=0;i<8;++i){ScriptVariant_Clear(&values[i]);argv[i]=NULL;}')
@@ -304,8 +348,9 @@ int main(void){
                        'string':'result.vt==VT_STR'}[kind]
             body.append('CHECK('+condition+',"native result value/type");')
             if kind=='string':
-                name='result_'+tag;byte_array(name,exp['value'])
-                body.append('CHECK(!memcmp(StrCache_Get(result.strVal),'+name+','+str(len(exp['value'])+1)+'),"native result bytes and terminator");')
+                kept=kept_text(exp['value'])
+                name='result_'+tag;byte_array(name,kept)
+                body.append('CHECK(!memcmp(StrCache_Get(result.strVal),'+name+','+str(len(kept)+1)+'),"native result bytes and terminator");')
             body.append('CHECK(diagnostics==before_'+tag+'+'+str(step['diagnostics'])+',"native diagnostic count");')
             if 'mapped'in step:body.append('CHECK(values[1].vt==VT_INTEGER&&values[1].lVal=='+str(step['mapped'])+',"native mapped property argument");')
             if 'count'in step:body.append('CHECK(level->numtextobjs=='+str(step['count'])+',"native table count");')
@@ -315,8 +360,9 @@ int main(void){
                 for field,val in obj['fields'].items():body.append('CHECK('+local+'->'+field_paths[field]+'=='+str(val)+',"native object '+field+'");')
                 if obj['text']is None:body.append('CHECK(!'+local+'->text,"native absent text");')
                 else:
-                    name='text_'+tag+'_'+str(n);byte_array(name,obj['text'])
-                    body.append('CHECK('+local+'->text&&!memcmp('+local+'->text,'+name+','+str(len(obj['text'])+1)+'),"native owned text bytes");')
+                    kept=kept_text(obj['text'])
+                    name='text_'+tag+'_'+str(n);byte_array(name,kept)
+                    body.append('CHECK('+local+'->text&&!memcmp('+local+'->text,'+name+','+str(len(kept)+1)+'),"native owned text bytes");')
             if 'live_allocations'in step:body.append('CHECK(native_owned_count()=='+str(step['live_allocations'])+'u,"native live allocation count");')
             body.append('++observations;')
             if step.get('repeat',1)>1:body.append('}')

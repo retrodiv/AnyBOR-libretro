@@ -19,6 +19,7 @@ from native_sanitizers import sanitizer_environment
 from historical_water_phase import water_sines
 from native_c_fragments import split_macro_functions
 from test_historical_player import function
+from core_service_stubs import stub_core_services
 
 ROOT = Path(os.environ.get('OBOR_TEST_SOURCE', Path(__file__).resolve().parents[1]))
 FIXTURES = Path(__file__).parent / 'fixtures'
@@ -224,14 +225,14 @@ size_t obor_allocation_size(const void *pointer) {
             work = Path(temporary); objects = []; identities = []
             for i,(label,code) in enumerate([(name,None) for name in fixture['units']] + units):
                 source = engine/label if code is None else work/(label+'.c')
-                if code is not None: source.write_text(code)
+                if code is not None: source.write_text(stub_core_services(code))
                 obj = work/('unit%d.o'%i)
                 built = subprocess.run(compiler+flags+['-c',str(source),'-o',str(obj)],
                                        capture_output=True,text=True,timeout=60)
                 self.assertEqual(built.returncode,0,built.stdout+built.stderr)
                 objects.append(str(obj)); identities.append([label,hashlib.sha256(source.read_bytes()).hexdigest()])
             for label,code in [('half',half),('paired',paired),('water',water),('queue',queued)]:
-                source = work/(label+'.c'); binary = work/label; source.write_text(code)
+                source = work/(label+'.c'); binary = work/label; source.write_text(stub_core_services(code))
                 links = [] if sys.platform=='darwin' else ['-no-pie']
                 built = subprocess.run(compiler+flags+[str(source),*objects,*links,'-lm','-o',str(binary)],
                                        capture_output=True,text=True,timeout=60)
@@ -249,7 +250,7 @@ size_t obor_allocation_size(const void *pointer) {
                 capture_output=True,text=True,timeout=60)
             self.assertEqual(built.returncode,0,built.stdout+built.stderr)
             release_objects = list(objects);release_objects[common] = str(release_obj)
-            source = work/'half-release.c';source.write_text(half)
+            source = work/'half-release.c';source.write_text(stub_core_services(half))
             binary = work/'half-release'
             built = subprocess.run(compiler+flags+['-DNDEBUG',str(source),
                 *release_objects,*links,'-lm','-o',str(binary)],

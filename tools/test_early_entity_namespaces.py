@@ -17,6 +17,7 @@ import unittest
 from contract_fixtures import contract_profiles, load_contract_fixture
 from native_sanitizers import sanitizer_environment
 from test_historical_player import function, switch_cases
+from core_service_stubs import stub_core_services
 
 ROOT = Path(os.environ.get('OBOR_TEST_SOURCE', Path(__file__).resolve().parents[1]))
 FIXTURE = Path(__file__).parent / 'fixtures/profile-early-entity-namespaces.json'
@@ -369,7 +370,7 @@ int main(void) {assert(sizeof(LONG)==4 && sizeof(values[0].strVal)==4);@CHECKS@ 
         with tempfile.TemporaryDirectory(prefix='early-entity-namespaces-') as name:
             work = Path(name)
             unit, binary = work / 'probe.c', work / 'probe'
-            unit.write_text(program)
+            unit.write_text(stub_core_services(program))
             cc = shlex.split(os.environ.get('HOST_CC', 'cc'))
             flags = ['-std=gnu99', '-O1', '-g', '-UNDEBUG', '-DUNIT_TEST=1', '-DSAFEALLOC_H=1',
                      '-Dstricmp=strcasecmp', '-fcommon', '-fsanitize=address,undefined', '-fno-sanitize-recover=all',

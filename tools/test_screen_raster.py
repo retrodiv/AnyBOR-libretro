@@ -20,6 +20,7 @@ from native_sanitizers import sanitizer_environment
 from test_color_blends import compile_checked
 from test_historical_behavior import native
 from test_historical_player import function, rename_identifiers
+from core_service_stubs import stub_core_services, screen_fast_paths
 
 SOURCE = Path(os.environ.get('OBOR_TEST_SOURCE', Path(__file__).resolve().parents[1]))
 FIXTURE = Path(__file__).parent / 'fixtures/screen-raster-contracts.json'
@@ -77,7 +78,7 @@ class ScreenRasterTests(unittest.TestCase):
             for contract in names:
                 source = work / (engine + '-' + contract + '.c')
                 executable = source.with_suffix('')
-                source.write_text(program(engine, cls.fixture['contracts'][contract]))
+                source.write_text(stub_core_services(program(engine, cls.fixture['contracts'][contract])))
                 compile_checked(compiler + flags + [str(source), *units, *links, '-lm', '-o', str(executable)])
                 cls.executables[engine, contract] = executable
 
@@ -137,7 +138,7 @@ class ScreenCopyWidthTests(unittest.TestCase):
         for width in ('16', '32'):
             source = (engine / f'screen{width}.c').read_text(encoding='utf-8', errors='surrogateescape')
             name = 'putscreenx8p' + width
-            code.append(rename_identifiers(function(source, name), {name: 'candidate_screen' + width}))
+            code.append(rename_identifiers(screen_fast_paths(source, name) + function(source, name), {name: 'candidate_screen' + width}))
         originals = {}
         for index, key in enumerate(sorted({row['contract'] for row in rows})):
             contract = fixture['contracts'][key]

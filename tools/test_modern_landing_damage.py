@@ -273,7 +273,8 @@ int main(void)
         engine = Path(os.environ.get('OBOR_HISTORICAL_ENGINE', ROOT / 'src/engines' / data['engine']))
         source = (engine / 'openbor.c').read_text(encoding='latin-1')
         translator = function(source, 'translate_ani_id')
-        slots = sorted(set(re.findall(r'\b(anim[a-z]+)\[', translator)))
+        slots = sorted(set(re.findall(r'\b(anim[a-z]+)\[', translator)) |
+                       set(re.findall(r'obor_model_attack_animation\((anim[a-z]+),', translator)))
         self.assertLessEqual(set(data['dynamic_id_bases']), set(slots))
         setups = [
             f'        {name}[i] = {base} + obor_attack_to_native(i);'

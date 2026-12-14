@@ -13,6 +13,7 @@ import unittest
 from contract_fixtures import load_contract_fixture, contract_revisions
 from test_historical_common_think import ROOT, native_output
 from test_historical_player import function
+from core_service_stubs import screen_fast_paths
 
 FIXTURE = Path(__file__).with_name('fixtures') / 'profile-visual-defaults-contracts.json'
 
@@ -29,8 +30,9 @@ class PixelCopyContracts(unittest.TestCase):
         engine = ROOT / 'src/engines' / data['engine'] / 'source/gamelib'
         routines = []
         for bits in (16, 32):
-            routines.append(function((engine / ('screen%d.c' % bits)).read_text(),
-                                     'putscreenx8p%d' % bits))
+            screen = (engine / ('screen%d.c' % bits)).read_text()
+            routines.append(screen_fast_paths(screen, 'putscreenx8p%d' % bits, (engine / 'types.h').read_text()) +
+                            function(screen, 'putscreenx8p%d' % bits))
         for filename, names in [
             ('sprite.c', [('putsprite_flip_', 'sprite8_flip'),
                           ('putsprite_remap_', 'sprite8_remap'),

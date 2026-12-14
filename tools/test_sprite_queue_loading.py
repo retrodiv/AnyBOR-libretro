@@ -18,6 +18,7 @@ from historical_sprite_queue_loading import render_sprite_queue_loading
 from native_sanitizers import sanitizer_environment
 from test_color_blends import compile_checked
 from test_historical_player import function
+from core_service_stubs import stub_core_services
 
 SOURCE=Path(os.environ.get('OBOR_TEST_SOURCE',Path(__file__).resolve().parents[1]))
 FIXTURE=Path(__file__).parent/'fixtures/sprite-queue-loading-contracts.json'
@@ -58,7 +59,7 @@ class SpriteQueueLoadingTests(unittest.TestCase):
                 '-Wno-unused-variable','-Wno-unused-function','-Wno-unused-parameter',*warnings,
                 '-O0','-g','-DLIBRETRO=1','-DOBOR_ENGINE_BUILD='+engine,*host,'-fsigned-char','-fcommon',
                 '-ffunction-sections','-fdata-sections','-fsanitize=address,undefined,pointer-overflow','-fno-sanitize-recover=all']
-            source=work/(group+'.c');source.write_text(program(engine,context));binary=source.with_suffix('')
+            source=work/(group+'.c');source.write_text(stub_core_services(program(engine,context)));binary=source.with_suffix('')
             compile_checked(compiler+flags+[str(source),*links,'-o',str(binary)])
             cls.executables[group]=binary
 

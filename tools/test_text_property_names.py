@@ -16,6 +16,7 @@ from test_historical_player import function
 from native_sanitizers import sanitizer_environment
 from historical_stringmap_dispatch import render_dispatch
 from test_historical_common_think import native_output
+from core_service_stubs import stub_core_services
 
 ROOT=Path(__file__).resolve().parents[1]
 SOURCE=Path(os.environ.get('OBOR_TEST_SOURCE',ROOT))
@@ -105,7 +106,7 @@ static void openbor_changetextobjproperty(void){abort();}
  METHOD(v,1); }while(0)
 int main(void){
 '''+ '\n'.join(checks)+'\nprintf("text_names=1 native_ids=1 unknown_refused=1 cached_ids=1 native_mapper_entry=1 contexts=%u\\n",checked);return 0;}\n'
-                work=Path(temporary);src=work/'test.c';src.write_text(program);binary=work/'test'
+                work=Path(temporary);src=work/'test.c';src.write_text(stub_core_services(program));binary=work/'test'
                 cmd=shlex.split(os.environ.get('HOST_CC',os.environ.get('CC','cc')))+['-std=gnu99','-O1','-g','-fsanitize=address,undefined,pointer-overflow','-fno-sanitize-recover=all','-fno-omit-frame-pointer',str(src),'-o',str(binary)]
                 p=subprocess.run(cmd,text=True,capture_output=True,timeout=30);self.assertEqual(p.returncode,0,p.stdout+p.stderr)
                 p=subprocess.run([str(binary)],text=True,capture_output=True,timeout=10,env=sanitizer_environment());self.assertEqual(p.returncode,0,p.stdout+p.stderr)

@@ -97,23 +97,19 @@ int main(void)
             int fits = length < capacity;
             char *owner = object.text;
             if(owner) memcpy(previous, owner, sizeof(previous));
-            CHECK(obor_textobj_format(&values[i], bounded.data) == fits);
+            /* A value longer than the profile's storage is cut at its limit and logged: the
+               original overflows its buffer there, so the owner decided to truncate. */
+            size_t kept = fits ? length : capacity - 1;
+            CHECK(obor_textobj_format(&values[i], bounded.data));
             for(unsigned g = 0; g < 16; ++g) CHECK(bounded.before[g] == 0x5a && bounded.after[g] == 0x5a);
             for(unsigned g = capacity; g < MAX_STR_VAR_LEN; ++g) CHECK(bounded.data[g] == 0x5a);
-            if(fits)
-            {
-                CHECK(!strcmp(bounded.data, oracle));
-                CHECK(obor_textobj_store(&object, bounded.data));
-                CHECK(!owner || object.text == owner);
-                memset(expected, 0, sizeof(expected));
-                memcpy(expected, oracle, length);
-                CHECK(!memcmp(object.text, expected, sizeof(expected)));
-            }
-            else
-            {
-                CHECK(bounded.data[0] == 0 && object.text == owner);
-                CHECK(!owner || !memcmp(object.text, previous, sizeof(previous)));
-            }
+            CHECK(strlen(bounded.data) == kept && !memcmp(bounded.data, oracle, kept));
+            CHECK(obor_textobj_store(&object, bounded.data));
+            CHECK(!owner || object.text == owner);
+            memset(expected, 0, sizeof(expected));
+            memcpy(expected, oracle, kept);
+            CHECK(!memcmp(object.text, expected, sizeof(expected)));
+            (void)previous;
             ++cases;
         }
         {
@@ -123,11 +119,12 @@ int main(void)
             CHECK(!obor_textobj_format(NULL, buffer) && buffer[0] == 0); ++cases;
             CHECK(!obor_textobj_format(&values[0], NULL)); ++cases;
             memset(buffer, 'x', sizeof(buffer));
-            CHECK(!obor_textobj_store(&fresh, buffer) && !fresh.text); ++cases;
-            CHECK(allocations == 1);
+            CHECK(obor_textobj_store(&fresh, buffer) && fresh.text && strlen(fresh.text) == capacity - 1); ++cases;
+            CHECK(allocations == 2);
+            free(fresh.text); fresh.text = NULL; destination = NULL; destination_bytes = 0;
             refusal = 1;
             CHECK(!obor_textobj_store(&fresh, "") && !fresh.text); ++cases;
-            CHECK(allocations == 2);
+            CHECK(allocations == 3);
             refusal = 0;
         }
         free(object.text);

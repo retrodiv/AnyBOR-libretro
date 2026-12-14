@@ -19,6 +19,7 @@ from native_allocation_policy import bind_named_allocation_support
 from historical_text_objects import CALLBACKS, render_text_objects
 from historical_stringmap_dispatch import render_dispatch
 from test_color_blends import compile_checked
+from core_service_stubs import stub_core_services
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = Path(os.environ.get('OBOR_TEST_SOURCE', ROOT))
@@ -190,7 +191,7 @@ int main(void) {
 
     def compile_run(self, program, extra):
         with tempfile.TemporaryDirectory(prefix='historical-tolerance-') as name:
-            work=Path(name);src=work/'test.c';src.write_text(program);binary=work/'test'
+            work=Path(name);src=work/'test.c';src.write_text(stub_core_services(program));binary=work/'test'
             link=['-Wl,-dead_strip']if sys.platform=='darwin'else['-no-pie','-Wl,--gc-sections']
             command=shlex.split(os.environ.get('HOST_CC',os.environ.get('CC','cc')))+['-std=gnu99','-O1','-g','-fcommon','-ffunction-sections','-fdata-sections','-fsanitize=address,undefined,pointer-overflow','-fno-sanitize-recover=all','-fno-omit-frame-pointer',str(src),*extra,*link,'-o',str(binary)]
             result=subprocess.run(command,text=True,capture_output=True,timeout=45)
@@ -452,9 +453,12 @@ class NativeTextReturnTests(unittest.TestCase):
                 options.update(seed_slots=0,initializer='obor_textobjs_initialize')
             code=render_text_objects(revisions=row['revisions'],
                 callbacks={key:function(script,name)for key,name in CALLBACKS.items()},
-                mapping=enums+'\n'+'\n'.join(mappers),helpers=helpers,**options)
+                mapping=enums+'\n'+'\n'.join(mappers),helpers=helpers,
+                # Profiles of the 3842 engine before build 3821 still refuse a decimal that formats longer
+                # than their storage; the others cut it.
+                truncate_decimals=not(root.name=='3842' and min(row['revisions'])<3821),**options)
             source=work/(row['id']+'.c')
-            source.write_text(bind_named_allocation_support(code, root))
+            source.write_text(stub_core_services(bind_named_allocation_support(code, root)))
             binary=source.with_suffix('')
             includes=[root/'source/scriptlib',root,SOURCE/'src/port/libretro',root/'source',
                       *sorted(p for p in(root/'source').iterdir()if p.is_dir())]

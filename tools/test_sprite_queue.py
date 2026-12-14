@@ -18,6 +18,7 @@ from historical_sprite_queue import render_sprite_queue
 from historical_sprite_map_queue import render_sprite_map_queue
 from native_sanitizers import sanitizer_environment
 from test_color_blends import compile_checked
+from core_service_stubs import stub_core_services
 
 SOURCE = Path(os.environ.get('OBOR_TEST_SOURCE', Path(__file__).resolve().parents[1]))
 FIXTURE = Path(__file__).parent / 'fixtures/sprite-queue-contracts.json'
@@ -127,9 +128,9 @@ class SpriteQueueTests(unittest.TestCase):
             for contract in names:
                 source = work / (engine + '-' + contract + '.c')
                 executable = source.with_suffix('')
-                source.write_text(program(engine, cls.fixture['contracts'][contract],
+                source.write_text(stub_core_services(program(engine, cls.fixture['contracts'][contract],
                     native_modes=cls.fixture['reference_options'][contract]['native_modes'],
-                    mapped=cls.MAPPED, fixture=cls.fixture))
+                    mapped=cls.MAPPED, fixture=cls.fixture)))
                 compile_checked(compiler + flags + ['-finstrument-functions', str(source), str(provider),
                     *drawing_units, *links, '-lm', '-o', str(executable)])
                 cls.executables[engine, contract] = executable

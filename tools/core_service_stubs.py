@@ -31,6 +31,10 @@ FUNCTIONS = {
     'obor_arcade_insert': ('const char *obor_arcade_insert(int pool);',
                            'const char *obor_arcade_insert(int pool) { (void)pool; return "INSERT COIN"; }'),
     'capture_scan_pad': ('void capture_scan_pad(void);', 'void capture_scan_pad(void) {}'),
+    'obor_textobj_truncated': ('void obor_textobj_truncated(long received, int limit);',
+                               'void obor_textobj_truncated(long received, int limit) { (void)received; (void)limit; @COUNT@ }'),
+    'ScriptVariant_Init': ('void ScriptVariant_Init();',
+                           'void ScriptVariant_Init(ScriptVariant *var) { var->ptrVal = NULL; var->vt = VT_EMPTY; }'),
     'obor_cheat_apply': ('void obor_cheat_apply(void);', 'void obor_cheat_apply(void) {}'),
     'obor_lives_limit': ('void obor_lives_limit(void);', 'void obor_lives_limit(void) {}'),
     'obor_credit_insert': ('void obor_credit_insert(void);', 'void obor_credit_insert(void) {}'),
@@ -52,6 +56,8 @@ FUNCTIONS = {
     'obor_arcade_keep': ('void obor_arcade_keep(int save);', 'void obor_arcade_keep(int save) { (void)save; }'),
 }
 MACROS = {
+    'obor_model_attack_animation': '#define obor_model_attack_animation(table, number) ((table)[(number) + @ATK@ - 1])',
+    'obor_model_attack_type': '#define obor_model_attack_type(number) ((number) + @ATK@ - 1)',
     'OBOR_CREDIT_TEXT': '#define OBOR_CREDIT_TEXT "Credit %i"',
     'OBOR_LIVES_SHOWN': '#define OBOR_LIVES_SHOWN(n) (n)',
 }
@@ -74,8 +80,15 @@ def stub_core_services(code):
     used = lambda name: re.search(r'\b' + name + r'\b', code) is not None
     top, bottom = [], []
     for name, text in MACROS.items():
-        if used(name) and not re.search(r'#\s*define\s+' + name + r'\b', code):
-            top.append(text)
+        if used(name) and not _has_body(code, name) and not _defined(code, name) and \
+                not re.search(r'#\s*define\s+' + name + r'\b', code):
+            if name == 'obor_model_attack_animation' and not re.search(
+                    r'(?m)^(?:static\s+)?(?:int|animation_id_t)\b[^\n(;]*\banimpains\b\s*(?:\[|=|;|,)', code):
+                # No animation tables are declared: the lookup itself is not under test.
+                text = '#define obor_model_attack_animation(table, number) ((number) + @ATK@ - 1)'
+            top.append(text.replace('@ATK@', 'OBOR_ATTACK_SPECIAL' if 'OBOR_ATTACK_SPECIAL' in code else 'STA_ATKS'))
+    if (used('sprite_map_max_items') or _defined(code, 'sprite_map')) and not _defined(code, 'sprite_map_max_items'):
+        top.append('int sprite_map_max_items = 0x7fffffff;')
     for name in VARIABLES:
         if used(name) and not _defined(code, name):
             top.append('int ' + name + ';')
@@ -87,7 +100,27 @@ def stub_core_services(code):
             top.append(prototype)
         bottom.append(('static ' if static else '') + definition
                       .replace('@BONUS@', 'bonus' if re.search(r'(?m)^(?:static\s+|extern\s+)?(?:int|unsigned)\b[^\n(]*\bbonus\b\s*[;,=]', code) else '0')
+                      .replace('@COUNT@', '++diagnostics;' if re.search(r'(?m)^static\s+unsigned\b[^\n;]*\bdiagnostics\b', code) else '')
                       .replace('@CONTINUES@', 'CONTINUES' if re.search(r'\bCONTINUES\b', code) else '3'))
     if not top and not bottom:
         return code
     return '\n'.join(top) + '\n' + code + '\n' + '\n'.join(bottom) + '\n'
+
+
+def screen_fast_paths(source, name, types_header=None):
+    """The static fast paths that precede a screen routine and that it may call.
+
+    They sit in their own preprocessor blocks between the previous routine and
+    the one extracted, so an extracted routine is compiled together with them.
+    """
+    end = re.search(r'(?m)^void ' + name + r'\(', source)
+    first = re.search(r'(?m)^static\b[^\n]*\b' + name + r'_\w+\(', source)
+    if not end or not first or first.start() > end.start():
+        return ''
+    begin = source.rfind('\n#if', 0, first.start()) + 1
+    text = source[begin:end.start()]
+    dimension = re.search(r'extern\s+unsigned\s+char\s*\*\s*blendtables\[(\w+)\]', types_header or '')
+    if dimension and 'blendtables' in source[begin:]:
+        # The multiply path of a plain copy probe never runs: it only needs the symbols.
+        text = ('unsigned char *blendtables[' + dimension.group(1) + '];\nunsigned blend_multiply32(unsigned a, unsigned b) { (void)a; (void)b; return 0; }\n' + text)
+    return text

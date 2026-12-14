@@ -16,6 +16,7 @@ import unittest
 from test_historical_player import function
 from native_sanitizers import sanitizer_environment
 import test_historical_tolerance as _text_contracts
+from core_service_stubs import stub_core_services
 
 ROOT = Path(os.environ.get('OBOR_TEST_SOURCE', Path(__file__).resolve().parents[1]))
 
@@ -127,7 +128,7 @@ int main(void) {
                         'PROFILES', ','.join(map(str, profiles)))
                     src = work / (build + '.c')
                     exe = work / build
-                    src.write_text(program)
+                    src.write_text(stub_core_services(program))
                     cc = shlex.split(os.environ.get('HOST_CC', os.environ.get('CC', 'cc')))
                     compile_run = subprocess.run(cc + ['-std=gnu99', '-O1', '-g',
                         '-fsanitize=address,undefined', '-fno-omit-frame-pointer',

@@ -19,6 +19,7 @@ from native_sanitizers import sanitizer_environment
 from native_allocation_policy import bind_named_allocation_support
 from test_early_command_case import dispatch_prefix
 from test_historical_player import function, switch_cases
+from core_service_stubs import stub_core_services
 
 ROOT = Path(os.environ.get('OBOR_TEST_SOURCE', Path(__file__).resolve().parents[1]))
 FIXTURE = Path(__file__).parent / 'fixtures/profile-early-attack-commands.json'
@@ -201,7 +202,7 @@ int main(void) {@CHECKS@ puts("early_attack_commands=1");return 0;}
         with tempfile.TemporaryDirectory(prefix='early-attack-commands-') as name:
             work = Path(name)
             unit, obj, binary = work / 'probe.c', work / 'list.o', work / 'probe'
-            unit.write_text(bind_named_allocation_support(program, engine))
+            unit.write_text(stub_core_services(bind_named_allocation_support(program, engine)))
             cc = shlex.split(os.environ.get('HOST_CC', 'cc'))
             flags = ['-std=gnu99', '-O1', '-g', '-UNDEBUG', '-DUNIT_TEST=1', '-Dstricmp=strcasecmp',
                      '-Dstrnicmp=strncasecmp', '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
