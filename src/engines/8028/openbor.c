@@ -8000,6 +8000,12 @@ void alloc_frames(s_anim *anim, int fcount)
     memset(anim->vulnerable, 0, fcount * sizeof(*anim->vulnerable));
 }
 
+/* Loaded animations with platform data (anim->platform is allocated only when
+ * a model is loaded and freed only with its animation). While it is 0 no
+ * entity can be a platform: testplatform() rejects every entity, so the
+ * check_platform_*() scans of the entity list return NULL without running. */
+static int platform_animation_count = 0;
+
 void free_frames(s_anim *anim) {
     size_t i;
 
@@ -8043,6 +8049,7 @@ void free_frames(s_anim *anim) {
     if(anim->platform) {
         free(anim->platform);
         anim->platform = NULL;
+        platform_animation_count--;
     }
 
     if(anim->vulnerable) {
@@ -12708,6 +12715,7 @@ int addframe(s_addframe_data* data) {
         if(!data->animation->platform) {
             data->animation->platform = malloc(data->framecount * sizeof(*data->animation->platform));
             memset(data->animation->platform, 0, data->framecount * sizeof(*data->animation->platform));
+            platform_animation_count++;
         }
         memcpy(data->animation->platform[currentframe], data->platform, sizeof(*data->animation->platform));// Used so entity can be landed on
     }
@@ -30523,7 +30531,7 @@ entity *check_platform_between(float x, float z, float amin, float amax, entity 
     entity *plat = NULL;
     int i;
 
-    if(level == NULL)
+    if(level == NULL || platform_animation_count == 0)
     {
         return NULL;
     }
@@ -30549,7 +30557,7 @@ entity *check_platform_above(float x, float z, float a, entity *exclude)
     entity *plat = NULL;
     int i, ind;
 
-    if(level == NULL)
+    if(level == NULL || platform_animation_count == 0)
     {
         return NULL;
     }
@@ -30578,7 +30586,7 @@ entity *check_platform_below(float x, float z, float a, entity *exclude)
     entity *plat = NULL;
     int i, ind;
 
-    if(level == NULL)
+    if(level == NULL || platform_animation_count == 0)
     {
         return NULL;
     }
@@ -30608,7 +30616,7 @@ entity *check_platform_above_entity(entity *e)
     entity *plat = NULL;
     int i, ind;
 
-    if(level == NULL)
+    if(level == NULL || platform_animation_count == 0)
     {
         return NULL;
     }
@@ -30644,7 +30652,7 @@ entity *check_platform_below_entity(entity *e)
     entity *plat = NULL;
     int i, ind;
 
-    if(level == NULL)
+    if(level == NULL || platform_animation_count == 0)
     {
         return NULL;
     }
@@ -30701,7 +30709,7 @@ float checkbase(float x, float z, float y, entity *ent)
 entity *check_platform(float x, float z, entity *exclude)
 {
     int i;
-    if(level == NULL)
+    if(level == NULL || platform_animation_count == 0)
     {
         return NULL;
     }
