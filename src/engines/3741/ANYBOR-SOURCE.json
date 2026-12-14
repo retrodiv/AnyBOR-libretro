@@ -379,11 +379,12 @@
       "upstream_sha256": "3634f5c8c74cfd85742aad4f993c724d22ce139fd36eb3604577287459e8cbde"
     },
     "source/gamelib/screen32.c": {
-      "distributed_sha256": "852469d69b5e2b4019951c27a03b1a656aedf6f6ca6b9b459814f2c0d187ba46",
+      "distributed_sha256": "e38d94d29abf87dde8469b31bb6183bc56d3f5255269b963cbda88d3e352bf9c",
       "modified": true,
-      "summary": "Match each profile's native transparency when blending an indexed screen into 32-bit pixels and its pre-3600 opaque, unblended copy-width limit.",
+      "summary": "Match each profile's native transparency when blending an indexed screen into 32-bit pixels and its pre-3600 opaque, unblended copy-width limit. Look up the multiply blend table in place and test keyed rows eight pixels at a time, on the targets where each was measured; the drawn pixels are unchanged.",
       "topics": [
         "logical-profile-compatibility",
+        "platform-integration",
         "record-dates-and-file-notices"
       ],
       "upstream_sha256": "df9f61e8380be5a7dbb1fa00781ea5470557653ae80f8aa29feeae532173ef09"
@@ -454,9 +455,13 @@
       "upstream_sha256": "e0f6b6a3c56091a76365b8b07158610190ea6f2fd219a5c710c08e7991bd28fc"
     },
     "source/gamelib/spritex8p32.c": {
-      "distributed_sha256": "fa10305808e4c58b7d7f7167b64fd626a6321d12d3dd75e1780ffea32187b2ea",
-      "modified": false,
-      "topics": [],
+      "distributed_sha256": "0f3bfbe5b07e736d8aa5070e9306add333173cebe49ff82841acdcf89c5fd0e2",
+      "modified": true,
+      "summary": "Advance optional mask rows during top clipping only when a mask exists, preserving indexed sprite pixels. Look up the multiply blend table in place for sprites, on the targets where it was measured; the drawn pixels are unchanged.",
+      "topics": [
+        "platform-integration",
+        "record-dates-and-file-notices"
+      ],
       "upstream_sha256": "fa10305808e4c58b7d7f7167b64fd626a6321d12d3dd75e1780ffea32187b2ea"
     },
     "source/gamelib/timer.h": {
@@ -495,12 +500,13 @@
       "upstream_sha256": "1edaa8fe5251e08c9a435e095b0c204e3c1aee1a26d9b55e82625f5a40c6c5a3"
     },
     "source/gamelib/types.h": {
-      "distributed_sha256": "e9c8147e59987ca5ad4abcf91be7f0d139d4778d2e083e2a2f2c1a2e6bf373f6",
+      "distributed_sha256": "479293cdfcce0f60ec7c0a3d7213aa23ae35dd464cae5b451ef09d2e21407fd4",
       "modified": true,
-      "summary": "Match drawing-method typedef alignment to packed owning records without changing fields, offsets or sizes. Reserve bounded blend-table storage for each profile's native six- or seven-mode domain.",
+      "summary": "Match drawing-method typedef alignment to packed owning records without changing fields, offsets or sizes. Reserve bounded blend-table storage for each profile's native six- or seven-mode domain. Declare the in-place multiply blend lookup and the targets that use it.",
       "topics": [
         "drawing-record-alignment",
         "logical-profile-compatibility",
+        "platform-integration",
         "record-dates-and-file-notices"
       ],
       "upstream_sha256": "d709eaa4185e5240517be135e2ca313b92f6e7589a456bb204d00aa48ff0d9a1"

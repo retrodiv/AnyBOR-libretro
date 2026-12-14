@@ -379,9 +379,13 @@
       "upstream_sha256": "5f5ff5c6916e54b4435b7a88136dc48d4617aaf5ffb318bc1672003449c8d295"
     },
     "source/gamelib/screen32.c": {
-      "distributed_sha256": "007f773be5f17eedda442b0be564c42d74d3b5780b869c88538e6fddd8505da7",
-      "modified": false,
-      "topics": [],
+      "distributed_sha256": "ea0ee16e699d5ecff17aa00c8ac7284069e9e5b89e630a2f1bd3d0861ec6bb73",
+      "modified": true,
+      "summary": "Look up the multiply blend table in place and test keyed rows eight pixels at a time, on the targets where each was measured; the drawn pixels are unchanged.",
+      "topics": [
+        "platform-integration",
+        "record-dates-and-file-notices"
+      ],
       "upstream_sha256": "007f773be5f17eedda442b0be564c42d74d3b5780b869c88538e6fddd8505da7"
     },
     "source/gamelib/soundmix.c": {
@@ -451,11 +455,12 @@
       "upstream_sha256": "2a3cf17d56f92f122ee229cb288fd45676cb72af5442626cb8a8d399e862aee8"
     },
     "source/gamelib/spritex8p32.c": {
-      "distributed_sha256": "50d5ab2398728e9193e74b87362e0f3b0a1a53569b230db4f15b47a5372c2d0f",
+      "distributed_sha256": "8de9a3a8d7a7b4697fd6b4b4e62c785feb47b748b99996ff26015256202daeb1",
       "modified": true,
-      "summary": "Advance optional mask rows during top clipping only when a mask exists, preserving indexed sprite pixels.",
+      "summary": "Advance optional mask rows during top clipping only when a mask exists, preserving indexed sprite pixels. Look up the multiply blend table in place for sprites, on the targets where it was measured; the drawn pixels are unchanged.",
       "topics": [
-        "encoded-sprite-safety"
+        "encoded-sprite-safety",
+        "platform-integration"
       ],
       "upstream_sha256": "9461fddcc732973c80aa1e01fb064edd131ac059f3e0371f37a854b19c3ef100"
     },
@@ -504,11 +509,12 @@
       "upstream_sha256": "3d2fe81752debfdc1ade29f9484b637652754b39473847ca8ff3dca2511a9236"
     },
     "source/gamelib/types.h": {
-      "distributed_sha256": "04c3ec460b532b9dd930fd299b3bbcb49554c7e244bf4d99f6671ff0a2da8f8e",
+      "distributed_sha256": "715503ae981df0a2048db25915ed1ffad0d0a948f76c031f7390ec2bb68e58b8",
       "modified": true,
-      "summary": "Match drawing-method typedef alignment to packed owning records without changing fields, offsets or sizes.",
+      "summary": "Match drawing-method typedef alignment to packed owning records without changing fields, offsets or sizes. Declare the in-place multiply blend lookup and the targets that use it.",
       "topics": [
         "drawing-record-alignment",
+        "platform-integration",
         "record-dates-and-file-notices"
       ],
       "upstream_sha256": "942f3073c3ab9ca4461f1e39ce6a4cc8c455a82d17c33abfde292d8173b6d0b3"

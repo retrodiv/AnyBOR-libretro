@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.77
+
+- Draw multiply blending faster on x86-64, ARM64 and RISC-V, in every profile
+  except the v3.0 profiles before 3454. On macOS it applies to screen layers,
+  not to sprites.
+- Draw colour-keyed screen layers faster on Linux and Windows, x86-64 and
+  ARM64, and on Android.
+- Convert 32-bit frames faster on Linux and Windows.
+- The drawn pixels are unchanged.
+- This change is based on zanac's proposal in
+  [issue 21](https://github.com/retrodiv/AnyBOR-libretro/issues/21).
+
 ## 0.3.64
 
 - Find the array of script `get()`, `set()` and `size()` calls faster in

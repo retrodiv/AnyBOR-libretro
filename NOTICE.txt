@@ -2374,7 +2374,7 @@ Source: src/engines/3400/source/scriptlib/ScriptVariant.h
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/3842/source/gamelib/spritex8p16.c, src/engines/3842/source/gamelib/spritex8p32.c
+Source: src/engines/3842/source/gamelib/spritex8p16.c
 /* AnyBOR modification record: 2026-10-21.
  * Port maintained by retrodiv <retrodiv@proton.me>.
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
@@ -3036,7 +3036,7 @@ Source: src/deps/libvpx/vp9/encoder/vp9_encoder.c
  *  be found in the AUTHORS file in the root of the source tree.
  */
 
-Source: src/engines/7142/source/gamelib/spritex8p16.c, src/engines/7142/source/gamelib/spritex8p32.c
+Source: src/engines/7142/source/gamelib/spritex8p16.c
 /* AnyBOR modification record: 2026-10-21.
  * Port maintained by retrodiv <retrodiv@proton.me>.
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
@@ -3354,20 +3354,6 @@ Source: src/engines/7533/source/openborscript/global_config.h
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/3741/source/gamelib/types.h
-/* AnyBOR modification record: 2026-10-23.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Match drawing-method typedef alignment to packed owning records without
- * changing fields, offsets or sizes. Reserve bounded blend-table storage for
- * each profile's native six- or seven-mode domain.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3741.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/deps/libvpx/vp8/common/arm/loopfilter_arm.h, src/deps/libvpx/vp9/encoder/vp9_blockiness.h, src/deps/libvpx/vp9/encoder/vp9_non_greedy_mv.c, src/deps/libvpx/vp9/encoder/vp9_non_greedy_mv.h, src/deps/libvpx/vp9/encoder/x86/highbd_temporal_filter_sse4.c, src/deps/libvpx/vp9/vp9_cx_iface.h, src/deps/libvpx/vpx_util/vpx_debug_util.c, src/deps/libvpx/vpx_util/vpx_debug_util.h, src/deps/libvpx/vpx_util/vpx_timestamp.h
 /*
  *  Copyright (c) 2019 The WebM project authors. All Rights Reserved.
@@ -3377,6 +3363,21 @@ Source: src/deps/libvpx/vp8/common/arm/loopfilter_arm.h, src/deps/libvpx/vp9/enc
  *  tree. An additional intellectual property rights grant can be found
  *  in the file PATENTS.  All contributing project authors may
  *  be found in the AUTHORS file in the root of the source tree.
+ */
+
+Source: src/engines/8028/source/gamelib/spritex8p32.c
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Advance optional mask rows during top clipping only when a mask exists,
+ * preserving indexed sprite pixels. Look up the multiply blend table in
+ * place for sprites, on the targets where it was measured; the drawn pixels
+ * are unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8028.md
+ * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/3842/source/gamelib/sprite.c
@@ -3716,6 +3717,20 @@ Source: src/deps/libarchive/libarchive/archive_entry.c
  * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
  * SUCH DAMAGE.
+ */
+
+Source: src/engines/7142/source/gamelib/screen32.c
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Look up the multiply blend table in place and test keyed rows eight pixels
+ * at a time, on the targets where each was measured; the drawn pixels are
+ * unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7142.md
+ * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/7142/source/openborscript/commands.c
@@ -4136,20 +4151,6 @@ Source: src/deps/libpng/pngread.c
  * read a PNG file or stream.
  */
 
-Source: src/engines/7533/source/gamelib/types.h
-/* AnyBOR modification record: 2026-11-09.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Match drawing-method typedef alignment to packed owning records without
- * changing fields, offsets or sizes. Represent source-defined drawing flags,
- * object classes and shared audio fields with explicit profile conversions.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/7533.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/4086/source/gamelib/soundmix.c
 /* AnyBOR modification record: 2026-10-19.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -4263,19 +4264,6 @@ Source: src/engines/6391/source/scriptlib/ParserSet.c
  * while retaining every valid native entry.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/6391.md
- * at the source repository root. Original notices follow below.
- */
-
-Source: src/engines/3842/source/gamelib/types.h
-/* AnyBOR modification record: 2026-10-23.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Match drawing-method typedef alignment to packed owning records without
- * changing fields, offsets or sizes.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3842.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -4458,19 +4446,6 @@ Source: src/engines/4086/source/webmlib/nestegg/nestegg.c, src/engines/4086/sour
  * accompanying file LICENSE for details.
  */
 
-Source: src/engines/3741/source/gamelib/screen32.c
-/* AnyBOR modification record: 2026-10-21.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Match each profile's native transparency when blending an indexed screen
- * into 32-bit pixels and its pre-3600 opaque, unblended copy-width limit.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3741.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/3400/source/gamelib/anigif.h
 /* AnyBOR modification record: 2026-09-12.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -4521,6 +4496,21 @@ Source: src/deps/libarchive/libarchive/archive_random.c, src/deps/libarchive/lib
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+Source: src/engines/3842/source/gamelib/spritex8p32.c
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Advance optional mask rows during top clipping only when a mask exists,
+ * preserving indexed sprite pixels. Look up the multiply blend table in
+ * place for sprites, on the targets where it was measured; the drawn pixels
+ * are unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3842.md
+ * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/3400/source/gamelib/texture32.c
@@ -5201,7 +5191,7 @@ Source: src/engines/3400/source/gamelib/models.h
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/6391/source/gamelib/spritex8p16.c, src/engines/6391/source/gamelib/spritex8p32.c
+Source: src/engines/6391/source/gamelib/spritex8p16.c
 /* AnyBOR modification record: 2026-10-21.
  * Port maintained by retrodiv <retrodiv@proton.me>.
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
@@ -5303,19 +5293,6 @@ Source: src/engines/4432/openborscript.c
  * first, to the drawing queue's deferred release.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/4432.md
- * at the source repository root. Original notices follow below.
- */
-
-Source: src/engines/6391/source/gamelib/types.h
-/* AnyBOR modification record: 2026-10-23.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Match drawing-method typedef alignment to packed owning records without
- * changing fields, offsets or sizes.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/6391.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -5878,19 +5855,6 @@ Source: src/engines/6391/source/globals.h
  * Include the libretro platform interface.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/6391.md
- * at the source repository root. Original notices follow below.
- */
-
-Source: src/engines/4432/source/gamelib/types.h
-/* AnyBOR modification record: 2026-10-23.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Match drawing-method typedef alignment to packed owning records without
- * changing fields, offsets or sizes.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/4432.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -6634,6 +6598,20 @@ Source: src/engines/6391/source/gamelib/anigif.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/3842/source/gamelib/screen32.c
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Look up the multiply blend table in place and test keyed rows eight pixels
+ * at a time, on the targets where each was measured; the drawn pixels are
+ * unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3842.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/7533/source/scriptlib/Parser.c
 /* AnyBOR modification record: 2026-11-15.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -6659,19 +6637,6 @@ Source: src/engines/4432/source/gamelib/bitmap.c
  * bytes.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/4432.md
- * at the source repository root. Original notices follow below.
- */
-
-Source: src/engines/7142/source/gamelib/types.h
-/* AnyBOR modification record: 2026-10-23.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Match drawing-method typedef alignment to packed owning records without
- * changing fields, offsets or sizes.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/7142.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -6780,19 +6745,6 @@ Source: src/deps/libpng/scripts/vers.c
  * This code is released under the libpng license.
  * For conditions of distribution and use, see the disclaimer
  * and license in png.h
- */
-
-Source: src/engines/3400/source/gamelib/screen32.c
-/* AnyBOR modification record: 2026-09-12.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Preserve native water palette fallback, row sampling, copy-case capacity
- * and blend ordering in indexed 32-bit output.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3400.md
- * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/3842/source/scriptlib/Instruction.h
@@ -6935,6 +6887,20 @@ Source: src/engines/4432/source/gamelib/commands.h
  * Declare the internal starvelocity command selector.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/4432.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/8028/source/gamelib/types.h
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Declare the draw-method one-bit flags unsigned so the constant assignments
+ * the engine already writes store the intended value. Declare the in-place
+ * multiply blend lookup and the targets that use it.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8028.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -7335,20 +7301,6 @@ Source: src/engines/4432/source/gamelib/spriteq.h
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/3400/source/gamelib/spritex8p32.c
-/* AnyBOR modification record: 2026-10-30.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Preserve each profile's scanline width order and shifted sprite clipping
- * with its original 32-bit color and rotation tables. Select native inverse
- * transforms, water sampling and palette composition by profile.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3400.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/3400/source/gamelib/spritex8p16.c
 /* AnyBOR modification record: 2026-10-30.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -7525,6 +7477,21 @@ Source: src/deps/libvorbis/lib/psytune.c
 
  ********************************************************************/
 
+Source: src/engines/3400/source/gamelib/screen32.c
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Preserve native water palette fallback, row sampling, copy-case capacity
+ * and blend ordering in indexed 32-bit output. Look up the multiply blend
+ * table in place and test keyed rows eight pixels at a time, on the targets
+ * where each was measured; the drawn pixels are unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3400.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/3400/source/scriptlib/List.h
 /* AnyBOR modification record: 2026-09-12.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -7624,6 +7591,20 @@ Source: src/engines/7533/source/gamelib/models.c, src/engines/7533/source/pnglib
  * Licensed under the BSD license, see LICENSE in OpenBOR root for details.
  *
  * Copyright (c)  OpenBOR Team
+ */
+
+Source: src/engines/4432/source/gamelib/screen32.c
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Look up the multiply blend table in place and test keyed rows eight pixels
+ * at a time, on the targets where each was measured; the drawn pixels are
+ * unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4432.md
+ * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/3400/source/gamelib/borendian.h
@@ -8069,6 +8050,20 @@ Source: src/deps/libvorbis/include/vorbis/vorbisenc.h
 
  ********************************************************************/
 
+Source: src/engines/4432/source/gamelib/types.h
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Match drawing-method typedef alignment to packed owning records without
+ * changing fields, offsets or sizes. Declare the in-place multiply blend
+ * lookup and the targets that use it.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4432.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/3741/source/scriptlib/ScriptVariant.h
 /* AnyBOR modification record: 2026-10-21.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -8097,6 +8092,21 @@ Source: src/deps/libarchive/libarchive/archive_blake2.h, src/deps/libarchive/lib
    More information about the BLAKE2 hash function can be found at
    https://blake2.net.
 */
+
+Source: src/engines/6391/source/gamelib/spritex8p32.c
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Advance optional mask rows during top clipping only when a mask exists,
+ * preserving indexed sprite pixels. Look up the multiply blend table in
+ * place for sprites, on the targets where it was measured; the drawn pixels
+ * are unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/6391.md
+ * at the source repository root. Original notices follow below.
+ */
 
 Source: src/deps/libarchive/libarchive/archive_umask.c, src/deps/libarchive/libarchive/archive_umask_private.h, src/deps/libarchive/libarchive_fe/lafe_setmode.c, src/deps/libarchive/libarchive_fe/lafe_setmode.h
 /*-
@@ -8195,6 +8205,38 @@ Source: src/engines/7142/source/gamelib/anigif.c
  * pixels of valid images.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/7142.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/4086/source/gamelib/types.h
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Match drawing-method typedef alignment to packed owning records without
+ * changing fields, offsets or sizes. Preserve native integer or floating
+ * rotation storage by profile, with unchanged slot size and typed script,
+ * parser, mirror, copy and raster access. Bound integer rotation results and
+ * initial trigonometric table indices. Declare the in-place multiply blend
+ * lookup and the targets that use it.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4086.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/7533/source/gamelib/types.h
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Match drawing-method typedef alignment to packed owning records without
+ * changing fields, offsets or sizes. Represent source-defined drawing flags,
+ * object classes and shared audio fields with explicit profile conversions.
+ * Declare the in-place multiply blend lookup and the targets that use it.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7533.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -8424,6 +8466,21 @@ Source: src/engines/7533/source/scriptlib/ImportCache.h
  * Retain imported entry points as direct instruction pointers.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/7533.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/7142/source/gamelib/spritex8p32.c
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Advance optional mask rows during top clipping only when a mask exists,
+ * preserving indexed sprite pixels. Look up the multiply blend table in
+ * place for sprites, on the targets where it was measured; the drawn pixels
+ * are unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7142.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -8936,6 +8993,20 @@ Source: src/engines/6391/source/ramlib/ram.c
  * profile.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/6391.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/4086/source/gamelib/screen32.c
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Look up the multiply blend table in place and test keyed rows eight pixels
+ * at a time, on the targets where each was measured; the drawn pixels are
+ * unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4086.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -10170,6 +10241,20 @@ Source: src/engines/6391/source/openborscript/entity.h
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/7533/source/gamelib/screen32.c
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Look up the multiply blend table in place and test keyed rows eight pixels
+ * at a time, on the targets where each was measured; the drawn pixels are
+ * unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7533.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/port/libretro/anybor_draw_assert.h
 /* SPDX-License-Identifier: BSD-3-Clause
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me>
@@ -10187,6 +10272,21 @@ Source: src/engines/4086/source/scriptlib/Instruction.c
  * targets.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/4086.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/4432/source/gamelib/spritex8p32.c
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Advance optional mask rows during top clipping only when a mask exists,
+ * preserving indexed sprite pixels. Look up the multiply blend table in
+ * place for sprites, on the targets where it was measured; the drawn pixels
+ * are unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4432.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -10952,7 +11052,7 @@ Source: src/engines/7142/source/gamelib/transform.c
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/4432/source/gamelib/spritex8p16.c, src/engines/4432/source/gamelib/spritex8p32.c
+Source: src/engines/4432/source/gamelib/spritex8p16.c
 /* AnyBOR modification record: 2026-10-21.
  * Port maintained by retrodiv <retrodiv@proton.me>.
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
@@ -11143,6 +11243,22 @@ Source: src/engines/7533/source/openborscript/binding.h
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/3400/source/gamelib/spritex8p32.c
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Preserve each profile's scanline width order and shifted sprite clipping
+ * with its original 32-bit color and rotation tables. Select native inverse
+ * transforms, water sampling and palette composition by profile. Look up the
+ * multiply blend table in place for sprites, on the targets where it was
+ * measured; the drawn pixels are unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3400.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/6391/source/scriptlib/Instruction.c
 /* AnyBOR modification record: 2026-10-05.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -11319,6 +11435,21 @@ Source: src/engines/7142/source/scriptlib/ImportCache.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/7533/source/gamelib/spritex8p32.c
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Advance optional mask rows during top clipping only when a mask exists,
+ * preserving indexed sprite pixels. Look up the multiply blend table in
+ * place for sprites, on the targets where it was measured; the drawn pixels
+ * are unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7533.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/deps/libvpx/vp9/decoder/vp9_decodemv.c, src/deps/libvpx/vp9/decoder/vp9_dsubexp.c
 /*
   Copyright (c) 2010 The WebM project authors. All Rights Reserved.
@@ -11462,7 +11593,7 @@ Source: src/engines/8028/source/utils.h
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/7533/source/gamelib/spritex8p16.c, src/engines/7533/source/gamelib/spritex8p32.c
+Source: src/engines/7533/source/gamelib/spritex8p16.c
 /* AnyBOR modification record: 2026-10-21.
  * Port maintained by retrodiv <retrodiv@proton.me>.
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
@@ -11652,7 +11783,7 @@ Source: src/engines/4086/source/utils.c
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/4086/source/gamelib/spritex8p16.c, src/engines/4086/source/gamelib/spritex8p32.c
+Source: src/engines/4086/source/gamelib/spritex8p16.c
 /* AnyBOR modification record: 2026-10-21.
  * Port maintained by retrodiv <retrodiv@proton.me>.
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
@@ -12019,6 +12150,21 @@ Source: src/deps/libvorbis/lib/registry.c
 
  ********************************************************************/
 
+Source: src/engines/3741/source/gamelib/types.h
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Match drawing-method typedef alignment to packed owning records without
+ * changing fields, offsets or sizes. Reserve bounded blend-table storage for
+ * each profile's native six- or seven-mode domain. Declare the in-place
+ * multiply blend lookup and the targets that use it.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3741.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/deps/libarchive/libarchive/archive_xxhash.h
 /*-
  * Copyright (c) 2014 Michihiro NAKAJIMA
@@ -12103,6 +12249,21 @@ Source: src/engines/3400/source/gamelib/obor_packfile_profile.h
  * controlled engine stop.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3400.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/3741/source/gamelib/spritex8p32.c
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Advance optional mask rows during top clipping only when a mask exists,
+ * preserving indexed sprite pixels. Look up the multiply blend table in
+ * place for sprites, on the targets where it was measured; the drawn pixels
+ * are unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3741.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -12310,6 +12471,20 @@ Source: src/third_party/libretro.h
  * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
  * WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+
+Source: src/engines/6391/source/gamelib/types.h
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Match drawing-method typedef alignment to packed owning records without
+ * changing fields, offsets or sizes. Declare the in-place multiply blend
+ * lookup and the targets that use it.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/6391.md
+ * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/7533/source/gamelib/screen.c
@@ -12575,6 +12750,20 @@ Source: src/deps/libpng/riscv/filter_rvv_intrinsics.c
  * and license in png.h
  */
 
+Source: src/engines/6391/source/gamelib/screen32.c
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Look up the multiply blend table in place and test keyed rows eight pixels
+ * at a time, on the targets where each was measured; the drawn pixels are
+ * unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/6391.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/deps/libpng/png.h
 /* png.h - header file for PNG reference library
  *
@@ -12824,6 +13013,21 @@ Source: src/engines/4086/source/gamelib/screen.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/3400/source/gamelib/types.h
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Keep drawing-method alignment compatible with packed owning records and
+ * reserve shared water and layer fields; select each profile's native field
+ * use, aliases and defaults in its accessors and renderers. Declare the in-
+ * place multiply blend lookup and the targets that use it.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3400.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/deps/libpng/example.c
 /* example.c - an example of using libpng
  *
@@ -13063,6 +13267,20 @@ Source: src/engines/4432/source/gamelib/anigif.h
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/3842/source/gamelib/types.h
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Match drawing-method typedef alignment to packed owning records without
+ * changing fields, offsets or sizes. Declare the in-place multiply blend
+ * lookup and the targets that use it.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3842.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/7533/source/openborscript/constants.c
 /* AnyBOR modification record: 2026-11-09.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -13176,6 +13394,20 @@ Source: src/engines/7142/source/preprocessorlib/pp_parser.c
  * nesting to 128 levels.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/7142.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/8028/source/gamelib/screen32.c
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Look up the multiply blend table in place and test keyed rows eight pixels
+ * at a time, on the targets where each was measured; the drawn pixels are
+ * unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8028.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -13682,7 +13914,7 @@ Source: src/deps/zlib/gzlib.c
  * For conditions of distribution and use, see copyright notice in zlib.h
  */
 
-Source: src/engines/8028/source/gamelib/spritex8p16.c, src/engines/8028/source/gamelib/spritex8p32.c
+Source: src/engines/8028/source/gamelib/spritex8p16.c
 /* AnyBOR modification record: 2026-10-21.
  * Port maintained by retrodiv <retrodiv@proton.me>.
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
@@ -14369,6 +14601,20 @@ Source: src/engines/3842/source/gamelib/packfile.h
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/7142/source/gamelib/types.h
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Match drawing-method typedef alignment to packed owning records without
+ * changing fields, offsets or sizes. Declare the in-place multiply blend
+ * lookup and the targets that use it.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7142.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/6391/source/gamelib/bitmap.c
 /* AnyBOR modification record: 2026-10-08.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -14791,20 +15037,6 @@ Source: src/deps/libvorbis/lib/lookup.c, src/deps/libvorbis/lib/lookup.h
   function: lookup based functions
 
  ********************************************************************/
-
-Source: src/engines/3400/source/gamelib/types.h
-/* AnyBOR modification record: 2026-10-30.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Keep drawing-method alignment compatible with packed owning records and
- * reserve shared water and layer fields; select each profile's native field
- * use, aliases and defaults in its accessors and renderers.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3400.md
- * at the source repository root. Original notices follow below.
- */
 
 Source: src/deps/libarchive/libarchive/archive_write_add_filter_compress.c
 /*-
@@ -15987,6 +16219,22 @@ Source: src/engines/4432/source/webmlib/vidplay.c, src/engines/4432/source/webml
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/3741/source/gamelib/screen32.c
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Match each profile's native transparency when blending an indexed screen
+ * into 32-bit pixels and its pre-3600 opaque, unblended copy-width limit.
+ * Look up the multiply blend table in place and test keyed rows eight pixels
+ * at a time, on the targets where each was measured; the drawn pixels are
+ * unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3741.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/7533/openborscript.c
 /* AnyBOR modification record: 2026-11-09.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -16163,22 +16411,6 @@ Source: src/deps/libpng/scripts/sym.c
  * This code is released under the libpng license.
  * For conditions of distribution and use, see the disclaimer
  * and license in png.h
- */
-
-Source: src/engines/4086/source/gamelib/types.h
-/* AnyBOR modification record: 2026-10-23.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Match drawing-method typedef alignment to packed owning records without
- * changing fields, offsets or sizes. Preserve native integer or floating
- * rotation storage by profile, with unchanged slot size and typed script,
- * parser, mirror, copy and raster access. Bound integer rotation results and
- * initial trigonometric table indices.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/4086.md
- * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/4086/source/gamelib/commands.c
@@ -16482,6 +16714,21 @@ Source: src/deps/libarchive/libarchive/archive_write_set_format_gnutar.c
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+Source: src/engines/4086/source/gamelib/spritex8p32.c
+/* AnyBOR modification record: 2026-12-14.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Advance optional mask rows during top clipping only when a mask exists,
+ * preserving indexed sprite pixels. Look up the multiply blend table in
+ * place for sprites, on the targets where it was measured; the drawn pixels
+ * are unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4086.md
+ * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/3842/source/scriptlib/Interpreter.c

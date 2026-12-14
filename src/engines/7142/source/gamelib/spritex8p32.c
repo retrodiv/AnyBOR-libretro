@@ -1,10 +1,12 @@
-/* AnyBOR modification record: 2026-10-21.
+/* AnyBOR modification record: 2026-12-14.
  * Port maintained by retrodiv <retrodiv@proton.me>.
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
  * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
  * Upstream code retains its original license and notices.
  * Advance optional mask rows during top clipping only when a mask exists,
- * preserving indexed sprite pixels.
+ * preserving indexed sprite pixels. Look up the multiply blend table in
+ * place for sprites, on the targets where it was measured; the drawn pixels
+ * are unchanged.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/7142.md
  * at the source repository root. Original notices follow below.
@@ -82,7 +84,7 @@ static void putsprite_(
     }
 }
 
-static void putsprite_flip_(
+static OBOR_KEEP_INLINE void putsprite_flip_(
     unsigned *dest, int x, int xmin, int xmax, int *linetab, unsigned *palette, int h, int screenwidth
 )
 {
@@ -139,7 +141,7 @@ static void putsprite_flip_(
 
 
 //src high dest low
-static void putsprite_blend_(
+static OBOR_KEEP_INLINE void putsprite_blend_(
     unsigned *dest, int x, int xmin, int xmax, int *linetab, unsigned *palette, int h, int screenwidth,
     unsigned (*blendfp)(unsigned, unsigned)
 )
@@ -191,7 +193,7 @@ static void putsprite_blend_(
     }
 }
 
-static void putsprite_blend_flip_(
+static OBOR_KEEP_INLINE void putsprite_blend_flip_(
     unsigned *dest, int x, int xmin, int xmax, int *linetab, unsigned *palette, int h, int screenwidth,
     unsigned (*blendfp)(unsigned, unsigned)
 )
@@ -243,6 +245,113 @@ static void putsprite_blend_flip_(
         }
     }
 }
+#if OBOR_MULTIPLY_SPRITES
+static __attribute__((noinline)) void putsprite_multiply_(
+    unsigned *dest, int x, int xmin, int xmax, int *linetab, unsigned *palette, int h, int screenwidth,
+    const unsigned char *tbl
+)
+{
+    for(; h > 0; h--, dest += screenwidth)
+    {
+        register int lx = x;
+        unsigned char *data = ((unsigned char *)linetab) + (*linetab);
+        linetab++;
+        while(lx < xmax)
+        {
+            register int count = *data++;
+            if(count == 0xFF)
+            {
+                break;
+            }
+            lx += count;
+            if(lx >= xmax)
+            {
+                break;
+            }
+            count = *data++;
+            if(!count)
+            {
+                continue;
+            }
+            if((lx + count) <= xmin)
+            {
+                lx += count;
+                data += count;
+                continue;
+            }
+            if(lx < xmin)
+            {
+                int diff = lx - xmin;
+                count += diff;
+                data -= diff;
+                lx = xmin;
+            }
+            if((lx + count) > xmax)
+            {
+                count = xmax - lx;
+            }
+            for(; count > 0; count--, lx++)
+            {
+                dest[lx] = multiply32_lut(tbl, palette[*data++], dest[lx]);
+            }
+        }
+    }
+}
+#endif
+#if OBOR_MULTIPLY_SPRITES
+static __attribute__((noinline)) void putsprite_multiply_flip_(
+    unsigned *dest, int x, int xmin, int xmax, int *linetab, unsigned *palette, int h, int screenwidth,
+    const unsigned char *tbl
+)
+{
+    for(; h > 0; h--, dest += screenwidth)
+    {
+        register int lx = x;
+        unsigned char *data = ((unsigned char *)linetab) + (*linetab);
+        linetab++;
+        while(lx > xmin)
+        {
+            register int count = *data++;
+            if(count == 0xFF)
+            {
+                break;
+            }
+            lx -= count;
+            if(lx <= xmin)
+            {
+                break;
+            }
+            count = *data++;
+            if(!count)
+            {
+                continue;
+            }
+            if((lx - count) >= xmax)
+            {
+                lx -= count;
+                data += count;
+                continue;
+            }
+            if(lx > xmax)
+            {
+                int diff = (lx - xmax);
+                count -= diff;
+                data += diff;
+                lx = xmax;
+            }
+            if((lx - count) < xmin)
+            {
+                count = lx - xmin;
+            }
+            for(; count > 0; count--)
+            {
+                --lx;
+                dest[lx] = multiply32_lut(tbl, palette[*data++], dest[lx]);
+            }
+        }
+    }
+}
+#endif
 
 //src high dest low
 static void putsprite_mask_(
@@ -466,6 +575,19 @@ void putsprite_x8p32(
             putsprite_mask_      (dest, x, xmin, xmax, linetab, m, h, screenwidth, masklinetab);
         }
     }
+#if OBOR_MULTIPLY_SPRITES
+    else if(blend == blend_multiply32 && blendtables[BLEND_MULTIPLY])
+    {
+        if(is_flip)
+        {
+            putsprite_multiply_flip_(dest, x, xmin, xmax, linetab, m , h, screenwidth, blendtables[BLEND_MULTIPLY]);
+        }
+        else
+        {
+            putsprite_multiply_     (dest, x, xmin, xmax  , linetab, m , h, screenwidth, blendtables[BLEND_MULTIPLY]);
+        }
+    }
+#endif
     else if(blend)
     {
         if(is_flip)

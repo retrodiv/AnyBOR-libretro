@@ -1,10 +1,11 @@
-/* AnyBOR modification record: 2026-10-23.
+/* AnyBOR modification record: 2026-12-14.
  * Port maintained by retrodiv <retrodiv@proton.me>.
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
  * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
  * Upstream code retains its original license and notices.
  * Match drawing-method typedef alignment to packed owning records without
- * changing fields, offsets or sizes.
+ * changing fields, offsets or sizes. Declare the in-place multiply blend
+ * lookup and the targets that use it.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/6391.md
  * at the source repository root. Original notices follow below.
@@ -194,6 +195,40 @@ blend32fp getblendfunction32(int alpha);
 extern blend16fp blendfunctions16[MAX_BLENDINGS];
 extern blend32fp blendfunctions32[MAX_BLENDINGS];
 extern unsigned char *blendtables[MAX_BLENDINGS];
+
+/* In-place multiply lookup, on the targets where it was measured. */
+#if defined(__x86_64__) || defined(__aarch64__) || (defined(__riscv) && __riscv_xlen == 64)
+#define OBOR_MULTIPLY_LUT 1
+#else
+#define OBOR_MULTIPLY_LUT 0
+#endif
+
+/* Keeps the sprite loops inside putsprite_x8p32() under Clang, which
+   stops inlining them once the multiply calls are added. */
+/* Sprites skip the lookup on Apple: there the added calls made the flipped
+   screen blend about 1.5 times slower. */
+#if OBOR_MULTIPLY_LUT && !defined(__APPLE__)
+#define OBOR_MULTIPLY_SPRITES 1
+#else
+#define OBOR_MULTIPLY_SPRITES 0
+#endif
+
+#if defined(__clang__) && OBOR_MULTIPLY_SPRITES
+#define OBOR_KEEP_INLINE inline __attribute__((always_inline))
+#else
+#define OBOR_KEEP_INLINE
+#endif
+
+/* Multiply blend with its table looked up in place: the same value as
+   blend_multiply32() whenever that function reads blendtables[BLEND_MULTIPLY]. */
+unsigned blend_multiply32(unsigned color1, unsigned color2);
+static inline unsigned multiply32_lut(const unsigned char *tbl, unsigned color1, unsigned color2)
+{
+    unsigned high = tbl[((color1 & 0xFF0000) >> 8) | ((color2 >> 16) & 0xFF)];
+    unsigned mid = tbl[(color1 & 0xFF00) | ((color2 & 0xFF00) >> 8)];
+    unsigned low = tbl[((color1 & 0xFF) << 8) | (color2 & 0xFF)];
+    return (high << 16) | (mid << 8) | low;
+}
 extern unsigned channelr, channelg, channelb, tintmode, tintcolor;
 extern int usechannel;
 extern int useclip, clipx1, clipx2, clipy1, clipy2;

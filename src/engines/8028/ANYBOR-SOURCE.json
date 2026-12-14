@@ -349,9 +349,13 @@
       "upstream_sha256": "1532aa5470a37b10b3ded3778399de8e64ba407124204789dc290083a4f53732"
     },
     "source/gamelib/screen32.c": {
-      "distributed_sha256": "d69a29810c89cbf421a723c1eb78ae2a6bbf1f4ccfab304d0a3a0e9b532a4b19",
-      "modified": false,
-      "topics": [],
+      "distributed_sha256": "34c7ff9a27c43cd3012ad264b9f561713d7112c86e467ca261c275cd21af8d52",
+      "modified": true,
+      "summary": "Look up the multiply blend table in place and test keyed rows eight pixels at a time, on the targets where each was measured; the drawn pixels are unchanged.",
+      "topics": [
+        "platform-integration",
+        "record-dates-and-file-notices"
+      ],
       "upstream_sha256": "d69a29810c89cbf421a723c1eb78ae2a6bbf1f4ccfab304d0a3a0e9b532a4b19"
     },
     "source/gamelib/sound_channel.c": {
@@ -444,11 +448,12 @@
       "upstream_sha256": "fc095a69ae5411127dc09cbddadcbf39a94dc8a1a0bb10b5fb434cb7385dd5b9"
     },
     "source/gamelib/spritex8p32.c": {
-      "distributed_sha256": "74a24f009dfe26e119407bf981b9088e46816668218d57d6706be41f676c0ae3",
+      "distributed_sha256": "e3a617e0cdbd8f8551b94bc7d96bc782f3f8667c5c08b1635f84bcaf649bc0ae",
       "modified": true,
-      "summary": "Advance optional mask rows during top clipping only when a mask exists, preserving indexed sprite pixels.",
+      "summary": "Advance optional mask rows during top clipping only when a mask exists, preserving indexed sprite pixels. Look up the multiply blend table in place for sprites, on the targets where it was measured; the drawn pixels are unchanged.",
       "topics": [
-        "encoded-sprite-safety"
+        "encoded-sprite-safety",
+        "platform-integration"
       ],
       "upstream_sha256": "b12956d4e68a449432ff435bed488cfc276fd52b417d4b45c9f883563a58c20c"
     },
@@ -496,9 +501,13 @@
       "upstream_sha256": "c100dcbcc5b2f7f486ed5707a358bf480564a2d0dc4f65738dd3c0c29871107b"
     },
     "source/gamelib/types.h": {
-      "distributed_sha256": "2540de17aca7d0a0280aaa3235f645f5051ca5b38c59074aa162c7ddb47b49c9",
-      "modified": false,
-      "topics": [],
+      "distributed_sha256": "79041a2a3befbbeba97998390d2c02189b1d9841c85705fb17ac42239d99f5f5",
+      "modified": true,
+      "summary": "Declare the draw-method one-bit flags unsigned so the constant assignments the engine already writes store the intended value. Declare the in-place multiply blend lookup and the targets that use it.",
+      "topics": [
+        "platform-integration",
+        "record-dates-and-file-notices"
+      ],
       "upstream_sha256": "2540de17aca7d0a0280aaa3235f645f5051ca5b38c59074aa162c7ddb47b49c9"
     },
     "source/gamelib/vga.h": {

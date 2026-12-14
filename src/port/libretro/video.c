@@ -108,7 +108,18 @@ static int convert_screen(s_screen *src)
         /* engine 32bpp is ABGR (R in low byte); libretro wants XRGB */
         const unsigned *s = (const unsigned *)src->data;
         unsigned *d = fb;
-        for (int i = 0; i < w * h; i++) {
+        int n = w * h, i = 0;
+#if (defined(__x86_64__) || defined(__aarch64__)) && defined(__GNUC__) && !defined(__clang__)
+        /* Four pixels per step: GCC does not vectorize the loop below. */
+        for (; i + 3 < n; i += 4) {
+            typedef unsigned v4 __attribute__((vector_size(16)));
+            v4 v;
+            memcpy(&v, s + i, sizeof v);
+            v = ((v & 0xFF) << 16) | (v & 0xFF00) | ((v >> 16) & 0xFF);
+            memcpy(d + i, &v, sizeof v);
+        }
+#endif
+        for (; i < n; i++) {
             unsigned v = s[i];
             d[i] = ((v & 0xFF) << 16) | (v & 0xFF00) | ((v >> 16) & 0xFF);
         }

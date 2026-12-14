@@ -386,9 +386,13 @@
       "upstream_sha256": "5f5ff5c6916e54b4435b7a88136dc48d4617aaf5ffb318bc1672003449c8d295"
     },
     "source/gamelib/screen32.c": {
-      "distributed_sha256": "007f773be5f17eedda442b0be564c42d74d3b5780b869c88538e6fddd8505da7",
-      "modified": false,
-      "topics": [],
+      "distributed_sha256": "efdc8897fbbb2a3e2e257781b23daf5705848ad97ef0c7349c070e5cd0471f31",
+      "modified": true,
+      "summary": "Look up the multiply blend table in place and test keyed rows eight pixels at a time, on the targets where each was measured; the drawn pixels are unchanged.",
+      "topics": [
+        "platform-integration",
+        "record-dates-and-file-notices"
+      ],
       "upstream_sha256": "007f773be5f17eedda442b0be564c42d74d3b5780b869c88538e6fddd8505da7"
     },
     "source/gamelib/soundmix.c": {
@@ -465,11 +469,12 @@
       "upstream_sha256": "2a3cf17d56f92f122ee229cb288fd45676cb72af5442626cb8a8d399e862aee8"
     },
     "source/gamelib/spritex8p32.c": {
-      "distributed_sha256": "da938b59b619b3559dc44c7fd85fc948a4e5c9b01caa9301fa5ec59b49c127de",
+      "distributed_sha256": "a44c0093652bb3a38d1d5aaf063e34bec30d4b9069d5f9b108881e68cfc516a5",
       "modified": true,
-      "summary": "Advance optional mask rows during top clipping only when a mask exists, preserving indexed sprite pixels.",
+      "summary": "Advance optional mask rows during top clipping only when a mask exists, preserving indexed sprite pixels. Look up the multiply blend table in place for sprites, on the targets where it was measured; the drawn pixels are unchanged.",
       "topics": [
-        "encoded-sprite-safety"
+        "encoded-sprite-safety",
+        "platform-integration"
       ],
       "upstream_sha256": "9461fddcc732973c80aa1e01fb064edd131ac059f3e0371f37a854b19c3ef100"
     },
@@ -532,12 +537,13 @@
       "upstream_sha256": "3d2fe81752debfdc1ade29f9484b637652754b39473847ca8ff3dca2511a9236"
     },
     "source/gamelib/types.h": {
-      "distributed_sha256": "0e4d22c91890283218235eb12c6593cd7898eebe5aff8c9950365b6f9549c068",
+      "distributed_sha256": "56b7c9d3da62b371ab00fdda5d0a31bb092752a2c3748a2d7b1316ae071bfeeb",
       "modified": true,
-      "summary": "Match drawing-method typedef alignment to packed owning records without changing fields, offsets or sizes. Preserve native integer or floating rotation storage by profile, with unchanged slot size and typed script, parser, mirror, copy and raster access. Bound integer rotation results and initial trigonometric table indices.",
+      "summary": "Match drawing-method typedef alignment to packed owning records without changing fields, offsets or sizes. Preserve native integer or floating rotation storage by profile, with unchanged slot size and typed script, parser, mirror, copy and raster access. Bound integer rotation results and initial trigonometric table indices. Declare the in-place multiply blend lookup and the targets that use it.",
       "topics": [
         "drawing-record-alignment",
         "logical-profile-compatibility",
+        "platform-integration",
         "record-dates-and-file-notices"
       ],
       "upstream_sha256": "a509fbe72046045ecedcc961fbcf05f7e1aaea6455b46cb887f8b45f86415f65"
