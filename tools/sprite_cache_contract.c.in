@@ -75,7 +75,7 @@ int main(void){
   for(int present=0;present<2;++present)for(int success=0;success<2;++success)
   for(int full=0;full<2;++full)for(int method_present=0;method_present<2;++method_present){
    active_case=2000+present*8+success*4+full*2+method_present;
-   s_sprite_list node={0};s_sprite_map maps[3]={0};sprite_map=maps;
+   s_sprite_list node={0};s_sprite_map maps[3]={0};sprite_map=maps;sprite_map_max_items=3;
    maps[1].node=&node;maps[1].centerx=12;maps[1].centery=-19;
    node.sprite=present?&old_frame:NULL;node.filename=(char*)filename;maps[1].profile_sprite=node.sprite;
    memset(queue,0,sizeof(queue));memset(order,0,sizeof(order));

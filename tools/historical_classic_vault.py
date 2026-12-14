@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 
 from historical_classic_entities import entity_declarations
-from test_historical_player import function, rename_identifiers, switch_cases
+from test_historical_player import function, model_attack_helpers, rename_identifiers, switch_cases
 
 
 def vault_program(root, data):
@@ -41,7 +41,8 @@ def vault_program(root, data):
         last += 1
     macros = ''.join(line for line in lines if line.startswith('#define _is_not_')) + ''.join(lines[first:last+1])
     translator = function(core, 'translate_ani_id')
-    arrays = sorted(set(re.findall(r'\b(anim\w+)\[', translator)))
+    arrays = sorted({name for pair in re.findall(r'\b(anim\w+)\[|obor_model_attack_animation\((anim\w+),', translator) for name in pair if name})
+    translator = model_attack_helpers(core) + translator
     contexts = []
     for row in data['sources']:
         contexts.append('{%du,%d,%d,%d,%d,%d,{%s},{%s}}' % (

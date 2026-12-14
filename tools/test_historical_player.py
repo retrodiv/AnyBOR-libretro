@@ -75,6 +75,14 @@ def function(source, name):
     raise AssertionError('Unfinished native function ' + name)
 
 
+def model_attack_helpers(source, animation_only=False):
+    """Bounds helpers that model parsers call for attack numbers, in definition order."""
+    names = ('obor_model_attack_in_range', 'obor_model_attack_slot', 'obor_model_attack_animation',
+             'obor_model_attack_type')[:3 if animation_only else 4]
+    return ''.join(function(source, name) for name in names
+                   if re.search(r'(?m)^static int ' + name + r'\(', source))
+
+
 def optional_trailing_parameter(source, name, legacy_count, declaration):
     """Keep a probe service compatible with one explicit native ABI extension."""
     if (type(legacy_count) is not int or not 1 <= legacy_count <= 64 or

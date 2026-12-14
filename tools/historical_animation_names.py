@@ -5,7 +5,7 @@ Copyright (c) 2026 retrodiv <retrodiv@proton.me>
 """
 import json
 import re
-from test_historical_player import function
+from test_historical_player import function, model_attack_helpers
 
 
 def render_animation_names(engine, fixture):
@@ -20,6 +20,7 @@ def render_animation_names(engine, fixture):
         definitions.append('#define ' + name + ' ' + value)
     for name in ['MAX_ATKS', 'STA_ATKS']:
         definitions.append(re.search(r'^#define\s+' + name + r'\s+[^\n]+', header, re.M)[0])
+    definitions.append('static int max_attack_types = 24;  /* entries of every attack-indexed table below */')
     definitions += [function(source, name) for name in ('obor_attack_base', 'obor_attack_special')]
     definitions += ['#define OBOR_ATTACK_BASE (obor_attack_base())',
                     '#define OBOR_ATTACK_SPECIAL (obor_attack_special())']
@@ -146,7 +147,7 @@ static void check(const Case *rows,unsigned count){
 }
 int main(void){@CHECKS@printf("{\"status\":\"PASS\",\"cases\":%u}\n",cases);return 0;}
 '''.replace('@DEFINITIONS@', '\n'.join(definitions)).replace('@MACROS@', macros).replace(
-        '@TRANSLATOR@', function(source, 'translate_ani_id')).replace('@COMMAND@', command).replace(
+        '@TRANSLATOR@', model_attack_helpers(source, True) + function(source, 'translate_ani_id')).replace('@COMMAND@', command).replace(
         '@TABLES@', '\n'.join(tables)).replace('@CHECKS@', '\n'.join(checks))
 
 

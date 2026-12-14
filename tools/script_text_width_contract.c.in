@@ -153,10 +153,11 @@ static void check_text(unsigned revision, unsigned token_capacity, unsigned text
     input[62] = 'b';
     input[63] = '\0';
     const int fits = text_capacity == 64;
-    assert(obor_textobj_format(&text, output) == fits);
-    assert(obor_textobj_store(&object, input) == fits);
+    /* Text past the profile's limit is cut to it and reported, not refused. */
+    assert(obor_textobj_format(&text, output) == 1);
+    assert(obor_textobj_store(&object, input) == 1);
     assert(object.text == live_text && strlen(object.text) == 62 + (size_t)fits);
-    assert(fits ? !strcmp(output, input) : !output[0]);
+    assert(fits ? !strcmp(output, input) : (strlen(output) == 62 && !strncmp(output, input, 62)));
     free(object.text);
     live_text = NULL;
     printf("TEXT %u\n", revision);

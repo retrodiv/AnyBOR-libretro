@@ -15,7 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from test_historical_player import function
+from test_historical_player import function, model_attack_helpers
 
 ROOT = Path(os.environ.get('OBOR_TEST_SOURCE', Path(__file__).resolve().parents[1]))
 ENGINE = Path(os.environ.get('OBOR_HISTORICAL_ENGINE', ROOT / 'src/engines/3842'))
@@ -725,7 +725,7 @@ int main(void)
         script = (engine / 'openborscript.c').read_text()
         variants = (engine / 'source/scriptlib/ScriptVariant.c').read_text()
         definitions = '\n'.join(function(script, name) for name in (
-            'obor_textobj_store', 'obor_textobj_format', 'openbor_fademusic'))
+            'obor_textobj_truncated', 'obor_textobj_store', 'obor_textobj_format', 'openbor_fademusic'))
         game = (engine / 'openbor.c').read_text()
         music = re.search(r'(?ms)^            else if\(level->spawnpoints\[current_spawn\]\.music\[0\]\)\n'
                           r'            (\{.*?^            \})', game)[1]
@@ -759,7 +759,12 @@ int main(void)
                 .replace('@CHECKS@', checks).replace('@MUSIC_CHECKS@', music_checks))
         expected = ''.join(f'TEXT {row["revision"]}\n' for row in rows)
         expected += ''.join(f'MUSIC {row["revision"]}\n' for row in music_rows)
-        self.assertEqual(native_output(code, data, engine_source=engine), expected)
+        output = native_output(code, data, engine_source=engine)
+        # Text past a profile's storage limit is cut and reported, not refused.
+        warning = 'Warning: settextobj text of '
+        self.assertIn(warning, output)
+        self.assertEqual(''.join(line for line in output.splitlines(keepends=True)
+                                 if not line.startswith(warning)), expected)
 
     def test_6391_original_unary_negation(self):
         from test_historical_common_think import native_output
@@ -1176,7 +1181,7 @@ int main(void)
         values = {
             'COMMANDS': model_command_functions((engine / 'source/openborscript/commands.c').read_text(),
                                                 (engine / 'source/utils.c').read_text()),
-            'ATTACK_TYPE': function(source, 'translate_attack_type'),
+            'ATTACK_TYPE': model_attack_helpers(source) + function(source, 'translate_attack_type'),
             'DEFAULT_DEFENSE': re.search(r'(?ms)^const s_defense default_defense\s*=\s*\{[^}]+\};', source)[0],
             'MODEL_CHOICES': loader[begin:end],
             'LOSE_CASE': lose_case,
