@@ -435,6 +435,41 @@ int                 max_backwalks       = MAX_BACKWALKS;
 int                 max_walks           = MAX_WALKS;
 int                 max_idles           = MAX_IDLES;
 int                 max_attack_types    = MAX_ATKS;
+
+/*
+ * Attack numbers read from model text select entries of tables allocated
+ * for max_attack_types. A number outside them names no valid slot.
+ */
+static int obor_model_attack_slot(int number)
+{
+    long long native = (long long)number + obor_attack_to_native(MAX_ATKS) - 11;
+    int slot;
+    if(native < 0 || native > INT_MAX) return -1;
+    slot = obor_attack_from_native((int)native);
+    return slot >= 0 && slot < max_attack_types ? slot : -1;
+}
+
+static int obor_model_attack_animation(const int *table, int number)
+{
+    int slot = obor_model_attack_slot(number);
+    if(!table || slot < 0)
+    {
+        printf("Warning: Attack type %d exceeds max (%d).\n", number, max_attack_types);
+        return -1;
+    }
+    return table[slot];
+}
+
+static int obor_model_attack_type(int number)
+{
+    int slot = obor_model_attack_slot(number);
+    if(slot < 0)
+    {
+        printf("Warning: Attack type %d exceeds max (%d). Using default.\n", number, max_attack_types);
+        return ATK_NORMAL;
+    }
+    return slot;
+}
 int                 max_freespecials    = MAX_SPECIALS;
 int                 max_follows         = MAX_FOLLOWS;
 int                 max_attacks         = MAX_ATTACKS;
@@ -7472,7 +7507,7 @@ static int translate_attack_type(char *command)
         {
             tempInt = MAX_ATKS - STA_ATKS + 1;
         }
-        atk_id = obor_attack_from_native(tempInt + obor_attack_to_native(MAX_ATKS) - 11);
+        atk_id = obor_model_attack_type(tempInt);
         break;
     default:
         break;
@@ -7622,7 +7657,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animpains[obor_attack_from_native(tempInt + obor_attack_to_native(MAX_ATKS) - 11)];
+            ani_id = obor_model_attack_animation(animpains, tempInt);
         }
     }
     else if(starts_with_num(value, "backpain"))
@@ -7674,7 +7709,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animbackpains[obor_attack_from_native(tempInt + obor_attack_to_native(MAX_ATKS) - 11)];
+            ani_id = obor_model_attack_animation(animbackpains, tempInt);
         }
     }
     else if(stricmp(value, "spain") == 0)   // If shock attacks don't knock opponent down, play this
@@ -7742,7 +7777,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animfalls[obor_attack_from_native(tempInt + obor_attack_to_native(MAX_ATKS) - 11)];
+            ani_id = obor_model_attack_animation(animfalls, tempInt);
         }
         newanim->bounce = 4;
     }
@@ -7795,7 +7830,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animbackfalls[obor_attack_from_native(tempInt + obor_attack_to_native(MAX_ATKS) - 11)];
+            ani_id = obor_model_attack_animation(animbackfalls, tempInt);
         }
         newanim->bounce = 4;
     }
@@ -7868,7 +7903,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animdies[obor_attack_from_native(tempInt + obor_attack_to_native(MAX_ATKS) - 11)];
+            ani_id = obor_model_attack_animation(animdies, tempInt);
         }
     }
     else if(starts_with_num(value, "backdeath"))
@@ -7920,7 +7955,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animbackdies[obor_attack_from_native(tempInt + obor_attack_to_native(MAX_ATKS) - 11)];
+            ani_id = obor_model_attack_animation(animbackdies, tempInt);
         }
     }
     else if(stricmp(value, "sdie") == 0)
@@ -8012,7 +8047,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animrises[obor_attack_from_native(tempInt + obor_attack_to_native(MAX_ATKS) - 11)];
+            ani_id = obor_model_attack_animation(animrises, tempInt);
         }
     }
     else if(has_back_rise && starts_with_num(value, "backrise"))
@@ -8064,7 +8099,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animbackrises[obor_attack_from_native(tempInt + obor_attack_to_native(MAX_ATKS) - 11)];
+            ani_id = obor_model_attack_animation(animbackrises, tempInt);
         }
     }
     else if(stricmp(value, "riseattackb") == 0)
@@ -8132,7 +8167,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animriseattacks[obor_attack_from_native(tempInt + obor_attack_to_native(MAX_ATKS) - 11)];
+            ani_id = obor_model_attack_animation(animriseattacks, tempInt);
         }
     }
     else if(has_back_rise && starts_with_num(value, "backriseattack"))
@@ -8184,7 +8219,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animbackriseattacks[obor_attack_from_native(tempInt + obor_attack_to_native(MAX_ATKS) - 11)];
+            ani_id = obor_model_attack_animation(animbackriseattacks, tempInt);
         }
     }
     else if(stricmp(value, "select") == 0)
@@ -8551,7 +8586,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animblkpains[obor_attack_from_native(tempInt + obor_attack_to_native(MAX_ATKS) - 11)];
+            ani_id = obor_model_attack_animation(animblkpains, tempInt);
         }
     }
     else if(has_back_block && stricmp(value, "backblockpainb") == 0)
@@ -8611,7 +8646,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animbackblkpains[obor_attack_from_native(tempInt + obor_attack_to_native(MAX_ATKS) - 11)];
+            ani_id = obor_model_attack_animation(animbackblkpains, tempInt);
         }
     }
     else if(stricmp(value, "duckattack") == 0)
@@ -12499,7 +12534,7 @@ s_model *load_cached_model(char *name, char *owner, char unload)
                     {
                         tempInt = MAX_ATKS - STA_ATKS + 1;
                     }
-                    attack.attack_type = obor_attack_from_native(tempInt + obor_attack_to_native(MAX_ATKS) - 11);
+                    attack.attack_type = obor_model_attack_type(tempInt);
                 }
                 break;
             case CMD_MODEL_HITWALLTYPE:

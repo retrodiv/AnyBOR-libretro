@@ -1,3 +1,15 @@
+/* AnyBOR modification record: 2026-10-17.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Reject incomplete or oversized fixed-size string tokens before consuming
+ * an invalid source or token byte.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8028.md
+ * at the source repository root. Original notices follow below.
+ */
+
 /*
  * OpenBOR - http://www.chronocrash.com
  * -----------------------------------------------------------------------
@@ -354,7 +366,15 @@ HRESULT pp_lexer_GetTokenIdentifier(pp_lexer *plexer, pp_token *theNextToken)
     //an identifier is a string of letters, digits and/or underscores
     do
     {
-        CONSUMECHARACTER;
+        if((size_t)len + 1 < sizeof(plexer->theTokenSource))
+        {
+            CONSUMECHARACTER;
+        }
+        else
+        {
+            /* The token buffer is full: advance without storing the byte. */
+            SKIPCHARACTER;
+        }
         if(++len > MAX_TOKEN_LENGTH)
         {
             printf("Warning: unable to lex token longer than %d characters\n", MAX_TOKEN_LENGTH);

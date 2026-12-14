@@ -399,6 +399,35 @@ int                 max_backwalks       = MAX_BACKWALKS;
 int                 max_walks           = MAX_WALKS;
 int                 max_idles           = MAX_IDLES;
 int                 max_attack_types    = MAX_ATKS;
+
+/*
+ * Attack numbers read from model text select entries of tables allocated
+ * for max_attack_types. A number past the last entry names no valid slot.
+ */
+static int obor_model_attack_in_range(int number)
+{
+    return number >= 1 - STA_ATKS && number <= max_attack_types - STA_ATKS;
+}
+
+static int obor_model_attack_animation(const int *table, int number)
+{
+    if(!table || !obor_model_attack_in_range(number))
+    {
+        printf("Warning: Attack type %d exceeds max (%d).\n", number, max_attack_types - STA_ATKS);
+        return -1;
+    }
+    return table[number + STA_ATKS - 1];
+}
+
+static int obor_model_attack_type(int number)
+{
+    if(!obor_model_attack_in_range(number))
+    {
+        printf("Warning: Attack type %d exceeds max (%d). Using default.\n", number, max_attack_types - STA_ATKS);
+        return ATK_NORMAL;
+    }
+    return number + STA_ATKS - 1;
+}
 int                 max_freespecials    = MAX_SPECIALS;
 int                 max_follows         = MAX_FOLLOWS;
 int                 max_attacks         = MAX_ATTACKS;
@@ -1117,7 +1146,9 @@ int handle_txt_include(char *command, ArgList *arglist, char **fn, char *namebuf
     }
     else if(stricmp(command, "@filename") == 0)
     {
-        strcpy(namebuf, GET_ARGP(1));
+        /* Callers provide 128-byte name buffers. */
+        strncpy(namebuf, GET_ARGP(1), 127);
+        namebuf[127] = '\0';
         *fn = namebuf;
         return 4;
     }
@@ -7363,7 +7394,7 @@ static int obor_landing_damage_type(char *command)
         {
             tempInt = MAX_ATKS - STA_ATKS + 1;
         }
-        atk_id = tempInt + STA_ATKS - 1;
+        atk_id = obor_model_attack_type(tempInt);
         break;
     default:
         break;
@@ -7513,7 +7544,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animpains[tempInt + STA_ATKS - 1];
+            ani_id = obor_model_attack_animation(animpains, tempInt);
         }
     }
     else if(starts_with_num(value, "backpain"))
@@ -7565,7 +7596,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animbackpains[tempInt + STA_ATKS - 1];
+            ani_id = obor_model_attack_animation(animbackpains, tempInt);
         }
     }
     else if(stricmp(value, "spain") == 0)   // If shock attacks don't knock opponent down, play this
@@ -7625,7 +7656,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animfalls[tempInt + STA_ATKS - 1];
+            ani_id = obor_model_attack_animation(animfalls, tempInt);
         }
         newanim->bounce = 4;
     }
@@ -7678,7 +7709,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animbackfalls[tempInt + STA_ATKS - 1];
+            ani_id = obor_model_attack_animation(animbackfalls, tempInt);
         }
         newanim->bounce = 4;
     }
@@ -7741,7 +7772,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animdies[tempInt + STA_ATKS - 1];
+            ani_id = obor_model_attack_animation(animdies, tempInt);
         }
     }
     else if(starts_with_num(value, "backdeath"))
@@ -7793,7 +7824,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animbackdies[tempInt + STA_ATKS - 1];
+            ani_id = obor_model_attack_animation(animbackdies, tempInt);
         }
     }
     else if(stricmp(value, "sdie") == 0)
@@ -7869,7 +7900,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animrises[tempInt + STA_ATKS - 1];
+            ani_id = obor_model_attack_animation(animrises, tempInt);
         }
     }
     else if(stricmp(value, "riseattackb") == 0)
@@ -7929,7 +7960,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animriseattacks[tempInt + STA_ATKS - 1];
+            ani_id = obor_model_attack_animation(animriseattacks, tempInt);
         }
     }
     else if(stricmp(value, "select") == 0)
@@ -8296,7 +8327,7 @@ static int translate_ani_id(const char *value, s_model *newchar, s_anim *newanim
             {
                 tempInt = MAX_ATKS - STA_ATKS + 1;
             }
-            ani_id = animblkpains[tempInt + STA_ATKS - 1];
+            ani_id = obor_model_attack_animation(animblkpains, tempInt);
         }
     }
     else if(stricmp(value, "duckattack") == 0)
@@ -11888,7 +11919,7 @@ s_model *load_cached_model(char *name, char *owner, char unload)
                     {
                         tempInt = MAX_ATKS - STA_ATKS + 1;
                     }
-                    attack.attack_type = tempInt + STA_ATKS - 1;
+                    attack.attack_type = obor_model_attack_type(tempInt);
                 }
                 break;
             case CMD_MODEL_HITWALLTYPE:
@@ -15650,7 +15681,8 @@ void load_level(char *filename)
             break;
         case CMD_LEVEL_MUSIC:
             value = GET_ARG(1);
-            strncpy(string, value, 128);
+            strncpy(string, value, sizeof(string) - 1);
+            string[sizeof(string) - 1] = '\0';
             musicOffset = atol(GET_ARG(2));
             if(loadingmusic)
             {
@@ -15741,7 +15773,8 @@ void load_level(char *filename)
                     goto lCleanup;
                 }
                 value = GET_ARG(1);
-                strcpy(bgPath, value);
+                strncpy(bgPath, value, sizeof(bgPath) - 1);
+                bgPath[sizeof(bgPath) - 1] = '\0';
                 bgl->oldtype = BGT_BACKGROUND;
             }
             else if(cmd == CMD_LEVEL_BGLAYER)

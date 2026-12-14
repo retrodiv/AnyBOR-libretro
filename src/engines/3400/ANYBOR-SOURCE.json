@@ -17,7 +17,7 @@
       "upstream_sha256": null
     },
     "openbor.c": {
-      "distributed_sha256": "cd3ae4b27eb719c5479e6a2b803a0f34339b8e65b7f02ebcd12b55f5d7d3e59d",
+      "distributed_sha256": "77983cfbf48faba0cd14bfa484297d0169a1fb4a783d88d0aebeb4c88e65985d",
       "modified": true,
       "summary": "Apply the port's engine corrections and select the PC video configuration on macOS. Keep damage-over-time updates within the native effect arrays while retaining valid-slot tick and expiration calculations. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Leave multiplayer slots without a selected model available to join even if game scripts preassign lives to them. Let a missing basename-only PAK self-check read the active frontend content after it has been validated and prepared. Allocate each model's animation pointer table through the highest animation index that model uses, and bound cache, copy and cleanup paths to that capacity. Move a grown table to new storage and repoint every cached model and entity that shares it before releasing the old table; entity repointing contributed by zanac (AnyBOR-libretro pull request 18). Ignore optional defense and offense entries outside the configured attack-type range with a log warning before accessing their tables. Yield after each newly completed model during explicit model-list or level preparation, and defer states until that preparation has cleaned up its intermediate parsers and handles. Validate playable-model lookup before using the result and retain the missing-model diagnostic with controlled engine stop. Fall back when legacy content names missing model, level, scene or background overrides. Keep selected palette-conversion reads bounded and reject missing maps or flags, while preserving unselected slots and native allocation failure callbacks. Access script-container pointer slots with byte copies, preserving record layout, pointer values and native copy/cleanup order. Release each sprite owner once and complete cleanup independently of alias counts. Preserve native sprite-map capacity policies, check allocation extents and retain existing storage and capacity when growth is unavailable. Validate sprite-node allocations and release partial resources without changing existing owners. Retire only the released level's owned stream bytes and extent metadata. Preserve source-defined model-allocation failure feedback. Preserve script-save values with explicit 32-bit fields, owned names, live references and profile-defined indexed capacity. Preserve native session-save ordering, movie-menu availability, layer loading, water clocks, shadow predicates and camera progress for each profile. Capture explicit shutdown failure text before cleanup and bound legacy diagnostic formatting. Index the sprite map by file name so loadsprite() finds a cached sprite without comparing every loaded one; the entries of a name are checked in the order the scan met them. Contributed by zanac (AnyBOR-libretro pull request 14).",
       "topics": [
@@ -56,6 +56,7 @@
         "sprite-node-loading",
         "sprite-ownership-cleanup",
         "target-detection-arithmetic",
+        "text-buffer-bounds",
         "zoom-scaling-safety"
       ],
       "upstream_sha256": "8d70c8b55eba868e6dfe09d3f1139104195506c83beedf889f3544cabbb48ed8"
@@ -76,7 +77,7 @@
       "upstream_sha256": "47e3db32c70d173e16edf0dca15207a185d113cc09cca46685e6589c318bad23"
     },
     "openborscript.c": {
-      "distributed_sha256": "41d7ac866ad64932329b6a81dacc4dfd16050b642f54bfa042a0e67abdda302f",
+      "distributed_sha256": "d7bfa981c6dd5c242d9895726834c2f2f7e3b9806a051e27e1d5c8b9129d67ff",
       "modified": true,
       "summary": "Keep the dormant constant-lowering diagnostic compatible with the single-value instruction layout, map string constants from direct contiguous instruction storage, and own complete dynamically allocated script variable names through slot reuse and shutdown. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Compact compiler-only instruction records after resolving value ownership, preserving branch and export anchors, all mutable values and exactly-once pool cleanup. Retain shared interpreters through the last script reference while preserving independent variables, replacement and native callbacks. Resolve text-property names within the actual table bounds while preserving native numeric selectors. Reject missing colourtable indices and keep selector arithmetic and table reads defined. Use the declared staydown name-table length for lookup. Transfer loaded stream buffers through aligned local outputs while preserving native record layout and results. Close owned input files after stream loading and on buffer allocation failure. Terminate fixed-cache stream line and argument results and preserve appended bytes with checked conversion and output allocation. Track initialized owned stream bytes independently of native size, bound cursor reads and preserve buffer-base append/save behavior and native slot policy. Report a rewritten sprite file name to the sprite name index so that it starts again from the names the entries hold. Index script heap allocations by pointer so free() finds a node without scanning the heap list, and store arrays unnamed so removal does not scan one shared name bucket; ownership, allocation order and the shutdown dump are unchanged. Contributed by zanac (AnyBOR-libretro pull request 14). Hand freed script sprites and screens to the drawing queue's deferred release.",
       "topics": [
@@ -104,6 +105,7 @@
         "script-variable-names",
         "script-variable-storage",
         "sprite-array-input-bounds",
+        "text-buffer-bounds",
         "toss-inputs",
         "triangle-numeric-diagnostics",
         "zoom-scaling-safety"
@@ -457,14 +459,15 @@
       "upstream_sha256": "2e8af3b1a8968d29038a42d42b44a6e537d57a0653eac9967e1e3122d6b76ea1"
     },
     "source/gamelib/soundmix.c": {
-      "distributed_sha256": "aa2040f7725d6e24dd317c2df024e1240ce521850271a83988f21355ae46ec05",
+      "distributed_sha256": "6860bb1db42f693f7c8ecd56568d55ac38d2f68bff7575f3bdc36a90b07fc1b8",
       "modified": true,
       "summary": "Declare exact resident PCM content-member ranges for independently verified reconstruction; preserve allocation tails and mutable mixer state. Map stricmp on macOS. Enforce the profile's sample-slot capacity in allocation, caching, release and playback while retaining fixed backing storage. Preserve the profile's sample-load failure diagnostic.",
       "topics": [
         "darwin-platform-support",
         "logical-profile-compatibility",
         "reconstructible-resources",
-        "record-dates-and-file-notices"
+        "record-dates-and-file-notices",
+        "text-buffer-bounds"
       ],
       "upstream_sha256": "43619d5feae2cb5d6d85b00b9880164076a861bbfc6da81ae14552399ceb6428"
     },
@@ -496,13 +499,14 @@
       "upstream_sha256": "7f1aeae9c30df1b7972ebf544db8982653eb89463d1b2b1a8129affc90279f34"
     },
     "source/gamelib/spriteq.c": {
-      "distributed_sha256": "e4434af5ec229f2c7438b11cb1efe4bb56c4fd18210dc01662ffa06e8420e569",
+      "distributed_sha256": "5bf7f617cf694a5bb7d7531a92d2b96427a42c9972ee5811a858bbc776d8865b",
       "modified": true,
       "summary": "Select the native queued-sprite Z-range filtering while preserving locked queue entries and order. Preserve each profile's queued water flags, layer defaults and rendering order. Release a script sprite or screen freed while queued once no queued entry refers to it, so the queued drawing reads intact memory.",
       "topics": [
         "logical-profile-compatibility",
         "queued-script-image-release",
         "record-dates-and-file-notices",
+        "sprite-array-input-bounds",
         "unavailable-sprite-images"
       ],
       "upstream_sha256": "fb74cc2ab375641dc8413bd37d22c778a87002c17ddb43c14806185b4954c3bd"
@@ -680,7 +684,7 @@
       "upstream_sha256": "764c7f75bdb74f9beb3cc3df095b5be0065334ded4eab59de940ea62d37d32d3"
     },
     "source/preprocessorlib/pp_lexer.c": {
-      "distributed_sha256": "c04d294847ad2bc86e86fd7285c8f870e375b759f573950566df63eae3f2c74d",
+      "distributed_sha256": "6c074d56c24de01014a02580618b05a15d627d1af7e54b2e6c4b15299e6535a3",
       "modified": true,
       "summary": "Reject incomplete or oversized fixed-size string tokens before consuming an invalid source or token byte.",
       "topics": [
@@ -811,13 +815,14 @@
       "upstream_sha256": "2cbf7ead1fe80d6fc115764d2ee0fec4268fd8555a31f9f809d3ddb929f7254a"
     },
     "source/scriptlib/Lexer.c": {
-      "distributed_sha256": "e302f9a33f7b3880a44dae9bab56b72254f3d14758d3dc592d2fe9f5835bd023",
+      "distributed_sha256": "b7bb74918f36f7e06eec3cb7b7b9f6c751bb202c41244849f043e45397065ce8",
       "modified": true,
       "summary": "Select native string-escape advancement and unknown-token handling for each profile. Report terminal preprocessing failure with the resource and position before parking the engine coroutine.",
       "topics": [
         "logical-profile-compatibility",
         "record-dates-and-file-notices",
-        "script-parser-table-safety"
+        "script-parser-table-safety",
+        "script-preprocessor-safety"
       ],
       "upstream_sha256": "91832f762d75b612f1399fc8c22c188f02191e4746eb57ea86bf7fa212169c84"
     },

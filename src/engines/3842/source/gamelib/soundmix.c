@@ -416,6 +416,11 @@ int sound_load_sample(char *filename, char *packfilename, int iLog){
 	if(obor_profile_build < 3838) return obor_legacy_sound_load_sample(filename, packfilename, iLog);
 	if(!mixing_inited) return -1;
 	/////////////////////////////
+	if(strlen(filename) >= sizeof(convcache))
+	{
+		if(iLog) printf("sound_load_sample can't load sample from file '%s'!\n", filename);
+		return -1;
+	}
 	strcpy(convcache, filename);
 	lc(convcache, strlen(convcache));
 	if(List_FindByName(&samplelist, convcache)) {
@@ -1322,11 +1327,11 @@ int sound_open_music(char *filename, char *packname, int volume, int loop, u32 m
 	if(sound_open_ogg(filename, packname, volume, loop, music_offset)) return 1;
 
 	// handle adding an extension to the filename
-	sprintf(fnam, "%s.bor", filename);
+	snprintf(fnam, sizeof(fnam), "%s.bor", filename);
 	if(sound_open_adpcm(fnam, packname, volume, loop, music_offset)) return 1;
-	sprintf(fnam, "%s.ogg", filename);
+	snprintf(fnam, sizeof(fnam), "%s.ogg", filename);
 	if(sound_open_ogg(fnam, packname, volume, loop, music_offset)) return 1;
-	sprintf(fnam, "%s.oga", filename);
+	snprintf(fnam, sizeof(fnam), "%s.oga", filename);
 	if(sound_open_ogg(fnam, packname, volume, loop, music_offset)) return 1;
 
 	return 0;

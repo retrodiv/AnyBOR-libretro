@@ -83,8 +83,11 @@ void spriteq_add_frame(int x, int y, int z, s_sprite* frame, s_drawmethod* pdraw
 	++spritequeue_len;
 }
 
+extern int sprite_map_max_items;
 void spriteq_add_sprite(int x, int y, int z, int id, s_drawmethod* pdrawmethod, int sortid){
-	s_sprite *frame = sprite_map[id].sprite;
+	s_sprite *frame;
+	if(id < 0 || id >= sprite_map_max_items) return;
+	frame = sprite_map[id].sprite;
 	if(frame == NULL) return;
 	if(spritequeue_len>=MAXQSPRITES) return;
 	queue[spritequeue_len].type = SQT_SPRITE;

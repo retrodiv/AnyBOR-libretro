@@ -16246,6 +16246,19 @@ Source: src/engines/7142/source/openborscript/collision_attack.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/8028/source/preprocessorlib/pp_lexer.c
+/* AnyBOR modification record: 2026-10-17.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Reject incomplete or oversized fixed-size string tokens before consuming
+ * an invalid source or token byte.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8028.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/4086/openbor.h, src/engines/4432/openbor.h, src/engines/6391/openbor.h, src/engines/7142/openbor.h
 /*
  * OpenBOR - http://www.chronocrash.com

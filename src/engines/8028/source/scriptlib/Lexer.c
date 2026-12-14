@@ -48,6 +48,7 @@ HRESULT Token_InitFromPreprocessor(Token *ptoken, pp_token *ppToken)
     ptoken->theStringLiteralLength = 0;
     strncpy(ptoken->theSource, ppToken->theSource, MAX_TOKEN_LENGTH);
     ptoken->theSource[MAX_TOKEN_LENGTH] = '\0';
+    ptoken->theSource[MAX_TOKEN_LENGTH] = '\0';
 
     switch (ppToken->theType)
     {

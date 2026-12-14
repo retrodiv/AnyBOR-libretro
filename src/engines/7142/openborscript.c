@@ -12211,15 +12211,25 @@ int mapstrings_textobjproperty(ScriptVariant **varlist, int paramCount)
 /* Bounded native text conversion; existing fixed storage is retained.
  * SPDX-License-Identifier: BSD-3-Clause
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
+/* Text past the storage limit is cut; the cut is reported like other engine warnings. */
+static void obor_textobj_truncated(long received, int limit)
+{
+    if(received > 0)
+        printf("Warning: settextobj text of %ld characters truncated to %d characters.\n", received, limit);
+    else
+        printf("Warning: settextobj text of more than %d characters truncated to %d characters.\n", limit, limit);
+}
+
 static int obor_textobj_store(s_textobj *object, const char *text)
 {
-    const char *end;
     char *stored;
     size_t length, capacity;
     if(!object || !text) return 0;
-    end = memchr(text, 0, MAX_STR_VAR_LEN);
-    if(!end) return 0;
-    length = (size_t)(end - text);
+    /* Text of 64 or more characters is cut at the storage limit. */
+    for(length = 0; length < (size_t)(MAX_STR_VAR_LEN - 1) && text[length]; ++length)
+    {
+    }
+    if(length == (size_t)(MAX_STR_VAR_LEN - 1) && text[length]) obor_textobj_truncated(0, (MAX_STR_VAR_LEN - 1));
     stored = object->text;
     if(!stored)
     {
@@ -12258,17 +12268,19 @@ static int obor_textobj_format(ScriptVariant *value, char *buffer)
     case VT_STR:
         text = StrCache_GetIfPresent(value->strVal);
         if(!text) return 0;
-        written = snprintf(buffer, MAX_STR_VAR_LEN, "%s", text);
+        if(!memchr(text, 0, MAX_STR_VAR_LEN)) obor_textobj_truncated(0, MAX_STR_VAR_LEN - 1);
+        written = snprintf(buffer, MAX_STR_VAR_LEN, "%.*s", MAX_STR_VAR_LEN - 1, text);
         break;
     default:
         written = snprintf(buffer, MAX_STR_VAR_LEN, "<Unprintable VARIANT type.>");
         break;
     }
-    if(written < 0 || written >= MAX_STR_VAR_LEN)
+    if(written < 0)
     {
         buffer[0] = 0;
         return 0;
     }
+    if(written >= MAX_STR_VAR_LEN) obor_textobj_truncated(written, MAX_STR_VAR_LEN - 1);
     return 1;
 }
 

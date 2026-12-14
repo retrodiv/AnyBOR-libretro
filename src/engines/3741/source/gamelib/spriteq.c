@@ -81,10 +81,13 @@ void spriteq_add_frame(int x, int y, int z, s_sprite* frame, s_drawmethod* pdraw
 	++spritequeue_len;
 }
 
+extern int sprite_map_max_items;
 void spriteq_add_sprite(int x, int y, int z, int id, s_drawmethod* pdrawmethod, int sortid){
 	extern s_sprite_map *sprite_map;
 	s_sprite* loadsprite2(char *filename, int* width, int* height); 
-	s_sprite *frame = obor_profile_map_sprite(&sprite_map[id]);
+	s_sprite *frame;
+	if(id < 0 || id >= sprite_map_max_items) return;
+	frame = obor_profile_map_sprite(&sprite_map[id]);
 	if(frame == NULL) {
 		if(obor_profile_build < 3610) return;
 		sprite_map[id].node->sprite = frame = loadsprite2(sprite_map[id].node->filename, NULL, NULL);

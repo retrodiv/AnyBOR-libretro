@@ -10912,7 +10912,8 @@ HRESULT openbor_fademusic(ScriptVariant** varlist , ScriptVariant** pretvar, int
 
 	if(paramCount == 4)
 	{
-		strncpy(musicname, StrCache_Get(varlist[1]->strVal), 128);
+		strncpy(musicname, StrCache_Get(varlist[1]->strVal), sizeof(musicname) - 1);
+		musicname[sizeof(musicname) - 1] = '\0';
 		if(FAILED(ScriptVariant_IntegerValue(varlist[2], &values[0]))) goto fademusic_error;
 		if(FAILED(ScriptVariant_IntegerValue(varlist[3], &values[1]))) goto fademusic_error;
 		musicloop = values[0];
@@ -11214,15 +11215,25 @@ void mapstrings_gettextobjproperty(ScriptVariant** varlist, int paramCount)
     }
 }
 
+/* Text past the storage limit is cut; the cut is reported like other engine warnings. */
+static void obor_textobj_truncated(long received, int limit)
+{
+    if(received > 0)
+        printf("Warning: settextobj text of %ld characters truncated to %d characters.\n", received, limit);
+    else
+        printf("Warning: settextobj text of more than %d characters truncated to %d characters.\n", limit, limit);
+}
+
 static int obor_textobj_store(s_textobj *object, const char *text)
 {
-    const char *end;
     char *stored;
     size_t length;
     if(!object || !text) return 0;
-    end = memchr(text, 0, MAX_STR_VAR_LEN + 1);
-    if(!end) return 0;
-    length = (size_t)(end - text);
+    /* Text of 64 or more characters is cut at the storage limit. */
+    for(length = 0; length < (size_t)63 && text[length]; ++length)
+    {
+    }
+    if(length == (size_t)63 && text[length]) obor_textobj_truncated(0, 63);
     stored = object->text;
     if(!stored)
     {

@@ -15703,7 +15703,8 @@ HRESULT openbor_fademusic(ScriptVariant **varlist , ScriptVariant **pretvar, int
 
     if(paramCount == 4)
     {
-        strncpy(musicname, StrCache_Get(varlist[1]->strVal), 128);
+        strncpy(musicname, StrCache_Get(varlist[1]->strVal), sizeof(musicname) - 1);
+        musicname[sizeof(musicname) - 1] = '\0';
         if(FAILED(ScriptVariant_IntegerValue(varlist[2], &values[0])))
         {
             goto fademusic_error;
@@ -16227,15 +16228,25 @@ static int obor_textobj_index(int index, int grow)
     return 1;
 }
 
+/* Text past the storage limit is cut; the cut is reported like other engine warnings. */
+static void obor_textobj_truncated(long received, int limit)
+{
+    if(received > 0)
+        printf("Warning: settextobj text of %ld characters truncated to %d characters.\n", received, limit);
+    else
+        printf("Warning: settextobj text of more than %d characters truncated to %d characters.\n", limit, limit);
+}
+
 static int obor_textobj_store(s_textobj *object, const char *text)
 {
-    const char *end;
     char *stored;
     size_t length;
     if(!object || !text) return 0;
-    end = memchr(text, 0, MAX_STR_VAR_LEN + 1);
-    if(!end) return 0;
-    length = (size_t)(end - text);
+    /* Text of 64 or more characters is cut at the storage limit. */
+    for(length = 0; length < (size_t)63 && text[length]; ++length)
+    {
+    }
+    if(length == (size_t)63 && text[length]) obor_textobj_truncated(0, 63);
     stored = object->text;
     if(!stored)
     {
@@ -16271,18 +16282,20 @@ static int obor_textobj_format(ScriptVariant *value, char *buffer)
         break;
     case VT_STR:
         text = StrCache_GetIfPresent(value->strVal);
-        if(!text || !memchr(text, 0, MAX_STR_VAR_LEN + 1)) return 0;
-        written = snprintf(buffer, MAX_STR_VAR_LEN + 1, "%s", text);
+        if(!text) return 0;
+        if(!memchr(text, 0, 64)) obor_textobj_truncated(0, 63);
+        written = snprintf(buffer, MAX_STR_VAR_LEN + 1, "%.*s", 63, text);
         break;
     default:
         written = snprintf(buffer, MAX_STR_VAR_LEN + 1, "<Unprintable VARIANT type.>");
         break;
     }
-    if(written < 0 || written > MAX_STR_VAR_LEN)
+    if(written < 0)
     {
         buffer[0] = 0;
         return 0;
     }
+    if(written > 63) obor_textobj_truncated(written, 63);
     return 1;
 }
 

@@ -364,7 +364,15 @@ HRESULT pp_lexer_GetTokenIdentifier(pp_lexer *plexer, pp_token *theNextToken)
     //an identifier is a string of letters, digits and/or underscores
     do
     {
-        CONSUMECHARACTER;
+        if((size_t)len + 1 < sizeof(plexer->theTokenSource))
+        {
+            CONSUMECHARACTER;
+        }
+        else
+        {
+            /* The token buffer is full: advance without storing the byte. */
+            SKIPCHARACTER;
+        }
         if(++len > MAX_TOKEN_LENGTH)
         {
             printf("Warning: unable to lex token longer than %d characters\n", MAX_TOKEN_LENGTH);
