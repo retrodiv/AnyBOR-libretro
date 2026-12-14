@@ -792,6 +792,9 @@ static int g_requested_set = -1;
 static int g_native_coin_slots = -1;
 static int g_native_lives[OBOR_SYSTEM_TYPE_SETS];
 static int g_native_credits[OBOR_SYSTEM_TYPE_SETS];
+/* Lives and credits the running game starts with when its level-start script
+ * sets them; 0 = the declared values apply. */
+static int g_start_amounts[2];
 static const char *const kDefaultLabelOptions[] = { "anybor_coin_slots", "anybor_lives", "anybor_credits" };
 static struct retro_core_option_v2_definition *g_default_definitions[3];
 static char g_default_labels[3][40];
@@ -851,8 +854,18 @@ static void engine_sets_loaded(uint32_t count, const obor_game_mode *modes, int3
     g_sets_pending = true;
 }
 
+static void engine_start_amount(int32_t kind, int32_t value)
+{
+    if (kind < 0 || kind > 1 || value < 1 || g_start_amounts[kind] == value) return;
+    g_start_amounts[kind] = value;
+    g_sets_pending = true;
+}
+
 static void engine_set_selected(int32_t index)
 {
+    /* A new game starts from the declared values again. */
+    if (g_start_amounts[0] || g_start_amounts[1]) g_sets_pending = true;
+    g_start_amounts[0] = g_start_amounts[1] = 0;
     if (g_active_set == index) return;
     g_active_set = index;
     g_sets_pending = true;
@@ -865,6 +878,7 @@ static void reset_game_option_metadata(void)
     g_mode_defaults_available = false;
     g_native_coin_slots = -1;
     g_active_set = -1;
+    g_start_amounts[0] = g_start_amounts[1] = 0;
     g_cheat_options = 0;
     g_sets_pending = true;
 }
@@ -886,7 +900,8 @@ static bool update_game_defined_labels(void)
     if (g_native_coin_slots >= 0)
         snprintf(labels[0], sizeof(labels[0]), "Game-Defined (%s)",
                  g_native_coin_slots ? "Individual" : "Shared");
-    const int amounts[] = { native_amount(g_native_lives), native_amount(g_native_credits) };
+    const int amounts[] = { g_start_amounts[0] ? g_start_amounts[0] : native_amount(g_native_lives),
+                            g_start_amounts[1] ? g_start_amounts[1] : native_amount(g_native_credits) };
     for (unsigned i = 0; i < 2; ++i)
         if (amounts[i])
             snprintf(labels[i + 1], sizeof(labels[0]), "Game-Defined (%d)", amounts[i]);
@@ -1664,7 +1679,8 @@ void retro_set_environment(retro_environment_t cb)
               "Lives",
               "Replaces the number of lives each player starts with, in every game "
               "mode, or turns on the engine's infinite lives, which the game shows "
-              "as 9. Game-Defined keeps the game's own value. A choice other than Game-Defined "
+              "as 9. Game-Defined keeps the game's own value and shows the lives a game "
+              "starts with. A choice other than Game-Defined "
               "removes the infinite lives entry from the game's cheat menu. Changes "
               "apply when content is loaded.",
               NULL, "dip_switches",
@@ -1677,7 +1693,7 @@ void retro_set_environment(retro_environment_t cb)
               "Replaces the number of credits (continues) each game mode gives, "
               "or turns on the engine's infinite credits (Free Play), which the game "
               "shows as Free Play in place of the credits count. Game-Defined keeps the "
-              "game's declared value. The game's own rules can change the live count. "
+              "game's own value and shows the credits a game starts with. "
               "A choice other than Game-Defined removes the infinite "
               "credits entry from the game's cheat menu. Changes apply when content "
               "is loaded.",
@@ -2227,6 +2243,7 @@ static bool boot_engine(void)
     boot.system_type = system_type_option();
     boot.sets_loaded = engine_sets_loaded;
     boot.set_selected = engine_set_selected;
+    boot.start_amount = engine_start_amount;
     boot.coins_per_credit = coins_per_credit_option();
     boot.coin_slots = coin_slots_option();
     if (boot.system_type) {

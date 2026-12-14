@@ -89,6 +89,9 @@
 #include "scriptcommon.h"
 #include "anybor_pak_name.h"
 
+/* AnyBOR: defined in openbor.c. */
+void obor_start_note(int kind, int p, int value);
+
 Varlist global_var_list;
 Script *pcurrentscript = NULL; //used by local script functions
 List theFunctionList;
@@ -9916,6 +9919,7 @@ HRESULT openbor_changeplayerproperty(ScriptVariant **varlist , ScriptVariant **p
         if(SUCCEEDED(ScriptVariant_IntegerValue(arg, &ltemp)))
         {
             player[index].lives = (LONG)ltemp;
+            obor_start_note(0, index, (int)ltemp);
         }
         else
         {
@@ -9981,10 +9985,12 @@ HRESULT openbor_changeplayerproperty(ScriptVariant **varlist , ScriptVariant **p
             if(noshare)
             {
                 player[index].credits = (LONG)ltemp;
+                obor_start_note(1, index, (int)ltemp);
             }
             else
             {
                 credits = (LONG)ltemp;
+                obor_start_note(1, index, (int)ltemp);
             }
         }
         else

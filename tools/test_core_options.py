@@ -561,6 +561,15 @@ void run(void) {
             publish_system_type_sets();
             check_label("anybor_lives","Game-Defined (2)");
             check_label("anybor_credits","Game-Defined (4)");
+            // The amounts a level-start script sets replace the declared ones
+            // until another game starts.
+            engine_start_amount(0,2);engine_start_amount(1,1);
+            publish_system_type_sets();
+            check_label("anybor_lives","Game-Defined (2)");
+            check_label("anybor_credits","Game-Defined (1)");
+            engine_set_selected(2);
+            publish_system_type_sets();
+            check_label("anybor_credits","Game-Defined (4)");
             engine_set_selected(-1);
             fixture.option_value=NULL;
             const obor_game_mode second_game[]={{"Gamma",0,0},{"Delta",3,5}};

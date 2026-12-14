@@ -215,6 +215,9 @@ typedef struct {
     /* Zero-based active mode, or -1 on return to the menu. May be NULL. */
     void (*set_selected)(int32_t index);
     uint32_t extra_cheats;
+    /* The lives (kind 0) or credits (kind 1) a game starts with, when its
+     * level-start script sets them over the values of levels.txt. May be NULL. */
+    void (*start_amount)(int32_t kind, int32_t value);
 } obor_boot_info;
 
 /* Every function below is implemented by each linked engine object and wired

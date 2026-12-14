@@ -37998,6 +37998,56 @@ static void obor_arcade_finish(void)
     }
 }
 
+/* AnyBOR: the lives and credits a game starts with when its level-start script
+ * sets them. Only writes made by that script are read, and the first level of a
+ * game that makes them decides; what is spent later never changes the result. */
+static int obor_start_script;
+static int obor_start_reported[2];
+static int obor_start_amount[2];
+
+void obor_start_note(int kind, int p, int value)
+{
+    int i, spent = 0;
+    if(!obor_start_script || obor_start_reported[kind] || p < 0 || p >= 4)
+        return;
+    if(kind)
+    {
+        if(obor_credits_option || creditscheat)
+            return;
+        /* A player already in the game has spent one credit on joining. */
+        for(i = 0; i < 4; i++)
+            if(player[i].hasplayed && (!noshare || i == p))
+                spent++;
+        value += spent;
+    }
+    else if(obor_lives_option)
+        return;
+    if(!obor_start_amount[kind])
+        obor_start_amount[kind] = value > 0 ? value : -1;
+    else if(obor_start_amount[kind] != value)
+        obor_start_amount[kind] = -1;
+}
+
+static void obor_start_end(void)
+{
+    int kind;
+    obor_start_script = 0;
+    for(kind = 0; kind < 2; kind++)
+    {
+        if(obor_start_reported[kind] || !obor_start_amount[kind])
+            continue;
+        obor_start_reported[kind] = 1;
+        if(obor_start_amount[kind] > 0)
+            obor_report_start(kind, obor_start_amount[kind]);
+    }
+}
+
+static void obor_start_reset(void)
+{
+    memset(obor_start_reported, 0, sizeof(obor_start_reported));
+    memset(obor_start_amount, 0, sizeof(obor_start_amount));
+}
+
 /* AnyBOR: while a level is played, the core's credit button adds one credit to
  * the shared pool, or to its own player's pool when the game uses noshare. */
 /* AnyBOR: while coins are accepted and every player is out, a coin restarts
@@ -40114,6 +40164,7 @@ int playlevel(char *filename)
     }
 
     //execute a script when level started
+    obor_start_script = 1;
     if(Script_IsInitialized(&level_script))
     {
         Script_Execute(&level_script);
@@ -40122,6 +40173,7 @@ int playlevel(char *filename)
     {
         Script_Execute(&(level->level_script));
     }
+    obor_start_end();
 
     while(!endgame)
     {
@@ -40712,6 +40764,7 @@ void playgame(int *players,  unsigned which_set, int useSavedGame)
         CONTINUES = 5; // default
     }
     obor_report_set(which_set);
+    obor_start_reset();
     if(obor_lives_option > 0)
         PLAYER_LIVES = obor_lives_option;
     else if(obor_lives_option < 0)

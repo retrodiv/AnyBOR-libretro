@@ -112,6 +112,9 @@
 #include "models.h"
 #include "anybor_resources.h"
 
+/* AnyBOR: defined in openbor.c. */
+void obor_start_note(int kind, int p, int value);
+
 #define _is_not_a_known_subproperty_of_  "'%s' is not a known subproperty of '%s'.\n"
 #define _is_not_supported_by_ "'%s' is not supported by '%s'.\n"
 
@@ -12230,6 +12233,7 @@ HRESULT openbor_changeplayerproperty(ScriptVariant **varlist , ScriptVariant **p
         if(SUCCEEDED(ScriptVariant_IntegerValue(arg, &ltemp)))
         {
             player[index].lives = (int)ltemp;
+            obor_start_note(0, index, (int)ltemp);
         }
         else
         {
@@ -12295,10 +12299,12 @@ HRESULT openbor_changeplayerproperty(ScriptVariant **varlist , ScriptVariant **p
             if(noshare)
             {
                 player[index].credits = (int)ltemp;
+                obor_start_note(1, index, (int)ltemp);
             }
             else
             {
                 credits = (int)ltemp;
+                obor_start_note(1, index, (int)ltemp);
             }
         }
         else

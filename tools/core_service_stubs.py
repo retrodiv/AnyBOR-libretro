@@ -13,7 +13,8 @@ import re
 
 # name -> (kind, declaration prototype or variable definition, function definition)
 VARIABLES = ('obor_system_type', 'obor_screenshot_suppressed', 'obor_arcade_reselect', 'obor_allow_credits',
-             'obor_lives_option', 'obor_credits_option', 'obor_health_option', 'obor_unlock_all_modes')
+             'obor_lives_option', 'obor_credits_option', 'obor_health_option', 'obor_unlock_all_modes',
+             'obor_start_script')
 FUNCTIONS = {
     'obor_bonus': ('int obor_bonus(void);', 'int obor_bonus(void) { return @BONUS@; }'),
     'ob_gettrans': ('char *ob_gettrans(char *id);', 'char *ob_gettrans(char *id) { return id; }'),
@@ -42,6 +43,10 @@ FUNCTIONS = {
     'obor_arcade_set': ('int obor_arcade_set(void);', 'int obor_arcade_set(void) { return -1; }'),
     'obor_report_set': ('#include <stdint.h>\nvoid obor_report_set(int32_t index);',
                         'void obor_report_set(int32_t index) { (void)index; }'),
+    'obor_start_reset': ('void obor_start_reset(void);', 'void obor_start_reset(void) {}'),
+    'obor_start_end': ('void obor_start_end(void);', 'void obor_start_end(void) {}'),
+    'obor_start_note': ('void obor_start_note(int kind, int p, int value);',
+                        'void obor_start_note(int kind, int p, int value) { (void)kind; (void)p; (void)value; }'),
     'obor_arcade_select': ('void obor_arcade_select(void);', 'void obor_arcade_select(void) {}'),
     'obor_arcade_finish': ('void obor_arcade_finish(void);', 'void obor_arcade_finish(void) {}'),
     'obor_arcade_keep': ('void obor_arcade_keep(int save);', 'void obor_arcade_keep(int save) { (void)save; }'),

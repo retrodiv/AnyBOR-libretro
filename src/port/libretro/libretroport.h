@@ -166,6 +166,7 @@ extern int obor_coin_slots;
 int obor_credit_take(int player);
 void obor_report_sets(int count, const obor_game_mode *modes, int32_t noshare);
 void obor_report_set(int32_t index);
+void obor_report_start(int32_t kind, int32_t value);
 
 /* Snapshot arena (anybor_alloc.c). */
 int obor_arena_init(void);

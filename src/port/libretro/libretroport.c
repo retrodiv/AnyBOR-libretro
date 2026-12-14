@@ -104,6 +104,13 @@ int obor_coins_per_credit OBOR_RUNTIME;
 int obor_coin_slots OBOR_RUNTIME;
 static void (*sets_loaded)(uint32_t count, const obor_game_mode *modes, int32_t noshare) OBOR_RUNTIME;
 static void (*set_selected)(int32_t index) OBOR_RUNTIME;
+static void (*start_amount)(int32_t kind, int32_t value) OBOR_RUNTIME;
+
+void obor_report_start(int32_t kind, int32_t value)
+{
+    if (start_amount)
+        start_amount(kind, value);
+}
 
 void obor_report_sets(int count, const obor_game_mode *modes, int32_t noshare)
 {
@@ -678,6 +685,7 @@ int32_t obor_boot(const obor_boot_info *info)
     obor_system_type = info->system_type < -1 ? -1 : info->system_type;
     sets_loaded = info->sets_loaded;
     set_selected = info->set_selected;
+    start_amount = info->start_amount;
     obor_extra_cheats = info->extra_cheats;
     obor_coins_per_credit = info->coins_per_credit >= -4 && info->coins_per_credit <= 9 ? info->coins_per_credit : 1;
     obor_coin_slots = info->coin_slots >= 0 && info->coin_slots <= 2 ? info->coin_slots : 0;
