@@ -2449,9 +2449,9 @@ void execute_onpain_script(entity *ent, int iType, int iReset)
         ScriptVariant_ChangeType(&tempvar, VT_PTR);
         tempvar.ptrVal = (VOID *)ent;
         Script_Set_Local_Variant(cs, "self",        &tempvar);
-        tempvar.lVal = (LONG)iType;
+        tempvar.ptrVal = (VOID *)(intptr_t)iType;
         Script_Set_Local_Variant(cs, "attacktype",   &tempvar);
-        tempvar.lVal = (LONG)iReset;
+        tempvar.ptrVal = (VOID *)(intptr_t)iReset;
         Script_Set_Local_Variant(cs, "reset",       &tempvar);
         Script_Execute(cs);
         //clear to save variant space

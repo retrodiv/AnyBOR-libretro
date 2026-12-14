@@ -1798,6 +1798,14 @@ A table does not need a trailing null sentinel; rejected names retain their
 normal return and error behavior without reading unrelated storage.
 Native sanitizer checks cover each affected script entry-point macro.
 
+## Script callback value width
+
+The pain callback stores its attack type and reset flag in a value that holds a
+pointer. The modified source assigns the whole pointer-width field, sign-extending
+the 32-bit argument, so the script sees the same number on 32-bit and 64-bit hosts
+instead of the argument combined with the upper half of the previous pointer.
+No other callback argument is affected.
+
 ## Encoded sprite safety
 
 The modified sprite encoder measures storage with byte counters without forming
