@@ -15582,6 +15582,36 @@ shutdown_error:
     return E_FAIL;
 }
 
+//rumble(player, msec): the pad of player 0-3 vibrates for msec milliseconds
+//through the engine's own rumble (control_rumble), as hits and falls do; a
+//later call replaces a running one. Returns 1 when the request is taken, 0 for
+//a player out of range or msec <= 0. Registered in the v4.0 8028-fab profile only.
+HRESULT openbor_rumble(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount)
+{
+    LONG player = 0, msec = 0;
+
+    if(paramCount < 2 || FAILED(ScriptVariant_IntegerValue(varlist[0], &player))
+       || FAILED(ScriptVariant_IntegerValue(varlist[1], &msec)))
+    {
+        printf("rumble(player, msec): player 0-3 and a duration in milliseconds are required.\n");
+        *pretvar = NULL;
+        return E_FAIL;
+    }
+    ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+    (*pretvar)->lVal = 0;
+    if(player < 0 || player > 3 || msec <= 0)
+    {
+        return S_OK;
+    }
+    if(msec > INT_MAX)
+    {
+        msec = INT_MAX;
+    }
+    control_rumble((int)player, 1, (int)msec);
+    (*pretvar)->lVal = 1;
+    return S_OK;
+}
+
 //jumptobranch(name, immediate)
 HRESULT openbor_jumptobranch(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount)
 {
