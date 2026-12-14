@@ -449,7 +449,7 @@ static int obor_model_attack_in_range(int number)
     return number >= 1 - STA_ATKS && number <= max_attack_types - STA_ATKS;
 }
 
-static int obor_model_attack_animation(const int *table, int number)
+static int obor_model_attack_animation(const animation_id_t *table, int number)
 {
     if(!table || !obor_model_attack_in_range(number))
     {
