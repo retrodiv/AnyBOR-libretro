@@ -87,13 +87,15 @@ def stub_core_services(code):
                 # No animation tables are declared: the lookup itself is not under test.
                 text = '#define obor_model_attack_animation(table, number) ((number) + @ATK@ - 1)'
             top.append(text.replace('@ATK@', 'OBOR_ATTACK_SPECIAL' if 'OBOR_ATTACK_SPECIAL' in code else 'STA_ATKS'))
-    if (used('sprite_map_max_items') or _defined(code, 'sprite_map')) and not _defined(code, 'sprite_map_max_items'):
+    if (used('sprite_map_max_items') or _defined(code, 'sprite_map')) and not _defined(code, 'sprite_map_max_items') and \
+            not re.search(r'(?m)^(?!\s*extern\b)[A-Za-z_][^\n(]*[ ,\*]sprite_map_max_items\b\s*(?:=|;|,)', code):
         top.append('int sprite_map_max_items = 0x7fffffff;')
     for name in VARIABLES:
         if used(name) and not _defined(code, name):
             top.append('int ' + name + ';')
     for name, (prototype, definition) in FUNCTIONS.items():
-        if not (used(name) or (name == 'ob_gettrans' and used('Tr'))) or _has_body(code, name):
+        if not (used(name) or (name == 'ob_gettrans' and used('Tr'))) or _has_body(code, name) or \
+                re.search(r'(?m)^\s*#\s*define\s+' + name + r'\b', code):
             continue
         static = _is_static(code, name)
         if not _defined(code, name):
