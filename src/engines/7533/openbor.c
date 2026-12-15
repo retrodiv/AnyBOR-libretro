@@ -13630,9 +13630,10 @@ s_model *init_model(const int cacheindex, const int unload)
     newchar->flash.model_hit = newchar->flash.model_block = get_cached_model_index("flash");
 
     //Default sight ranges.
+    /* Builds before 7435 default every sight range to 9999 and -9999. */
     newchar->sight = (s_sight){
-        .max = {.x = MAX_INT, .y = MAX_INT, .z = MAX_INT },
-        .min = {.x = MIN_INT, .y = MIN_INT, .z = MIN_INT }
+        .max = {.x = obor_profile_build < 7435u ? 9999 : MAX_INT, .y = obor_profile_build < 7435u ? 9999 : MAX_INT, .z = obor_profile_build < 7435u ? 9999 : MAX_INT },
+        .min = {.x = obor_profile_build < 7435u ? -9999 : MIN_INT, .y = obor_profile_build < 7435u ? -9999 : MIN_INT, .z = obor_profile_build < 7435u ? -9999 : MIN_INT }
     };
 
     return newchar;
