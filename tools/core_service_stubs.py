@@ -103,7 +103,11 @@ def stub_core_services(code):
             continue
         static = _is_static(code, name)
         if not _defined(code, name):
-            top.append(prototype)
+            # An unprototyped declaration stays compatible with the engine header; silence the compilers
+            # that warn about it.
+            top.append('#pragma GCC diagnostic push\n#pragma GCC diagnostic ignored "-Wstrict-prototypes"\n'
+                       '#pragma GCC diagnostic ignored "-Wdeprecated-non-prototype"\n'
+                       + prototype + '\n#pragma GCC diagnostic pop' if prototype.count('()') else prototype)
         bottom.append(('static ' if static else '') + definition
                       .replace('@BONUS@', 'bonus' if re.search(r'(?m)^(?:static\s+|extern\s+)?(?:int|unsigned)\b[^\n(]*\bbonus\b\s*[;,=]', code) else '0')
                       .replace('@COUNT@', '++diagnostics;' if re.search(r'(?m)^static\s+unsigned\b[^\n;]*\bdiagnostics\b', code) else '')
