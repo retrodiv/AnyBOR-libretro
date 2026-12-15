@@ -90,7 +90,7 @@
     "NOTICE.txt": "24cbdac24220c6a319c5396ced63797ab878c4aca05e190264f64a99421b3698",
     "PROVENANCE.md": "466ce2160e065ca81097b84e19537960346cb0e35875365a19e07c09268b348c",
     "README.md": "137685dbcb647152c1d76c7fc9e399db4c572b55be4bb5ae9aab230ac708a15b",
-    "SBOM.spdx.json": "ecb4aa635098484ab27a40e19cb1be4c7086d48daa2a365ec4eb3721d8acaea5",
+    "SBOM.spdx.json": "109300c0e30911925837d8bd6ab4563ee36ce074c5945e393687dd73c2bf43ff",
     "SECURITY.md": "3aaf7f8f89ef7abc1cac8d4f25f358a5529410673fa04d97ddc123ae21f96f4b",
     "anybor_libretro.info": "db4f68083ea9ae4419761f3569b524bb921a17cfb1cd431a67860d7f8e39308b",
     "docs/ANYBOR.md": "f747afee0f8867148ea96dd9af308fe48aab6e8101a2b8b9a0327a824133fefd",
@@ -2979,7 +2979,7 @@
     "src/glue/anybor_engine_executables.h": "7614b46be69675b8213800e3e7da388a7c37c1cffb57d3f1cb5fb7bcc2163805",
     "src/glue/anybor_engine_identity.h": "bfb8da7038d2ccc517373f76ae7bb1953a993e2a8086fd936dba7ea7c4d8ec28",
     "src/glue/anybor_engine_resources.h": "8196f17ba5110e51c4b71388f005e3beb26c2cc72aaf0fb559a255c10842223b",
-    "src/glue/anybor_engines.h": "a9a19a316342cd9ff5f55dede98fe35113459a496b1e62095c2d607c18eae98e",
+    "src/glue/anybor_engines.h": "db2373da7c93567959535e7b0c4c61b6e8b66feb31c473a0406013eadca87711",
     "src/glue/anybor_error_screen.h": "fecbcac98fa9dc7305c8219bee35b4b3bf266bc1e26410daa0571d7ae2d5a490",
     "src/glue/anybor_file64.h": "cc85ee17c861670ba08272bbd80495c34fb262f7be31f711b769af4ee210780a",
     "src/glue/anybor_file_io.h": "575e074bbc6b99075200042c3579a580276320c7f6c32cf189539acec29dd68d",
@@ -3032,7 +3032,7 @@
     "src/glue/exports.macho": "97150280ad24c4636b55e7fa760bbb3060bd9b200716547c5b939899751fde31",
     "src/glue/exports.map": "6313cbda366a9d3f60c42ace4a660baf39b6037f40a92bf486741a424c754c50",
     "src/glue/libretro.cpp": "ef25b19b773fecfec1ff1310d8226006bbd18799bf2ebff9e856724ca3ca35ee",
-    "src/pin.json": "949f628ff397e2cdc44391b2c50b95302052f25293653f502f8deaa552644e91",
+    "src/pin.json": "8ae9156950681c4762215a587521850572cbea4ff22b6a04eec0d1eaa9179c7f",
     "src/port/libretro/anybor_abi.h": "17d6ccfd7aa77bb420c2d904c543f9adb620d3c6e71877bd8a4cbb33ead19874",
     "src/port/libretro/anybor_adpcm.c": "40eed9f1f6f51f7b3a8d06083b7033945c014d763b896e6319e5e637b475ccc6",
     "src/port/libretro/anybor_alloc.c": "cd4632a00f3ec1e880f085fb2ec7c26c9616412975fca6bed5388ed280d1d135",
@@ -3327,7 +3327,7 @@
     "tools/content_key.py": "5e14bf9be7787a6206da3b691193c2de1621b927d22f618b9c1bc8049edf5314",
     "tools/content_selection_probe.py": "67fa93588d56a0c5b58b4a882fdcc67d9b3db299bc90e14c65977ed837d8dd0f",
     "tools/contract_fixtures.py": "2d94fda508c8d025079e384757e9933478e3bc62a58dc5624e1d094c22201641",
-    "tools/core_service_stubs.py": "7a6df9fbd90d3edfe1f8ff75d725d9efdb663b64014b1e03ef90a4e24670310b",
+    "tools/core_service_stubs.py": "8522978b40433b62920998aa25b0f4be0df80146ff482a22eae74282b3924fe9",
     "tools/crt_reference.py": "265eb5f6395b78e8bd805777b3c7fc108065fba041dfb0302f91b1fbc10e7245",
     "tools/custom_boomerang_launch_contract.c.in": "323f9c09568cff4df4e87dfc6e4ee9c3739ed0fc7b84ca54837c8c8cbf6527c0",
     "tools/damage_fall_death_callbacks_contract.c.in": "b6f7495fb0d7f71b42932b04a2d77fc3103db0d3a5f2eacb96d00594ffd2bb89",
@@ -5211,7 +5211,7 @@
     "tools/test_historical_save_bonus.py": "ed3bb5b4b04c0d946b5091243031662bda6ebcd2666e284d344d2d8f660cde3b",
     "tools/test_historical_saved_character.py": "d942f5e84e2839e12e9994d44905aab80391fc578c5aa3a13c1a25189c74d366",
     "tools/test_historical_scalar_fields.py": "519a858c405821771783ec26d34edef82e7d516084d2ef3fc97971671e8c31ba",
-    "tools/test_historical_scene_counters.py": "b43d88fa3db94df648e4d9a79f59d38a1c2758aafce71b2c454c6fa95ce318ae",
+    "tools/test_historical_scene_counters.py": "b7294cac4a62e933a030c1108ac346a5d124c06277c50189f27dc9e1aabbfe83",
     "tools/test_historical_scene_scores.py": "fb68f46199c5cb2ab18ef859b78a38fbc5fe0701860d905dd0d2ef1e197c15f1",
     "tools/test_historical_script_callbacks.py": "72eedefbc217265c166d605cb8a7964771326426bc5368397ee80a7bb6977efe",
     "tools/test_historical_script_collision_coordinates.py": "faac592ad505815b67d97f0c9dec20615f5630540d0afbffc43843787c515f24",
@@ -5458,5 +5458,5 @@
     "tools/zoom_pixels.c.in": "b1964154c7ee6eb28300e75a8cfff5bc7cc59d1e8f544e42bfa7f1fd3ba21763"
   },
   "schema": 1,
-  "version": "0.3.84"
+  "version": "0.3.85"
 }

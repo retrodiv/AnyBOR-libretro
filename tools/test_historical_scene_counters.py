@@ -6,6 +6,7 @@ SPDX-License-Identifier: BSD-3-Clause
 Copyright (c) 2026 retrodiv <retrodiv@proton.me>
 """
 from contract_fixtures import load_contract_fixture, contract_profiles
+from core_service_stubs import stub_core_services
 import json
 import os
 from pathlib import Path
@@ -91,7 +92,7 @@ class SceneCounterTests(unittest.TestCase):
                         *sorted(p for p in (root / 'source').iterdir() if p.is_dir())]
             code = work / ('contract-%d.c' % index)
             executable = code.with_suffix('')
-            code.write_bytes(program(key[0], rows, cls.contracts).encode('utf-8', 'surrogateescape'))
+            code.write_bytes(stub_core_services(program(key[0], rows, cls.contracts)).encode('utf-8', 'surrogateescape'))
             compiled = subprocess.run(compiler + ['-I' + str(p) for p in includes] + [
                 '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-Wno-error=deprecated-declarations',
                 '-Wno-error=sign-compare', '-Wno-error=misleading-indentation',
