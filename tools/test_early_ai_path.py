@@ -14,6 +14,7 @@ import tempfile
 import unittest
 
 from contract_fixtures import contract_profiles, load_contract_fixture
+from core_service_stubs import stub_core_services
 from native_sanitizers import sanitizer_environment
 from test_historical_player import function
 from test_early_system_callbacks import block
@@ -945,7 +946,7 @@ int main(void){@CHECKS@ puts("early_pickup=1");return 0;}
     def _run_steering_probe(self, engine, code, marker):
         with tempfile.TemporaryDirectory(prefix=marker.replace('_', '-') + '-') as directory:
             source, binary = Path(directory) / 'probe.c', Path(directory) / 'probe'
-            source.write_text(code)
+            source.write_text(stub_core_services(code))
             flags = ['-std=gnu11', '-O0', '-g', '-UNDEBUG', '-DUNIT_TEST=1', '-DSAFEALLOC_H=1',
                      '-fcommon', '-fsigned-char', '-fno-omit-frame-pointer', '-Wall', '-Wextra', '-Werror',
                      '-Wno-error=deprecated-declarations', '-fsanitize=address,undefined,pointer-overflow',

@@ -1792,6 +1792,16 @@
       "ci": "shared"
     },
     {
+      "id": "test_platform_scan_skip",
+      "memory_mib": 1024,
+      "seconds": 600,
+      "command": [
+        "python3",
+        "tools/test_platform_scan_skip.py"
+      ],
+      "ci": "shared"
+    },
+    {
       "id": "test_sprite_encoding",
       "memory_mib": 512,
       "seconds": 60,

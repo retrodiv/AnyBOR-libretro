@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from core_service_stubs import stub_core_services
 
 from historical_frame_storage import render_frames
 from native_sanitizers import sanitizer_environment
@@ -74,7 +75,7 @@ class FrameStorageTests(unittest.TestCase):
             includes=[root,SOURCE/'src/port/libretro',SOURCE/'src/glue',root/'source',
                       *sorted(p for p in (root/'source').iterdir() if p.is_dir())]
             code=cls.work/('contract-%d.c'%index);executable=code.with_suffix('')
-            code.write_text(program(key[0],rows))
+            code.write_text(stub_core_services(program(key[0],rows)))
             include_flags=['-I'+str(p) for p in includes]
             subprocess.run(compiler+include_flags+[
                 '-std=gnu11','-Wall','-Wextra','-Werror','-Wno-error=deprecated-declarations',

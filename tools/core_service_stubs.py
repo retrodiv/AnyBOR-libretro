@@ -93,6 +93,10 @@ def stub_core_services(code):
     for name in VARIABLES:
         if used(name) and not _defined(code, name):
             top.append('int ' + name + ';')
+    # Loaded platform tables, counted by the loader. A probe builds its platforms
+    # by hand, so a count other than zero keeps every extracted scan running.
+    if used('platform_animation_count') and not _defined(code, 'platform_animation_count'):
+        top.append('static int platform_animation_count = 1;')
     for name, (prototype, definition) in FUNCTIONS.items():
         if not (used(name) or (name == 'ob_gettrans' and used('Tr'))) or _has_body(code, name) or \
                 re.search(r'(?m)^\s*#\s*define\s+' + name + r'\b', code):

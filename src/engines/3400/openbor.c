@@ -1,4 +1,4 @@
-/* AnyBOR modification record: 2026-11-15.
+/* AnyBOR modification record: 2026-12-14.
  * Port maintained by retrodiv <retrodiv@proton.me>.
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
  * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
@@ -41,7 +41,9 @@
  * cleanup and bound legacy diagnostic formatting. Index the sprite map by
  * file name so loadsprite() finds a cached sprite without comparing every
  * loaded one; the entries of a name are checked in the order the scan met
- * them. Contributed by zanac (AnyBOR-libretro pull request 14).
+ * them. Contributed by zanac (AnyBOR-libretro pull request 14). Skip the
+ * scans of the entity list for a platform while no loaded animation has
+ * platform data. Contributed by zanac (AnyBOR-libretro pull request 23).
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3400.md
  * at the source repository root. Original notices follow below.
@@ -4333,6 +4335,11 @@ void alloc_frames(s_anim * anim, int fcount)
 	memset(anim->vulnerable, 0, fcount*sizeof(anim->vulnerable));
 }
 
+/* Animations that hold platform data. Only an entity on one of them can be a
+ * platform (testplatform), so while there is none the scans of the entity list
+ * for a platform have nothing to find. */
+static int platform_animation_count = 0;
+
 void free_frames(s_anim * anim)
 {
 	int i;
@@ -4343,7 +4350,7 @@ void free_frames(s_anim * anim)
 	if(anim->movea)         {free(anim->movea);         anim->movea = NULL;}
 	if(anim->delay)         {free(anim->delay);         anim->delay = NULL;}
 	if(anim->sprite)        {free(anim->sprite);        anim->sprite = NULL;}
-	if(anim->platform)      {free(anim->platform);      anim->platform = NULL;}
+	if(anim->platform)      {free(anim->platform);      anim->platform = NULL; platform_animation_count--;}
 	if(anim->vulnerable)    {free(anim->vulnerable);    anim->vulnerable = NULL;}
 	if(anim->bbox_coords)   {free(anim->bbox_coords);   anim->bbox_coords = NULL;}
 	if(anim->shadow)        {free(anim->shadow);        anim->shadow = NULL;}
@@ -4631,6 +4638,7 @@ int addframe(s_anim * a, int spriteindex, int framecount, short delay, unsigned 
 		{
 			a->platform = obor_profile_malloc_named("a->platform", framecount * sizeof(*a->platform));
 			memset(a->platform, 0, framecount * sizeof(*a->platform));
+			platform_animation_count++;
 		}
 		memcpy(a->platform[currentframe], platform, sizeof(*a->platform));// Used so entity can be landed on
 	}
@@ -12773,7 +12781,7 @@ entity * check_platform_between(float x, float z, float amin, float amax, entity
 	entity *plat = NULL;
 	int i;
 
-	if(level==NULL) return NULL;
+	if(level == NULL || platform_animation_count == 0) return NULL;
 
 	for(i=0; i<ent_max; i++)
 	{
@@ -12796,7 +12804,7 @@ entity * check_platform_above(float x, float z, float a, entity* exclude)
 	entity *plat = NULL;
 	int i, ind;
 
-	if(level==NULL) return NULL;
+	if(level == NULL || platform_animation_count == 0) return NULL;
 
 	mina = 9999999;
 	ind = -1;
@@ -12822,7 +12830,7 @@ entity * check_platform_below(float x, float z, float a, entity* exclude)
 	entity *plat = NULL;
 	int i, ind;
 
-	if(level==NULL) return NULL;
+	if(level == NULL || platform_animation_count == 0) return NULL;
 
 	maxa = obor_profile_build < 3449 ? 0 : MIN_INT;
 	ind = -1;
@@ -12846,7 +12854,7 @@ entity * check_platform_below(float x, float z, float a, entity* exclude)
 entity * check_platform(float x, float z, entity* exclude)
 {
 	int i;
-	if(level==NULL) return NULL;
+	if(level == NULL || platform_animation_count == 0) return NULL;
 
 	for(i=0; i<ent_max; i++)
 	{

@@ -1,4 +1,4 @@
-/* AnyBOR modification record: 2026-11-15.
+/* AnyBOR modification record: 2026-12-14.
  * Port maintained by retrodiv <retrodiv@proton.me>.
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
  * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
@@ -51,7 +51,9 @@
  * assigning the packed member. Index the sprite map by file name so
  * loadsprite() finds a cached sprite without comparing every loaded one; the
  * entries of a name are checked in the order the scan met them. Contributed
- * by zanac (AnyBOR-libretro pull request 14).
+ * by zanac (AnyBOR-libretro pull request 14). Skip the scans of the entity
+ * list for a platform while no loaded animation has platform data.
+ * Contributed by zanac (AnyBOR-libretro pull request 23).
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/7142.md
  * at the source repository root. Original notices follow below.
@@ -5689,6 +5691,11 @@ void alloc_frames(s_anim *anim, int fcount)
     memset(anim->vulnerable, 0, fcount * sizeof(*anim->vulnerable));
 }
 
+/* Animations that hold platform data. Only an entity on one of them can be a
+ * platform (testplatform), so while there is none the scans of the entity list
+ * for a platform have nothing to find. */
+static int platform_animation_count = 0;
+
 void free_frames(s_anim *anim)
 {
     size_t i, instance;
@@ -5741,6 +5748,7 @@ void free_frames(s_anim *anim)
     {
         free(anim->platform);
         anim->platform = NULL;
+        platform_animation_count--;
     }
     if(anim->vulnerable)
     {
@@ -6715,6 +6723,7 @@ int addframe(s_anim             *a,
         {
             a->platform = malloc(framecount * sizeof(*a->platform));
             memset(a->platform, 0, framecount * sizeof(*a->platform));
+            platform_animation_count++;
         }
         memcpy(a->platform[currentframe], platform, sizeof(*a->platform));// Used so entity can be landed on
     }
@@ -20170,7 +20179,7 @@ entity *check_platform_between(float x, float z, float amin, float amax, entity 
     entity *plat = NULL;
     int i;
 
-    if(level == NULL)
+    if(level == NULL || platform_animation_count == 0)
     {
         return NULL;
     }
@@ -20196,7 +20205,7 @@ entity *check_platform_above(float x, float z, float a, entity *exclude)
     entity *plat = NULL;
     int i, ind;
 
-    if(level == NULL)
+    if(level == NULL || platform_animation_count == 0)
     {
         return NULL;
     }
@@ -20225,7 +20234,7 @@ entity *check_platform_below(float x, float z, float a, entity *exclude)
     entity *plat = NULL;
     int i, ind;
 
-    if(level == NULL)
+    if(level == NULL || platform_animation_count == 0)
     {
         return NULL;
     }
@@ -20255,7 +20264,7 @@ entity *check_platform_above_entity(entity *e)
     entity *plat = NULL;
     int i, ind;
 
-    if(level == NULL)
+    if(level == NULL || platform_animation_count == 0)
     {
         return NULL;
     }
@@ -20291,7 +20300,7 @@ entity *check_platform_below_entity(entity *e)
     entity *plat = NULL;
     int i, ind;
 
-    if(level == NULL)
+    if(level == NULL || platform_animation_count == 0)
     {
         return NULL;
     }
@@ -20348,7 +20357,7 @@ float checkbase(float x, float z, float y, entity *ent)
 entity *check_platform(float x, float z, entity *exclude)
 {
     int i;
-    if(level == NULL)
+    if(level == NULL || platform_animation_count == 0)
     {
         return NULL;
     }
