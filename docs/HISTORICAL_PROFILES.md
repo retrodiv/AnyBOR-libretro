@@ -1010,7 +1010,9 @@ engine change contributed by zanac in AnyBOR-libretro
 read blocked on the file cache is served before stream read-ahead and returns
 as soon as its block is cached, so many open streams cannot starve it. The
 data read is the same; only the order in which the cache fetches blocks
-differs. See [MODIFICATIONS](../MODIFICATIONS.md#8028-fab-file-cache).
+differs. v4.0 8028-dev runs the same file-cache change: without it a read
+blocked while streams play can wait for ever and hang the game. See
+[MODIFICATIONS](../MODIFICATIONS.md#8028-fab-file-cache).
 
 A game is routed to it only by the exact `8028-fab` build tag or a manual
 choice. The script heap index and the sprite name index

@@ -25,10 +25,18 @@ static inline int obor_profile_is_ncc(void)
 }
 
 /* The 8028-fab profile runs the file-cache change added for it: a blocked
- * reader is served first. The other 8028 profiles keep the original behavior. */
+ * reader is served first. */
 static inline int obor_profile_is_fab(void)
 {
     return (obor_profile_features & OBOR_PROFILE_FAB_8028) != 0;
+}
+
+/* The file-cache change also runs in master 8028 (v4.0 8028-dev): without it a
+ * read blocked on the cache can wait for ever while streams play, which hangs
+ * the game. The earlier profiles of the engine keep the original behavior. */
+static inline int obor_filecache_serves_blocked_reader(void)
+{
+    return obor_profile_is_fab() || !obor_master_revision_below(8028);
 }
 
 #endif

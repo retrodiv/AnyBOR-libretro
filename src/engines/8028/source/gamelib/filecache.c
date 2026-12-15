@@ -374,12 +374,12 @@ int which_pakblock_to_read(int *suggested_min_run)
     // top priority: emergency stream reads
     //   any vfds with desired readahead > 0, and less than 1/4 blocks available
     //   the vfd with the least available blocks is serviced first
-    /* AnyBOR, 8028-fab only: a read call blocked on a block is served first.
+    /* AnyBOR, 8028-fab and 8028-dev: a read call blocked on a block is served first.
        With streams whose read-ahead together exceeds the cache they all stay
        below 25 % and evict each other's blocks, so the emergency reads alone
        never let the demanded block through and the blocked call spins forever.
        Contributed by zanac (AnyBOR-libretro pull request 14). */
-    if(obor_profile_is_fab() && request_read_pakblock >= 0)
+    if(obor_filecache_serves_blocked_reader() && request_read_pakblock >= 0)
     {
         return request_read_pakblock;
     }
@@ -502,9 +502,9 @@ void filecache_process(void)
     if(request_read_pakblock >= 0 && where_is_this_pakblock_cached[request_read_pakblock] < filecache_blocks)
     {
         request_read_pakblock = -1;
-        if(obor_profile_is_fab())
+        if(obor_filecache_serves_blocked_reader())
         {
-            /* AnyBOR, 8028-fab only: let the blocked reader take its block now.
+            /* AnyBOR, 8028-fab and 8028-dev: let the blocked reader take its block now.
                Reading another block in this call could evict it again (with
                more open files than the cache has blocks every block is
                protected and the same cache block is always the victim), and
@@ -527,7 +527,7 @@ void filecache_process(void)
     //
     // now decide what pakblock to read next
     //
-    if(pakblock_run_len >= pakblock_run_min || (obor_profile_is_fab() && request_read_pakblock >= 0))
+    if(pakblock_run_len >= pakblock_run_min || (obor_filecache_serves_blocked_reader() && request_read_pakblock >= 0))
     {
         pakblock_run_len = 0;
     }

@@ -81,25 +81,55 @@ class FabProfileRegistryTests(unittest.TestCase):
         self.assertEqual((engine, automatic, triage, int(features)), ('8028', '0', '0', FAB_FLAG))
         self.assertEqual(tagged, '1')
         self.assertEqual([row[1] for row in rows if int(row[7]) & FAB_FLAG], ['8028-fab'])
-        # Every profile of the engine runs the indexes; only this one runs the file cache.
+        # Every profile of the engine runs the indexes; the file-cache change runs in 8028-fab and 8028-dev.
         engine_rows = [row[1] for row in rows if row[2] == '8028']
         self.assertEqual(engine_rows, ['8020', '8023', '8023-ncc-dev', '8025', '8028', '8028-fab'])
 
 
 class FabHookGatingTests(unittest.TestCase):
-    """Only the file-cache change is selected by obor_profile_is_fab()."""
+    """The file-cache change runs in 8028-fab and 8028-dev, not in the earlier profiles."""
 
     def test_only_the_file_cache_asks_for_the_profile(self):
         users = sorted(str(p.relative_to(ENGINE)) for p in ENGINE.rglob('*.[ch]')
-                       if 'obor_profile_is_fab' in p.read_text(errors='surrogateescape'))
+                       if 'obor_profile_is_fab' in p.read_text(errors='surrogateescape')
+                       or 'obor_filecache_serves_blocked_reader' in p.read_text(errors='surrogateescape'))
         self.assertEqual(users, ['source/gamelib/filecache.c'])
-        self.assertEqual(read('source/gamelib/filecache.c').count('obor_profile_is_fab()'), 3)
+        cache = read('source/gamelib/filecache.c')
+        self.assertEqual(cache.count('obor_filecache_serves_blocked_reader()'), 3)
+        self.assertNotIn('obor_profile_is_fab', cache)
 
     def test_file_cache_changes_are_selected_by_the_profile(self):
         cache = read('source/gamelib/filecache.c')
-        self.assertIn('if(obor_profile_is_fab() && request_read_pakblock >= 0)', cache)
-        self.assertRegex(cache, r'request_read_pakblock = -1;\s*if\(obor_profile_is_fab\(\)\)')
-        self.assertIn('(obor_profile_is_fab() && request_read_pakblock >= 0))', cache)
+        self.assertIn('if(obor_filecache_serves_blocked_reader() && request_read_pakblock >= 0)', cache)
+        self.assertRegex(cache, r'request_read_pakblock = -1;\s*if\(obor_filecache_serves_blocked_reader\(\)\)')
+        self.assertIn('(obor_filecache_serves_blocked_reader() && request_read_pakblock >= 0))', cache)
+
+    def test_the_blocked_reader_profiles(self):
+        """8028-fab, 8028-dev and an unset profile serve the blocked reader;
+        8020 to 8025 and the controller branch keep the original cache."""
+        harness = r'''
+#include <stdint.h>
+#include <stdio.h>
+uint32_t obor_profile_build, obor_profile_features;
+#include "anybor_master_revision.h"
+static int on(uint32_t build, uint32_t features)
+{
+    obor_profile_build = build;
+    obor_profile_features = features;
+    return obor_filecache_serves_blocked_reader();
+}
+int main(void)
+{
+    int ok = on(8028, OBOR_PROFILE_FAB_8028) && on(8028, 0) && on(0, 0)
+        && !on(8020, 0) && !on(8023, 0) && !on(8025, 0)
+        && !on(8023, OBOR_PROFILE_NCC_8023);
+    printf("{\"status\":\"%s\"}\n", ok ? "PASS" : "FAIL");
+    return !ok;
+}
+'''
+        result = compile_and_run(self, harness, 'blocked_reader',
+                                 extra=['-I' + str(SOURCE / 'src/port/libretro')])
+        self.assertEqual(result, {'status': 'PASS'})
 
     def test_the_indexes_have_no_profile_condition(self):
         script = read('openborscript.c')

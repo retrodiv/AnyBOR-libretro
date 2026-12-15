@@ -2147,10 +2147,12 @@ then hold. The index design was contributed by zanac in
 
 ## 8028-fab file cache
 
-In the v4.0 8028-fab profile only, a PAK read blocked on a cache block is
-served before stream read-ahead and returns as soon as its block is cached,
-so many open streams cannot starve it. Every other profile keeps the original
-file cache. The change was contributed by zanac in
+In the v4.0 8028-fab and v4.0 8028-dev profiles, a PAK read blocked on a cache
+block is served before stream read-ahead and returns as soon as its block is
+cached, so many open streams cannot starve it. Without it a read blocked while
+streams play can wait for ever, which hangs the game. The earlier profiles of
+the engine (8020 to 8025, 8023-ncc-dev) keep the original file cache. The
+change was contributed by zanac in
 [pull request 14](https://github.com/retrodiv/AnyBOR-libretro/pull/14).
 
 ## Script array storage
