@@ -587,7 +587,8 @@ the native entity cleanup; valid allocation order and field values are retained.
 Entity pointer tables retain existing allocations when growth is refused. New
 slots are initialized before constructing entities so partial cleanup visits
 only initialized entries. Valid construction order and entity numbering are
-retained.
+retained. When clearing a level releases the whole entity table, the player
+slots stop pointing at the released entities.
 
 ## Legacy texture bounds
 

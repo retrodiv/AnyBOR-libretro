@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.86
+
+- Fix a crash in the v4.0 profiles when a level with more than 150 entities
+  ends and the next input refresh reads a player entity that had been released.
+
 ## 0.3.83
 
 - Run faster in scenes with many entities when none of the loaded models has a

@@ -29502,6 +29502,15 @@ void kill_all(){
     _time = 0;
     ent_count = ent_max = ent_stack_size = 0;
     if(ent_list_size > MAX_ENTS) {//shrinking...
+        /* free_ents releases every entity, so a player slot still pointing at
+         * one would be read from freed memory by the next input refresh. */
+        {
+            int p;
+            for(p = 0; p < MAX_PLAYERS; p++)
+            {
+                player[p].ent = NULL;
+            }
+        }
         free_ents();
         alloc_ents(); //this shouldn't return 0, because the list shrinks...
     }
