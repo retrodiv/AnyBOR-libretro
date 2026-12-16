@@ -19,9 +19,21 @@ static Varlist **obor_varlist_find_slot(const void *value)
     uintptr_t address = (uintptr_t)value;
     uint64_t mixed = (uint64_t)(address >> 4) * UINT64_C(0x9E3779B97F4A7C15);
     size_t bucket = (size_t)(mixed >> (64 - OBOR_VARLIST_BUCKET_BITS));
-    Varlist **slot = &obor_varlist_buckets[bucket];
+    Varlist **head = &obor_varlist_buckets[bucket];
+    Varlist **slot = head;
     while(*slot && *slot != value)
         slot = &(*slot)->obor_owner_next;
+    if(*slot && slot != head)
+    {
+        /* Move the found collection to the front of its chain: a script
+         * reads the same array many times in a row, and each node of a
+         * chain is a separate allocation (a cache miss). */
+        Varlist *found = *slot;
+        *slot = found->obor_owner_next;
+        found->obor_owner_next = *head;
+        *head = found;
+        slot = head;
+    }
     return slot;
 }
 
@@ -39,10 +51,14 @@ static void obor_varlist_reset(void)
 void obor_varlist_register(Varlist *value)
 {
     Varlist **slot = obor_varlist_find_slot(value);
-    value->obor_owner_next = NULL;
+    if(*slot != value)
+    {
+        /* not in its chain yet: at the end, where the search stopped */
+        value->obor_owner_next = NULL;
+        *slot = value;
+    }
     value->obor_owners = 1;
     value->obor_dispose_pending = 0;
-    *slot = value;
 }
 
 void obor_varlist_retain(const void *value)
