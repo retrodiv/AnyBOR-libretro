@@ -2990,6 +2990,23 @@ Source: src/engines/4432/source/scriptlib/ImportCache.h
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/glue/anybor_game_log.h
+/* SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me>
+ *
+ * In-memory game log.
+ *
+ * The engine's logger hands every OpenBorLog text to the host through the
+ * boot descriptor's log_write callback, whatever the File Logging
+ * option is. The text lives in a bounded circular buffer that keeps the most
+ * recent bytes. It is host memory (heap, outside engine regions and
+ * savestates) and starts empty at each content load. The load-failure reason
+ * and Forward Game Log both read it, so they behave identically whether the
+ * log files are written or not.
+ *
+ * Header-only so a harness can compile it on its own.
+ */
+
 Source: src/engines/3741/source/pnglib/savepng.c
 /* AnyBOR modification record: 2026-10-21.
  * Port maintained by retrodiv <retrodiv@proton.me>.

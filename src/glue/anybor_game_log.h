@@ -1,4 +1,6 @@
-/*
+/* SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me>
+ *
  * In-memory game log.
  *
  * The engine's logger hands every OpenBorLog text to the host through the
