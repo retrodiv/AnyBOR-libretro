@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.92
+
+- In the v3.0 3400 profiles, the draw method fields `flag`, `flipx`, `flipy`
+  and `transbg` are signed one-bit fields as in the original builds, so a set
+  field reads back as -1 in layer properties and `setdrawmethod`.
+
 ## 0.3.90
 
 - On Linux, the memory kept free for the system scales with the total memory

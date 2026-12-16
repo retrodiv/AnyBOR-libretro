@@ -732,8 +732,6 @@ verify that the pack-state declarations leave every type byte-identical:
 - Headers that set a `#pragma pack` alignment for their own declarations
   bracket it with `push`/`pop` (`openbor.h`, `source/gamelib/anigif.h`,
   `source/gamelib/depends.h`), preserving the caller's alignment. The packed declarations themselves are unchanged.
-- The draw-method one-bit flags are declared `unsigned`; the engine assigns
-  them `1`, which a signed one-bit field stores as `-1`.
 - Entry points with parameters use matching prototypes (`standard_palette`,
   `inputrefresh`, `cache_model_sprites`, `free_model`, `StrCache_Pop`).
 - Command-list lookups and stored indices convert through `intptr_t`/`uintptr_t`

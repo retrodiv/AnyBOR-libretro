@@ -229,12 +229,12 @@ typedef struct
 	unsigned char* table;
 	void* fp;
 	unsigned fillcolor;
-	unsigned int flag:1;
+	int flag:1;
 	int alpha:8;
 	int remap:8;
-	unsigned int flipx:1;
-	unsigned int flipy:1;
-	unsigned int transbg:1;
+	int flipx:1;
+	int flipy:1;
+	int transbg:1;
 	int fliprotate:1; // entity only, whether the flip is affected by the entity's facing(not the sprite's flip )
 	int rotate:11; // 360 degrees
 	int scalex;

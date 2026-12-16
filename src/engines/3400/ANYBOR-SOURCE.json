@@ -635,11 +635,10 @@
       "upstream_sha256": "1edaa8fe5251e08c9a435e095b0c204e3c1aee1a26d9b55e82625f5a40c6c5a3"
     },
     "source/gamelib/types.h": {
-      "distributed_sha256": "dfcb432c0252c7797a50b4d0ea8e4cf1e5b134ddd54b8b28104a517d9554a6db",
+      "distributed_sha256": "be2289cf09917966ea6fcd7ebbb6304a694a4a64a8a27633b5c44c9ca78e88d2",
       "modified": true,
       "summary": "Keep drawing-method alignment compatible with packed owning records and reserve shared water and layer fields; select each profile's native field use, aliases and defaults in its accessors and renderers. Declare the in-place multiply blend lookup and the targets that use it.",
       "topics": [
-        "compiler-warning-cleanup",
         "drawing-record-alignment",
         "logical-profile-compatibility",
         "platform-integration",
