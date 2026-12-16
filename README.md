@@ -164,6 +164,8 @@ make source-release             # optional source tar.gz; also included in each 
 The RISC-V target uses the GNU `riscv64-linux-gnu` toolchain and a portable
 VP8/VP9 decoder. Its fixed module and arena addresses fit the Sv39 userspace
 range. It is checked under user emulation; real hardware remains unverified.
+Linux arm64 uses the same module base, so the core keeps its address on
+kernels built with a 39-bit user address space.
 Protected-page tracking, hot-page handling and preparation use the same
 policies as the other Linux targets.
 

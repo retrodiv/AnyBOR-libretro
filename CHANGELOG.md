@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.89
+
+- On Linux ARM64, the core links at an address that fits kernels with a
+  39-bit user address space, so save states from an earlier session load again
+  there instead of being rejected.
+- This change is based on cjom's work in the REG-Linux fork
+  ([5c20f988](https://github.com/REG-Linux/AnyBOR-libretro/commit/5c20f988326cc3184b0068ff49579ede14d38240)).
+
 ## 0.3.86
 
 - Fix a crash in the v4.0 profiles when a level with more than 150 entities

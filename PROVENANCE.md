@@ -262,6 +262,13 @@ OpenBOR's BSD-3-Clause licence and original OpenBOR Team copyright notices
 apply and are retained. Attribution identifies the author; it does not imply
 endorsement.
 
+The fixed Linux ARM64 module base in the build tooling adapts a change cjom
+made in the REG-Linux fork:
+[`5c20f988326cc3184b0068ff49579ede14d38240`](https://github.com/REG-Linux/AnyBOR-libretro/commit/5c20f988326cc3184b0068ff49579ede14d38240).
+The affected files are AnyBOR's own port and build files and remain under its
+BSD-3-Clause licence. Attribution identifies the author; it does not imply
+endorsement.
+
 The v3.0 6391-mod profile reconstructs Kratus's experimental build described
 in the [published discussion](https://www.chronocrash.com/forum/threads/npc-walking-backwards-how-to-solve-it.6933/).
 Its implementation is based on published descriptions and official code;

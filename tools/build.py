@@ -42,8 +42,13 @@ def uses_fixed_elf_image(spec):
 
 
 def fixed_elf_image_base(spec):
-    """Keep both module and arena inside the Sv39 userspace window."""
-    return FIXED_RISCV64_IMAGE_BASE if spec.get("arch") == "riscv64" else FIXED_ELF_IMAGE_BASE
+    """Keep both module and arena inside the Sv39 userspace window.
+
+    Many arm64 kernels run a 39-bit user VA too (512 GiB), where the x86
+    base is out of reach and the module would load at a random address."""
+    if spec.get("arch") in ("riscv64", "aarch64"):
+        return FIXED_RISCV64_IMAGE_BASE
+    return FIXED_ELF_IMAGE_BASE
 
 
 def uses_fixed_pe_image(spec):
