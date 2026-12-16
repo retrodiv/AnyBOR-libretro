@@ -97,9 +97,9 @@ class FabHookGatingTests(unittest.TestCase):
 
     def test_file_cache_changes_are_selected_by_the_profile(self):
         cache = read('source/gamelib/filecache.c')
-        self.assertIn('if(obor_profile_is_fab() && request_read_pakblock >= 0)', cache)
-        self.assertRegex(cache, r'request_read_pakblock = -1;\s*if\(obor_profile_is_fab\(\)\)')
-        self.assertIn('(obor_profile_is_fab() && request_read_pakblock >= 0))', cache)
+        self.assertIn('if((obor_profile_is_fab() || filecache_blocked_reader_urgent) && request_read_pakblock >= 0)', cache)
+        self.assertRegex(cache, r'request_read_pakblock = -1;\s*if\(\(obor_profile_is_fab\(\) \|\| filecache_blocked_reader_urgent\)\)')
+        self.assertIn('((obor_profile_is_fab() || filecache_blocked_reader_urgent) && request_read_pakblock >= 0))', cache)
 
     def test_the_indexes_have_no_profile_condition(self):
         script = read('openborscript.c')

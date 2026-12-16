@@ -204,11 +204,12 @@
       "upstream_sha256": "d52b763bcfe74a656de28ef92b8f16da5f6f97465848991107758e97b5c68798"
     },
     "source/gamelib/filecache.c": {
-      "distributed_sha256": "0e527de4260d108afef8bc5a60728e624743196dcd4e118a2616bc45d41fea2b",
+      "distributed_sha256": "e6464a1f5359de9508a5bd6c016564d2b39648326d6c3f05ad08cbaa09879815",
       "modified": true,
-      "summary": "Expose the cache descriptor for resource restoration and initialize it to -1. In the 8028-fab profile only, serve a blocked reader's block first and read it before any other block, so that reads cannot starve. Contributed by zanac (AnyBOR-libretro pull request 14).",
+      "summary": "Expose the cache descriptor for resource restoration and initialize it to -1. Serve a blocked reader's block first once it has waited longer than any refill of the cache, so that open files protecting every cache block cannot stall it. In the 8028-fab profile only, serve a blocked reader's block first and read it before any other block, so that reads cannot starve. Contributed by zanac (AnyBOR-libretro pull request 14).",
       "topics": [
         "8028-fab-file-cache",
+        "file-cache-blocked-reader",
         "packfile-state-and-resource-lifecycle",
         "record-dates-and-file-notices"
       ],

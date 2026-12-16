@@ -4,9 +4,11 @@
  * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
  * Upstream code retains its original license and notices.
  * Expose the cache descriptor for resource restoration and initialize it to
- * -1. In the 8028-fab profile only, serve a blocked reader's block first and
- * read it before any other block, so that reads cannot starve. Contributed
- * by zanac (AnyBOR-libretro pull request 14).
+ * -1. Serve a blocked reader's block first once it has waited longer than
+ * any refill of the cache, so that open files protecting every cache block
+ * cannot stall it. In the 8028-fab profile only, serve a blocked reader's
+ * block first and read it before any other block, so that reads cannot
+ * starve. Contributed by zanac (AnyBOR-libretro pull request 14).
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/8028.md
  * at the source repository root. Original notices follow below.
@@ -117,6 +119,10 @@ static size_t active_vfd_index_capacity;
 
 // requested read block
 static int request_read_pakblock = -1;
+
+/* AnyBOR: set while a blocked read has waited long enough that the block it demands
+   is served before stream read-ahead (see filecache_readpakblock). */
+static int filecache_blocked_reader_urgent;
 
 // avoid going off the end of the track for gdroms
 static int filecache_maxcdsectors;
@@ -379,7 +385,7 @@ int which_pakblock_to_read(int *suggested_min_run)
        below 25 % and evict each other's blocks, so the emergency reads alone
        never let the demanded block through and the blocked call spins forever.
        Contributed by zanac (AnyBOR-libretro pull request 14). */
-    if(obor_profile_is_fab() && request_read_pakblock >= 0)
+    if((obor_profile_is_fab() || filecache_blocked_reader_urgent) && request_read_pakblock >= 0)
     {
         return request_read_pakblock;
     }
@@ -502,7 +508,7 @@ void filecache_process(void)
     if(request_read_pakblock >= 0 && where_is_this_pakblock_cached[request_read_pakblock] < filecache_blocks)
     {
         request_read_pakblock = -1;
-        if(obor_profile_is_fab())
+        if((obor_profile_is_fab() || filecache_blocked_reader_urgent))
         {
             /* AnyBOR, 8028-fab only: let the blocked reader take its block now.
                Reading another block in this call could evict it again (with
@@ -527,7 +533,7 @@ void filecache_process(void)
     //
     // now decide what pakblock to read next
     //
-    if(pakblock_run_len >= pakblock_run_min || (obor_profile_is_fab() && request_read_pakblock >= 0))
+    if(pakblock_run_len >= pakblock_run_min || ((obor_profile_is_fab() || filecache_blocked_reader_urgent) && request_read_pakblock >= 0))
     {
         pakblock_run_len = 0;
     }
@@ -607,6 +613,7 @@ void filecache_process(void)
 int filecache_readpakblock(unsigned char *dest, int pakblock, int startofs, int bytes, int blocking)
 {
     int cacheblock;
+    int waits = 0;
     if(pakblock < 0 || pakblock >= total_pakblocks)
     {
         return 0;
@@ -636,6 +643,7 @@ int filecache_readpakblock(unsigned char *dest, int pakblock, int startofs, int 
         {
             cacheblock_mark_used(cacheblock);
             memcpy(dest, filecache + (cacheblock * filecache_blocksize) + startofs, bytes);
+            filecache_blocked_reader_urgent = 0;
             return bytes;
         }
 
@@ -648,6 +656,12 @@ int filecache_readpakblock(unsigned char *dest, int pakblock, int startofs, int 
 
         // otherwise, demand a block
         request_read_pakblock = pakblock;
+        /* AnyBOR: a wait longer than any legitimate refill of the cache means the
+           demanded block keeps being evicted; serve it first from now on. */
+        if(++waits > 4 * (int)filecache_blocks)
+        {
+            filecache_blocked_reader_urgent = 1;
+        }
 
         filecache_process();
     }

@@ -2154,6 +2154,18 @@ so many open streams cannot starve it. Every other profile keeps the original
 file cache. The change was contributed by zanac in
 [pull request 14](https://github.com/retrodiv/AnyBOR-libretro/pull/14).
 
+## File cache blocked reader
+
+A PAK read that the file cache cannot satisfy asks the cache for the block and
+runs the cache until it arrives. When the open files and their read-ahead
+windows protect every cache block, the block just read is the only candidate
+for eviction and the cache reads the next block of its run over it, so the
+reader waits for ever. A read that has waited longer than the cache needs to
+refill itself is served first and returns as soon as its block is cached,
+without another block read over it. Reads that finish in the original read the
+same blocks in the same order. The 8028 engine runs it, which includes every
+profile of that engine; the other engines keep their original file cache.
+
 ## Script array storage
 
 Array creation validates its inputs and allocation size. Variable-list creation

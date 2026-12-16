@@ -2258,6 +2258,23 @@ Source: src/engines/6391/source/scriptlib/ParserSet.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/8028/source/gamelib/filecache.c
+/* AnyBOR modification record: 2026-09-12.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Expose the cache descriptor for resource restoration and initialize it to
+ * -1. Serve a blocked reader's block first once it has waited longer than
+ * any refill of the cache, so that open files protecting every cache block
+ * cannot stall it. In the 8028-fab profile only, serve a blocked reader's
+ * block first and read it before any other block, so that reads cannot
+ * starve. Contributed by zanac (AnyBOR-libretro pull request 14).
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8028.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/deps/libvpx/vp8/common/mips/mmi/copymem_mmi.c, src/deps/libvpx/vp8/common/mips/mmi/dequantize_mmi.c, src/deps/libvpx/vp8/common/mips/mmi/idct_blk_mmi.c, src/deps/libvpx/vp8/common/mips/mmi/idctllm_mmi.c, src/deps/libvpx/vp8/common/mips/mmi/loopfilter_filters_mmi.c, src/deps/libvpx/vp8/common/mips/mmi/sixtap_filter_mmi.c, src/deps/libvpx/vp8/encoder/ethreading.h, src/deps/libvpx/vp8/encoder/mips/mmi/dct_mmi.c, src/deps/libvpx/vp8/encoder/mips/mmi/vp8_quantize_mmi.c, src/deps/libvpx/vp8/encoder/picklpf.h, src/deps/libvpx/vp8/encoder/temporal_filter.h, src/deps/libvpx/vp9/encoder/arm/neon/vp9_denoiser_neon.c, src/deps/libvpx/vp9/encoder/arm/neon/vp9_frame_scale_neon.c, src/deps/libvpx/vp9/encoder/vp9_frame_scale.c, src/deps/libvpx/vp9/encoder/vp9_job_queue.h, src/deps/libvpx/vp9/encoder/vp9_multi_thread.c, src/deps/libvpx/vp9/encoder/vp9_multi_thread.h, src/deps/libvpx/vp9/encoder/x86/temporal_filter_sse4.c, src/deps/libvpx/vp9/encoder/x86/vp9_quantize_avx2.c, src/deps/libvpx/vpx_dsp/arm/avg_pred_neon.c, src/deps/libvpx/vpx_dsp/arm/fdct16x16_neon.c, src/deps/libvpx/vpx_dsp/arm/fdct16x16_neon.h, src/deps/libvpx/vpx_dsp/arm/fdct32x32_neon.c, src/deps/libvpx/vpx_dsp/arm/fdct4x4_neon.c, src/deps/libvpx/vpx_dsp/arm/fdct_partial_neon.c, src/deps/libvpx/vpx_dsp/arm/highbd_idct16x16_add_neon.c, src/deps/libvpx/vpx_dsp/arm/highbd_idct32x32_1024_add_neon.c, src/deps/libvpx/vpx_dsp/arm/highbd_idct32x32_135_add_neon.c, src/deps/libvpx/vpx_dsp/arm/highbd_idct32x32_34_add_neon.c, src/deps/libvpx/vpx_dsp/arm/highbd_idct32x32_add_neon.c, src/deps/libvpx/vpx_dsp/arm/mem_neon.h, src/deps/libvpx/vpx_dsp/arm/quantize_neon.c, src/deps/libvpx/vpx_dsp/arm/sum_neon.h, src/deps/libvpx/vpx_dsp/arm/vpx_scaled_convolve8_neon.c, src/deps/libvpx/vpx_dsp/mips/sad_mmi.c, src/deps/libvpx/vpx_dsp/mips/subtract_mmi.c, src/deps/libvpx/vpx_dsp/mips/sum_squares_msa.c, src/deps/libvpx/vpx_dsp/mips/variance_mmi.c, src/deps/libvpx/vpx_dsp/ppc/bitdepth_conversion_vsx.h, src/deps/libvpx/vpx_dsp/ppc/hadamard_vsx.c, src/deps/libvpx/vpx_dsp/ppc/intrapred_vsx.c, src/deps/libvpx/vpx_dsp/ppc/sad_vsx.c, src/deps/libvpx/vpx_dsp/ppc/transpose_vsx.h, src/deps/libvpx/vpx_dsp/ppc/types_vsx.h, src/deps/libvpx/vpx_dsp/ppc/variance_vsx.c, src/deps/libvpx/vpx_dsp/ppc/vpx_convolve_vsx.c, src/deps/libvpx/vpx_dsp/skin_detection.c, src/deps/libvpx/vpx_dsp/skin_detection.h, src/deps/libvpx/vpx_dsp/x86/avg_intrin_avx2.c, src/deps/libvpx/vpx_dsp/x86/avg_pred_sse2.c, src/deps/libvpx/vpx_dsp/x86/bitdepth_conversion_avx2.h, src/deps/libvpx/vpx_dsp/x86/bitdepth_conversion_sse2.h, src/deps/libvpx/vpx_dsp/x86/convolve_avx2.h, src/deps/libvpx/vpx_dsp/x86/convolve_ssse3.h, src/deps/libvpx/vpx_dsp/x86/highbd_convolve_avx2.c, src/deps/libvpx/vpx_dsp/x86/highbd_idct16x16_add_sse4.c, src/deps/libvpx/vpx_dsp/x86/highbd_idct32x32_add_sse4.c, src/deps/libvpx/vpx_dsp/x86/highbd_idct4x4_add_sse4.c, src/deps/libvpx/vpx_dsp/x86/highbd_idct8x8_add_sse4.c, src/deps/libvpx/vpx_dsp/x86/highbd_intrapred_intrin_sse2.c, src/deps/libvpx/vpx_dsp/x86/highbd_intrapred_intrin_ssse3.c, src/deps/libvpx/vpx_dsp/x86/highbd_inv_txfm_sse4.h, src/deps/libvpx/vpx_dsp/x86/inv_txfm_ssse3.c, src/deps/libvpx/vpx_dsp/x86/inv_txfm_ssse3.h, src/deps/libvpx/vpx_dsp/x86/mem_sse2.h, src/deps/libvpx/vpx_dsp/x86/quantize_avx.c, src/deps/libvpx/vpx_dsp/x86/quantize_sse2.h, src/deps/libvpx/vpx_dsp/x86/quantize_ssse3.c, src/deps/libvpx/vpx_dsp/x86/quantize_ssse3.h, src/deps/libvpx/vpx_dsp/x86/sad4d_avx512.c, src/deps/libvpx/vpx_ports/asmdefs_mmi.h, src/deps/libvpx/vpx_ports/ppc.h, src/deps/libvpx/vpx_ports/ppc_cpudetect.c, src/deps/libvpx/vpx_util/vpx_atomics.h
 /*
  *  Copyright (c) 2017 The WebM project authors. All Rights Reserved.
@@ -8044,21 +8061,6 @@ Source: src/engines/4432/source/savedata.h
  * retains each logical profile's native layout.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/4432.md
- * at the source repository root. Original notices follow below.
- */
-
-Source: src/engines/8028/source/gamelib/filecache.c
-/* AnyBOR modification record: 2026-09-12.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Expose the cache descriptor for resource restoration and initialize it to
- * -1. In the 8028-fab profile only, serve a blocked reader's block first and
- * read it before any other block, so that reads cannot starve. Contributed
- * by zanac (AnyBOR-libretro pull request 14).
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/8028.md
  * at the source repository root. Original notices follow below.
  */
 
