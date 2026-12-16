@@ -262,9 +262,11 @@ OpenBOR's BSD-3-Clause licence and original OpenBOR Team copyright notices
 apply and are retained. Attribution identifies the author; it does not imply
 endorsement.
 
-The fixed Linux ARM64 module base in the build tooling adapts a change cjom
-made in the REG-Linux fork:
-[`5c20f988326cc3184b0068ff49579ede14d38240`](https://github.com/REG-Linux/AnyBOR-libretro/commit/5c20f988326cc3184b0068ff49579ede14d38240).
+The fixed Linux ARM64 module base in the build tooling and the Linux memory
+headroom in the allocator adapt changes cjom made in the REG-Linux fork:
+[`5c20f988326cc3184b0068ff49579ede14d38240`](https://github.com/REG-Linux/AnyBOR-libretro/commit/5c20f988326cc3184b0068ff49579ede14d38240)
+and
+[`7a5440f287e40b9783a7ec5b4ad7eaed29f118a4`](https://github.com/REG-Linux/AnyBOR-libretro/commit/7a5440f287e40b9783a7ec5b4ad7eaed29f118a4).
 The affected files are AnyBOR's own port and build files and remain under its
 BSD-3-Clause licence. Attribution identifies the author; it does not imply
 endorsement.

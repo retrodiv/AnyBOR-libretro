@@ -92,30 +92,44 @@ static uint64_t arena_live_chunk_bytes;
 static size_t arena_ram_limit OBOR_RUNTIME;
 static size_t arena_ram_credit OBOR_RUNTIME;
 static __thread int arena_ram_refused;
-static const size_t ram_headroom = 128U << 20;
+static size_t ram_headroom OBOR_RUNTIME;
 
 extern FILE *__real_fopen(const char *, const char *);
 extern int __real_fclose(FILE *);
 
-static size_t linux_available_ram(void)
+/* One /proc/meminfo field in bytes, or SIZE_MAX if absent. */
+static size_t linux_meminfo(const char *field)
 {
     /* The heap lock is held on the growth path. Keep this system read out
      * of the engine's resource tracking and path wrappers. */
     FILE *file = __real_fopen("/proc/meminfo", "r");
     if (!file) return SIZE_MAX;
     char line[128];
-    size_t available = SIZE_MAX;
+    size_t len = strlen(field), value = SIZE_MAX;
     while (fgets(line, sizeof(line), file)) {
         unsigned long long kib;
-        if (sscanf(line, "MemAvailable: %llu kB", &kib) != 1)
+        if (strncmp(line, field, len) || sscanf(line + len, ": %llu kB", &kib) != 1)
             continue;
         if (kib <= SIZE_MAX / 1024)
-            available = (size_t)kib * 1024;
+            value = (size_t)kib * 1024;
         break;
     }
     __real_fclose(file);
-    return available;
+    return value;
 }
+
+static size_t linux_available_ram(void) { return linux_meminfo("MemAvailable"); }
+
+/* Reserve 1/16 of RAM for the system, 32-128 MB: a fixed 128 MB left a
+ * 512 MB device too little for larger games. SIZE_MAX means unreadable. */
+static size_t ram_headroom_for(size_t total)
+{
+    size_t headroom = total / 16;
+    if (total == SIZE_MAX || headroom > (128U << 20)) return 128U << 20;
+    return headroom < (32U << 20) ? 32U << 20 : headroom;
+}
+
+static size_t linux_ram_headroom(void) { return ram_headroom_for(linux_meminfo("MemTotal")); }
 
 static int arena_ram_admit(size_t growth)
 {
@@ -178,6 +192,7 @@ static int arena_init(void)
     mprotect(OBOR_ARENA_BASE, OBOR_GUARD_SZ, PROT_NONE);
 #endif
 #if OBOR_CHECK_LINUX_RAM
+    ram_headroom = linux_ram_headroom();
     size_t available = linux_available_ram();
     arena_ram_limit = available > ram_headroom ? available - ram_headroom : 0;
     arena_ram_credit = 0;

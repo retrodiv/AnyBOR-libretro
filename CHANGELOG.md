@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.90
+
+- On Linux, the memory kept free for the system scales with the total memory
+  of the machine (one sixteenth, between 32 and 128 MB) instead of a fixed
+  128 MB, so devices with little memory can load larger scenes. Machines with
+  2 GB or more keep 128 MB.
+- This change is based on cjom's work in the REG-Linux fork
+  ([7a5440f2](https://github.com/REG-Linux/AnyBOR-libretro/commit/7a5440f287e40b9783a7ec5b4ad7eaed29f118a4)).
+
 ## 0.3.89
 
 - On Linux ARM64, the core links at an address that fits kernels with a
