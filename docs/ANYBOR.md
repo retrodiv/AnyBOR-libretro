@@ -247,6 +247,13 @@ coin-operated machine:
   start: the engine title and menus stay skipped, its mode is kept, and a
   player still needs a credit to join. Lives, Health and Energy work as with
   Game-Defined (Game Console).
+- On the 8028 profiles a game script reads how the machine takes credits with
+  `openborvariant("credit_mode")`: 0 with the Game-Defined (Game Console)
+  System Type, 1 with an Arcade Machine System Type and Coins Per Credit 0
+  (Free Play), 2 with an Arcade Machine System Type that takes coins. The
+  Credits and Allow Inserting Coins options do not change it, and a script
+  cannot set it. The balance itself is read with `getplayerproperty(i,
+  "credits")`.
 - The **Arcade Machine: <mode>** values exist once the game is loaded, because
   the modes are read from the game. A frontend that reopens the core before the
   game is loaded can return such a stored value to Game-Defined (Game Console).

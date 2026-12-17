@@ -1457,6 +1457,7 @@ static const char *svlist[] =
     "count_entities",
     "count_npcs",
     "count_players",
+    "credit_mode",
     "current_branch",
     "current_level",
     "current_palette",
@@ -9915,6 +9916,14 @@ int getsyspropertybyindex(ScriptVariant *var, int index)
 
         ScriptVariant_ChangeType(var, VT_INTEGER);
         var->lVal = count_ents(TYPE_PLAYER);
+        break;
+
+    case SYSTEM_PROPERTY_CREDIT_MODE:
+
+        /* AnyBOR: 0 Game-Defined (Game Console), 1 Arcade Machine in Free
+           Play, 2 Arcade Machine with coins. Read only. */
+        ScriptVariant_ChangeType(var, VT_INTEGER);
+        var->lVal = obor_credit_mode();
         break;
 
     case SYSTEM_PROPERTY_COUNT_NPCS:
