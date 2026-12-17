@@ -271,7 +271,8 @@ int main(void){@CHECKS@ puts("early_graphics_offsets=1");return 0;}
                      '-Dstricmp=strcasecmp', '-fcommon', '-fsigned-char', '-fsanitize=address,undefined',
                      '-fno-sanitize-recover=all', '-fno-omit-frame-pointer', '-Wall', '-Wextra', '-Werror',
                      '-Wno-unused-parameter', '-Wno-unused-variable', '-Wno-unused-function',
-                     '-Wno-sign-compare', '-Wno-misleading-indentation', '-Wno-error=deprecated-declarations']
+                     '-Wno-sign-compare', '-Wno-misleading-indentation', '-Wno-error=deprecated-declarations',
+                     '-Wno-bitfield-constant-conversion']
             for include in ['', 'source', 'source/gamelib', 'source/gfxlib', 'source/scriptlib',
                             'source/preprocessorlib', 'source/randlib', 'source/ramlib']:
                 flags += ['-I', str(engine / include)]

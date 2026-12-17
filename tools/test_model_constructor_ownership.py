@@ -94,7 +94,7 @@ s_modelcache *model_cache;
 
 def run_native(engine, text):
     compiler = shlex.split(os.environ.get('HOST_CC', 'cc'))
-    warnings = ['-Wno-pragma-pack'] if sys.platform == 'darwin' or any('clang' in Path(p).name for p in compiler) else []
+    warnings = ['-Wno-pragma-pack', '-Wno-bitfield-constant-conversion'] if sys.platform == 'darwin' or any('clang' in Path(p).name for p in compiler) else []
     with tempfile.TemporaryDirectory(prefix='native-model-ownership-') as name:
         work = Path(name)
         source, binary = work / 'probe.c', work / 'probe'

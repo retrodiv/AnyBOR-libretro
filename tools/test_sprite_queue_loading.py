@@ -56,7 +56,7 @@ class SpriteQueueLoadingTests(unittest.TestCase):
             includes=[root/'source/gamelib',root/'source',root,SOURCE/'src/glue',SOURCE/'src/port/libretro']
             flags=['-I'+str(path)for path in includes]+['-std=gnu11','-Wall','-Wextra','-Werror',
                 '-Wno-error=deprecated-declarations','-Wno-error=misleading-indentation','-Wno-error=sign-compare',
-                '-Wno-unused-variable','-Wno-unused-function','-Wno-unused-parameter',*warnings,
+                '-Wno-bitfield-constant-conversion','-Wno-unused-variable','-Wno-unused-function','-Wno-unused-parameter',*warnings,
                 '-O0','-g','-DLIBRETRO=1','-DOBOR_ENGINE_BUILD='+engine,*host,'-fsigned-char','-fcommon',
                 '-ffunction-sections','-fdata-sections','-fsanitize=address,undefined,pointer-overflow','-fno-sanitize-recover=all']
             source=work/(group+'.c');source.write_text(stub_core_services(program(engine,context)));binary=source.with_suffix('')

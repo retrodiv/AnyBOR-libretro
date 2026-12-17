@@ -51,7 +51,7 @@ def native(program, include_dirs=(), extra_flags=()):
         source.write_text(stub_core_services(program))
         includes = [item for directory in include_dirs for item in ('-I', str(directory))]
         subprocess.run(shlex.split(os.environ.get('HOST_CC', 'cc')) + includes + [
-            '-std=c11', '-Wall', '-Wextra', '-Werror', '-Wno-error=deprecated-declarations', '-g', *extra_flags,
+            '-std=c11', '-Wall', '-Wextra', '-Werror', '-Wno-error=deprecated-declarations', '-Wno-bitfield-constant-conversion', '-g', *extra_flags,
             '-fsanitize=address,undefined', str(source), '-o', str(work / 'probe')],
             check=True, timeout=60)
         subprocess.run([str(work / 'probe')], check=True, timeout=20, cwd=work,
