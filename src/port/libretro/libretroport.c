@@ -20,6 +20,7 @@
 #include "anybor_content_error.h"
 #include "anybor_state_config.h"
 #include "anybor_paths.h"
+#include "anybor_credit_mode.h"
 #include "anybor_abi.h"
 #include "packfile.h"
 #include "utils.h"
@@ -122,6 +123,14 @@ void obor_report_set(int32_t index)
 {
     if (set_selected)
         set_selected(index);
+}
+
+/* How the machine takes credits, for the scripts of the game (the credit_mode
+ * variable): 0 Game-Defined (Game Console), 1 Arcade Machine in Free Play, 2
+ * Arcade Machine with coins. See anybor_credit_mode.h. */
+int obor_credit_mode(void)
+{
+    return obor_credit_mode_of(obor_system_type, obor_coins_per_credit);
 }
 
 /* Engine side of the credit button: returns 1 once for each press of the

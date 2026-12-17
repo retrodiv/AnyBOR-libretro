@@ -11,6 +11,7 @@
 #include "anybor_zip_path.h"
 #include "anybor_crt.h"
 #include "anybor_state_padding.h"
+#include "anybor_credit_mode.h"
 
 static void test_state_padding(void)
 {
@@ -28,6 +29,22 @@ static void test_state_padding(void)
                 obor_state_clear_padding(actual + offset, length);
                 assert(!memcmp(actual, expected, sizeof(actual)));
             }
+}
+
+static void test_credit_mode(void)
+{
+    /* Game-Defined (Game Console): coins per credit does not matter */
+    assert(obor_credit_mode_of(0, 1) == OBOR_CREDIT_MODE_CONSOLE);
+    assert(obor_credit_mode_of(0, 0) == OBOR_CREDIT_MODE_CONSOLE);
+    assert(obor_credit_mode_of(0, 9) == OBOR_CREDIT_MODE_CONSOLE);
+    /* Arcade Machine, and the stored "Arcade Machine <mode>" values */
+    assert(obor_credit_mode_of(1, 0) == OBOR_CREDIT_MODE_FREE_PLAY);
+    assert(obor_credit_mode_of(3, 0) == OBOR_CREDIT_MODE_FREE_PLAY);
+    assert(obor_credit_mode_of(-1, 0) == OBOR_CREDIT_MODE_FREE_PLAY);
+    assert(obor_credit_mode_of(1, 1) == OBOR_CREDIT_MODE_COINS);
+    assert(obor_credit_mode_of(2, 9) == OBOR_CREDIT_MODE_COINS);
+    assert(obor_credit_mode_of(1, -4) == OBOR_CREDIT_MODE_COINS);   /* 1/4: four credits a coin */
+    assert(obor_credit_mode_of(-1, 2) == OBOR_CREDIT_MODE_COINS);
 }
 
 /* Literal floating-point sharp-bilinear coordinate equation, independent
@@ -322,6 +339,7 @@ static void pixel(int x, int y, void *unused)
 
 int main(void)
 {
+    test_credit_mode();
     int r, x, y;
     test_crt();
     test_crt_filter();
