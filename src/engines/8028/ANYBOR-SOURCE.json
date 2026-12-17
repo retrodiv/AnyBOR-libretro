@@ -89,9 +89,9 @@
       "upstream_sha256": "e3891b5810d35f0584af98f9eb3dd6f7f2305a7185d0f6ffcbca3f1cfacd6964"
     },
     "openborscript.c": {
-      "distributed_sha256": "8e02d910f33fe21bcf2e61dd9867ba018f30c387040949825f75f77ccfb0badb",
+      "distributed_sha256": "9fa82662ffafd55e85c9b96b9ac774264652e5651f1e1d2a72b547c730ae9f01",
       "modified": true,
-      "summary": "Dispatch native string mapping through explicitly tagged compiled call targets. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Compact compiler-only instruction records after resolving value ownership, preserving branch and export anchors, all mutable values and exactly-once pool cleanup. Retain shared interpreters through the last script reference while preserving independent variables, replacement and native callbacks. Track diagnostic comments independently so interpreter replacement can retain them. Resolve text-property names within the actual table bounds while preserving native numeric selectors. Read a missing colourtable index as 0 and keep selector arithmetic and table reads defined. Index script heap allocations by pointer so free() finds a node without scanning the heap list, and store arrays unnamed so removal does not scan one shared name bucket; ownership, allocation order and the shutdown dump are unchanged. Report a rewritten sprite file name to the sprite name index so that it starts again from the names the entries hold. Contributed by zanac (AnyBOR-libretro pull request 14). Hand freed script sprites and screens, with the mask the original released first, to the drawing queue's deferred release.",
+      "summary": "Dispatch native string mapping through explicitly tagged compiled call targets. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Compact compiler-only instruction records after resolving value ownership, preserving branch and export anchors, all mutable values and exactly-once pool cleanup. Retain shared interpreters through the last script reference while preserving independent variables, replacement and native callbacks. Track diagnostic comments independently so interpreter replacement can retain them. Resolve text-property names within the actual table bounds while preserving native numeric selectors. Read a missing colourtable index as 0 and keep selector arithmetic and table reads defined. Index script heap allocations by pointer so free() finds a node without scanning the heap list, and store arrays unnamed so removal does not scan one shared name bucket; ownership, allocation order and the shutdown dump are unchanged. Report a rewritten sprite file name to the sprite name index so that it starts again from the names the entries hold. Contributed by zanac (AnyBOR-libretro pull request 14). Hand freed script sprites and screens, with the mask the original released first, to the drawing queue's deferred release. Expose the machine's credit mode to scripts as the read-only credit_mode system variable (0 Game-Defined, 1 Arcade Machine in Free Play, 2 Arcade Machine with coins).",
       "topics": [
         "collision-selector-inputs",
         "colourtable-selector-bounds",
@@ -683,9 +683,9 @@
       "upstream_sha256": "442139566fac12ff9f1189221724c96dc7ea7bbc588071279fd635c25ffddf4a"
     },
     "source/openborscript/config.h": {
-      "distributed_sha256": "950cc1616a0b030ed282b8994756386cd0f5c298cc886e356ef33bf61aa42f08",
+      "distributed_sha256": "bec001dbbc624177b0e5eaaa07cfe948b73c00e129107a7453317fac1a2ff8a2",
       "modified": true,
-      "summary": "Declare the modern logical profiles' unload_model script entry point.",
+      "summary": "Declare the modern logical profiles' unload_model script entry point. Name the credit_mode system variable.",
       "topics": [
         "record-dates-and-file-notices",
         "script-shared-storage",

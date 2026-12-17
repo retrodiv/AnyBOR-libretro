@@ -194,6 +194,13 @@ pause menu; Start stays available to joining players, continue prompts and
 game scripts. After reading levels.txt each engine hands the mode names to
 the core, which declares one option value per mode.
 
+The 8028 profiles also give game scripts the machine's credit mode as the
+read-only system variable `openborvariant("credit_mode")`: 0 with the
+Game-Defined (Game Console) System Type, 1 with an Arcade Machine System Type
+and Coins Per Credit 0 (Free Play), 2 with an Arcade Machine System Type that
+takes coins. The port computes it in
+[`anybor_credit_mode.h`](src/port/libretro/anybor_credit_mode.h).
+
 The coin button is a core action read inside each engine's own frame update.
 The Allow Inserting Coins option (Off by default) lets each coin add one credit
 to the shared pool, or to the pressing player's credits when the game keeps
