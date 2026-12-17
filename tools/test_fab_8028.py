@@ -87,13 +87,14 @@ class FabProfileRegistryTests(unittest.TestCase):
 
 
 class FabHookGatingTests(unittest.TestCase):
-    """Only the file-cache change is selected by obor_profile_is_fab()."""
+    """Only the file-cache change and the rumble script function are selected by obor_profile_is_fab()."""
 
-    def test_only_the_file_cache_asks_for_the_profile(self):
+    def test_only_the_file_cache_and_the_rumble_registration_ask_for_the_profile(self):
         users = sorted(str(p.relative_to(ENGINE)) for p in ENGINE.rglob('*.[ch]')
                        if 'obor_profile_is_fab' in p.read_text(errors='surrogateescape'))
-        self.assertEqual(users, ['source/gamelib/filecache.c'])
+        self.assertEqual(users, ['source/gamelib/filecache.c', 'source/openborscript/index.c'])
         self.assertEqual(read('source/gamelib/filecache.c').count('obor_profile_is_fab()'), 3)
+        self.assertEqual(read('source/openborscript/index.c').count('obor_profile_is_fab()'), 1)
 
     def test_file_cache_changes_are_selected_by_the_profile(self):
         cache = read('source/gamelib/filecache.c')
@@ -343,6 +344,80 @@ int main(void)
     return 0;
 }
 '''
+
+
+RUMBLE_HARNESS = r'''
+#include <limits.h>
+#include <stdio.h>
+typedef long LONG;
+typedef long HRESULT;
+#define S_OK 0
+#define E_FAIL (-1)
+#define FAILED(x) ((x) < 0)
+enum { VT_EMPTY, VT_INTEGER, VT_STR };
+typedef struct { int vt; LONG lVal; } ScriptVariant;
+static HRESULT ScriptVariant_IntegerValue(ScriptVariant *v, LONG *out)
+{
+    if(v->vt != VT_INTEGER) return E_FAIL;
+    *out = v->lVal;
+    return S_OK;
+}
+static void ScriptVariant_ChangeType(ScriptVariant *v, int vt) { v->vt = vt; }
+static int calls, last_port, last_ratio, last_msec;
+static void control_rumble(int port, int ratio, int msec)
+{
+    calls++; last_port = port; last_ratio = ratio; last_msec = msec;
+}
+RUMBLE_CODE
+static int run(LONG player, LONG msec, int count, LONG *ret)
+{
+    ScriptVariant a = {VT_INTEGER, player}, b = {VT_INTEGER, msec}, r = {VT_EMPTY, -7};
+    ScriptVariant *args[2] = {&a, &b}, *out = &r;
+    HRESULT h = openbor_rumble(args, &out, count);
+    *ret = out ? out->lVal : -99;
+    return (int)h;
+}
+int main(void)
+{
+    LONG ret;
+    int fails = 0;
+    calls = 0;
+    if(run(0, 100, 2, &ret) != S_OK || ret != 1 || calls != 1 || last_port != 0 || last_ratio != 1 || last_msec != 100) fails++;
+    if(run(3, 250, 2, &ret) != S_OK || ret != 1 || calls != 2 || last_port != 3 || last_msec != 250) fails++;
+    if(run(4, 100, 2, &ret) != S_OK || ret != 0 || calls != 2) fails++;
+    if(run(-1, 100, 2, &ret) != S_OK || ret != 0 || calls != 2) fails++;
+    if(run(1, 0, 2, &ret) != S_OK || ret != 0 || calls != 2) fails++;
+    if(run(1, -5, 2, &ret) != S_OK || ret != 0 || calls != 2) fails++;
+    if(run(1, (LONG)INT_MAX + 10, 2, &ret) != S_OK || ret != 1 || calls != 3 || last_msec != INT_MAX) fails++;
+    if(run(1, 100, 1, &ret) != E_FAIL || calls != 3) fails++;
+    {
+        ScriptVariant a = {VT_STR, 0}, b = {VT_INTEGER, 100}, r = {VT_EMPTY, 0};
+        ScriptVariant *args[2] = {&a, &b}, *out = &r;
+        if(openbor_rumble(args, &out, 2) != E_FAIL || calls != 3) fails++;
+    }
+    printf("{\"status\":\"%s\",\"calls\":%d}\n", fails ? "FAIL" : "PASS", calls);
+    return fails != 0;
+}
+'''
+
+
+class RumbleTests(unittest.TestCase):
+    """rumble(player, msec): registered in the 8028-fab profile only, through control_rumble()."""
+
+    def test_rumble_is_registered_only_under_the_profile(self):
+        index = read('source/openborscript/index.c')
+        self.assertEqual(index.count('(void *)openbor_rumble, "rumble")'), 1)
+        gated = between(index, '    if(obor_profile_is_fab())\n    {', '}')
+        self.assertIn('(void *)openbor_rumble, "rumble");', gated)
+        self.assertIn('return "rumble";', index)
+        self.assertIn('HRESULT openbor_rumble(', read('source/openborscript/config.h'))
+
+    def test_rumble_takes_valid_requests_and_ignores_the_others(self):
+        script = read('openborscript.c')
+        code = between(script, 'HRESULT openbor_rumble(', '    (*pretvar)->lVal = 1;\n    return S_OK;\n}\n')
+        self.assertIn('control_rumble((int)player, 1, (int)msec);', code)
+        result = compile_and_run(self, RUMBLE_HARNESS.replace('RUMBLE_CODE', code), 'rumble')
+        self.assertEqual(result, {'status': 'PASS', 'calls': 3})
 
 
 class IndexEquivalenceTests(unittest.TestCase):

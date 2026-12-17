@@ -7,6 +7,7 @@
  */
 
 #include "scriptcommon.h"
+#include "anybor_master_revision.h"
 
 //return name of function from pointer to function
 const char *Script_GetFunctionName(void *functionRef)
@@ -788,6 +789,10 @@ const char *Script_GetFunctionName(void *functionRef)
     else if (functionRef == ((void *)openbor_shutdown))
     {
         return "shutdown";
+    }
+    else if (functionRef == ((void *)openbor_rumble))
+    {
+        return "rumble";
     }
     else if (functionRef == ((void *)openbor_jumptobranch))
     {
@@ -1892,6 +1897,14 @@ void Script_LoadSystemFunctions()
                      (void *)openbor_recordinputs, "recordinputs");
     List_InsertAfter(&theFunctionList,
                      (void *)openbor_getsaveinfo, "getsaveinfo");
+
+    /* v4.0 8028-fab: the pad rumble for scripts. The other profiles keep the
+       script functions of the official OpenBOR builds. */
+    if(obor_profile_is_fab())
+    {
+        List_InsertAfter(&theFunctionList,
+                         (void *)openbor_rumble, "rumble");
+    }
 
     //printf("Done!\n");
 
