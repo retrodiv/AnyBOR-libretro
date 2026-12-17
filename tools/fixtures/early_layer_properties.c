@@ -94,7 +94,7 @@ static void check(int nested) {
   assert(setters[fg](args,&out,3)==S_OK && out==&result && result.vt==VT_INTEGER && result.lVal==1);
   double expected=fields[p].decimal?(double)(float)(kind?inputs[sample]:(double)(LONG)inputs[sample]):(double)(LONG)inputs[sample];
   if(nested && p==0)expected=(int8_t)(int)expected;
-  if(nested && p==4)expected=(unsigned)(int)expected&1;
+  if(nested && p==4)expected=((unsigned)(int)expected&1)?-1:0; /* signed one-bit field, as the original declares it */
   if(nested && p==6)expected=(float)(int)expected;
   assert(read_field(fg,nested,p)==expected);
   if(slot(fg,0,p)!=slot(fg,1,p))assert(read_field(fg,!nested,p)==untouched);

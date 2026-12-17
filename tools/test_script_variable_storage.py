@@ -44,7 +44,7 @@ def program(engine, profiles, *, negative=None):
         readonly = bool(re.search(r'extern\s+const\s+s_drawmethod\s+plainmethod\s*;',types))
         values = dict(PLAIN_DECL='const s_drawmethod plainmethod={.flag=1};' if readonly else 's_drawmethod plainmethod;',
             PLAIN_RESET='' if readonly else ('memset(&plainmethod,0,sizeof(plainmethod));plainmethod.flag=-1;' if engine.name=='3741' else 'memset(&plainmethod,0,sizeof(plainmethod));plainmethod.flag=1;'),
-            FLAG_EXPECTED='1' if engine.name=='3400' else 'plainmethod.flag',ALLOCATION_POLICY=support,
+            FLAG_EXPECTED='-1' if engine.name=='3400' else 'plainmethod.flag',ALLOCATION_POLICY=support,
             BEFORE_GLOBAL=rename_identifiers(data['Script_Global_Init'],{'Script_Global_Init':'before_global'}),
             AFTER_GLOBAL=after,PROFILES=profile_values)
         text = (HERE/'script_global_storage.c.in').read_text()
