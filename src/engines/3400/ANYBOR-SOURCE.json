@@ -989,7 +989,7 @@
       "upstream_sha256": "afba2d9766d6b24437982791f9bbe1ed97be5adc8b81f9a5172170e639a3c3ba"
     },
     "source/utils.c": {
-      "distributed_sha256": "257aafba4b386e0ce62c05410ebfb1780fff2e05bff7970e466014e122c2ecfe",
+      "distributed_sha256": "afb4346867536832731eeacb2599a718ca3708dc9f1dd42c507c6506399d7ba1",
       "modified": true,
       "summary": "Enable libretro platform and PNG helper declarations, the POSIX directory and mkdir forms macOS also uses, and the standard allocation declarations instead of the glibc-only <malloc.h>. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Bound adjacent string-table reads while preserving the original search order and duplicate preference.",
       "topics": [

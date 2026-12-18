@@ -240,7 +240,7 @@ stringptr* readFromLogFile(int which)
 /* Own early log lifetime; bounded formatting retains the defined byte prefix. */
 static FILE *obor_profile_open_log(int which, int *first)
 {
-    if(CHECK_LOGFILE(which) && !*first) return APPEND_LOGFILE(which);
+    if((CHECK_LOGFILE(which)) && !*first) return APPEND_LOGFILE(which);
     *first = 0;
     return OPEN_LOGFILE(which);
 }

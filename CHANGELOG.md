@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.97
+
+- The profiles of builds 3020 to 3062 start a new `OpenBorLog.txt` on each run,
+  as their original builds do.
+
 ## 0.3.96
 
 - In the profiles of builds 3761 to 3813, a script file search whose path starts
