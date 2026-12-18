@@ -1698,8 +1698,8 @@ The source baseline and reconstruction limits are documented in
 [profile provenance](docs/HISTORICAL_PROFILES.md#reconstructed-variants).
 
 v3.0 6391-mod retains four incoming attack IDs, the default multihit correction
-and its native cheat toggle. `gotomainmenu(9)` exits character selection;
-`backtotitle` is absent from its API. Explicit variant tags and manual choices
+and its native cheat toggle. `gotomainmenu(9)` exits character selection.
+Explicit variant tags and manual choices
 select it. Its settings directory and state identity are separate from 6391.
 The variant reader uses the declared profile table for exact, partial and range
 tags. Executable labels without a build number do not use compile-date inference.
@@ -1707,7 +1707,7 @@ tags. Executable labels without a build number do not use compile-date inference
 v3.0 6392-dev reconstructs the author's published test behavior using the later
 upstream multihit changes: four incoming attack IDs, the native cheat-menu toggle
 (correction enabled by default), and selection-screen return-to-title requests.
-`gotomainmenu(9)` is supported, with `backtotitle(flag)` as the earlier test alias.
+`gotomainmenu(9)` is supported.
 This is not a recovered copy of the original test sources. Standalone controller
 and mod-menu changes do not apply to libretro. See
 [profile provenance](docs/HISTORICAL_PROFILES.md#reconstructed-variants).

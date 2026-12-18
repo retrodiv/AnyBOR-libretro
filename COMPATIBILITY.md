@@ -143,5 +143,5 @@ runtime compatibility claim.
 v3.0 6392-dev is a reconstruction of published test behavior, not its exact
 original sources. Its multihit correction defaults on, and its cheat menu can
 select one-ID behavior. It accepts selection-screen title requests
-through `gotomainmenu(9)` and the earlier `backtotitle(flag)` alias. Standalone
+through `gotomainmenu(9)`. Standalone
 controller and mod-menu changes are outside the libretro interface.

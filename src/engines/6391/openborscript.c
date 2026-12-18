@@ -1,4 +1,4 @@
-/* AnyBOR modification record: 2026-11-15.
+/* AnyBOR modification record: 2026-12-18.
  * Port maintained by retrodiv <retrodiv@proton.me>.
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
  * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
@@ -10,38 +10,37 @@
  * ownership, preserving branch and export anchors, all mutable values and
  * exactly-once pool cleanup. Supply native profile script APIs and translate
  * numeric animation, attack, subtype and spawn IDs. Keep next-animation
- * timestamps unchanged at the script boundary. Expose the reconstructed 6392
- * test profile's earlier backtotitle alias only in that profile. Retain
- * shared interpreters through the last script reference while preserving
- * independent variables, replacement and native callbacks. Track diagnostic
- * comments independently so interpreter replacement can retain them. Resolve
- * text-property names within the actual table bounds while preserving native
- * numeric selectors. Reuse each text object's owned buffer when replacing
- * its contents. Reject missing colourtable indices and keep selector
- * arithmetic and table reads defined. Transfer loaded stream buffers through
- * aligned local outputs while preserving native record layout and results.
- * Close owned input files after stream loading and on buffer allocation
- * failure. Preserve modified 6330 LNS script property numbering, result
- * types, deferred loads and player state. Count scripted boss spawns in the
- * counters used by each profile. Use the original path capacities when
- * opening or saving script file streams. Preserve the native formatted text
- * widths for script drawing and logging. Record complete input recording
- * names within the selected profile's path capacities. Retain the original
- * AI flag names, numeric selectors and delay factor result type. Return the
- * native empty or failed result for unknown numeric player properties.
- * Preserve historical entity property names, numbering and boomerang
- * arguments by profile. Store legacy animation direction as a boolean for
- * 5134 and 6119. Preserve the original default script wall lookup altitude
- * by profile. Preserve historical system variable names, numeric selectors
- * and coordinate writes by profile. Preserve the 32-bit representation of
- * script-written player inputs in 5134 and 6119. Report a rewritten sprite
- * file name to the sprite name index so that it starts again from the names
- * the entries hold. Index script heap allocations by pointer so free() finds
- * a node without scanning the heap list, and store arrays unnamed so removal
- * does not scan one shared name bucket; ownership, allocation order and the
- * shutdown dump are unchanged. Contributed by zanac (AnyBOR-libretro pull
- * request 14). Hand freed script sprites and screens, with the mask the
- * original released first, to the drawing queue's deferred release.
+ * timestamps unchanged at the script boundary. Retain shared interpreters
+ * through the last script reference while preserving independent variables,
+ * replacement and native callbacks. Track diagnostic comments independently
+ * so interpreter replacement can retain them. Resolve text-property names
+ * within the actual table bounds while preserving native numeric selectors.
+ * Reuse each text object's owned buffer when replacing its contents. Reject
+ * missing colourtable indices and keep selector arithmetic and table reads
+ * defined. Transfer loaded stream buffers through aligned local outputs
+ * while preserving native record layout and results. Close owned input files
+ * after stream loading and on buffer allocation failure. Preserve modified
+ * 6330 LNS script property numbering, result types, deferred loads and
+ * player state. Count scripted boss spawns in the counters used by each
+ * profile. Use the original path capacities when opening or saving script
+ * file streams. Preserve the native formatted text widths for script drawing
+ * and logging. Record complete input recording names within the selected
+ * profile's path capacities. Retain the original AI flag names, numeric
+ * selectors and delay factor result type. Return the native empty or failed
+ * result for unknown numeric player properties. Preserve historical entity
+ * property names, numbering and boomerang arguments by profile. Store legacy
+ * animation direction as a boolean for 5134 and 6119. Preserve the original
+ * default script wall lookup altitude by profile. Preserve historical system
+ * variable names, numeric selectors and coordinate writes by profile.
+ * Preserve the 32-bit representation of script-written player inputs in 5134
+ * and 6119. Report a rewritten sprite file name to the sprite name index so
+ * that it starts again from the names the entries hold. Index script heap
+ * allocations by pointer so free() finds a node without scanning the heap
+ * list, and store arrays unnamed so removal does not scan one shared name
+ * bucket; ownership, allocation order and the shutdown dump are unchanged.
+ * Contributed by zanac (AnyBOR-libretro pull request 14). Hand freed script
+ * sprites and screens, with the mask the original released first, to the
+ * drawing queue's deferred release.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/6391.md
  * at the source repository root. Original notices follow below.
@@ -287,7 +286,6 @@ extern int  loadgameMenu;
 extern int  num_difficulties;
 extern u32  _time;
 extern int goto_mainmenu_flag;
-extern int escape_flag;
 extern int _pause;
 extern int timeleft;
 extern int gfx_x_offset;
@@ -17371,17 +17369,6 @@ HRESULT openbor_gameover(ScriptVariant **varlist , ScriptVariant **pretvar, int 
 {
     *pretvar = NULL;
     level->force_gameover = 1;
-    return S_OK;
-}
-
-/* Compatibility alias from the earlier published test revision. */
-HRESULT openbor_backtotitle(ScriptVariant **varlist, ScriptVariant **pretvar, int paramCount)
-{
-    LONG enabled;
-    *pretvar = NULL;
-    if(obor_profile_build != 6392 || paramCount < 1 ||
-       FAILED(ScriptVariant_IntegerValue(varlist[0], &enabled))) return E_FAIL;
-    escape_flag = enabled ? 9 : 0;
     return S_OK;
 }
 

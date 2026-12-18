@@ -277,7 +277,7 @@ Its implementation is based on published descriptions and official code;
 the unpublished build's sources were unavailable and were not used. The
 four-ID history and selection-menu escape adapt official commits
 `0824ff3e`, `e4f0605d`, `46e2bbfb` and `e10dd3f1`, whose complete identifiers
-are recorded in `src/pin.json`. Its contract excludes the `backtotitle` alias.
+are recorded in `src/pin.json`.
 OpenBOR's existing copyrights and license terms apply. Attribution identifies
 the experimental build's author; it does not imply endorsement or complete
 binary equivalence. The source/profile mapping and platform limits are in

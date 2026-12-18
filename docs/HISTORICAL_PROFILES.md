@@ -534,9 +534,9 @@ the [published discussion](https://www.chronocrash.com/forum/threads/npc-walking
 It is based on published descriptions and official code; the unpublished build's
 sources were unavailable and were not used. Its contract retains four incoming
 attack IDs, enables the multihit correction by default and provides its native
-cheat-menu toggle. `gotomainmenu(9)` exits character selection. Its script API
-has no `backtotitle` alias. Airborne collisions reject attacks whose juggle cost
-exceeds the target's current juggle points, as in the official 6391 source.
+cheat-menu toggle. `gotomainmenu(9)` exits character selection. Airborne
+collisions reject attacks whose juggle cost exceeds the target's current juggle
+points, as in the official 6391 source.
 Standalone platform controls and menus use frontend facilities; container
 validation remains strict. This is a reconstruction, with no claim of complete
 binary equivalence or endorsement by the experimental build's author.
@@ -553,7 +553,7 @@ using the subsequent upstream source changes. Exact sources of that test build
 were not recovered; complete binary equivalence is not claimed. The selected
 contract keeps four incoming attack IDs, enables the multihit correction by
 default and offers its original cheat-menu toggle. Selection-screen title
-requests accept `gotomainmenu(9)` and the earlier `backtotitle(flag)` alias.
+requests use `gotomainmenu(9)`.
 Standalone controller and mod-menu changes are replaced by frontend facilities.
 See [provenance](../PROVENANCE.md) for the published behavioral and source basis.
 

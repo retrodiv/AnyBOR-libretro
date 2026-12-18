@@ -166,7 +166,7 @@ class Index6391Tests(unittest.TestCase):
             self.assertIn('"%s");' % name, registry)
         # the registrations that depend on a profile: the control that the detector sees one
         self.assertIn('unload_model', conditional)
-        self.assertIn('backtotitle', conditional)
+        self.assertNotIn('"backtotitle"', registry)
         mutated = registry.replace('    List_InsertAfter(&theFunctionList,\n                     (void *)openbor_loadsprite, "loadsprite");',
                                    '    if(obor_profile_build >= 6412)\n    List_InsertAfter(&theFunctionList,\n'
                                    '                     (void *)openbor_loadsprite, "loadsprite");', 1)

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.99
+
+- The script API of the v3.0 6392-dev profile has no `backtotitle` function;
+  selection-screen title requests use `gotomainmenu(9)`.
+
 ## 0.3.98
 
 - The profiles of builds 3020 to 4905 no longer vibrate the controller, as

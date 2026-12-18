@@ -127,7 +127,7 @@ int main(void) {
 }
 '''.replace('FIELDS', fields).replace('DEFAULT', default).replace('METHODS', methods))
 
-    def test_selection_escape_flags_alias_and_registration(self):
+    def test_selection_escape_flags_and_no_backtotitle(self):
         source = (ENGINE / 'openbor.c').read_text()
         script = (ENGINE / 'openborscript.c').read_text()
         index = (ENGINE / 'source/openborscript/index.c').read_text()
@@ -135,11 +135,14 @@ int main(void) {
         start = select.index('        if((bothnewkeys & FLAG_ESC)')
         end = select.index('\n        }', start) + len('\n        }')
         escape = select[start:end]
-        registration = re.search(r'    if\(obor_profile_build == 6392\)\s*'
-                                 r'List_InsertAfter\(&theFunctionList,\s*'
-                                 r'\(void \*\)openbor_backtotitle, "backtotitle"\);', index).group()
+        config = (ENGINE / 'source/openborscript/config.h').read_text()
+        for text in (script, index, config):
+            self.assertNotIn('backtotitle', text)
+        start = index.rindex('    List_InsertAfter(&theFunctionList,', 0,
+                             index.index('(void *)openbor_gameover, "gameover");'))
+        end = index.index('"playgame");', start) + len('"playgame");')
+        registration = index[start:end]
         methods = '\n'.join((function(source, 'goto_mainmenu'),
-                             function(script, 'openbor_backtotitle'),
                              function(script, 'openbor_gotomainmenu')))
         native_profile(r'''
 #include <assert.h>
@@ -156,13 +159,16 @@ typedef struct { int vt;LONG lVal; } ScriptVariant;
 #define FLAG_ESC 1
 static uint32_t obor_profile_build,obor_profile_features;
 static int escape_flag,goto_mainmenu_flag,registered,theFunctionList;
+static void openbor_gameover(void) {}
+static void openbor_playgame(void) {}
 static int ScriptVariant_IntegerValue(ScriptVariant *v,LONG *out) {
     if(v->vt!=1)return E_FAIL;
     *out=v->lVal;return S_OK;
 }
 METHODS
 static void List_InsertAfter(int *list,void *fn,const char *name) {
-    assert(list==&theFunctionList && fn==(void *)openbor_backtotitle && !strcmp(name,"backtotitle"));
+    const char *expected[]={"gameover","gotomainmenu","playgame"};
+    assert(list==&theFunctionList && fn && registered<3 && !strcmp(name,expected[registered]));
     ++registered;
 }
 static void registration(void) { REGISTRATION }
@@ -174,7 +180,7 @@ int main(void) {
         int history=(profile==6392 || variant);
         obor_profile_features=history?(OBOR_PROFILE_ATTACK_HISTORY_FOUR|OBOR_PROFILE_SELECTION_ESCAPE_9):0;
         obor_profile_build=profile;registered=0;registration();
-        assert(registered==(profile==6392));
+        assert(registered==3);
         escape_flag=0;goto_mainmenu_flag=0;
         ScriptVariant arg={1,9},result={0},*out=&result,*args[]={&arg};
         assert(openbor_gotomainmenu(args,&out,1)==S_OK && !out && goto_mainmenu_flag==19);
@@ -184,14 +190,7 @@ int main(void) {
         assert(openbor_gotomainmenu(args,&out,1)==S_OK && !selection_step(0));
         assert(selection_step(FLAG_ESC));
         if(history)assert(escape_flag==0);
-        escape_flag=0;arg.lVal=1;out=&result;
-        assert(openbor_backtotitle(args,&out,1)==(profile==6392?S_OK:E_FAIL) && !out);
-        assert(selection_step(0)==(profile==6392));
-        arg.lVal=0;assert(openbor_backtotitle(args,&out,1)==(profile==6392?S_OK:E_FAIL));
-        assert(!selection_step(0));
-        arg.vt=0;escape_flag=0;
-        assert(openbor_backtotitle(args,&out,1)==E_FAIL && !escape_flag);
-        assert(openbor_backtotitle(NULL,&out,0)==E_FAIL && !escape_flag);
+        escape_flag=0;
         assert(openbor_gotomainmenu(NULL,&out,0)==S_OK && goto_mainmenu_flag==1);
         if(history)assert(!escape_flag);
         arg=(ScriptVariant){1,INT_MIN};assert(openbor_gotomainmenu(args,&out,1)==S_OK);
