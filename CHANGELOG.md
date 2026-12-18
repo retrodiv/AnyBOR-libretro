@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.95
+
+- A script call to `checkplatformbetween` with three arguments reports no
+  platform in the v4.0 profiles instead of reading past its arguments.
+
 ## 0.3.92
 
 - In the v3.0 3400 profiles, the draw method fields `flag`, `flipx`, `flipy`

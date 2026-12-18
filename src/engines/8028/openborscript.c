@@ -11769,6 +11769,12 @@ HRESULT openbor_checkplatformbetween(ScriptVariant **varlist , ScriptVariant **p
         return S_OK;
     }
 
+    /* The originals accept three arguments and read a fourth; report no platform. */
+    if(paramCount < 4)
+    {
+        return S_OK;
+    }
+
     arg = varlist[3];
     if(FAILED(ScriptVariant_DecimalValue(arg, &amax)))
     {
