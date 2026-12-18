@@ -1566,7 +1566,7 @@ void retro_set_environment(retro_environment_t cb)
               { { "On", NULL }, { "Off", NULL }, { NULL, NULL } }, "On" },
             { "anybor_rumble", "Rumble",
               "Rumble",
-              "Enable controller vibration for game effects.",
+              "Enable controller vibration in the profiles whose original build vibrates.",
               NULL, "input",
               { { "On", NULL }, { "Off", NULL }, { NULL, NULL } }, "On" },
             { "anybor_macros", "Special Move Macros (L3/R3)",

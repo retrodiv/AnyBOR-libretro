@@ -693,6 +693,11 @@ int main(void)
     obor_profile_build = 6229;
 #endif
     hit();
+#if OBOR_ENGINE_BUILD < 5000
+    /* These builds did not vibrate. */
+    assert(!events && !g_rumble_off_at[0]);
+    return 0;
+#endif
     assert(events == 2 && last_strength[0] == UINT16_MAX && last_strength[1] == UINT16_MAX);
     g_frame_no = 1;
     g_rumble_on = false;

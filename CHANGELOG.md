@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.98
+
+- The profiles of builds 3020 to 4905 no longer vibrate the controller, as
+  their original builds did not.
+
 ## 0.3.97
 
 - The profiles of builds 3020 to 3062 start a new `OpenBorLog.txt` on each run,

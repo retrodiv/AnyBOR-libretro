@@ -540,12 +540,11 @@ void control_rumble(int port, int ratio, int msec)
     rumble_ms[port] = msec;
 }
 #else
+/* Builds up to 4905 call this but their desktop control_rumble is empty. */
 void control_rumble(int port, int msec)
 {
-    if (port < 0 || port >= 4 || msec <= 0)
-        return;
-    rumble_ratio[port] = 100;
-    rumble_ms[port] = msec;
+    (void)port;
+    (void)msec;
 }
 #endif
 

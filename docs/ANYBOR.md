@@ -106,7 +106,7 @@ and external input configuration as loose packed content.
 | Save states and rewind | Supported; states require the same core build and content. Unavailable during model preloading or threaded video playback. |
 | Netplay/runahead | The metadata advertises `serialized` state support; it makes no general deterministic/netplay/runahead compatibility claim. |
 | Players and remapping | Up to four RetroPads, subject to the game's player limit; frontend button remapping supported. |
-| Rumble | Controller vibration for game effects when the frontend supports it. |
+| Rumble | Controller vibration for game effects in the profiles of builds 6229 and later, when the frontend supports it. |
 | Core options | Categories or a flat list, with all engine profiles available. |
 | Frontend cheats | Not implemented. A game's own cheats/options remain game-specific. |
 | Achievements | No integration is provided by this project. |
@@ -147,7 +147,7 @@ The macros account for the active character's facing direction.
 | OS Screen Orientation | `anybor_os_screen_orientation` | **Horizontal**. Choose Horizontal for a system rotation of 0° or 180° and Vertical for 90° or 270°. |
 | Image Rotation | `anybor_image_rotation` | **None**. Left and Right rotate the complete game image by 90°. Upside Down rotates it by 180°. |
 | Left Analog Stick as D-Pad | `anybor_analog` | **On**. Adds movement with the left stick. |
-| Rumble | `anybor_rumble` | **On**. Enables controller vibration for game effects. |
+| Rumble | `anybor_rumble` | **On**. Enables controller vibration in the profiles of builds 6229 and later; earlier builds did not vibrate. |
 | Special Move Macros (L3/R3) | `anybor_macros` | **On**. Executes supported character move sequences. |
 | Automatic Engine Selection | `anybor_engine` | **On** detects the engine from the file, hides the manual ranges and ignores their selections. Off shows the manual ranges. Changes apply on Restart. |
 | Engine Build 3000 -> 3499 | `anybor_engine_3000_3499` | **-**. Select a profile in this range. |
