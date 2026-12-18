@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.96
+
+- In the profiles of builds 3761 to 3813, a script file search whose path starts
+  with a slash or repeats one stops the game with the same error as the
+  original build.
+
 ## 0.3.95
 
 - A script call to `checkplatformbetween` with three arguments reports no

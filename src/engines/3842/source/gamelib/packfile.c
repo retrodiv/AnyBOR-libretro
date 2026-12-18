@@ -295,7 +295,8 @@ char * casesearch(const char *dir, const char *filepath)
 	char filename[256] = {""}, *rest_of_path;
 	static char fullpath[256];
 	int i=0;
-    if(!dir || !filepath || filepath[0] == '/' || strcspn(filepath, "/") >= sizeof(filename)) return NULL;
+    extern uint32_t obor_profile_build;
+    if(!dir || !filepath || strcspn(filepath, "/") >= sizeof(filename)) return NULL;
 
 #ifdef VERBOSE
 	printf("casesearch: %s, %s\n", dir, filepath);
@@ -307,6 +308,17 @@ char * casesearch(const char *dir, const char *filepath)
 	rest_of_path = strchr(filepath, '/');
 	if (rest_of_path != NULL) // directory
 	{
+		if(rest_of_path-filepath <= 0)
+		{
+			(void)closedir(d);
+#ifndef NDEBUG
+			/* Builds 3761 through 3813 assert here (line 239); later ones return. */
+			if(obor_profile_build >= 3761u && obor_profile_build < 3814u)
+				obor_port_assert(0, "rest_of_path-filepath > 0", "casesearch",
+				                 "source/gamelib/packfile.c", 239);
+#endif
+			return NULL;
+		}
 		strncat(filename, filepath, rest_of_path-filepath);
 		rest_of_path++;
 	} else strcpy(filename, filepath); // file
