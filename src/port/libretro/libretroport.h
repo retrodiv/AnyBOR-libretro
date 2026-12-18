@@ -164,6 +164,7 @@ extern int obor_system_type;
 extern int obor_coins_per_credit;
 extern int obor_coin_slots;
 int obor_credit_take(int player);
+int obor_credit_mode(void);
 void obor_report_sets(int count, const obor_game_mode *modes, int32_t noshare);
 void obor_report_set(int32_t index);
 void obor_report_start(int32_t kind, int32_t value);

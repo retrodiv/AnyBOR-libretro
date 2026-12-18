@@ -50498,6 +50498,7 @@ void spawnplayer(int index)
     }
 }
 
+static int obor_arcade_coins[4];
 int no_player_alive_to_join()
 {
     int no_alive_players = 0;
@@ -50505,7 +50506,7 @@ int no_player_alive_to_join()
     for(i = 0; i < MAX_PLAYERS; i++)
     {
         if( ((!player[i].ent || player[i].lives <= 0 || (player[i].lives <= 1 && player[i].ent->energy_state.health_current <= 0)) &&
-            ((noshare && player[i].credits <= 0) || (!noshare && credits <= 0)))
+            ((noshare && player[i].credits <= 0 && (!obor_system_type || obor_arcade_coins[i] <= 0)) || (!noshare && credits <= 0)))
         )
         {
             ++no_alive_players;
@@ -52545,7 +52546,7 @@ void update(int ingame, int usevwait)
 
                         for(i = 0; i < MAX_PLAYERS; i++)
                         {
-                            if (player[i].credits < 1) ++all_p_nocredits;
+                            if (player[i].credits < 1 && (!obor_system_type || obor_arcade_coins[i] < 1)) ++all_p_nocredits;
                         }
                         all_p_nocredits = (all_p_nocredits >= MAX_PLAYERS) ? 1 : 0;
 
