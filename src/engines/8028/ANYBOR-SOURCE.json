@@ -205,13 +205,14 @@
       "upstream_sha256": "d52b763bcfe74a656de28ef92b8f16da5f6f97465848991107758e97b5c68798"
     },
     "source/gamelib/filecache.c": {
-      "distributed_sha256": "e6464a1f5359de9508a5bd6c016564d2b39648326d6c3f05ad08cbaa09879815",
+      "distributed_sha256": "7d97de614900421e347dfae143c4785c4cf6a3e31e296eab98f8bccbc526c806",
       "modified": true,
       "summary": "Expose the cache descriptor for resource restoration and initialize it to -1. Serve a blocked reader's block first once it has waited longer than any refill of the cache, so that open files protecting every cache block cannot stall it. In the 8028-fab profile only, serve a blocked reader's block first and read it before any other block, so that reads cannot starve. Contributed by zanac (AnyBOR-libretro pull request 14).",
       "topics": [
         "8028-fab-file-cache",
         "file-cache-blocked-reader",
         "packfile-state-and-resource-lifecycle",
+        "platform-integration",
         "record-dates-and-file-notices"
       ],
       "upstream_sha256": "89dfd1122fc8956320744e3284e7e60b21043dba8593c223b26492c2f293731d"
@@ -267,12 +268,13 @@
       "upstream_sha256": "97bfca87a0eab276a7899153a0a0bdfa0e8e7ed32081df161eaba839fae3de78"
     },
     "source/gamelib/packfile.c": {
-      "distributed_sha256": "79b5a741e5e5dfa1a285cc21562715658ed9d2a6a7883313ef638b2e8f2cf980",
+      "distributed_sha256": "778327d420a79f7ccabac72ece533aad6d875a6711cbb353a74eefd8cd493ec4",
       "modified": true,
       "summary": "Repair PAK handles and rebind owned content paths after state loads, close resources on reset, prune unused frontend APIs, and compile loose-file search on macOS. Skip a loose lookup only when the common bounded, watched directory index proves its first component absent; preserve script changes and case-insensitive overrides.",
       "topics": [
         "darwin-platform-support",
         "packfile-state-and-resource-lifecycle",
+        "platform-integration",
         "record-dates-and-file-notices",
         "session-relative-filesystem"
       ],

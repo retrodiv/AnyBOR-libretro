@@ -19,6 +19,10 @@ necessarily literal folders called `system` and `saves`.
 | Prepared content cache | `AnyBOR-cache/input-<8-hex>/` for PACKs and `AnyBOR-cache/files-<16-hex>/` for loose games below the frontend save directory |
 | License dossier | `anybor-license-notices.txt`, attempted in the frontend save directory when content is loaded |
 
+AnyBOR can read a single ordinary PAK stored with ZIP method 0 directly from
+the ZIP when no content transform applies. ZIPs that require preparation use
+the extraction cache.
+
 If the frontend sorts saves by core name, it can add its own outer core
 folder, producing a path such as `saves/AnyBOR/AnyBOR/<game>/<engine>/`. Frontend
 overrides, core options, controller remaps and shader presets can also have

@@ -3,6 +3,7 @@
 #ifndef OBOR_CONTENT_OVERRIDE_H
 #define OBOR_CONTENT_OVERRIDE_H
 #include "anybor_file_io.h"
+#include "anybor_pak_source.h"
 #include "anybor_transform.h"
 #include "anybor_imohash.h"
 #include "anybor_storage.h"
@@ -115,13 +116,9 @@ static bool obor_content_loose(const char *path, char *out, size_t cap, obor_con
 }
 static int obor_content_hash_read(void *context, uint64_t offset, void *data, size_t size)
 {
-    FILE *file=(FILE *)context;
-#if defined(_WIN32)
-    if (_fseeki64(file,(__int64)offset,SEEK_SET)) return 0;
-#else
-    if (fseeko(file,(off_t)offset,SEEK_SET)) return 0;
-#endif
-    return fread(data,1,size,file)==size && obor_prepare_checkpoint();
+    obor_pak_stream *file = (obor_pak_stream *)context;
+    return offset <= INT64_MAX && !obor_pak_stream_seek(file, (int64_t)offset, SEEK_SET) &&
+        obor_pak_stream_read(data, 1, size, file) == size && obor_prepare_checkpoint();
 }
 /* INI rules identify either the complete original ZIP or its selected,
  * untransformed PAK. Kind/size filtering avoids unnecessary sampled reads. */
@@ -174,24 +171,30 @@ static bool obor_content_override(const char *system, const obor_content_choice 
         bool relevant=false;
         for (unsigned i=0;i<rules.count;++i) if (rules.rows[i].zip==zip) relevant=true;
         if (!relevant || !source[0]) continue;
+        uint64_t source_size;
+        if (const auto *member = obor_pak_source_for(source)) {
+            source_size = (uint64_t)member->size;
+        } else {
 #if defined(_WIN32)
-        struct _stat64 st;
-        if (obor_win_stat64(source,&st) || !(st.st_mode & _S_IFREG) || st.st_size<0) return false;
+            struct _stat64 st;
+            if (obor_win_stat64(source,&st) || !(st.st_mode & _S_IFREG) || st.st_size<0) return false;
 #else
-        struct stat st;
-        if (obor_stat(source,&st) || !S_ISREG(st.st_mode) || st.st_size<0) return false;
+            struct stat st;
+            if (obor_stat(source,&st) || !S_ISREG(st.st_mode) || st.st_size<0) return false;
 #endif
+            source_size = (uint64_t)st.st_size;
+        }
         bool candidate=false;
-        for (unsigned i=0;i<rules.count;++i) if (rules.rows[i].zip==zip && rules.rows[i].size==(uint64_t)st.st_size) candidate=true;
+        for (unsigned i=0;i<rules.count;++i) if (rules.rows[i].zip==zip && rules.rows[i].size==source_size) candidate=true;
         if (candidate) {
-            FILE *file=obor_fopen(source,"rb");
+            obor_pak_stream *file=obor_pak_stream_open(source);
             unsigned char digest[16]; char hex[33];
-            bool ok=file && obor_imohash_read(obor_content_hash_read,file,(uint64_t)st.st_size,digest);
-            if (file) fclose(file);
+            bool ok=file && obor_imohash_read(obor_content_hash_read,file,source_size,digest);
+            if (file) obor_pak_stream_close(file);
             if (!ok) return false;
             for (unsigned i=0;i<16;++i) snprintf(hex+2*i,3,"%02x",digest[i]);
             for (unsigned i=0;i<rules.count;++i)
-                if (rules.rows[i].zip==zip && rules.rows[i].size==(uint64_t)st.st_size && !strcmp(rules.rows[i].hash,hex)) {
+                if (rules.rows[i].zip==zip && rules.rows[i].size==source_size && !strcmp(rules.rows[i].hash,hex)) {
                     snprintf(engine,48,"%s",rules.rows[i].engine);
                     snprintf(evidence,capacity,"AnyBOR.ini imohash:%s:%s", zip ? "zip" : "pak", hex);
                     return true;

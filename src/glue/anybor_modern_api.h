@@ -2,6 +2,7 @@
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
 #ifndef OBOR_MODERN_API_H
 #define OBOR_MODERN_API_H
+#include "anybor_pak_source.h"
 #include "anybor_file_io.h"
 
 /* Used after PACK validation. This probe follows automatic engine scripts
@@ -342,7 +343,7 @@ static bool modern_script(obor_modern_state *s, const char *name, const char *da
 
 static int obor_modern_api_build(const char *path, obor_content_rule *bound_script)
 {
-    FILE *fp = obor_fopen(path, "rb");
+    obor_pak_stream *fp = obor_pak_stream_open(path);
     if (!fp) return 0;
     obor_modern_state s = {};
     s.clock.lower = s.clock.script_lower = 1;
@@ -355,21 +356,21 @@ static int obor_modern_api_build(const char *path, obor_content_rule *bound_scri
     int64_t end = 0;
     unsigned dir = 0, directory_count = 0, bytes = 0;
     int result = 0;
-    if (!s.entries || fread(h, 1, 8, fp) != 8 || memcmp(h, "PACK\0\0\0\0", 8) ||
-        obor_file_seek64(fp, -4, SEEK_END) ||
-        (end = obor_file_tell64(fp)) < 8 || end > (int64_t)UINT32_MAX - 4 ||
-        fread(h, 1, 4, fp) != 4) goto done;
+    if (!s.entries || obor_pak_stream_read(h, 1, 8, fp) != 8 || memcmp(h, "PACK\0\0\0\0", 8) ||
+        obor_pak_stream_seek(fp, -4, SEEK_END) ||
+        (end = obor_pak_stream_tell(fp)) < 8 || end > (int64_t)UINT32_MAX - 4 ||
+        obor_pak_stream_read(h, 1, 4, fp) != 4) goto done;
     dir = content_u32(h);
-    if (dir < 8 || (int64_t)dir > end || obor_file_seek64(fp, dir, SEEK_SET)) goto done;
-    while (obor_file_tell64(fp) < end) {
+    if (dir < 8 || (int64_t)dir > end || obor_pak_stream_seek(fp, dir, SEEK_SET)) goto done;
+    while (obor_pak_stream_tell(fp) < end) {
         if (++directory_count > OBOR_MODERN_DIRECTORY || !content_budget(&s.clock, 4096) ||
-            end - obor_file_tell64(fp) < 12 || fread(h, 1, 12, fp) != 12) goto done;
+            end - obor_pak_stream_tell(fp) < 12 || obor_pak_stream_read(h, 1, 12, fp) != 12) goto done;
         unsigned length = content_u32(h), start = content_u32(h + 4), size = content_u32(h + 8);
         char name[256];
         if (length < 14 || length > sizeof(name) + 12 ||
-            (int64_t)(length - 12) > end - obor_file_tell64(fp) ||
+            (int64_t)(length - 12) > end - obor_pak_stream_tell(fp) ||
             start < 8 || start > dir || size > dir - start ||
-            fread(name, 1, length - 12, fp) != length - 12) goto done;
+            obor_pak_stream_read(name, 1, length - 12, fp) != length - 12) goto done;
         size_t len = length - 12;
         if (name[len - 1] || memchr(name, 0, len - 1)) goto done;
         --len;
@@ -398,8 +399,8 @@ static int obor_modern_api_build(const char *path, obor_content_rule *bound_scri
     for (unsigned i = 0; i < s.queued; ++i) {
         const obor_modern_entry *entry = s.entries + s.queue[i];
         if (entry->size > OBOR_MODERN_SOURCE || entry->size > OBOR_MODERN_BYTES - bytes ||
-            !content_budget(&s.clock, 4096) || obor_file_seek64(fp, entry->start, SEEK_SET) ||
-            fread(buffer, 1, entry->size, fp) != entry->size) goto done;
+            !content_budget(&s.clock, 4096) || obor_pak_stream_seek(fp, entry->start, SEEK_SET) ||
+            obor_pak_stream_read(buffer, 1, entry->size, fp) != entry->size) goto done;
         bytes += entry->size;
         if (entry->role != OBOR_MODERN_SCRIPT) {
             if ((g_content_infer || entry->role == OBOR_MODERN_MODEL_INDEX) &&
@@ -434,7 +435,7 @@ done:
     for (size_t i = 0; i < sizeof(g_bound_contracts); ++i)
         if (!content_contract_is_script(kContentContracts[i].kind) && s.contracts[i])
             g_bound_contracts[i] = 1;
-    free(buffer); free(s.entries); fclose(fp);
+    free(buffer); free(s.entries); obor_pak_stream_close(fp);
     return result;
 }
 #endif

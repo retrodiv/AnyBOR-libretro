@@ -211,11 +211,12 @@
       "upstream_sha256": "54ee9e870e65c36eb0e96a15505a57748e750e5d046d7d2a0cb33bbd634c1b90"
     },
     "source/gamelib/filecache.c": {
-      "distributed_sha256": "b433d7fc2ed9f7dffff81fd9beb3a578b141586beaf1465564230e65a1172d8f",
+      "distributed_sha256": "a454738181b0677921e4be76b6f04900069aa5b0cb478f76aff9c0f00c591b1e",
       "modified": true,
       "summary": "Expose the cache descriptor for resource restoration and initialize it to -1.",
       "topics": [
         "packfile-state-and-resource-lifecycle",
+        "platform-integration",
         "record-dates-and-file-notices"
       ],
       "upstream_sha256": "b84a2f1ff0c1d932eb4461b20f76c3888cc6a37b2087625fe81588bca9a79c21"
@@ -272,13 +273,14 @@
       "upstream_sha256": "97bfca87a0eab276a7899153a0a0bdfa0e8e7ed32081df161eaba839fae3de78"
     },
     "source/gamelib/packfile.c": {
-      "distributed_sha256": "ac8708ab61d1c416be9552ad5b4b7b4c3eb406f54e8cca439146d6a9b5e21281",
+      "distributed_sha256": "57d5d44749486a3e84413566ff3c889b3f5c6398a7e7780494669612f898eb43",
       "modified": true,
       "summary": "Repair PAK handles after state loads, close process descriptors on reset, and compile loose-file search on macOS. Skip a loose lookup only when the common bounded, watched directory index proves its first component absent; preserve script changes and case-insensitive overrides.",
       "topics": [
         "darwin-platform-support",
         "logical-profile-compatibility",
         "packfile-state-and-resource-lifecycle",
+        "platform-integration",
         "record-dates-and-file-notices",
         "session-relative-filesystem"
       ],

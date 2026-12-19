@@ -54,7 +54,21 @@ int main(int argc, char **argv) {
     char path[4096] = "";
     obor_engine_identity identity = {};
     if(!obor_storage_begin(argv[2],false,false)) return 3;
-    int ok=obor_zip_prepare(argv[1],argv[2],path,sizeof(path),argc==4?argv[3]:NULL,&identity);
+    obor_content_choice choice = {};
+    bool direct = getenv("OBOR_TEST_DIRECT_STORE") != NULL;
+    int ok=obor_zip_prepare(argv[1],argv[2],path,sizeof(path),argc==4?argv[3]:NULL,&identity,&choice,direct);
+    if (ok && obor_pak_source_for(path)) {
+        obor_pak_stream *file = obor_pak_stream_open(path);
+        const auto *source = obor_pak_source_for(path);
+        unsigned char footer[8];
+        if (!file || obor_pak_stream_seek(file,-4,SEEK_END) ||
+            obor_pak_stream_read(footer,1,sizeof(footer),file) != 4 ||
+            obor_pak_stream_tell(file) != source->size || obor_pak_stream_getc(file) != EOF ||
+            obor_pak_stream_seek(file,1,SEEK_END) ||
+            obor_pak_stream_read(footer,1,sizeof(footer),file) != 0 ||
+            obor_pak_stream_seek(file,-1,SEEK_SET) == 0) return 4;
+        obor_pak_stream_close(file);
+    }
     printf("%d %d %d %s\n",ok,identity.status,
         identity.status==OBOR_ENGINE_IDENTIFIED?identity.engine->build:0,path);
 }
@@ -118,6 +132,29 @@ class ZipContentTests(unittest.TestCase):
                              timeout=30, env=sanitizer_environment())
         fields = run.stdout.rstrip('\n').split(' ', 3)
         return tuple(map(int, fields[:3])), fields[3], run.stderr
+
+    def test_stored_pak_in_place_with_deflated_companion(self):
+        archive = self.folder / 'content.zip'
+        with zipfile.ZipFile(archive, 'w') as stream:
+            stream.writestr('folder/game.pak', self.pak(), zipfile.ZIP_STORED)
+            stream.writestr('readme.txt', b'About the game ' * 100, zipfile.ZIP_DEFLATED)
+        run = subprocess.run([str(self.binary), str(archive), str(self.folder / 'save')],
+                             capture_output=True, text=True, check=True, timeout=30,
+                             env=dict(sanitizer_environment(), OBOR_TEST_DIRECT_STORE='1'))
+        self.assertIn('reading stored PAK in place', run.stderr)
+        self.assertEqual(run.stdout.rstrip().split(' ', 3)[3],
+                         str(archive / 'folder/game.pak'))
+        self.assertFalse(any((self.folder / 'save').rglob('*.pak')))
+
+    def test_deflated_pak_keeps_extraction(self):
+        archive = self.folder / 'content.zip'
+        with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as stream:
+            stream.writestr('game.pak', self.pak())
+        run = subprocess.run([str(self.binary), str(archive), str(self.folder / 'save')],
+                             capture_output=True, text=True, check=True, timeout=30,
+                             env=dict(sanitizer_environment(), OBOR_TEST_DIRECT_STORE='1'))
+        self.assertTrue(run.stdout.startswith('1 '), run.stderr)
+        self.assertTrue(Path(run.stdout.rstrip().split(' ', 3)[3]).is_file())
 
     def test_standard_imohash_vectors_and_bounded_reads_in_c_and_cpp(self):
         source = Path(__file__).with_name('imohash_contract.c')

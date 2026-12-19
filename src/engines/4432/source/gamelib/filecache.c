@@ -33,6 +33,7 @@
 
 /////////////////////////////////////////////////////////////////////////////
 
+#include "anybor_pak_descriptor.h"
 static int filecache_blocksize;
 static int filecache_blocks;
 static int max_vfds;

@@ -1354,6 +1354,7 @@ static void content_stop(bool preserve_geometry = false)
     g_logical_engine[0] = '\0';
     g_engine_error_context = g_engine_log_fresh = false;
     g_pak_path[0] = '\0';
+    obor_current_pak_source = {};
     g_engine_source_path[0] = '\0';
     g_zip_engine_scanned = false;
     g_content_choice = obor_content_choice();
@@ -1742,6 +1743,14 @@ void retro_set_environment(retro_environment_t cb)
               "and input preparation still apply. The engine and controls are read at content load.",
               NULL, "development",
               { { "On", NULL }, { "Off", NULL }, { NULL, NULL } }, "On" },
+            { "anybor_zip_loading_mode", "ZIP Loading Mode", NULL,
+              "Read Stored PAKs In Place reads a supported uncompressed PAK directly from the ZIP "
+              "when no content transform applies. ZIPs that require preparation, including Deflate "
+              "PAKs, use the extraction cache. Always Extract to Cache uses the extraction cache "
+              "for all ZIP content. Changes apply when content is loaded or restarted.",
+              NULL, "development",
+              { { "Read Stored PAKs In Place", NULL }, { "Always Extract to Cache", NULL },
+                { NULL, NULL } }, "Read Stored PAKs In Place" },
             { "anybor_clear_local_data", "Clear Current Game Saved Data on Load", NULL,
               "Deletes everything in this game's folder under AnyBOR before it loads, "
               "so the next run behaves like the first on this machine. Includes saved "
@@ -1846,6 +1855,7 @@ void retro_set_environment(retro_environment_t cb)
         { "anybor_multihit_glitch", "Multihit Glitch; Off|On" },
         { "anybor_touch_of_death", "Touch of Death; Off|On" },
         { "anybor_content_overrides", "Content Override Directives; On|Off" },
+        { "anybor_zip_loading_mode", "ZIP Loading Mode; Read Stored PAKs In Place|Always Extract to Cache" },
         { "anybor_clear_local_data", "Clear Current Game Saved Data on Load; Off|On" },
         { "anybor_clear_game_cache", "Clear Current Game Cache on Unload; On|Off" },
         { "anybor_clear_all_caches", "Clear All Game Caches on Load; On|Off" },
@@ -2208,6 +2218,7 @@ static bool boot_engine(void)
         return false;
     }
     boot.pak_path = g_pak_path;
+    boot.pak_source = obor_pak_source_for(g_pak_path);
     boot.save_dir = g_game_dir[0] ? g_game_dir : NULL;
     boot.log_dir = NULL;
     boot.arena_reserved = g_arena_owned ? 1 : 0;
@@ -2828,6 +2839,7 @@ typedef struct {
     char engine[48];
     char logical_engine[48];
     char saved[1024], pak[4096];
+    obor_pak_source pak_source;
     char error_path[sizeof(g_error_path)];
     FILE *trace;
     obor_game_log *game_log;
@@ -2876,6 +2888,7 @@ static void glue_save(glue_regs *r)
     memcpy(r->logical_engine, g_logical_engine, sizeof(g_logical_engine));
     memcpy(r->saved, g_save_dir, sizeof(g_save_dir));
     memcpy(r->pak, g_pak_path, sizeof(g_pak_path));
+    r->pak_source = obor_current_pak_source;
     memcpy(r->error_path, g_error_path, sizeof(g_error_path));
     r->trace = g_trace;
     r->game_log = g_game_log; r->game_log_reader = g_glog_reader;
@@ -2924,6 +2937,7 @@ static void glue_load(const glue_regs *r)
     memcpy(g_logical_engine, r->logical_engine, sizeof(g_logical_engine));
     memcpy(g_save_dir, r->saved, sizeof(g_save_dir));
     memcpy(g_pak_path, r->pak, sizeof(g_pak_path));
+    obor_current_pak_source = r->pak_source;
     memcpy(g_error_path, r->error_path, sizeof(g_error_path));
     /* FILE objects belong to this frontend process, never to a snapshot. */
     g_trace = r->trace;
@@ -3681,10 +3695,8 @@ static bool load_game(const struct retro_game_info *info, bool retry, bool prepa
         return false;
     }
 
-    /* .zip content: exactly ONE game inside (a .pak, or an unpacked mod's
-     * data/ tree); extracted once into a persistent cache and the content
-     * path rewritten to the extracted file — the rest of the flow is
-     * identical to loading it directly. */
+    /* ZIPs contain one game. The prepared path names either a stored PACK
+     * member or a game in the extraction cache. */
     {
         size_t n = strlen(g_pak_path);
         if (n > 4 && strcasecmp(g_pak_path + n - 4, ".zip") == 0) {
@@ -3692,9 +3704,11 @@ static bool load_game(const struct retro_game_info *info, bool retry, bool prepa
             obor_prepare_plan_archive(total_progress);
             const char *system = NULL;
             env_cb(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &system);
-            if (!obor_zip_prepare(g_pak_path, g_save_dir, newpath,
-                                  sizeof(newpath), system, &g_zip_engine_identity, &g_content_choice)) {
-                error_reason("Could not extract a single OpenBOR game from the ZIP.");
+            const bool read_stored_in_place =
+                strcmp(option_value("anybor_zip_loading_mode"), "Always Extract to Cache") != 0;
+            if (!obor_zip_prepare(g_pak_path, g_save_dir, newpath, sizeof(newpath), system,
+                                  &g_zip_engine_identity, &g_content_choice, read_stored_in_place)) {
+                error_reason("Could not load a single OpenBOR game from the ZIP.");
                 return false;
             }
             strncpy(g_pak_path, newpath, sizeof(g_pak_path) - 1);

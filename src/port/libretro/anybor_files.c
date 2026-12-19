@@ -1,6 +1,10 @@
 /* SPDX-License-Identifier: BSD-3-Clause
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
 #define _LARGEFILE64_SOURCE
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+#define OBOR_PAK_SOURCE_ENGINE
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
@@ -9,6 +13,9 @@
 #include "anybor_abi.h"
 #include "anybor_paths.h"
 #include "anybor_loose.h"
+#include "anybor_pak_source.h"
+#include "anybor_runtime.h"
+#include <pthread.h>
 #include <dirent.h>
 #include <sys/stat.h>
 #ifdef _WIN32
@@ -17,6 +24,46 @@
 #else
 #include <unistd.h>
 #endif
+
+/* ZIP descriptors are native file handles. Only the PACK readers interpret
+ * their positions relative to the selected member. Keep that mapping outside
+ * engine snapshots, including while a worker has the member open. */
+#define OBOR_PAK_DESCRIPTORS 1024
+static obor_pak_source pak_source OBOR_RUNTIME;
+static int pak_descriptors[OBOR_PAK_DESCRIPTORS] OBOR_RUNTIME;
+static unsigned pak_descriptor_count OBOR_RUNTIME;
+static pthread_mutex_t pak_descriptors_mutex OBOR_RUNTIME = PTHREAD_MUTEX_INITIALIZER;
+
+const obor_pak_source *obor_pak_source_current(void)
+{
+    return &pak_source;
+}
+
+void obor_pak_source_set(const obor_pak_source *source)
+{
+    if (source) pak_source = *source;
+    else memset(&pak_source, 0, sizeof(pak_source));
+    pak_descriptor_count = 0;
+}
+
+static int pak_descriptor_slot(int fd, int action)
+{
+    if (fd < 0 || !pak_source.path[0]) return 0;
+    int found = 0;
+    pthread_mutex_lock(&pak_descriptors_mutex);
+    for (unsigned i = 0; i < pak_descriptor_count; ++i) {
+        if (pak_descriptors[i] != fd) continue;
+        found = 1;
+        if (action < 0) pak_descriptors[i] = pak_descriptors[--pak_descriptor_count];
+        break;
+    }
+    if (action > 0 && !found && pak_descriptor_count < OBOR_PAK_DESCRIPTORS) {
+        pak_descriptors[pak_descriptor_count++] = fd;
+        found = 1;
+    }
+    pthread_mutex_unlock(&pak_descriptors_mutex);
+    return found;
+}
 
 extern FILE *__real_fopen(const char *, const char *);
 extern int __real_fclose(FILE *);
@@ -84,11 +131,82 @@ int OBOR_WRAP_OPEN(const char *path, int flags, ...)
 }
 int OBOR_WRAP_CLOSE(int fd)
 {
+    pak_descriptor_slot(fd, -1);
     int result = OBOR_REAL_CLOSE(fd);
     if (obor_resource_event)
         obor_resource_event(OBOR_RESOURCE_FD_CLOSE, (uintptr_t)fd);
     return result;
 }
+static int64_t pak_descriptor_seek_native(int fd, int64_t offset, int origin)
+{
+#ifdef _WIN32
+    return _lseeki64(fd, offset, origin);
+#else
+    return lseek(fd, (off_t)offset, origin);
+#endif
+}
+
+int obor_pak_descriptor_open(const char *path, int flags, ...)
+{
+    int mode = 0;
+    if (flags & O_CREAT) {
+        va_list args;
+        va_start(args, flags); mode = va_arg(args, int); va_end(args);
+    }
+    const obor_pak_source *source = obor_pak_source_for(path);
+    if (!source) return OBOR_WRAP_OPEN(path, flags, mode);
+    if ((flags & (O_CREAT | O_TRUNC)) || (flags & O_ACCMODE) != O_RDONLY) {
+        errno = EACCES;
+        return -1;
+    }
+    int fd = OBOR_WRAP_OPEN(source->archive, flags, mode);
+    if (fd < 0) return -1;
+    if (pak_descriptor_seek_native(fd, 0, SEEK_END) == source->archive_size &&
+        pak_descriptor_seek_native(fd, source->offset, SEEK_SET) == source->offset &&
+        pak_descriptor_slot(fd, 1)) return fd;
+    OBOR_WRAP_CLOSE(fd);
+    errno = EIO;
+    return -1;
+}
+
+int64_t obor_pak_descriptor_seek(int fd, int64_t offset, int origin)
+{
+    if (!pak_descriptor_slot(fd, 0))
+        return pak_descriptor_seek_native(fd, offset, origin);
+    int64_t physical = pak_descriptor_seek_native(fd, 0, SEEK_CUR);
+    if (physical < pak_source.offset) return -1;
+    int64_t next = obor_pak_relative_seek(physical - pak_source.offset, pak_source.size,
+                                         offset, origin);
+    if (next < 0 || next > INT64_MAX - pak_source.offset) return -1;
+    physical = pak_source.offset + next;
+    return pak_descriptor_seek_native(fd, physical, SEEK_SET) == physical ? next : -1;
+}
+
+int64_t obor_pak_descriptor_read(int fd, void *buffer, size_t count)
+{
+    if (pak_descriptor_slot(fd, 0)) {
+        int64_t physical = pak_descriptor_seek_native(fd, 0, SEEK_CUR);
+        if (physical < pak_source.offset) return -1;
+        int64_t left = pak_source.size - (physical - pak_source.offset);
+        if (left <= 0) return 0;
+        if ((uint64_t)left < count) count = (size_t)left;
+    }
+#ifdef _WIN32
+    return _read(fd, buffer, (unsigned int)count);
+#else
+    return read(fd, buffer, count);
+#endif
+}
+
+int obor_pak_descriptor_stat(const char *path, struct stat *status)
+{
+    const obor_pak_source *source = obor_pak_source_for(path);
+    if (!source) return stat(path, status);
+    if (stat(source->archive, status)) return -1;
+    status->st_size = source->size;
+    return 0;
+}
+
 #ifdef _WIN32
 /* Engine eras use both POSIX aliases and explicit CRT names. */
 int __wrap__open(const char *path, int flags, ...)

@@ -14,24 +14,17 @@
 #include <stdlib.h>
 #include <string.h>
 #include <pthread.h>
+#if defined(__linux__)
+extern size_t __real_fread(void *, size_t, size_t, FILE *);
+#define OBOR_PAK_STREAM_FREAD __real_fread
+#endif
+#include "anybor_pak_source.h"
+#undef OBOR_PAK_STREAM_FREAD
 
 extern void *__real_malloc(size_t);
 extern void __real_free(void *);
 extern FILE *__real_fopen(const char *, const char *);
 extern int __real_fclose(FILE *);
-#if defined(__linux__)
-extern size_t __real_fread(void *, size_t, size_t, FILE *);
-#define resource_read __real_fread
-#else
-#define resource_read fread
-#endif
-#if defined(_WIN32)
-#define resource_seek _fseeki64
-#define resource_tell _ftelli64
-#else
-#define resource_seek fseeko
-#define resource_tell ftello
-#endif
 char *obor_arena_base(void);
 size_t obor_allocation_size(const void *);
 
@@ -48,7 +41,7 @@ typedef struct {
 typedef struct {
     pthread_mutex_t mutex;
     int mutex_ready;
-    FILE *file;
+    obor_pak_stream stream;
     obor_resource_source *source;
     obor_resource_materializer *materializer;
     obor_resource_catalog *catalog;
@@ -98,9 +91,9 @@ static void resource_clear_bitmaps(void)
 }
 static int resource_read_at(void *opaque, uint64_t offset, void *out, size_t length)
 {
-    FILE *file = opaque;
-    return offset <= INT64_MAX && !resource_seek(file, (int64_t)offset, SEEK_SET) &&
-        resource_read(out, 1, length, file) == length;
+    obor_pak_stream *stream = opaque;
+    return offset <= INT64_MAX && !obor_pak_stream_seek(stream, (int64_t)offset, SEEK_SET) &&
+        obor_pak_stream_read(out, 1, length, stream) == length;
 }
 
 static void resource_context_close(void)
@@ -109,7 +102,7 @@ static void resource_context_close(void)
     obor_resource_catalog_destroy(resources->catalog);
     obor_resource_materializer_destroy(resources->materializer);
     obor_resource_source_destroy(resources->source);
-    if (resources->file) __real_fclose(resources->file);
+    if (resources->stream.file) __real_fclose(resources->stream.file);
     if (resources->mutex_ready) pthread_mutex_destroy(&resources->mutex);
     __real_free(resources); resources = NULL;
 }
@@ -130,11 +123,17 @@ static int resource_context_open(void)
     if (pthread_mutex_init(&resources->mutex, NULL)) goto fail;
     resources->mutex_ready = 1;
     resource_clear_bitmaps();
-    resources->file = __real_fopen(resource_path, "rb");
-    if (!resources->file || resource_seek(resources->file, 0, SEEK_END)) goto fail;
-    int64_t size = resource_tell(resources->file);
+    const obor_pak_source *source = obor_pak_source_for(resource_path);
+#ifdef _WIN32
+    FILE *file = obor_fopen(source ? source->archive : resource_path, "rb");
+#else
+    FILE *file = __real_fopen(source ? source->archive : resource_path, "rb");
+#endif
+    if (!obor_pak_stream_attach(&resources->stream, file, source) ||
+        obor_pak_stream_seek(&resources->stream, 0, SEEK_END)) goto fail;
+    int64_t size = obor_pak_stream_tell(&resources->stream);
     if (size < 0) goto fail;
-    const obor_resource_reader reader = {resources->file, (uint64_t)size, resource_read_at};
+    const obor_resource_reader reader = {&resources->stream, (uint64_t)size, resource_read_at};
     resources->source = obor_resource_source_create(&reader, &resource_allocator);
     if (!resources->source) goto fail;
     resources->materializer = obor_resource_materializer_create(resources->source,

@@ -57,15 +57,15 @@ void obor_multipart_term(void)
 }
 int obor_multipart_init(const char *path)
 {
-    FILE *file;
+    obor_pak_stream *file;
     unsigned char header[8];
     unsigned v, count = 0;
     if (multipart.count) return obor_pak_name_compare(path, multipart.volumes[0].path) ? -1 : 1;
-    file = fopen(path, "rb");
+    file = obor_pak_stream_open(path);
     if (!file) return 0; /* Preserve loose-content/ordinary reader handling. */
-    v = fread(header, 1, sizeof(header), file) == sizeof(header) &&
+    v = obor_pak_stream_read(header, 1, sizeof(header), file) == sizeof(header) &&
         !memcmp(header, "PACK", 4) && obor_volume_u32(header + 4) == 0x00010100u;
-    fclose(file);
+    obor_pak_stream_close(file);
     if (!v) return 0;
     if (obor_pak_volumes_open(&multipart, path)) return -1;
     index_entries = (obor_multipart_entry *)malloc((multipart.entries ? multipart.entries : 1) * sizeof(*index_entries));
@@ -120,7 +120,7 @@ int obor_multipart_read(int h, void *data, int bytes)
         uint32_t available, take;
         if (!handle->cache_bytes || handle->position < handle->cache_start ||
             handle->position - handle->cache_start >= handle->cache_bytes) {
-            FILE *file;
+            obor_pak_stream *file;
             uint32_t amount = obor_volume_u32(record + 8) - handle->position;
             size_t read_bytes;
             int error;
@@ -128,14 +128,14 @@ int obor_multipart_read(int h, void *data, int bytes)
             /* No OS handle survives a call. The bounded cache and positions
              * belong to normal arena/BSS state. Tiny GIF/parser reads reuse
              * these bytes; reset/rewind cannot revive a captured FILE/fd. */
-            file = fopen(multipart.volumes[handle->entry->volume].path, "rb");
+            file = obor_pak_stream_open(multipart.volumes[handle->entry->volume].path);
             if (!file) return total ? total : -1;
-            if (obor_file_seek64(file, (int64_t)obor_volume_u32(record + 4) + handle->position, SEEK_SET)) {
-                fclose(file); return total ? total : -1;
+            if (obor_pak_stream_seek(file, (int64_t)obor_volume_u32(record + 4) + handle->position, SEEK_SET)) {
+                obor_pak_stream_close(file); return total ? total : -1;
             }
-            read_bytes = fread(handle->cache, 1, amount, file);
-            error = ferror(file);
-            fclose(file);
+            read_bytes = obor_pak_stream_read(handle->cache, 1, amount, file);
+            error = ferror(file->file);
+            obor_pak_stream_close(file);
             handle->cache_start = handle->position;
             handle->cache_bytes = (uint32_t)read_bytes;
             if (!read_bytes) return total ? total : error ? -1 : 0;

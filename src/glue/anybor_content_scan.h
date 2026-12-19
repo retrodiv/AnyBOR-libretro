@@ -2,6 +2,7 @@
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
 #ifndef OBOR_CONTENT_SCAN_H
 #define OBOR_CONTENT_SCAN_H
+#include "anybor_pak_source.h"
 #include "anybor_file_io.h"
 #include "anybor_detection_clock.h"
 #include "anybor_file64.h"
@@ -435,25 +436,25 @@ static int build_from_content(const char *pak_path)
     obor_content_scan s = {1, INT_MAX, 1, INT_MAX, 0, 0, false, false, false, true, 0,
                           obor_detection_now()};
     if (bound_script.name) content_bounds(&s, bound_script.lower, bound_script.upper, false, bound_script.name);
-    FILE *fp = obor_fopen(pak_path, "rb");
+    obor_pak_stream *fp = obor_pak_stream_open(pak_path);
     if (!fp) return 0;
     unsigned char h[12];
-    if (obor_file_seek64(fp, -4, SEEK_END) || fread(h, 1, 4, fp) != 4) { fclose(fp); return 0; }
-    int64_t end = obor_file_tell64(fp) - 4;
+    if (obor_pak_stream_seek(fp, -4, SEEK_END) || obor_pak_stream_read(h, 1, 4, fp) != 4) { obor_pak_stream_close(fp); return 0; }
+    int64_t end = obor_pak_stream_tell(fp) - 4;
     unsigned dir = content_u32(h);
     if (end < 8 || end > (int64_t)UINT32_MAX - 4 || dir < 8 ||
-        (int64_t)dir > end || obor_file_seek64(fp, dir, SEEK_SET)) { fclose(fp); return 0; }
+        (int64_t)dir > end || obor_pak_stream_seek(fp, dir, SEEK_SET)) { obor_pak_stream_close(fp); return 0; }
     enum { MAX_FILES = 800, MAX_DIRECTORY = 65536, MAX_FILE_BYTES = 2 << 20, MAX_BYTES = 16 << 20 };
     struct entry { unsigned start, size; bool script; } entries[MAX_FILES];
     unsigned count = 0, bytes = 0, directory_count = 0;
-    while (obor_file_tell64(fp) < end && s.complete) {
+    while (obor_pak_stream_tell(fp) < end && s.complete) {
         if (++directory_count > MAX_DIRECTORY || !content_budget(&s, 4096)) { s.complete = false; break; }
-        if (fread(h, 1, 12, fp) != 12) { s.complete = false; break; }
+        if (obor_pak_stream_read(h, 1, 12, fp) != 12) { s.complete = false; break; }
         unsigned length = content_u32(h), start = content_u32(h + 4), size = content_u32(h + 8);
         char name[1024];
-        if (length < 13 || length > 1035 || (int64_t)(length - 12) > end - obor_file_tell64(fp) ||
+        if (length < 13 || length > 1035 || (int64_t)(length - 12) > end - obor_pak_stream_tell(fp) ||
             start < 8 || start > dir || size > dir - start ||
-            fread(name, 1, length - 12, fp) != length - 12) { s.complete = false; break; }
+            obor_pak_stream_read(name, 1, length - 12, fp) != length - 12) { s.complete = false; break; }
         size_t len = length - 12;
         if (name[len - 1] || memchr(name, 0, len - 1)) { s.complete = false; break; }
         --len;
@@ -477,13 +478,13 @@ static int build_from_content(const char *pak_path)
     char *buffer = s.complete ? (char *)malloc(MAX_FILE_BYTES) : NULL;
     if (!buffer) s.complete = false;
     for (unsigned i = 0; i < count && s.complete; ++i) {
-        if (!content_budget(&s, 4096) || obor_file_seek64(fp, entries[i].start, SEEK_SET) ||
-            fread(buffer, 1, entries[i].size, fp) != entries[i].size) { s.complete = false; break; }
+        if (!content_budget(&s, 4096) || obor_pak_stream_seek(fp, entries[i].start, SEEK_SET) ||
+            obor_pak_stream_read(buffer, 1, entries[i].size, fp) != entries[i].size) { s.complete = false; break; }
         if (entries[i].script) content_script(&s, buffer, entries[i].size);
         else content_text(&s, buffer, entries[i].size);
     }
     free(buffer);
-    fclose(fp);
+    obor_pak_stream_close(fp);
     bool complete = directory_complete && s.complete;
     g_content_scan_complete = complete;
     g_contract_valid = complete || g_content_triage;
@@ -554,25 +555,25 @@ static bool content_script_ncc(obor_content_scan *s, const char *data, size_t n)
 static uint32_t obor_native_script_features(const char *pak_path)
 {
     obor_content_scan s = {1, INT_MAX, 1, INT_MAX, 0, 0, false, false, false, true, 0, obor_detection_now()};
-    FILE *fp = obor_fopen(pak_path, "rb");
+    obor_pak_stream *fp = obor_pak_stream_open(pak_path);
     if (!fp) return 0;
     unsigned char h[12];
-    if (obor_file_seek64(fp, -4, SEEK_END) || fread(h, 1, 4, fp) != 4) { fclose(fp); return 0; }
-    int64_t end = obor_file_tell64(fp) - 4;
+    if (obor_pak_stream_seek(fp, -4, SEEK_END) || obor_pak_stream_read(h, 1, 4, fp) != 4) { obor_pak_stream_close(fp); return 0; }
+    int64_t end = obor_pak_stream_tell(fp) - 4;
     unsigned dir = content_u32(h);
     if (end < 8 || end > (int64_t)UINT32_MAX - 4 || dir < 8 ||
-        (int64_t)dir > end || obor_file_seek64(fp, dir, SEEK_SET)) { fclose(fp); return 0; }
+        (int64_t)dir > end || obor_pak_stream_seek(fp, dir, SEEK_SET)) { obor_pak_stream_close(fp); return 0; }
     enum { MAX_FILES = 800, MAX_DIRECTORY = 65536, MAX_FILE_BYTES = 2 << 20, MAX_BYTES = 16 << 20 };
     struct entry { unsigned start, size; } entries[MAX_FILES];
     unsigned count = 0, bytes = 0, directory_count = 0;
-    while (obor_file_tell64(fp) < end && s.complete) {
+    while (obor_pak_stream_tell(fp) < end && s.complete) {
         if (++directory_count > MAX_DIRECTORY || !content_budget(&s, 4096)) { s.complete = false; break; }
-        if (fread(h, 1, 12, fp) != 12) { s.complete = false; break; }
+        if (obor_pak_stream_read(h, 1, 12, fp) != 12) { s.complete = false; break; }
         unsigned length = content_u32(h), start = content_u32(h + 4), size = content_u32(h + 8);
         char name[1024];
-        if (length < 13 || length > 1035 || (int64_t)(length - 12) > end - obor_file_tell64(fp) ||
+        if (length < 13 || length > 1035 || (int64_t)(length - 12) > end - obor_pak_stream_tell(fp) ||
             start < 8 || start > dir || size > dir - start ||
-            fread(name, 1, length - 12, fp) != length - 12) { s.complete = false; break; }
+            obor_pak_stream_read(name, 1, length - 12, fp) != length - 12) { s.complete = false; break; }
         size_t len = length - 12;
         if (name[len - 1] || memchr(name, 0, len - 1)) { s.complete = false; break; }
         --len;
@@ -585,12 +586,12 @@ static uint32_t obor_native_script_features(const char *pak_path)
     char *buffer = s.complete ? (char *)malloc(MAX_FILE_BYTES) : NULL;
     uint32_t features = 0;
     for (unsigned i = 0; buffer && i < count && s.complete && !features; ++i) {
-        if (!content_budget(&s, 4096) || obor_file_seek64(fp, entries[i].start, SEEK_SET) ||
-            fread(buffer, 1, entries[i].size, fp) != entries[i].size) { s.complete = false; break; }
+        if (!content_budget(&s, 4096) || obor_pak_stream_seek(fp, entries[i].start, SEEK_SET) ||
+            obor_pak_stream_read(buffer, 1, entries[i].size, fp) != entries[i].size) { s.complete = false; break; }
         if (content_script_ncc(&s, buffer, entries[i].size)) features = OBOR_PROFILE_NCC_8023;
     }
     free(buffer);
-    fclose(fp);
+    obor_pak_stream_close(fp);
     return features;
 }
 #endif

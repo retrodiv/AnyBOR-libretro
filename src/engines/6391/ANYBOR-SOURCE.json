@@ -211,12 +211,13 @@
       "upstream_sha256": "2a2b4854ea77583f9af7e3cf005fb6a2820e1aa651ab531bca903b64ffb76007"
     },
     "source/gamelib/filecache.c": {
-      "distributed_sha256": "641c9cc3e1fb40613d72e07100ff9e4a83ba03a4c554fb4081255f12a555c352",
+      "distributed_sha256": "9f55a4548743238a30df659a0450d9b8a78b9659f31d5aa48360f3f7b0c5f5cc",
       "modified": true,
       "summary": "Expose the cache descriptor for resource restoration and initialize it to -1. Preserve the modified 6330 unsigned cache arithmetic in a separately compiled copy and select the valid emergency-read descriptor before reading its readahead length.",
       "topics": [
         "logical-profile-compatibility",
         "packfile-state-and-resource-lifecycle",
+        "platform-integration",
         "record-dates-and-file-notices"
       ],
       "upstream_sha256": "b84a2f1ff0c1d932eb4461b20f76c3888cc6a37b2087625fe81588bca9a79c21"
@@ -278,13 +279,14 @@
       "upstream_sha256": "bb9095aeea455e8b435ca545683a9508f4b3fd60e374d6cd93b74b0ed0f27882"
     },
     "source/gamelib/packfile.c": {
-      "distributed_sha256": "39aa7057fb95955d4f61b343d1c671e24a1f05191a15f911f66150b810e83b9f",
+      "distributed_sha256": "eeb7bfced701ca9104890b4c3cb97fcac22f8e7597b0add5e85ebc4e1c3419d6",
       "modified": true,
       "summary": "Repair PAK handles after state loads, close resources on reset, prune unused frontend APIs, and compile the case-insensitive loose-file search on macOS. Skip a loose lookup only when the common bounded, watched directory index proves its first component absent; preserve script changes and case-insensitive overrides. Join case-corrected directory components through a bounded temporary buffer, preserving nested loose-asset paths. Use the same complete member names in the archive index and in cached lookup. Preserve the modified 6330 unsigned cache coordinates and large-file ABI in a separately compiled copy of the maintained reader, with shared process descriptors; dispatch PACK 1.1 volumes through the separate read-only port adapter.",
       "topics": [
         "darwin-platform-support",
         "logical-profile-compatibility",
         "packfile-state-and-resource-lifecycle",
+        "platform-integration",
         "record-dates-and-file-notices",
         "session-relative-filesystem",
         "source-selection-and-pruning"

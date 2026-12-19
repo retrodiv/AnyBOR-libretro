@@ -2,6 +2,7 @@
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
 #ifndef OBOR_LEGACY_API_H
 #define OBOR_LEGACY_API_H
+#include "anybor_pak_source.h"
 #include "anybor_file_io.h"
 #include "anybor_pak_validate.h"
 #include <stdlib.h>
@@ -86,7 +87,7 @@ static int obor_script_legacy_build(const char *s, size_t n,
  * and bytes do not select a game-specific profile. */
 static int obor_legacy_api_build(const char *path)
 {
-    FILE *fp = obor_fopen(path, "rb");
+    obor_pak_stream *fp = obor_pak_stream_open(path);
     unsigned char h[12];
     char name[256], *source = NULL;
     long end;
@@ -94,29 +95,29 @@ static int obor_legacy_api_build(const char *path)
     int build = 0;
     const auto started = obor_detection_now();
     if (!fp) return 0;
-    if (fseek(fp, -4, SEEK_END) || (end = ftell(fp)) < 8 ||
-        fread(h, 1, 4, fp) != 4 || fseek(fp, obor_pak_u32(h), SEEK_SET)) goto done;
+    if (obor_pak_stream_seek(fp, -4, SEEK_END) || (end = obor_pak_stream_tell(fp)) < 8 ||
+        obor_pak_stream_read(h, 1, 4, fp) != 4 || obor_pak_stream_seek(fp, obor_pak_u32(h), SEEK_SET)) goto done;
     source = (char *)malloc(2u << 20);
     if (!source) goto done;
-    while (ftell(fp) < end && count < 800) {
+    while (obor_pak_stream_tell(fp) < end && count < 800) {
         if (obor_detection_expired(started)) break;
-        if (fread(h, 1, 12, fp) != 12) break;
+        if (obor_pak_stream_read(h, 1, 12, fp) != 12) break;
         unsigned length = obor_pak_u32(h), start = obor_pak_u32(h + 4), size = obor_pak_u32(h + 8);
-        if (length < 14 || length > 268 || fread(name, 1, length - 12, fp) != length - 12) break;
+        if (length < 14 || length > 268 || obor_pak_stream_read(name, 1, length - 12, fp) != length - 12) break;
         name[length - 13] = 0;
         size_t n = strlen(name);
         if (n < 3 || name[n - 2] != '.' ||
             (tolower((unsigned char)name[n - 1]) != 'c' && tolower((unsigned char)name[n - 1]) != 'h') ||
             size > (2u << 20) || size > budget) continue;
-        long next = ftell(fp);
+        long next = obor_pak_stream_tell(fp);
         ++count; budget -= size;
-        if (fseek(fp, start, SEEK_SET) || fread(source, 1, size, fp) != size) break;
+        if (obor_pak_stream_seek(fp, start, SEEK_SET) || obor_pak_stream_read(source, 1, size, fp) != size) break;
         build = obor_script_legacy_build(source, size, &started);
-        if (build || fseek(fp, next, SEEK_SET)) break;
+        if (build || obor_pak_stream_seek(fp, next, SEEK_SET)) break;
     }
 done:
     free(source);
-    fclose(fp);
+    obor_pak_stream_close(fp);
     return build;
 }
 #endif

@@ -43,10 +43,10 @@ static unsigned transform_calls;
 #include "anybor_content_override.h"
 int main(int argc,char **argv) {
  if(argc==3&&!strcmp(argv[1],"--hash")) {
-  FILE *f=fopen(argv[2],"rb");if(!f)return 2;
-  fseek(f,0,SEEK_END);long size=ftell(f);unsigned char digest[16];
+  obor_pak_stream *f=obor_pak_stream_open(argv[2]);if(!f)return 2;
+  obor_pak_stream_seek(f,0,SEEK_END);int64_t size=obor_pak_stream_tell(f);unsigned char digest[16];
   bool ok=size>=0&&obor_imohash_read(obor_content_hash_read,f,(uint64_t)size,digest);
-  fclose(f);if(!ok)return 3;
+  obor_pak_stream_close(f);if(!ok)return 3;
   printf("imohash:pak:");for(unsigned i=0;i<16;++i)printf("%02x",digest[i]);puts("");return 0;
  }
  if(argc!=5)return 2;
@@ -59,7 +59,7 @@ int main(int argc,char **argv) {
  bool from_zip=ok&&obor_content_suffix(out,".zip");
  if(from_zip) {
   char archive[4096];snprintf(archive,sizeof(archive),"%s",out);
-  ok=obor_zip_prepare(archive,argv[3],out,sizeof(out),argv[4],&identity,&choice);
+  ok=obor_zip_prepare(archive,argv[3],out,sizeof(out),argv[4],&identity,&choice,true);
  }
  if(ok&&!from_zip) {
   char prepared[4096];ok=obor_packed_prepare(out,argv[3],argv[4],prepared,sizeof(prepared),choice.transform,&choice.function);
@@ -340,6 +340,23 @@ class ContentOverrideTests(unittest.TestCase):
         self.assertEqual(result['engine'], '6330')
         self.ini('6391')
         self.assertEqual(self.route_content(path, zip=True)[0]['engine'], '6391')
+
+    def test_stored_pak_keeps_descriptor_and_payload_overrides(self):
+        path = self.folder / 'stored.zip'
+        with zipfile.ZipFile(path, 'w') as stream:
+            stream.writestr('folder/game.pak', self.pak.read_bytes(), zipfile.ZIP_STORED)
+            stream.writestr('folder/game.anybor',
+                            b'[anybor]\npayload=game.pak\n[overrides]\nengine=6330\n',
+                            zipfile.ZIP_DEFLATED)
+        result, log = self.route_content(path, zip=True)
+        self.assertIn('reading stored PAK in place', log)
+        self.assertEqual(result['ok'], '1', log)
+        self.assertEqual(result['engine'], '6330')
+        self.ini('6391')
+        result, log = self.route_content(path, zip=True)
+        self.assertIn('reading stored PAK in place', log)
+        self.assertEqual(result['ok'], '1', log)
+        self.assertEqual(result['engine'], '6391')
 
     def test_zip_rule_survives_repacking_and_reads_original_before_repair(self):
         self.ini()

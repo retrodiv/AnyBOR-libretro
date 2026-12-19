@@ -2,6 +2,7 @@
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
 #ifndef OBOR_VIDEO_CONFIG_H
 #define OBOR_VIDEO_CONFIG_H
+#include "anybor_pak_source.h"
 #include "anybor_file_io.h"
 #include <ctype.h>
 #include <stdbool.h>
@@ -78,14 +79,14 @@ static int obor_video_volume_resolution(const char *path, int *width, int *heigh
     } else {
         uint32_t bytes = obor_volume_u32(record + 8);
         char *text = bytes <= 65536 ? (char *)malloc((size_t)bytes + 1) : NULL;
-        FILE *file = text ? obor_fopen(pak.volumes[volume].path, "rb") : NULL;
-        if (file && !obor_file_seek64(file, obor_volume_u32(record + 4), SEEK_SET) &&
-            fread(text, 1, bytes, file) == bytes && !memchr(text, 0, bytes) &&
+        obor_pak_stream *file = text ? obor_pak_stream_open(pak.volumes[volume].path) : NULL;
+        if (file && !obor_pak_stream_seek(file, obor_volume_u32(record + 4), SEEK_SET) &&
+            obor_pak_stream_read(text, 1, bytes, file) == bytes && !memchr(text, 0, bytes) &&
             !obor_detection_expired(started)) {
             text[bytes] = 0;
             result = obor_video_settings(text, width, height);
         }
-        if (file) fclose(file);
+        if (file) obor_pak_stream_close(file);
         free(text);
     }
     obor_pak_volumes_close(&pak);
@@ -94,36 +95,36 @@ static int obor_video_volume_resolution(const char *path, int *width, int *heigh
 
 static int obor_video_resolution(const char *path, int *width, int *height)
 {
-    FILE *fp = obor_fopen(path, "rb");
+    obor_pak_stream *fp = obor_pak_stream_open(path);
     unsigned char header[8], tail[4], *table = NULL;
     char *text = NULL;
     int result = 0;
     if (!fp) return 0;
     do {
-        if (fread(header, 1, 8, fp) != 8) break;
+        if (obor_pak_stream_read(header, 1, 8, fp) != 8) break;
         if (!memcmp(header, "PACK", 4) && obor_pak_u32(header + 4) == 0x10100u) {
             result = obor_video_volume_resolution(path, width, height);
             break;
         }
         if (!memcmp(header, "SPAK", 4) ||
-            obor_pak_u32(header + 4) || obor_file_seek64(fp, 0, SEEK_END)) break;
-        int64_t size = obor_file_tell64(fp);
-        if (size < 12 || size > UINT32_MAX || obor_file_seek64(fp, -4, SEEK_END) ||
-            fread(tail, 1, 4, fp) != 4) break;
+            obor_pak_u32(header + 4) || obor_pak_stream_seek(fp, 0, SEEK_END)) break;
+        int64_t size = obor_pak_stream_tell(fp);
+        if (size < 12 || size > UINT32_MAX || obor_pak_stream_seek(fp, -4, SEEK_END) ||
+            obor_pak_stream_read(tail, 1, 4, fp) != 4) break;
         uint32_t directory = obor_pak_u32(tail);
         if (directory < 8 || directory >= (uint32_t)size - 4) break;
         size_t bytes = (size_t)size - 4 - directory;
         if (bytes > (32u << 20)) break;
         int64_t bias = 0;
         if (memcmp(header, "PACK", 4)) {
-            if (!obor_pak_header_repair_detect(fp)) break;
-        } else {
+            if (fp->size >= 0 || !obor_pak_header_repair_detect(fp->file)) break;
+        } else if (fp->size < 0) {
             /* A repairable rebase is only an offset translation of an
              * exhaustive ordinary directory; detection validates its shape. */
-            obor_pak_repair_detect(fp, &bias);
+            obor_pak_repair_detect(fp->file, &bias);
         }
         table = (unsigned char *)malloc(bytes);
-        if (!table || obor_file_seek64(fp, directory, SEEK_SET) || fread(table, 1, bytes, fp) != bytes) break;
+        if (!table || obor_pak_stream_seek(fp, directory, SEEK_SET) || obor_pak_stream_read(table, 1, bytes, fp) != bytes) break;
         uint32_t starts[2] = {0, 0}, lengths[2] = {0, 0};
         size_t position = 0;
         unsigned count = 0;
@@ -162,13 +163,13 @@ static int obor_video_resolution(const char *path, int *width, int *height)
         if (!starts[slot]) { *width = 320; *height = 240; result = 1; break; }
         if (lengths[slot] > 65536) break;
         text = (char *)malloc((size_t)lengths[slot] + 1);
-        if (!text || obor_file_seek64(fp, starts[slot], SEEK_SET) ||
-            fread(text, 1, lengths[slot], fp) != lengths[slot]) break;
+        if (!text || obor_pak_stream_seek(fp, starts[slot], SEEK_SET) ||
+            obor_pak_stream_read(text, 1, lengths[slot], fp) != lengths[slot]) break;
         if (memchr(text, 0, lengths[slot])) break;
         text[lengths[slot]] = 0;
         result = obor_video_settings(text, width, height);
     } while (0);
-    free(text); free(table); fclose(fp);
+    free(text); free(table); obor_pak_stream_close(fp);
     return result;
 }
 
@@ -179,18 +180,18 @@ static int obor_video_directory_resolution(const char *root, int *width, int *he
         char path[4096];
         int n = snprintf(path, sizeof(path), "%s/%s", root, names[i]);
         if (n < 0 || (size_t)n >= sizeof(path)) return 0;
-        FILE *fp = obor_fopen(path, "rb");
+        obor_pak_stream *fp = obor_pak_stream_open(path);
         if (!fp) continue;
         long bytes = -1;
-        if (!fseek(fp, 0, SEEK_END)) bytes = ftell(fp);
+        if (!obor_pak_stream_seek(fp, 0, SEEK_END)) bytes = obor_pak_stream_tell(fp);
         char *text = bytes >= 0 && bytes <= 65536 ? (char *)malloc((size_t)bytes + 1) : NULL;
         int result = 0;
-        if (text && !fseek(fp, 0, SEEK_SET) && fread(text, 1, bytes, fp) == (size_t)bytes &&
+        if (text && !obor_pak_stream_seek(fp, 0, SEEK_SET) && obor_pak_stream_read(text, 1, bytes, fp) == (size_t)bytes &&
             !memchr(text, 0, bytes)) {
             text[bytes] = 0;
             result = obor_video_settings(text, width, height);
         }
-        free(text); fclose(fp);
+        free(text); obor_pak_stream_close(fp);
         return result;
     }
     *width = 320; *height = 240;

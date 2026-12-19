@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.100
+
+- Read a supported uncompressed PAK directly from its ZIP when no content
+  transform applies. ZIP Loading Mode in Development can force extraction
+  to the cache. ZIPs that require preparation use the cache in either mode.
+
 ## 0.3.99
 
 - The script API of the v3.0 6392-dev profile has no `backtotitle` function;

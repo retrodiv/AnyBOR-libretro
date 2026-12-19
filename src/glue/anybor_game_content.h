@@ -2,6 +2,7 @@
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
 #ifndef OBOR_GAME_CONTENT_H
 #define OBOR_GAME_CONTENT_H
+#include "anybor_pak_source.h"
 #include "anybor_file_io.h"
 #include <ctype.h>
 #include <sys/stat.h>
@@ -47,7 +48,7 @@ static bool obor_game_disk_path(const char *root, const char *asset, char *out, 
 
 /* Recognition is a bounded reference check, not a substitute for an engine
  * boot: models.txt must actually declare a nonempty model stored in the game. */
-static FILE *obor_game_asset(const char *content, bool packed, const char *asset, uint32_t *size)
+static obor_pak_stream *obor_game_asset(const char *content, bool packed, const char *asset, uint32_t *size)
 {
     char safe[512];
     if (!obor_zip_safe_name(asset, safe, sizeof(safe))) return NULL;
@@ -58,29 +59,29 @@ static FILE *obor_game_asset(const char *content, bool packed, const char *asset
         if (obor_stat(path, &st) || !S_ISREG(st.st_mode) || st.st_size < 0 || (uint64_t)st.st_size > UINT32_MAX)
             return NULL;
         *size = (uint32_t)st.st_size;
-        return obor_fopen(path, "rb");
+        return obor_pak_stream_open(path);
     }
-    FILE *file = obor_fopen(content, "rb");
+    obor_pak_stream *file = obor_pak_stream_open(content);
     unsigned char data[12];
     if (!file) return NULL;
-    if (fseek(file, -4, SEEK_END) || fread(data, 1, 4, file) != 4) { fclose(file); return NULL; }
-    long end = ftell(file) - 4;
+    if (obor_pak_stream_seek(file, -4, SEEK_END) || obor_pak_stream_read(data, 1, 4, file) != 4) { obor_pak_stream_close(file); return NULL; }
+    int64_t end = obor_pak_stream_tell(file) - 4;
     uint32_t position = obor_pak_u32(data);
     while (position < (uint64_t)end && obor_prepare_checkpoint()) {
         unsigned char name[256];
-        if (fseek(file, position, SEEK_SET) || fread(data, 1, 12, file) != 12) break;
+        if (obor_pak_stream_seek(file, position, SEEK_SET) || obor_pak_stream_read(data, 1, 12, file) != 12) break;
         uint32_t length = obor_pak_u32(data), start = obor_pak_u32(data + 4);
         if (length < 14 || length > 268 || length > (uint64_t)end - position ||
-            fread(name, 1, length - 12, file) != length - 12 || !memchr(name, 0, length - 12)) break;
+            obor_pak_stream_read(name, 1, length - 12, file) != length - 12 || !memchr(name, 0, length - 12)) break;
         for (unsigned i = 0; name[i]; ++i) if (name[i] == '\\') name[i] = '/';
         if (!strcasecmp((char *)name, safe)) {
             *size = obor_pak_u32(data + 8);
-            if (!fseek(file, start, SEEK_SET)) return file;
+            if (!obor_pak_stream_seek(file, start, SEEK_SET)) return file;
             break;
         }
         position += length;
     }
-    fclose(file);
+    obor_pak_stream_close(file);
     return NULL;
 }
 
@@ -102,10 +103,10 @@ static bool obor_game_recognizable(const char *content, bool packed)
 {
     if (packed && obor_pak_validate(content)) return false;
     uint32_t bytes = 0;
-    FILE *models = obor_game_asset(content, packed, "data/models.txt", &bytes);
+    obor_pak_stream *models = obor_game_asset(content, packed, "data/models.txt", &bytes);
     if (!models) return false;
     /* Bound observation work independently of the archive/extraction quota. */
-    if (!bytes || bytes > (4U << 20)) { fclose(models); return false; }
+    if (!bytes || bytes > (4U << 20)) { obor_pak_stream_close(models); return false; }
     char line[4096];
     bool result = false, first = true;
     unsigned references = 0;
@@ -113,7 +114,7 @@ static bool obor_game_recognizable(const char *content, bool packed)
         size_t used = 0;
         bool overflow = false;
         while (bytes) {
-            int c = fgetc(models); --bytes;
+            int c = obor_pak_stream_getc(models); --bytes;
             if (c == EOF || c == '\n') break;
             if (!c) { overflow = true; break; }
             if (used + 1 < sizeof(line)) line[used++] = (char)c; else overflow = true;
@@ -131,10 +132,10 @@ static bool obor_game_recognizable(const char *content, bool packed)
         if (!name[0] || !path[0]) continue;
         if (++references > 32U) break;
         uint32_t model_bytes = 0;
-        FILE *model = obor_game_asset(content, packed, path, &model_bytes);
-        if (model) { fclose(model); if (model_bytes) { result = true; break; } }
+        obor_pak_stream *model = obor_game_asset(content, packed, path, &model_bytes);
+        if (model) { obor_pak_stream_close(model); if (model_bytes) { result = true; break; } }
     }
-    fclose(models);
+    obor_pak_stream_close(models);
     return result;
 }
 

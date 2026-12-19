@@ -17,6 +17,7 @@
  */
 #ifndef OBOR_PADMAP_H
 #define OBOR_PADMAP_H
+#include "anybor_pak_source.h"
 #include "anybor_file_io.h"
 
 #include <stdio.h>
@@ -95,27 +96,27 @@ typedef struct {
 static obor_pm_ent *g_pm_tab;
 static int g_pm_ntab;
 
-static void obor_pm_load_table(FILE *fp)
+static void obor_pm_load_table(obor_pak_stream *fp)
 {
     free(g_pm_tab);
     g_pm_tab = NULL;
     g_pm_ntab = 0;
     unsigned char tail[4];
-    if (fseek(fp, -4, SEEK_END) != 0 || fread(tail, 1, 4, fp) != 4)
+    if (obor_pak_stream_seek(fp, -4, SEEK_END) != 0 || obor_pak_stream_read(tail, 1, 4, fp) != 4)
         return;
     long end = 0;
-    fseek(fp, 0, SEEK_END);
-    end = ftell(fp);
+    obor_pak_stream_seek(fp, 0, SEEK_END);
+    end = obor_pak_stream_tell(fp);
     unsigned dir = tail[0] | (tail[1] << 8) | (tail[2] << 16) |
                    ((unsigned)tail[3] << 24);
-    if (end < 4 || (long)dir > end - 4 || fseek(fp, (long)dir, SEEK_SET) != 0)
+    if (end < 4 || (long)dir > end - 4 || obor_pak_stream_seek(fp, (long)dir, SEEK_SET) != 0)
         return;
     /* slurp the raw table region in one read */
     size_t tab_sz = (size_t)(end - 4 - (long)dir);
     if (tab_sz > (32u << 20))
         return;
     unsigned char *raw = (unsigned char *)malloc(tab_sz);
-    if (!raw || fread(raw, 1, tab_sz, fp) != tab_sz) {
+    if (!raw || obor_pak_stream_read(raw, 1, tab_sz, fp) != tab_sz) {
         free(raw);
         return;
     }
@@ -167,7 +168,7 @@ static void obor_pm_load_table(FILE *fp)
 }
 
 /* read a pak member into a NUL-terminated heap buffer (glue-side malloc) */
-static char *obor_pm_read(FILE *fp, const char *path, unsigned cap)
+static char *obor_pm_read(obor_pak_stream *fp, const char *path, unsigned cap)
 {
     for (int i = 0; i < g_pm_ntab; i++) {
         if (strcmp(g_pm_tab[i].name, path) != 0)
@@ -178,8 +179,8 @@ static char *obor_pm_read(FILE *fp, const char *path, unsigned cap)
         char *buf = (char *)malloc(size + 1);
         if (!buf)
             return NULL;
-        if (fseek(fp, (long)g_pm_tab[i].start, SEEK_SET) != 0 ||
-            fread(buf, 1, size, fp) != (size_t)size) {
+        if (obor_pak_stream_seek(fp, (long)g_pm_tab[i].start, SEEK_SET) != 0 ||
+            obor_pak_stream_read(buf, 1, size, fp) != (size_t)size) {
             free(buf);
             return NULL;
         }
@@ -299,7 +300,7 @@ static void obor_pm_collect(const char *pak_path, obor_padinfo *info)
     memset(info, 0, sizeof(*info));
     memset(g_pm_chars, 0, sizeof(g_pm_chars));
     g_pm_nchars = 0;
-    FILE *fp = obor_fopen(pak_path, "rb");
+    obor_pak_stream *fp = obor_pak_stream_open(pak_path);
     if (!fp)
         return;
     obor_pm_load_table(fp);
@@ -308,7 +309,7 @@ static void obor_pm_collect(const char *pak_path, obor_padinfo *info)
         free(g_pm_tab);
         g_pm_tab = NULL;
         g_pm_ntab = 0;
-        fclose(fp);
+        obor_pak_stream_close(fp);
         return;
     }
     int scanned = 0;
@@ -361,7 +362,7 @@ static void obor_pm_collect(const char *pak_path, obor_padinfo *info)
     free(g_pm_tab);
     g_pm_tab = NULL;
     g_pm_ntab = 0;
-    fclose(fp);
+    obor_pak_stream_close(fp);
 }
 
 /* ---- descriptor publication -------------------------------------------- */

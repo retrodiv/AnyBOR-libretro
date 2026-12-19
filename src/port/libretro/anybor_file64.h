@@ -11,7 +11,7 @@
 /* Windows keeps long at 32 bits even in a 64-bit process. POSIX builds must
  * expose large-file stdio before including their system headers. Refuse a
  * narrow off_t rather than silently truncating a packed-content offset. */
-static int obor_file_seek64(FILE *file, int64_t offset, int origin)
+static inline int obor_file_seek64(FILE *file, int64_t offset, int origin)
 {
 #if defined(_WIN32)
     return _fseeki64(file, offset, origin);
@@ -22,7 +22,7 @@ static int obor_file_seek64(FILE *file, int64_t offset, int origin)
 #endif
 }
 
-static int64_t obor_file_tell64(FILE *file)
+static inline int64_t obor_file_tell64(FILE *file)
 {
 #if defined(_WIN32)
     return _ftelli64(file);

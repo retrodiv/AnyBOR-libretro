@@ -251,11 +251,12 @@
       "upstream_sha256": "efa6bdf208fdfb481c4fb8d3715e4a6964d6cc301d0a69d45ce38b13bae7a04f"
     },
     "source/gamelib/filecache.c": {
-      "distributed_sha256": "1f1e22a5b9942e73c7c433ff1cbd3a6f3a93a57e374efa2090d394bd2333b877",
+      "distributed_sha256": "08a5bb07b0ea7640b5906cb2426ae98e4bfb75cfeb5d7f5b87197d3426035e8d",
       "modified": true,
       "summary": "Expose the cache descriptor for resource restoration and initialize it to -1.",
       "topics": [
         "packfile-state-and-resource-lifecycle",
+        "platform-integration",
         "record-dates-and-file-notices"
       ],
       "upstream_sha256": "ff8d218f99c72b9ddcbf16b4723401dafd000e354b6c34d408abfc95d35e7465"
@@ -318,13 +319,14 @@
       "upstream_sha256": "a7ff19177bb6c3d61095d5d8aafb335b311654bbe89a37958bce8eaae8d981a0"
     },
     "source/gamelib/packfile.c": {
-      "distributed_sha256": "303c68d0b92226b3818ef06987cdf2217d9aaa392a391e532434b890fc5cece2",
+      "distributed_sha256": "cb289b4d849caf5412da0b520599a5a885ecadcaf0b842cb6a691db736bfe035",
       "modified": true,
       "summary": "Repair PAK handles after state loads, close resources on reset, prune unused frontend APIs, and compile the case-insensitive loose-file search on macOS. Skip a loose lookup only when the common bounded, watched directory index proves its first component absent; preserve script changes and case-insensitive overrides.",
       "topics": [
         "compiler-warning-cleanup",
         "darwin-platform-support",
         "packfile-state-and-resource-lifecycle",
+        "platform-integration",
         "record-dates-and-file-notices",
         "session-relative-filesystem",
         "source-selection-and-pruning"

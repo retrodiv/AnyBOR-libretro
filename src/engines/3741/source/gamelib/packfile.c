@@ -60,6 +60,7 @@
 #define	stricmp	strcasecmp
 #endif
 
+#include "anybor_pak_descriptor.h"
 #ifndef DC
 #pragma pack (1)
 #endif

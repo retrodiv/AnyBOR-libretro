@@ -22,6 +22,7 @@
 #include "anybor_paths.h"
 #include "anybor_abi.h"
 #include "packfile.h"
+#include "anybor_pak_source.h"
 #include "utils.h"
 #include "libco/libco.h"
 #include "anybor_fault.h"
@@ -293,8 +294,8 @@ static int obor_alias_name_equal(const char *left, const char *right)
 int obor_buffer_content_alias(const char *requested, char **buffer,
                               size_t *size)
 {
-    FILE *source;
-    long length;
+    obor_pak_stream *source;
+    int64_t length;
     char *result;
     const char *name = requested;
     if (!buffer || !size || !boot_pak[0] ||
@@ -311,23 +312,24 @@ int obor_buffer_content_alias(const char *requested, char **buffer,
     if (content_alias_name[0] &&
         !obor_alias_name_equal(content_alias_name, name))
         return 0;
-    source = fopen(boot_pak, "rb");
+    source = obor_pak_stream_open(boot_pak);
     if (!source)
         return 0;
-    if (fseek(source, 0, SEEK_END) != 0 ||
-        (length = ftell(source)) < 0 ||
-        fseek(source, 0, SEEK_SET) != 0) {
-        fclose(source);
+    if (obor_pak_stream_seek(source, 0, SEEK_END) != 0 ||
+        (length = obor_pak_stream_tell(source)) < 0 ||
+        (uint64_t)length >= SIZE_MAX ||
+        obor_pak_stream_seek(source, 0, SEEK_SET) != 0) {
+        obor_pak_stream_close(source);
         return 0;
     }
     result = (char *)malloc((size_t)length + 1);
-    if (!result || fread(result, 1, (size_t)length, source) !=
+    if (!result || obor_pak_stream_read(result, 1, (size_t)length, source) !=
                        (size_t)length) {
         free(result);
-        fclose(source);
+        obor_pak_stream_close(source);
         return 0;
     }
-    fclose(source);
+    obor_pak_stream_close(source);
     result[length] = 0;
     strncpy(content_alias_name, name, sizeof(content_alias_name) - 1);
     content_alias_name[sizeof(content_alias_name) - 1] = 0;
@@ -811,6 +813,7 @@ capture_cwd:
         goto fail;
 
     if (!obor_paths_set_root(engine_cwd)) goto fail;
+    obor_pak_source_set(info->pak_source);
 
     /* The engine runs on a dedicated ~16 MB stack inside the snapshot arena
      * (fixed VA, guard page below) — see anybor_alloc.c. */

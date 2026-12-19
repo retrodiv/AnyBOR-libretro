@@ -2,6 +2,7 @@
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> */
 #ifndef OBOR_NATIVE_METADATA_H
 #define OBOR_NATIVE_METADATA_H
+#include "anybor_pak_source.h"
 #include "anybor_file_io.h"
 #include <ctype.h>
 #include <limits.h>
@@ -82,12 +83,12 @@ static char *obor_native_text(const obor_native_directory *pak,
     if (member->matches != 1 || member->size > maximum || obor_detection_expired(pak->started)) return NULL;
     char *text = (char *)malloc((size_t)member->size + 1);
     if (!text) return NULL;
-    FILE *file = obor_fopen(pak->volumes.volumes[member->volume].path, "rb");
+    obor_pak_stream *file = obor_pak_stream_open(pak->volumes.volumes[member->volume].path);
     if (!file) { free(text); return NULL; }
-    bool ok = !obor_file_seek64(file, member->start, SEEK_SET) &&
-        fread(text, 1, member->size, file) == member->size &&
+    bool ok = !obor_pak_stream_seek(file, member->start, SEEK_SET) &&
+        obor_pak_stream_read(text, 1, member->size, file) == member->size &&
         !memchr(text, 0, member->size) && !obor_detection_expired(pak->started);
-    fclose(file);
+    obor_pak_stream_close(file);
     if (!ok) { free(text); return NULL; }
     text[member->size] = 0;
     return text;

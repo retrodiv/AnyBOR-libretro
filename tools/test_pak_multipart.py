@@ -32,6 +32,8 @@ class PakMultipartTests(unittest.TestCase):
 #include "anybor_pak_validate.h"
 #include "anybor_video_config.h"
 #include "anybor_pak_multipart.h"
+#include "anybor_pak_source.h"
+const obor_pak_source *obor_pak_source_current(void) { return NULL; }
 int main(int argc, char **argv) {
     assert(argc >= 2);
     obor_pak_volumes pak;

@@ -216,10 +216,147 @@ static int obor_zip_hash_read(void *context, uint64_t offset, void *data, size_t
 #include "anybor_nested_archive.h"
 #include "anybor_loose_prepare.h"
 
+struct obor_zip_entry_check {
+    unsigned char prefix[8];
+    size_t count;
+};
+
+static size_t obor_zip_check_entry(void *opaque, mz_uint64 offset,
+                                   const void *data, size_t size)
+{
+    auto &check = *(obor_zip_entry_check *)opaque;
+    if (offset < sizeof(check.prefix)) {
+        size_t count = sizeof(check.prefix) - (size_t)offset;
+        if (count > size) count = size;
+        memcpy(check.prefix + offset, data, count);
+        check.count = (size_t)offset + count;
+    }
+    obor_prepare_advance(size);
+    return obor_prepare_checkpoint() ? size : 0;
+}
+
+/* Return to the ordinary preparation path whenever resolving the game
+ * depends on extraction, a transform, or archive composition. */
+static bool obor_zip_stored_pak(mz_zip_archive *archive, const char *path,
+                               const obor_zip_content_entries &entries, unsigned count,
+                               const char *system_dir, obor_content_choice &choice,
+                               char *out, size_t out_cap, obor_prepare_range progress)
+{
+    const obor_zip_content_entry *pak = NULL, *descriptor_entry = NULL;
+    if (choice.transform[0] || choice.function.program_size) return false;
+    for (unsigned i = 0; i < count; ++i) {
+        const auto &entry = entries.data[i];
+        if (entry.directory) continue;
+        size_t bytes = strlen(entry.lower);
+        const char *name = strrchr(entry.lower, '/');
+        name = name ? name + 1 : entry.lower;
+        const char *extension = strrchr(name, '.');
+        if (extension && (!strcmp(extension, ".pak") || !strcmp(extension, ".spk"))) {
+            if (pak || strcmp(extension, ".pak")) return false;
+            pak = &entry;
+        } else if (extension && !strcmp(extension, ".anybor")) {
+            if (descriptor_entry || entry.size > OBOR_DESCRIPTOR_MAX_BYTES) return false;
+            descriptor_entry = &entry;
+        } else if ((bytes >= 15 && !strcmp(entry.lower + bytes - 15, "data/models.txt") &&
+                    (bytes == 15 || entry.lower[bytes - 16] == '/')) ||
+                   obor_engine_binary_name(name)) {
+            return false;
+        }
+    }
+    if (!pak) return false;
+    mz_zip_archive_file_stat stat;
+    if (!mz_zip_reader_file_stat(archive, pak->index, &stat) || stat.m_method ||
+        !stat.m_is_supported || stat.m_comp_size != stat.m_uncomp_size ||
+        archive->m_archive_size > INT64_MAX || stat.m_uncomp_size < 12 ||
+        !mz_zip_validate_file(archive, pak->index, MZ_ZIP_FLAG_VALIDATE_HEADERS_ONLY)) return false;
+    unsigned char header[30];
+    if (mz_zip_read_archive_data(archive, stat.m_local_header_ofs, header, sizeof(header)) != sizeof(header) ||
+        header[8] || header[9] || (header[6] & 1)) return false;
+    uint64_t start = stat.m_local_header_ofs + sizeof(header) +
+                     (header[26] | (header[27] << 8)) + (header[28] | (header[29] << 8));
+    if (start > archive->m_central_directory_file_ofs ||
+        stat.m_uncomp_size > archive->m_central_directory_file_ofs - start) return false;
+
+    obor_descriptor descriptor = {};
+    if (descriptor_entry) {
+        size_t bytes = 0;
+        char *data = (char *)mz_zip_reader_extract_to_heap(archive, descriptor_entry->index, &bytes, 0);
+        bool parsed = data && bytes == descriptor_entry->size &&
+                      obor_descriptor_parse(data, bytes, descriptor, false);
+        mz_free(data);
+        if (!parsed || descriptor.transform[0] || descriptor.function.program_size) return false;
+        const char *base = strrchr(descriptor_entry->name, '/');
+        size_t prefix = base ? (size_t)(base - descriptor_entry->name + 1) : 0;
+        char target[1024];
+        int written = snprintf(target, sizeof(target), "%.*s%s", (int)prefix,
+                               descriptor_entry->name, descriptor.payload);
+        if (written < 0 || (size_t)written >= sizeof(target) || strcasecmp(target, pak->name))
+            return false;
+    }
+
+    obor_input_transform transform;
+    if (!obor_transform_load(system_dir, transform) || transform.program) return false;
+
+    obor_pak_source source = {};
+    int written = snprintf(source.path, sizeof(source.path), "%s/%s", path, pak->name);
+    if (written < 0 || (size_t)written >= sizeof(source.path) || (size_t)written >= out_cap ||
+        strlen(path) >= sizeof(source.archive) || strlen(source.path) >= sizeof(choice.source))
+        return false;
+    snprintf(source.archive, sizeof(source.archive), "%s", path);
+    source.offset = (int64_t)start;
+    source.size = (int64_t)stat.m_uncomp_size;
+    source.archive_size = (int64_t)archive->m_archive_size;
+    /* Check for multipart or repaired PACK before admitting the direct path. */
+    unsigned char pack[8];
+    if (mz_zip_read_archive_data(archive, start, pack, sizeof(pack)) != sizeof(pack) ||
+        memcmp(pack, "PACK\0\0\0\0", sizeof(pack))) return false;
+    obor_current_pak_source = source;
+    bool valid = obor_game_recognizable(source.path, true);
+    obor_current_pak_source = {};
+    if (!valid) return false;
+
+    /* Keep the same CRC check as extraction, but never write the payload.
+     * Probe other entries too so nested ZIP/RAR games take the existing path. */
+    uint64_t total = 0;
+    for (unsigned i = 0; i < count; ++i)
+        if (!entries.data[i].directory) total += entries.data[i].size;
+    obor_prepare_stage(progress, OBOR_PREPARE_SCAN_END, OBOR_PREPARE_BULK_END, total);
+    for (unsigned i = 0; i < count; ++i) {
+        const auto &entry = entries.data[i];
+        if (entry.directory || &entry == pak) continue;
+        obor_zip_entry_check check = {};
+        if (!mz_zip_reader_extract_to_callback(archive, entry.index, obor_zip_check_entry, &check, 0) ||
+            (check.count >= 2 && !memcmp(check.prefix, "MZ", 2)) ||
+            (check.count >= 4 && (!memcmp(check.prefix, "PK\3\4", 4) ||
+                                  !memcmp(check.prefix, "PK\5\6", 4))) ||
+            (check.count == 8 && !memcmp(check.prefix, "Rar!\x1a\x07\x01\0", 8)))
+            return false;
+    }
+    obor_zip_entry_check check = {};
+    if (!mz_zip_reader_extract_to_callback(archive, pak->index, obor_zip_check_entry, &check, 0) ||
+        !obor_prepare_checkpoint()) return false;
+    obor_content_choice resolved = choice;
+    if (!obor_descriptor_settings(resolved, descriptor)) return false;
+    snprintf(resolved.archive, sizeof(resolved.archive), "%s", path);
+    snprintf(resolved.source, sizeof(resolved.source), "%s", source.path);
+    if (descriptor_entry) {
+        OBOR_LOG_IGNORED_DESCRIPTOR(descriptor, descriptor_entry->name);
+        snprintf(resolved.zip_descriptor, sizeof(resolved.zip_descriptor), "%s", descriptor_entry->name);
+        if (g_content_override_directives)
+            snprintf(resolved.zip_engine, sizeof(resolved.zip_engine), "%s", descriptor.engine);
+    }
+    choice = resolved;
+    obor_current_pak_source = source;
+    memcpy(out, source.path, (size_t)written + 1);
+    log_cb(RETRO_LOG_INFO, "[OpenBOR] zip: reading stored PAK in place\n");
+    return true;
+}
+
 static int obor_zip_prepare(const char *zip_path, const char *save_dir,
                             char *out, size_t out_cap, const char *system_dir = NULL,
                             obor_engine_identity *engine_identity = NULL,
-                            obor_content_choice *content_choice = NULL)
+                            obor_content_choice *content_choice = NULL,
+                            bool direct_stored_pak = false)
 {
     obor_prepare_range progress = obor_prepare_phase;
     obor_prepare_stage(progress, 0, OBOR_PREPARE_SCAN_END, 0);
@@ -288,6 +425,13 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
         }
     }
     obor_zip_unify_case(entries.data, count);
+    if (direct_stored_pak && content_choice &&
+        obor_zip_stored_pak(za, zip_path, entries, count, system_dir, *content_choice,
+                            out, out_cap, progress)) {
+        if (engine_identity) *engine_identity = {};
+        return 1;
+    }
+    if (!obor_prepare_checkpoint()) return 0;
     char parent[1200], cache[1400], marker[1500];
     if (!obor_storage_parent(save_dir, "zipcache", parent, sizeof(parent))) return 0;
     if (!obor_zip_cache_directory(parent, zip_path, digest, za->m_archive_size,

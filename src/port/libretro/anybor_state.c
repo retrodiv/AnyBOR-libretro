@@ -35,6 +35,7 @@
 #include <string.h>
 #include <time.h>
 #include "anybor_runtime.h"
+#include "anybor_pak_source.h"
 #include "anybor_write_watch.h"
 #include "anybor_snapshot_cache.h"
 #include "anybor_resources.h"
@@ -582,18 +583,22 @@ static uint64_t cold_pack_reserve(void)
 {
     unsigned char h[8], d[4];
     uint64_t result = 0;
-    FILE *fp = fopen(packfile, "rb");
-    if (!fp)
+    const obor_pak_source *source = obor_pak_source_for(packfile);
+    FILE *file = fopen(source ? source->archive : packfile, "rb");
+    obor_pak_stream stream;
+    if (!obor_pak_stream_attach(&stream, file, source)) {
+        if (file) fclose(file);
         return 0;
-    if (fread(h, 1, sizeof(h), fp) == sizeof(h) &&
+    }
+    if (obor_pak_stream_read(h, 1, sizeof(h), &stream) == sizeof(h) &&
         !memcmp(h, "PACK\0\0\0\0", sizeof(h)) &&
-        !fseek(fp, -4, SEEK_END) && fread(d, 1, sizeof(d), fp) == sizeof(d)) {
+        !obor_pak_stream_seek(&stream, -4, SEEK_END) && obor_pak_stream_read(d, 1, sizeof(d), &stream) == sizeof(d)) {
         uint64_t directory = (uint64_t)d[0] | (uint64_t)d[1] << 8 |
                              (uint64_t)d[2] << 16 | (uint64_t)d[3] << 24;
         if (directory > 8 && directory < OBOR_ARENA_MAX_SZ)
             result = directory - 8;
     }
-    fclose(fp);
+    fclose(file);
     return result;
 }
 
