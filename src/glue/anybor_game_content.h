@@ -53,6 +53,20 @@ static obor_pak_stream *obor_game_asset(const char *content, bool packed, const 
     char safe[512];
     if (!obor_zip_safe_name(asset, safe, sizeof(safe))) return NULL;
     if (!packed) {
+        /* A loose game read in place from its ZIP has no directory to list;
+         * the archive index answers, ignoring case as the disk lookup does. */
+        const obor_zip_loose *loose = obor_zip_loose_current();
+        char key[4096];
+        if (loose && obor_zip_loose_key(loose, content, key, sizeof(key), 0) && !key[0]) {
+            if (!obor_zip_loose_key(loose, safe, key, sizeof(key), 1)) return NULL;
+            const obor_zip_loose_entry *entry = obor_zip_loose_find(loose, key);
+            char member[4096];
+            if (!entry || entry->size < 0 || (uint64_t)entry->size > UINT32_MAX ||
+                snprintf(member, sizeof(member), "%s/%s", loose->path, key) >= (int)sizeof(member))
+                return NULL;
+            *size = (uint32_t)entry->size;
+            return obor_pak_stream_open(member);
+        }
         char path[4096];
         if (!obor_game_disk_path(content, safe, path, sizeof(path))) return NULL;
         struct stat st;

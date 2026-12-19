@@ -27,7 +27,7 @@
 extern "C" {
 #endif
 
-#define OBOR_ABI_VERSION 18u
+#define OBOR_ABI_VERSION 19u
 
 #define OBOR_EXIT_MEMORY_FAULT (-2)
 #define OBOR_LOW_RAM_MESSAGE "Not enough RAM to run this game."
@@ -145,6 +145,7 @@ typedef struct {
                                 * raw_dir, to the mod ROOT (the directory
                                 * that contains data/) */
     const struct obor_pak_source *pak_source; /* Optional read-only view of a ZIP member. */
+    const struct obor_zip_loose *zip_loose;   /* Optional read-only view of a loose game in a ZIP (raw_dir). */
     const char *save_dir;      /* required per-game writable root; engine appends <profile_key>/ */
     const char *log_dir;       /* writable dir for Logs/  (may be NULL -> save_dir) */
     int32_t     arena_reserved; /* 1 only if this loaded core owns the entire range */

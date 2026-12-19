@@ -714,8 +714,14 @@ int32_t obor_boot(const obor_boot_info *info)
         /* Unpacked mod: relative engine I/O uses the mod root, so
          * isRawData() can see data/. All mutable output is routed
          * to the frontend save directory, never into the content tree. */
-        if (obor_chdir(info->pak_path) != 0)
+        if (info->zip_loose) {
+            /* A loose game stored in a ZIP has no directory: the engine
+             * reads its members through the archive index. Its working
+             * directory is an empty anchor, entered below. */
+            if (!info->zip_loose->count) goto fail;
+        } else if (obor_chdir(info->pak_path) != 0) {
             goto fail;
+        }
         boot_dbg("boot: raw dir mode");
         const char *tail = strrchr(info->pak_path, '/');
 #ifdef _WIN32
@@ -751,6 +757,19 @@ int32_t obor_boot(const obor_boot_info *info)
         if (!obor_make_dir(savesDir)) goto fail;
         if (!obor_make_dir(logsDir)) goto fail;
         if (!obor_make_dir(screenShotsDir)) goto fail;
+        if (info->zip_loose) {
+            /* isRawData() looks for data/ in the working directory; the
+             * files themselves come from the archive, so the directory is
+             * empty and persists between runs. */
+            char anchor[MAX_FILENAME_LEN], data[MAX_FILENAME_LEN];
+            int an = snprintf(anchor, sizeof(anchor), "%s/ZipContent", root);
+            int dn = snprintf(data, sizeof(data), "%s/data", anchor);
+            if (an < 0 || (size_t)an >= sizeof(anchor) ||
+                dn < 0 || (size_t)dn >= sizeof(data) ||
+                !obor_make_dir(anchor) || !obor_make_dir(data) ||
+                obor_chdir(anchor) != 0)
+                goto fail;
+        }
         if (info->sample_rate > 0)
             obor_snd_rate = info->sample_rate;
         packfile_mode(0);
@@ -814,6 +833,7 @@ capture_cwd:
 
     if (!obor_paths_set_root(engine_cwd)) goto fail;
     obor_pak_source_set(info->pak_source);
+    obor_zip_loose_set(info->raw_dir ? info->zip_loose : NULL);
 
     /* The engine runs on a dedicated ~16 MB stack inside the snapshot arena
      * (fixed VA, guard page below) — see anybor_alloc.c. */
@@ -1116,5 +1136,6 @@ void obor_shutdown(void)
 #endif
     obor_arena_release();
     clear_engine_directory();
+    obor_zip_loose_set(NULL);
     engine_cwd[0] = '\0';
 }

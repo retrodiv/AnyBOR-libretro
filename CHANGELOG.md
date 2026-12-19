@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.101
+
+- Read a loose game directly from its ZIP when every file is uncompressed and
+  no content transform applies, instead of extracting it to the cache. The ZIP
+  stays read-only; saves, settings and logs keep their usual locations. ZIP
+  Loading Mode in Development is now `Read Stored ZIP Content In Place`
+  (default) or `Always Extract to Cache`; the earlier option key and its value
+  `Read Stored PAKs In Place` are removed without migration. Compressed
+  members, nested archives, descriptors and transforms use the cache.
+
 ## 0.3.100
 
 - Read a supported uncompressed PAK directly from its ZIP when no content

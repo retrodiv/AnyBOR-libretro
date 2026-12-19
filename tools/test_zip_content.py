@@ -11,8 +11,10 @@ import shlex
 import struct
 import subprocess
 import tempfile
+import shutil
 import unittest
 import zipfile
+import zlib
 from native_sanitizers import sanitizer_environment
 from make_fixture import write_pak, files as diagnostic_files
 
@@ -71,6 +73,38 @@ int main(int argc, char **argv) {
     }
     printf("%d %d %d %s\n",ok,identity.status,
         identity.status==OBOR_ENGINE_IDENTIFIED?identity.engine->build:0,path);
+    if (ok && obor_zip_loose_current()) {
+        const obor_zip_loose *loose = obor_zip_loose_current();
+        printf("loose %u %s\n", loose->count, loose->path);
+        for (uint32_t i = 0; i < loose->count; ++i) {
+            char member[4200];
+            snprintf(member, sizeof(member), "%s/%s", loose->path, loose->entries[i].name);
+            obor_pak_stream *file = obor_pak_stream_open(member);
+            if (!file) return 5;
+            unsigned long crc = mz_crc32(MZ_CRC32_INIT, NULL, 0);
+            unsigned char block[257];
+            size_t got, total = 0;
+            while ((got = obor_pak_stream_read(block, 1, sizeof(block), file)) != 0) {
+                crc = mz_crc32(crc, block, got); total += got;
+            }
+            if ((int64_t)total != loose->entries[i].size || obor_pak_stream_getc(file) != EOF ||
+                obor_pak_stream_tell(file) != loose->entries[i].size ||
+                obor_pak_stream_seek(file, -1, SEEK_SET) == 0) return 6;
+            obor_pak_stream_close(file);
+            printf("%s %zu %08lx\n", loose->entries[i].name, total, crc);
+        }
+        char key[64];
+        if (!obor_zip_loose_key(loose, "Data\\Chars/./BLOCK.TXT", key, sizeof(key), 1) ||
+            strcmp(key, "data/chars/block.txt") || !obor_zip_loose_find(loose, key) ||
+            obor_zip_loose_key(loose, "data/../models.txt", key, sizeof(key), 1) ||
+            obor_zip_loose_key(loose, "/etc/passwd", key, sizeof(key), 1) ||
+            obor_zip_loose_key(loose, "data/models.txt", key, sizeof(key), 0) ||
+            !obor_zip_loose_key(loose, "data", key, sizeof(key), 1) ||
+            !obor_zip_loose_is_directory(loose, "data") || obor_zip_loose_is_directory(loose, "dat") ||
+            obor_zip_loose_is_directory(loose, "data/models.txt") ||
+            obor_pak_stream_open("/missing/data/models.txt")) return 7;
+        obor_zip_loose_release();
+    }
 }
 ''').replace('@TABLE@', table))
     flags = ['-g', '-O1', '-fsanitize=address,undefined', '-fno-sanitize-recover=all']
@@ -145,6 +179,99 @@ class ZipContentTests(unittest.TestCase):
         self.assertEqual(run.stdout.rstrip().split(' ', 3)[3],
                          str(archive / 'folder/game.pak'))
         self.assertFalse(any((self.folder / 'save').rglob('*.pak')))
+
+    def loose_members(self):
+        track = bytes((i * 7 + 3) & 255 for i in range(3000))
+        return [('Data/Models.TXT', b'# authored\nload Block DATA/chars/Block.txt\n'),
+                ('DATA/Chars/block.txt', b'name Block\ntype player\n'),
+                ('data/music/Track.bin', track),
+                ('Docs/readme.txt', b'About the game\n')]
+
+    def run_loose(self, members, *, direct=True, compression=zipfile.ZIP_STORED, patch=None):
+        archive = self.folder / 'content.zip'
+        with zipfile.ZipFile(archive, 'w', compression=compression) as stream:
+            for name, data in members:
+                stream.writestr(name, data, compression)
+        if patch: patch(archive)
+        env = dict(sanitizer_environment())
+        if direct: env['OBOR_TEST_DIRECT_STORE'] = '1'
+        run = subprocess.run([str(self.binary), str(archive), str(self.folder / 'save')],
+                             capture_output=True, text=True, check=True, timeout=30, env=env)
+        return archive, run
+
+    def cached_files(self):
+        return [path for path in (self.folder / 'save').rglob('*') if path.is_file()]
+
+    def test_stored_loose_game_is_indexed_without_extraction(self):
+        members = self.loose_members()
+        archive, run = self.run_loose(members)
+        lines = run.stdout.splitlines()
+        status, path = lines[0].split(' ', 3)[0], lines[0].split(' ', 3)[3]
+        self.assertEqual(status, '1', run.stderr)
+        self.assertIn('reading 4 stored loose files in place', run.stderr)
+        # The virtual root takes the extraction slot's name, so name-based
+        # detection sees the same string on both routes.
+        root = Path(path).parents[1]
+        self.assertRegex(root.name, r'^content-[0-9a-f]{8}$')
+        self.assertEqual(root.parent.name, 'zipcache')
+        self.assertFalse(root.exists())
+        self.assertEqual(self.cached_files(), [])
+        self.assertEqual(lines[1], 'loose 4 ' + str(root))
+        expected = sorted((name.lower(), len(data), '%08x' % (zlib.crc32(data) & 0xffffffff))
+                          for name, data in members)
+        self.assertEqual(sorted((a, int(b), c) for a, b, c in (line.split(' ') for line in lines[2:])),
+                         expected)
+        self.assertTrue(archive.is_file())
+
+    def test_forced_extraction_of_loose_game_matches_in_place_route(self):
+        members = self.loose_members()
+        _, direct = self.run_loose(members)
+        _, cached = self.run_loose(members, direct=False)
+        self.assertNotIn('loose', cached.stdout)
+        self.assertIn('extracted 4 files', cached.stderr)
+        root = Path(direct.stdout.split(' ', 3)[3].splitlines()[0]).parents[1]
+        extracted = Path(cached.stdout.split(' ', 3)[3].splitlines()[0]).parents[1]
+        self.assertEqual(root, extracted)
+        # Extraction spells each directory once; the lookup ignores case.
+        found = {path.relative_to(extracted).as_posix().lower(): path.read_bytes()
+                 for path in extracted.rglob('*') if path.is_file() and path.name != '.complete'}
+        self.assertEqual(found, {name.lower(): data for name, data in members})
+
+    def test_loose_game_with_other_requirements_keeps_extraction(self):
+        for label, members, compression in (
+                ('deflated', self.loose_members(), zipfile.ZIP_DEFLATED),
+                ('nested root', [('mod/' + name, data) for name, data in self.loose_members()],
+                 zipfile.ZIP_STORED),
+                ('engine program', self.loose_members() + [('OpenBOR.exe', b'MZ' + bytes(64))],
+                 zipfile.ZIP_STORED),
+                ('payload archive', self.loose_members() + [('extra.pak', b'PACK' + bytes(64))],
+                 zipfile.ZIP_STORED),
+                ('descriptor', self.loose_members() + [('game.anybor', b'payload=extra.pak\n')],
+                 zipfile.ZIP_STORED),
+                ('nested zip', self.loose_members() + [('bonus.zip', b'PK\x05\x06' + bytes(18))],
+                 zipfile.ZIP_STORED)):
+            with self.subTest(label=label):
+                shutil.rmtree(self.folder / 'save', ignore_errors=True)
+                _, run = self.run_loose(members, compression=compression)
+                self.assertNotIn('in place', run.stderr)
+                self.assertNotIn('loose', run.stdout)
+
+    def test_loose_game_rejects_damaged_members(self):
+        def damage(archive):
+            data = bytearray(archive.read_bytes())
+            at = data.index(b'About the game')
+            data[at] ^= 1
+            archive.write_bytes(data)
+        _, run = self.run_loose(self.loose_members(), patch=damage)
+        self.assertTrue(run.stdout.startswith('0 '), run.stdout)
+        self.assertNotIn('in place', run.stderr)
+        self.assertEqual(self.cached_files(), [])
+
+    def test_loose_game_that_is_not_recognizable_is_not_read_in_place(self):
+        _, run = self.run_loose([('data/models.txt', b'load Block data/chars/missing.txt\n'),
+                                 ('data/chars/other.txt', b'name Other\n')])
+        self.assertTrue(run.stdout.startswith('0 '), run.stdout)
+        self.assertNotIn('in place', run.stderr)
 
     def test_deflated_pak_keeps_extraction(self):
         archive = self.folder / 'content.zip'
@@ -323,6 +450,158 @@ extern "C" int zip_game_probe(const char *path,const char *save,char *out,size_t
         members = self.game()
         members['data/models.txt'] = b'know Missing data/no.txt\n' * 32 + members['data/models.txt']
         self.assertEqual(self.run_zip(members)[0][0], 0)
+
+
+class LooseZipInPlaceChecks(unittest.TestCase):
+    """Validation done before extraction applies equally to the in-place route."""
+    @classmethod
+    def setUpClass(cls):
+        cls.work = tempfile.TemporaryDirectory(prefix='anybor-loose-direct-')
+        cls.directory = Path(cls.work.name)
+        cls.binary = build_probe(cls.directory)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.work.cleanup()
+
+    def setUp(self):
+        self.case = tempfile.TemporaryDirectory(dir=self.directory)
+        self.folder = Path(self.case.name)
+
+    def tearDown(self):
+        self.case.cleanup()
+
+    def game(self):
+        return [('data/models.txt', b'load Block data/chars/block.txt\n'),
+                ('data/chars/block.txt', b'name Block\ntype player\n'),
+                ('docs/readme.txt', b'About the game\n')]
+
+    def run_stored(self, members, patch=None):
+        archive = self.folder / 'content.zip'
+        with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_STORED) as stream:
+            for name, data in members:
+                stream.writestr(name, data, zipfile.ZIP_STORED)
+        if patch: patch(archive)
+        run = subprocess.run([str(self.binary), str(archive), str(self.folder / 'save')],
+                             capture_output=True, text=True, check=True, timeout=30,
+                             env=dict(sanitizer_environment(), OBOR_TEST_DIRECT_STORE='1'))
+        return run
+
+    def test_paths_collisions_and_limits_are_rejected_before_any_index(self):
+        cases = [[('../escape', b'bad'), *self.game()],
+                 [*self.game(), ('DATA/models.txt', b'load X data/no.txt')],
+                 [('data', b'file'), *self.game()],
+                 [*self.game(), *(('entry-%d' % i, b'') for i in range(8193))]]
+        for members in cases:
+            with self.subTest(names=len(members)):
+                run = self.run_stored(members)
+                self.assertTrue(run.stdout.startswith('0 '), run.stdout)
+                self.assertNotIn('in place', run.stderr)
+
+    def test_member_range_outside_the_file_data_is_not_indexed(self):
+        def lengthen_extra_field(archive):
+            data = bytearray(archive.read_bytes())
+            local = data.rfind(b'PK\x03\x04', 0, data.index(b'docs/readme.txt'))
+            data[local + 28:local + 30] = (0xffff).to_bytes(2, 'little')
+            archive.write_bytes(data)
+        run = self.run_stored(self.game(), lengthen_extra_field)
+        self.assertTrue(run.stdout.startswith('0 '), run.stdout)
+        self.assertNotIn('in place', run.stderr)
+
+    def test_central_directory_size_disagreeing_with_the_local_header_is_not_indexed(self):
+        def shorten_central_size(archive):
+            data = bytearray(archive.read_bytes())
+            central = data.index(b'PK\x01\x02', data.index(b'docs/readme.txt'))
+            for offset in (20, 24):
+                data[central + offset:central + offset + 4] = (3).to_bytes(4, 'little')
+            archive.write_bytes(data)
+        run = self.run_stored(self.game(), shorten_central_size)
+        self.assertTrue(run.stdout.startswith('0 '), run.stdout)
+        self.assertNotIn('in place', run.stderr)
+
+
+@unittest.skipUnless(os.environ.get('OBOR_TEST_CORE'), 'requires OBOR_TEST_CORE, a built core')
+class LooseZipRuntimeTests(unittest.TestCase):
+    """The same loose game, read in place and extracted, behaves identically."""
+    ENGINES = (3400, 6391, 8028)
+
+    @classmethod
+    def setUpClass(cls):
+        from smoke import compile_host
+        cls.work = tempfile.TemporaryDirectory(prefix='anybor-loose-runtime-')
+        cls.root = Path(cls.work.name)
+        cls.host = cls.root / 'host'
+        cls.core = Path(os.environ['OBOR_TEST_CORE']).resolve()
+        compile_host(ROOT, cls.host)
+        members = diagnostic_files()
+        cls.stored = cls.root / 'stored.zip'
+        cls.deflated = cls.root / 'deflated.zip'
+        for path, method in ((cls.stored, zipfile.ZIP_STORED), (cls.deflated, zipfile.ZIP_DEFLATED)):
+            with zipfile.ZipFile(path, 'w', method) as stream:
+                for name, data in members.items():
+                    # Mixed case: the engines look members up ignoring case.
+                    spelled = name.replace('data/chars/block.png', 'Data/Chars/BLOCK.PNG')
+                    stream.writestr(spelled.replace('data/models.txt', 'DATA/Models.txt'), data)
+        pak = cls.root / 'authored.pak'
+        write_pak(pak, members)
+        cls.pak_zip = cls.root / 'pak.zip'
+        with zipfile.ZipFile(cls.pak_zip, 'w') as stream:
+            stream.writestr('authored.pak', pak.read_bytes(), zipfile.ZIP_STORED)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.work.cleanup()
+
+    def run_host(self, archive, mode, engine=None, frames=260, lifecycle=True):
+        folder = Path(tempfile.mkdtemp(dir=self.root))
+        env = dict(os.environ, OBOR_REPLAY_TRACE='0,%d' % (frames - 1), OBOR_CHECK_FDS='1',
+                   OBOR_CHECK_THREADS='1', OBOR_CLEAR_GAME_CACHE='Off', OBOR_CLEAR_ALL_CACHES='Off',
+                   OBOR_INPUT='20-30:start:pulse,60-70:attack:pulse,100-110:start:pulse',
+                   OBOR_ZIP_CONTENT_LOADING_MODE=mode)
+        if engine: env['OBOR_ENGINE'] = str(engine)
+        if lifecycle:
+            env.update(OBOR_SAVE_AT='90', OBOR_SAVE_STATE=str(folder / 'state.bin'),
+                       OBOR_LOAD_AT='170', OBOR_LOAD_STATE=str(folder / 'state.bin'),
+                       OBOR_RESET_AT='220')
+        run = subprocess.run([str(self.host), str(self.core), str(archive), str(folder / 'system'),
+                              str(frames)], capture_output=True, text=True, timeout=240, env=env)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        replay = [line for line in run.stdout.splitlines() if line.startswith('replay_frame')]
+        self.assertEqual(len(replay), frames)
+        cache = [path for path in (folder / 'system/saves/AnyBOR-cache').rglob('*') if path.is_file()]
+        return run, replay, cache
+
+    def test_loose_game_matches_extraction_in_each_engine_family(self):
+        for engine in self.ENGINES:
+            with self.subTest(engine=engine):
+                direct, direct_replay, direct_cache = self.run_host(self.stored, 'Read Stored ZIP Content In Place', engine)
+                cached, cached_replay, cached_cache = self.run_host(self.stored, 'Always Extract to Cache', engine)
+                self.assertEqual(direct.stderr.count('stored loose files in place'), 2, direct.stderr)
+                self.assertEqual(direct_cache, [])
+                self.assertIn('extracted', cached.stderr)
+                self.assertTrue(cached_cache)
+                self.assertEqual(direct_replay, cached_replay)
+                for run in (direct, cached):
+                    self.assertIn('load state at frame 170: ok', run.stdout)
+                    self.assertIn('file_descriptors_restored=1', run.stdout)
+                    self.assertIn('arena_released=1', run.stdout)
+
+    def test_deflated_loose_game_keeps_extraction_in_both_modes(self):
+        for mode in ('Read Stored ZIP Content In Place', 'Always Extract to Cache'):
+            with self.subTest(mode=mode):
+                run, replay, cache = self.run_host(self.deflated, mode, lifecycle=False, frames=60)
+                self.assertNotIn('in place', run.stderr)
+                self.assertIn('extracted', run.stderr)
+                self.assertTrue(cache)
+
+    def test_stored_pak_keeps_its_direct_route_until_extraction_is_forced(self):
+        run, replay, cache = self.run_host(self.pak_zip, 'Read Stored ZIP Content In Place', lifecycle=False, frames=60)
+        self.assertIn('reading stored PAK in place', run.stderr)
+        self.assertEqual(cache, [])
+        forced, forced_replay, forced_cache = self.run_host(self.pak_zip, 'Always Extract to Cache', lifecycle=False, frames=60)
+        self.assertNotIn('in place', forced.stderr)
+        self.assertTrue(forced_cache)
+        self.assertEqual(replay, forced_replay)
 
 
 class LooseCasePathTests(unittest.TestCase):
