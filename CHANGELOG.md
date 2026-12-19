@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.102
+
+- Credit gonzalomvp, author of the v6330-fflns branch of
+  [gonzalomvp/openbor](https://github.com/gonzalomvp/openbor), as the source
+  of the v3.0 6330-lns-010g profile, and record that
+  [AveyondFly/openbor-fflns](https://github.com/AveyondFly/openbor-fflns),
+  uploaded by yizhigai, holds a copy of that branch. The profile itself is
+  unchanged.
+
 ## 0.3.101
 
 - Read a loose game directly from its ZIP when every file is uncompressed and

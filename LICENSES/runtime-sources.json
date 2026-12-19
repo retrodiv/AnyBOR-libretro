@@ -102,7 +102,7 @@
     "bytes": 280
   },
   "OpenBOR-profile-6330-lns-010g-BSD-3-Clause.txt": {
-    "url": "https://raw.githubusercontent.com/AveyondFly/openbor-fflns/cfb4f3a676613714757d4539275482f7c323d6ad/engine/LICENSE",
+    "url": "https://raw.githubusercontent.com/gonzalomvp/openbor/4c8677c2a747b13dbf0e2f9162509ac14a138c9c/engine/LICENSE",
     "sha256": "adfc28feba4d32bb3933b29fe55fd0a6aa746084704c3ee71fc3f732706b9aa4",
     "bytes": 1544,
     "license": "BSD-3-Clause",

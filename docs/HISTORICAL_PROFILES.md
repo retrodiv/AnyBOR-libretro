@@ -497,7 +497,9 @@ complete executable equivalence.
 ## Reconstructed variants
 
 **v3.0 6330-lns-010g** reconstructs Hechelion and Gonzalo MVP's modified
-6330 LNS v0.10g engine from its published initial source. It uses physical
+6330 LNS v0.10g engine from the v6330-fflns branch published by gonzalomvp
+(see [provenance](../PROVENANCE.md) for the source commit and the
+uploaded copy of it). It uses physical
 engine 6391 with explicit profile conditions. Its native contracts cover
 deferred and partial model loading, model unloading, colour and random-player
 selection, Hall of Fame initials/times/difficulties, menus and cheat codes,

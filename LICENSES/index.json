@@ -487,7 +487,7 @@
     "license": "BSD-3-Clause",
     "scope": "Modified6330 source adaptations and own-source regression extracts. Original OpenBOR Team notices and contributor credits are retained.",
     "sha256": "adfc28feba4d32bb3933b29fe55fd0a6aa746084704c3ee71fc3f732706b9aa4",
-    "source": "https://raw.githubusercontent.com/AveyondFly/openbor-fflns/cfb4f3a676613714757d4539275482f7c323d6ad/engine/LICENSE"
+    "source": "https://raw.githubusercontent.com/gonzalomvp/openbor/4c8677c2a747b13dbf0e2f9162509ac14a138c9c/engine/LICENSE"
   },
   {
     "file": "LICENSES/OpenBOR-profile-7735-BSD-3-Clause.txt",

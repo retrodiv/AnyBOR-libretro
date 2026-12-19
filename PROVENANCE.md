@@ -238,12 +238,26 @@ It provides only generic buffer execution and source compilation.
 
 
 The v3.0 6330-lns-010g profile reconstructs the modified 6330 LNS v0.10g engine
-with LNS Enhancements by Hechelion and Gonzalo MVP, from the initial
-[AveyondFly/openbor-fflns source](https://github.com/AveyondFly/openbor-fflns/commit/cfb4f3a676613714757d4539275482f7c323d6ad)
-uploaded by yizhigai. The adapted portions cover model loading/unloading,
+with LNS Enhancements by Hechelion and Gonzalo MVP, from the
+[v6330-fflns branch of gonzalomvp/openbor](https://github.com/gonzalomvp/openbor/tree/4c8677c2a747b13dbf0e2f9162509ac14a138c9c)
+at commit `4c8677c2a747b13dbf0e2f9162509ac14a138c9c`. Its author, gonzalomvp,
+applied the LNS patches to OpenBOR 6330 and then extended it with random
+player selection, a rewritten score and Hall of Fame system, on-demand
+loading of player models, flash, explosion and projectile-wall properties,
+attack-direction overrides and new life bar colour ranges. The adapted
+portions cover model loading/unloading,
 character selection, score/settings records, menus, combat, model/script
-properties, HUD colours and cached I/O. The baseline excludes later uploader
-changes. OpenBOR's BSD-3-Clause licence and original OpenBOR Team copyright
+properties, HUD colours and cached I/O.
+The repository [AveyondFly/openbor-fflns](https://github.com/AveyondFly/openbor-fflns)
+holds a copy of that branch uploaded by yizhigai as commit
+`cfb4f3a676613714757d4539275482f7c323d6ad`. It is not the source of this
+profile: its engine files equal the branch tip except for code of a handheld
+console port and its build scripts, which this core does not use, so it
+adds no behaviour, and it carries no history. The profile's regression
+fixtures cite it only as a byte-level verification reference. The
+uploader's later changes (PAKs over 4 GB, a console port, window scaling)
+are not part of the profile; the PACK 1.1 adapter below is independent of
+them. OpenBOR's BSD-3-Clause licence and original OpenBOR Team copyright
 notices apply and are retained. Attribution identifies the contributors;
 it does not imply endorsement or complete binary equivalence.
 The original modified-source BSD grant is retained in

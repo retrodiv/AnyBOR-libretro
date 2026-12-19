@@ -4,7 +4,11 @@ The reference excerpts retain their original OpenBOR terms. The surrounding
 adapters and synthetic controls are original AnyBOR work under BSD-3-Clause.
 Reference sources: official6330 commit4b1705fa37457ab38bc5d0fcc561242019588e32,
 physical6391 commit494708eb34e71d1afda237873907701c4ec3a569, and modified6330
-initial source cfb4f3a676613714757d4539275482f7c323d6ad.
+source: gonzalomvp/openbor, branch v6330-fflns, commit
+4c8677c2a747b13dbf0e2f9162509ac14a138c9c. The excerpts were taken from the
+AveyondFly/openbor-fflns copy of it, commit
+cfb4f3a676613714757d4539275482f7c323d6ad, whose engine files equal that
+branch tip apart from code this core does not use.
 
 Retained file-header notices:
 Copyright (c) 2004 - 2013 OpenBOR Team
