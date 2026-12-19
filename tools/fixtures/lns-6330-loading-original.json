@@ -2,11 +2,11 @@
   "schema": 1,
   "license": "BSD-3-Clause",
   "copyright": "Copyright (c) 2004 - 2013 OpenBOR Team",
-  "source_repository": "https://github.com/AveyondFly/openbor-fflns",
+  "source_repository": "https://github.com/gonzalomvp/openbor",
   "scope": "Native quick-filter policy, first-type metadata ordering, lazy resolution and selection replacement. Not complete model parsing, saved-state or game acceptance.",
   "contexts": {
     "lns": {
-      "commit": "cfb4f3a676613714757d4539275482f7c323d6ad",
+      "commit": "4c8677c2a747b13dbf0e2f9162509ac14a138c9c",
       "spawn": "    if(!model)\n    {\n        if(index < 0 && name)\n        {\n          index = get_cached_model_index(name);\n        }\n        if(index >= 0)\n        {\n          model = model_cache[index].model;\n          if(!model)\n          {\n            model = load_cached_model(model_cache[index].name, \"spawn\", 3, false);\n            if(model)\n            {\n              count_frames = 0;\n              for(i = 0; i < max_animations; ++i)\n              {\n                anim = model->animation[i];\n                if(anim)\n                {\n                  count_frames += anim->numframes;\n                }\n              }\n              if(count_frames > 10 && model->type != TYPE_PLAYER && model->type != TYPE_TEXTBOX)\n              {\n                update_model_loadflag(model, 0);\n                printf(\"Locked in memory model %s with %d frames\\n\", model->name, count_frames);\n              }\n            }\n          }\n        }\n    }\n\n",
       "change": "    if(!newmodel)\n    {\n        if(index >= 0)\n        {\n            newmodel = model_cache[index].model;\n            if (!newmodel)\n            {\n              newmodel = load_cached_model(model_cache[index].name, \"change_model\", 3, false);\n            }\n        }\n        else\n        {\n            newmodel = findmodel(modelname);\n            if (!newmodel)\n            {\n              newmodel = load_cached_model(modelname, \"change_model\", 3, false);\n            }\n        }\n    }\n",
       "player": "    index &= 3;\n\n//    model = find_model(player[index].name);\n//    if(model == NULL) return;\n    model = findmodel(player[index].name);\n    if(model && model->quickload)\n    {\n      unload_model(model);\n      load_cached_model(player[index].name, \"spawn_player\", 3, false);\n    }\n\n",

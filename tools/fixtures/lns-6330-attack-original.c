@@ -2,8 +2,8 @@
  * OpenBOR - Copyright (c) 2004 - 2013 OpenBOR Team.
  * BSD-3-Clause; retain the OpenBOR license distributed with this source.
  * LNS enhancements credited to Hechelion and Gonzalo MVP.
- * Original: AveyondFly/openbor-fflns
- * cfb4f3a676613714757d4539275482f7c323d6ad, engine/openbor.c.
+ * Original: gonzalomvp/openbor
+ * 4c8677c2a747b13dbf0e2f9162509ac14a138c9c, engine/openbor.c.
  * Function names and the provider entity type are renamed for comparison.
  */
 #define MAX_ATTACK_IDS 100

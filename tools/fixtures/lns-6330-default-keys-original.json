@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_commit": "cfb4f3a676613714757d4539275482f7c323d6ad",
+  "source_commit": "4c8677c2a747b13dbf0e2f9162509ac14a138c9c",
   "source_sdl_sha256": "75e26757a4e1f85196abf9075ec04a4d461c72e6a1b3c61cf66c9d46439cf8bb",
   "original_helper": "int allow_default_keys()\n{\n    int allowed = 0;\n\n    // allow default keys if not playing a level and not in select screen\n    if (level == NULL)\n    {\n        allowed = !selectScreen;\n    }\n    // during levels only allow default keys in pause\n    else\n    {\n       allowed = _pause;\n    }\n\n    return allowed;\n}\n",
   "original_fallback": "        //White Dragon: Set input from default keys overriding previous keys\n        //Default keys are available just if no configured keys are pressed!\n        if (player <= 0 && !k && allow_default_keys())\n        {\n            for(i = 0; i < JOY_MAX_INPUTS; i++)\n            {\n                t = default_control.settings[i];\n                if(t >= SDLK_FIRST && t < SDLK_LAST){\n                    if(keystate_def[t]) k |= (1<<i);\n                }\n            }\n        }\n",

@@ -48,8 +48,8 @@
       "saved_game_version": "#define\t\tCV_SAVED_GAME\t\t0x00033747"
     },
     "lns": {
-      "commit": "cfb4f3a676613714757d4539275482f7c323d6ad",
-      "source_sha256": "a9ba99ecd9b118a06c322794270b3d96b87e4351155e6cb5aa6ea3c6e16b6d92",
+      "commit": "4c8677c2a747b13dbf0e2f9162509ac14a138c9c",
+      "source_sha256": "6f7e80182eeb003f25c58e9024737d9a6ebf0ad2b86c37e979d6300af9d9ded6",
       "header_sha256": "20431b28fa91cde50ae1b7ed6acb5fb0fe3c7c5f436b729b86dc3cffc3b357b5",
       "progress": [
         "update_loading(&loadingbg[0], 0, 1);",

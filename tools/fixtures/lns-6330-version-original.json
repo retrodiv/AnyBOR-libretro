@@ -16,7 +16,7 @@
       "version_defines": "#define VERSION_H\n#define VERSION_NAME \"OpenBOR\"\n#define VERSION_MAJOR \"3\"\n#define VERSION_MINOR \"0\"\n#define VERSION_BUILD \"\"\n#define VERSION \"v\"VERSION_MAJOR\".\"VERSION_MINOR\" Build \"VERSION_BUILD"
     },
     "lns": {
-      "commit": "cfb4f3a676613714757d4539275482f7c323d6ad",
+      "commit": "4c8677c2a747b13dbf0e2f9162509ac14a138c9c",
       "header_sha256": "20431b28fa91cde50ae1b7ed6acb5fb0fe3c7c5f436b729b86dc3cffc3b357b5",
       "default_shutdown_macro": "#define\t\tDEFAULT_SHUTDOWN_MESSAGE \\\n\t\t\t\"OpenBOR \" VERSION \", Compile Date: \" __DATE__ \"\\n\" \\\n\t\t\t\"Presented by the OpenBOR Team.\\n\" \\\n\t\t\t\"www.chronocrash.com\\n\"\\\n\t\t\t\"OpenBOR is the open source continuation of Beats of Rage by Senile Team.\\n\" \\\n\t\t\t\"\\n\" \\\n\t\t\t\"Special thanks to SEGA and SNK.\\n\\n\"",
       "version_header_sha256": "87beb414ec242d561656f2ea03e9fca7d282e91e78db2054b74db8e8e2252f09",

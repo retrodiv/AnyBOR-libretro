@@ -50,9 +50,9 @@
       }
     },
     "lns": {
-      "commit": "cfb4f3a676613714757d4539275482f7c323d6ad",
+      "commit": "4c8677c2a747b13dbf0e2f9162509ac14a138c9c",
       "sources": {
-        "openbor.c": "a9ba99ecd9b118a06c322794270b3d96b87e4351155e6cb5aa6ea3c6e16b6d92",
+        "openbor.c": "6f7e80182eeb003f25c58e9024737d9a6ebf0ad2b86c37e979d6300af9d9ded6",
         "openbor.h": "20431b28fa91cde50ae1b7ed6acb5fb0fe3c7c5f436b729b86dc3cffc3b357b5"
       },
       "enum": "typedef enum\n{\n    /*\n    Key id enum.\n    Damon V. Caskey\n    2013-12-27\n    */\n\n    SDID_MOVEUP,\n    SDID_MOVEDOWN,\n    SDID_MOVELEFT,\n    SDID_MOVERIGHT,\n    SDID_ATTACK,\n    SDID_ATTACK3,\n    SDID_ATTACK4,\n    SDID_JUMP,\n    SDID_SPECIAL,\n    SDID_ATTACK2,\n    SDID_START,\n    SDID_SCREENSHOT,\n    SDID_ESC\n} e_key_id;",
@@ -67,7 +67,7 @@
         "_liney": "#define _liney(f,l) ((int)(videomodes.vRes/2+(l)*(fontheight((f))+1)))",
         "_menutextm": "#define _menutextm(f, l, shift, s, args...) font_printf(_strmidx(f,s, ##args)+(int)((shift)*(fontmonowidth((f))+1)), _liney(f,l), (f), 0, s, ##args)"
       },
-      "savedata_source_sha256": "04ceb71ff24bce6257df9789d1c047d877fc69bda1de9d41fd3cfbf55f908342",
+      "savedata_source_sha256": "21caf4934810bbd470a752766f679ab19494794e424b20a9593b76be08d88d6c",
       "limits": {
         "MAX_PLAYERS": "#define     MAX_PLAYERS         4",
         "MAX_BTN_NUM": "#define     MAX_BTN_NUM         13"

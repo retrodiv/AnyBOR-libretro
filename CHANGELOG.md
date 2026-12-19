@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.103
+
+- The regression fixtures of the v3.0 6330-lns-010g profile cite the
+  [gonzalomvp/openbor](https://github.com/gonzalomvp/openbor) source commit
+  recorded in its provenance instead of the uploaded copy of it. The profile
+  itself is unchanged.
+
 ## 0.3.102
 
 - Credit gonzalomvp, author of the v6330-fflns branch of

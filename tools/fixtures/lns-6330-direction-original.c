@@ -1,7 +1,7 @@
 /* OpenBOR: Copyright (c) 2004 - 2013 OpenBOR Team.
  * BSD-3-Clause; retain the OpenBOR license distributed with this source.
  * LNS enhancements credited to Hechelion and Gonzalo MVP.
- * LNS: AveyondFly/openbor-fflns, cfb4f3a676613714757d4539275482f7c323d6ad.
+ * LNS: gonzalomvp/openbor, 4c8677c2a747b13dbf0e2f9162509ac14a138c9c.
  * Official: DCurrent/openbor, 4b1705fa37457ab38bc5d0fcc561242019588e32.
  * Both complete checkdamageflip functions; only their names and the self
  * binding are changed for comparison. Provider records are declared by the test.

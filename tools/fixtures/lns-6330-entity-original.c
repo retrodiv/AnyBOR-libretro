@@ -1,6 +1,6 @@
 /* OpenBOR: Copyright (c) 2004 - 2014 OpenBOR Team. BSD-3-Clause.
- * Exact LNS declarations/cases: AveyondFly/openbor-fflns
- * cfb4f3a676613714757d4539275482f7c323d6ad, engine/openborscript.c.
+ * Exact LNS declarations/cases: gonzalomvp/openbor
+ * 4c8677c2a747b13dbf0e2f9162509ac14a138c9c, engine/openborscript.c.
  * Only identifiers are prefixed; provider records/conversions live in the test. */
 
 

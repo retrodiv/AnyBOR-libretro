@@ -2,7 +2,7 @@
   "schema": 1,
   "contexts": {
     "lns": {
-      "commit": "cfb4f3a676613714757d4539275482f7c323d6ad",
+      "commit": "4c8677c2a747b13dbf0e2f9162509ac14a138c9c",
       "record": "typedef struct\n{\n    unsigned compatibleversion;\n    unsigned highsc[10];\n    char hscoren[10][MAX_NAME_LEN];\n    char hscorei[10][3];\n    bool is1CC[10];\n    unsigned short mode;\n    unsigned short difficulty;\n    unsigned short credits;\n} s_savescore;",
       "max_name_len": 50,
       "functions": {
@@ -22,7 +22,7 @@
         "NUM_INITIALS": 3
       },
       "score_version": {
-        "commit": "cfb4f3a676613714757d4539275482f7c323d6ad",
+        "commit": "4c8677c2a747b13dbf0e2f9162509ac14a138c9c",
         "header_sha256": "20431b28fa91cde50ae1b7ed6acb5fb0fe3c7c5f436b729b86dc3cffc3b357b5",
         "declaration": "#define\t\tCV_HIGH_SCORE\t\t0x00033748",
         "value": 210760,
@@ -74,5 +74,5 @@
   },
   "license": "BSD-3-Clause",
   "copyright": "Copyright (c) 2004 - 2013 OpenBOR Team",
-  "source_repository": "https://github.com/AveyondFly/openbor-fflns"
+  "source_repository": "https://github.com/gonzalomvp/openbor"
 }

@@ -1,7 +1,7 @@
 /* OpenBOR - Copyright (c) 2004 - 2013 OpenBOR Team.
  * BSD-3-Clause; retain the distributed OpenBOR licence.
  * LNS enhancements: Hechelion and Gonzalo MVP.
- * Own source cfb4f3a676613714757d4539275482f7c323d6ad, engine/openbor.c. */
+ * Own source 4c8677c2a747b13dbf0e2f9162509ac14a138c9c, engine/openbor.c. */
 int lns_original_projectile_wall_collision(entity *ent)
 {
     int blocking_wall;

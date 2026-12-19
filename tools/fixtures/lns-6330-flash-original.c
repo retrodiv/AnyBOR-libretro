@@ -2,7 +2,7 @@
  * OpenBOR - Copyright (c) 2004 - 2017 OpenBOR Team.
  * All rights reserved; see the distributed OpenBOR BSD-3-Clause licence.
  * LNS enhancements credited to Hechelion and Gonzalo MVP.
- * LNS cfb4f3a676613714757d4539275482f7c323d6ad; official 6330
+ * LNS 4c8677c2a747b13dbf0e2f9162509ac14a138c9c; official 6330
  * 4b1705fa37457ab38bc5d0fcc561242019588e32. */
 static int lns_original_flash(entity *ent, ScriptVariant **varlist, ScriptVariant **pretvar)
 {
