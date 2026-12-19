@@ -145,7 +145,7 @@ static bool obor_loose_prepare(const char *cache, const char *models,
         if (entry.directory) continue;
         const char *metadata=entry.lower+relative_root;
         size_t metadata_size=strlen(metadata);
-        if (metadata_size>OBOR_TRANSFORM_MAX_METADATA_BYTES || ++files>OBOR_ZIP_MAX_ENTRIES) return false;
+        if (metadata_size>OBOR_TRANSFORM_MAX_METADATA_BYTES || ++files>OBOR_ZIP_MAX_ARCHIVE_ENTRIES) return false;
         FILE *input=obor_fopen(source,"rb");
         if (!input) return false;
         if (obor_file_seek64(input,0,SEEK_END) || obor_file_tell64(input)!=(int64_t)entry.size) {fclose(input);return false;}

@@ -10,6 +10,12 @@
 #include "anybor_pak_validate.h"
 #include "anybor_zip_path.h"
 
+/* Directory entries examined when matching a name ignoring case: every entry
+ * of the largest archive, with the two dot entries. */
+#ifndef OBOR_GAME_LISTING_MAX
+#define OBOR_GAME_LISTING_MAX 131074U
+#endif
+
 static bool obor_game_disk_path(const char *root, const char *asset, char *out, size_t cap)
 {
     if (snprintf(out, cap, "%s", root) >= (int)cap) return false;
@@ -29,7 +35,7 @@ static bool obor_game_disk_path(const char *root, const char *asset, char *out, 
             bool found = false;
             obor_path_entry *entry;
             while ((entry = obor_readdir(directory))) {
-                if (++seen > 8194U) { found = false; break; }
+                if (++seen > OBOR_GAME_LISTING_MAX) { found = false; break; }
                 if (!strcasecmp(name, entry->d_name)) {
                     if (snprintf(candidate, sizeof(candidate), "%s/%s", out, entry->d_name) >= (int)sizeof(candidate)) break;
                     found = true;

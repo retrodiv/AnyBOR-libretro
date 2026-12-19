@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.104
+
+- Load a ZIP of up to 131072 entries. The limit was 8192, which refused games
+  made of many small files, whether stored or compressed, with the generic
+  "Could not load a single OpenBOR game from the ZIP" message. Nested archives
+  inside a ZIP keep the shared 8192-entry quota.
+- A ZIP refused during preparation now names the reason on the error screen
+  and in the log: entry count, unsafe path, link, size or expansion limit,
+  free space, several games, or no game.
+
 ## 0.3.103
 
 - The regression fixtures of the v3.0 6330-lns-010g profile cite the

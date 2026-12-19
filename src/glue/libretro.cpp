@@ -3720,7 +3720,8 @@ static bool load_game(const struct retro_game_info *info, bool retry, bool prepa
                 strcmp(option_value("anybor_zip_content_loading_mode"), "Always Extract to Cache") != 0;
             if (!obor_zip_prepare(g_pak_path, g_save_dir, newpath, sizeof(newpath), system,
                                   &g_zip_engine_identity, &g_content_choice, read_stored_in_place)) {
-                error_reason("Could not load a single OpenBOR game from the ZIP.");
+                error_reason(obor_zip_failure_reason()[0] ? obor_zip_failure_reason() :
+                             "Could not load a single OpenBOR game from the ZIP.");
                 return false;
             }
             strncpy(g_pak_path, newpath, sizeof(g_pak_path) - 1);
@@ -3976,7 +3977,7 @@ static uint32_t loading_capacity(const char *path)
         if (reader.opened) {
             uint64_t total = 0;
             unsigned count = (unsigned)mz_zip_reader_get_num_files(&reader.archive);
-            if (count <= OBOR_ZIP_MAX_ENTRIES) {
+            if (count <= OBOR_ZIP_MAX_ARCHIVE_ENTRIES) {
                 for (unsigned i = 0; i < count; ++i) {
                     mz_zip_archive_file_stat item;
                     if (!mz_zip_reader_file_stat(&reader.archive, i, &item) ||

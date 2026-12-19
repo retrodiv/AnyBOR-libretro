@@ -223,6 +223,20 @@ class ZipContentTests(unittest.TestCase):
                          expected)
         self.assertTrue(archive.is_file())
 
+    def test_stored_loose_game_with_many_small_files_is_read_in_place(self):
+        # More members than the shared quota for nested archives: a large game
+        # is mostly small files, and reading it in place needs no such bound.
+        members = self.loose_members() + [('data/sprites/frame-%d.gif' % i, b'GIF89a%d' % i)
+                                          for i in range(9000)]
+        _, run = self.run_loose(members)
+        self.assertEqual(run.stdout.split(' ', 1)[0], '1', run.stderr)
+        self.assertIn('reading %d stored loose files in place' % len(members), run.stderr)
+        self.assertEqual(self.cached_files(), [])
+        shutil.rmtree(self.folder / 'save', ignore_errors=True)
+        _, cached = self.run_loose(members, direct=False)
+        self.assertEqual(cached.stdout.split(' ', 1)[0], '1', cached.stderr)
+        self.assertIn('extracted %d files' % len(members), cached.stderr)
+
     def test_forced_extraction_of_loose_game_matches_in_place_route(self):
         members = self.loose_members()
         _, direct = self.run_loose(members)
@@ -442,9 +456,34 @@ extern "C" int zip_game_probe(const char *path,const char *save,char *out,size_t
 
     def test_extraction_ratio_and_entry_limits_are_retained(self):
         self.assertEqual(self.run_zip(dict(self.game(), **{'padding.bin': b'\0' * (2 << 20)}))[0][0], 0)
+        # A game of many small files is not refused for its entry count; only
+        # an archive beyond the archive limit is.
         members = self.game()
         members.update(('entry-%d' % i, b'') for i in range(8193))
-        self.assertEqual(self.run_zip(members)[0][0], 0)
+        self.assertEqual(self.run_zip(members)[0][0], 1)
+        members = self.game()
+        members.update(('entry-%d' % i, b'') for i in range(131073))
+        status, _, log = self.run_zip(members)
+        self.assertEqual(status[0], 0)
+        self.assertIn('The ZIP has %d entries; the limit is 131072.' % len(members), log)
+
+    def test_refusals_state_their_reason(self):
+        link = zipfile.ZipInfo('link'); link.create_system = 3; link.external_attr = 0o120777 << 16
+        cases = [([('../escape', b'bad'), *self.game().items()], "'../escape' has an unsafe or unsupported path"),
+                 ([(link, b'data/models.txt'), *self.game().items()], "'link' is a link"),
+                 ([*self.game().items(), ('DATA/models.txt', b'load X data/no.txt')],
+                  'two entries named'),
+                 ([('data', b'file'), *self.game().items()], "'data' is both a file and a folder"),
+                 ([('docs/readme.txt', b'nothing here')], 'holds no data/models.txt or PAK game'),
+                 ([*self.game().items(), ('Paks/unknown.pak', b'unknown')],
+                  'an OpenBOR game and 1 unrecognizable'),
+                 ([*self.game().items(), ('Paks/game.pak', self.pak())],
+                  'holds 2 OpenBOR games')]
+        for members, reason in cases:
+            with self.subTest(reason=reason):
+                status, _, log = self.run_zip(members)
+                self.assertEqual(status[0], 0)
+                self.assertIn(reason, log)
 
     def test_inconclusive_model_reference_observation_is_bounded(self):
         members = self.game()
@@ -491,7 +530,7 @@ class LooseZipInPlaceChecks(unittest.TestCase):
         cases = [[('../escape', b'bad'), *self.game()],
                  [*self.game(), ('DATA/models.txt', b'load X data/no.txt')],
                  [('data', b'file'), *self.game()],
-                 [*self.game(), *(('entry-%d' % i, b'') for i in range(8193))]]
+                 [*self.game(), *(('entry-%d' % i, b'') for i in range(131073))]]
         for members in cases:
             with self.subTest(names=len(members)):
                 run = self.run_stored(members)

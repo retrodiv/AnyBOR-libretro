@@ -209,6 +209,14 @@ struct obor_archive_scope {
     ~obor_archive_scope() { if(value) archive_read_free(value); }
 };
 
+/* Members a nested archive may still add. A ZIP larger than the shared quota
+ * leaves no room, and the subtraction must not wrap. */
+static unsigned obor_archive_room(unsigned count, const obor_zip_content_entries &entries)
+{
+    const uint64_t used = (uint64_t)count + entries.overhead;
+    return used >= OBOR_ZIP_MAX_ENTRIES ? 0 : (unsigned)(OBOR_ZIP_MAX_ENTRIES - used);
+}
+
 /* Check portable collisions before writing, including file/parent conflicts. */
 static obor_zip_content_entry *obor_archive_add(obor_zip_content_entries &entries,
     unsigned &count, const char *prefix, const char *name, bool directory,
@@ -246,7 +254,7 @@ static bool obor_archive_rar(const char *root, const char *path, const char *pre
     uint64_t offset=0,length=0;
     unsigned services=0;uint64_t metadata=0;
     bool ok=obor_archive_rar_offset(file,&offset,&length) && obor_archive_framing(file,offset,length,services,metadata) &&
-        services<=OBOR_ZIP_MAX_ENTRIES-count-entries.overhead && metadata<=(16U<<20)-entries.metadata &&
+        services<=obor_archive_room(count,entries) && metadata<=(16U<<20)-entries.metadata &&
         total<=OBOR_ZIP_MAX_TOTAL-metadata && !obor_archive_seek(file,offset);
     if(ok) {entries.overhead+=services;entries.metadata+=metadata;total+=metadata;}
     if (!ok) { log_cb(RETRO_LOG_ERROR,"[OpenBOR] archive: invalid framing or metadata quota\n");fclose(file);return false; }
@@ -305,7 +313,7 @@ static bool obor_archive_zip(const char *root, const char *path, const char *pre
     mz_zip_archive *archive=&reader.archive;
     if (!reader.opened) return false;
     unsigned files=mz_zip_reader_get_num_files(archive);
-    if (!files || files>OBOR_ZIP_MAX_ENTRIES-count-entries.overhead) return false;
+    if (!files || files>obor_archive_room(count,entries)) return false;
     for (unsigned i=0;i<files;++i) {
         if (!obor_prepare_checkpoint()) return false;
         mz_zip_archive_file_stat st;

@@ -16,12 +16,48 @@
 #include <unistd.h>
 #endif
 
+/* Entries shared by every level of a package that contains nested archives. */
 #define OBOR_ZIP_MAX_ENTRIES 8192U
+/* Entries in the central directory of one ZIP. Large games are many small
+ * files; the byte quotas below bound the work and the disk they can use. */
+#define OBOR_ZIP_MAX_ARCHIVE_ENTRIES 131072U
 #define OBOR_ZIP_MAX_FILE (2ULL << 30)
 #define OBOR_ZIP_MAX_TOTAL (4ULL << 30)
 #define OBOR_ZIP_MAX_RATIO 1000ULL
 
 #include "anybor_zip_path.h"
+#include <stdarg.h>
+
+/* The reason the last obor_zip_prepare refused an archive, for the frontend's
+ * error screen. Empty when the failure has no more specific explanation. */
+static char obor_zip_reason_text[200];
+
+__attribute__((unused)) static const char *obor_zip_failure_reason(void)
+{
+    return obor_zip_reason_text;
+}
+
+/* An archive entry name can hold any byte: show only what is printable. */
+static void obor_zip_printable(const char *in, char *out, size_t cap)
+{
+    size_t i = 0;
+    for (; in && in[i] && i + 1 < cap; i++) {
+        unsigned char c = (unsigned char)in[i];
+        out[i] = (c < 32 || c > 126) ? '?' : (char)c;
+    }
+    if (cap) out[i] = '\0';
+}
+
+static int obor_zip_fail(const char *format, ...) __attribute__((format(printf, 1, 2)));
+static int obor_zip_fail(const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    vsnprintf(obor_zip_reason_text, sizeof(obor_zip_reason_text), format, args);
+    va_end(args);
+    log_cb(RETRO_LOG_ERROR, "[OpenBOR] zip: %s\n", obor_zip_reason_text);
+    return 0;
+}
 
 static size_t obor_zip_write(void *context, mz_uint64 offset, const void *data, size_t size)
 {
@@ -496,42 +532,55 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
                             obor_content_choice *content_choice = NULL,
                             bool direct_stored = false)
 {
+    obor_zip_reason_text[0] = '\0';
     obor_prepare_range progress = obor_prepare_phase;
     obor_prepare_stage(progress, 0, OBOR_PREPARE_SCAN_END, 0);
     obor_zip_reader_scope reader(zip_path);
     mz_zip_archive *za = &reader.archive;
-    if (!reader.opened) return 0;
+    if (!reader.opened)
+        return obor_zip_fail("The ZIP could not be opened or its directory is damaged.");
     char hash[33];
     unsigned char digest[16];
     obor_prepare_stage(progress, 0, OBOR_PREPARE_SCAN_END, za->m_archive_size < 131072 ?
                        za->m_archive_size : 3 * 16384);
-    if (!obor_imohash_read(obor_zip_hash_read, za, za->m_archive_size, digest)) return 0;
+    if (!obor_imohash_read(obor_zip_hash_read, za, za->m_archive_size, digest))
+        return obor_zip_fail("The ZIP could not be read.");
     for (unsigned i = 0; i < sizeof(digest); ++i)
         snprintf(hash + i * 2, 3, "%02x", digest[i]);
     unsigned n = (unsigned)mz_zip_reader_get_num_files(za);
-    if (!n || n > OBOR_ZIP_MAX_ENTRIES) return 0;
+    if (!n) return obor_zip_fail("The ZIP is empty.");
+    if (n > OBOR_ZIP_MAX_ARCHIVE_ENTRIES)
+        return obor_zip_fail("The ZIP has %u entries; the limit is %u.", n,
+                             OBOR_ZIP_MAX_ARCHIVE_ENTRIES);
 
-    obor_zip_content_entries entries(OBOR_ZIP_MAX_ENTRIES);
-    if (!entries.data) return 0;
+    /* Nested archives add their members after these, within the shared
+     * OBOR_ZIP_MAX_ENTRIES quota; a larger ZIP leaves them no room. */
+    obor_zip_content_entries entries(n > OBOR_ZIP_MAX_ENTRIES ? n : OBOR_ZIP_MAX_ENTRIES);
+    if (!entries.data) return obor_zip_fail("Not enough memory to list the ZIP.");
     unsigned count = 0;
     uint64_t total_sz = 0;
     for (unsigned i = 0; i < n; ++i) {
         if (!obor_prepare_checkpoint()) return 0;
         mz_zip_archive_file_stat st;
-        char name[512], low[512];
-        if (!mz_zip_reader_file_stat(za, i, &st) ||
-            !obor_zip_safe_name(st.m_filename, name, sizeof(name)) ||
-            ((st.m_external_attr >> 16) & 0170000) == 0120000 ||
-            st.m_uncomp_size > OBOR_ZIP_MAX_FILE ||
-            total_sz > OBOR_ZIP_MAX_TOTAL - st.m_uncomp_size ||
-            (st.m_uncomp_size > (1U << 20) && (!st.m_comp_size ||
-             st.m_uncomp_size / st.m_comp_size > OBOR_ZIP_MAX_RATIO))) {
-            log_cb(RETRO_LOG_ERROR, "[OpenBOR] zip: unsafe path, link or size quota\n");
-            return 0;
-        }
+        char name[512], low[512], shown[96];
+        if (!mz_zip_reader_file_stat(za, i, &st))
+            return obor_zip_fail("The ZIP entry %u is damaged.", i);
+        obor_zip_printable(st.m_filename, shown, sizeof(shown));
+        if (!obor_zip_safe_name(st.m_filename, name, sizeof(name)))
+            return obor_zip_fail("The ZIP entry '%s' has an unsafe or unsupported path.", shown);
+        if (((st.m_external_attr >> 16) & 0170000) == 0120000)
+            return obor_zip_fail("The ZIP entry '%s' is a link.", shown);
+        if (st.m_uncomp_size > OBOR_ZIP_MAX_FILE)
+            return obor_zip_fail("The ZIP entry '%s' is larger than 2 GiB.", shown);
+        if (total_sz > OBOR_ZIP_MAX_TOTAL - st.m_uncomp_size)
+            return obor_zip_fail("The ZIP expands to more than 4 GiB.");
+        if (st.m_uncomp_size > (1U << 20) && (!st.m_comp_size ||
+             st.m_uncomp_size / st.m_comp_size > OBOR_ZIP_MAX_RATIO))
+            return obor_zip_fail("The ZIP entry '%s' is compressed beyond the 1000:1 limit.", shown);
         total_sz += st.m_uncomp_size;
         obor_zip_lower(name, low, sizeof(low));
-        if (!strcmp(low,".complete")) return 0;
+        if (!strcmp(low,".complete"))
+            return obor_zip_fail("The ZIP contains a reserved '.complete' entry.");
         if (strstr(low, "__macosx/")) continue;
         size_t length = strlen(low);
         if (length && low[length - 1] == '/') low[length - 1] = 0;
@@ -550,7 +599,9 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
         const obor_zip_content_entry *entry = entries.data + i;
         if (i && !strcmp(entry->lower, entries.data[i - 1].lower) &&
             (!entry->directory || !entries.data[i - 1].directory)) {
-            log_cb(RETRO_LOG_ERROR, "[OpenBOR] zip: duplicate portable path\n"); return 0;
+            char shown[96];
+            obor_zip_printable(entry->name, shown, sizeof(shown));
+            return obor_zip_fail("The ZIP has two entries named '%s' apart from case.", shown);
         }
         /* A file cannot also be the parent of another archive member. */
         char ancestor[512];
@@ -559,7 +610,11 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
         while ((slash = strrchr(ancestor, '/'))) {
             *slash = 0;
             const obor_zip_content_entry *parent = obor_zip_find_entry(entries.data, count, ancestor);
-            if (parent && !parent->directory) return 0;
+            if (parent && !parent->directory) {
+                char shown[96];
+                obor_zip_printable(parent->name, shown, sizeof(shown));
+                return obor_zip_fail("The ZIP entry '%s' is both a file and a folder.", shown);
+            }
         }
     }
     obor_zip_unify_case(entries.data, count);
@@ -573,11 +628,14 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
     }
     if (!obor_prepare_checkpoint()) return 0;
     char parent[1200], cache[1400], marker[1500];
-    if (!obor_storage_parent(save_dir, "zipcache", parent, sizeof(parent))) return 0;
+    if (!obor_storage_parent(save_dir, "zipcache", parent, sizeof(parent)))
+        return obor_zip_fail("Could not prepare the ZIP cache directory.");
     if (!obor_zip_cache_directory(parent, zip_path, digest, za->m_archive_size,
-                                  hash, cache, sizeof(cache))) return 0;
+                                  hash, cache, sizeof(cache)))
+        return obor_zip_fail("Could not find a free ZIP cache directory.");
     snprintf(marker, sizeof(marker), "%s/.complete", cache);
-    if (!obor_storage_track(cache)) return 0;
+    if (!obor_storage_track(cache))
+        return obor_zip_fail("Could not prepare the ZIP cache directory.");
     /* Extraction (or the byte comparison that vouches for an existing cache)
      * is the bulk of the work. An external transform will rewrite the payload
      * afterwards, so it takes the second half of the range instead. */
@@ -586,7 +644,8 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
     const unsigned bulk_end = transformed_later ?
         (OBOR_PREPARE_SCAN_END + OBOR_PREPARE_BULK_END) / 2 : OBOR_PREPARE_BULK_END;
     if (!obor_storage_directory(cache) || !obor_zip_marker_ok(marker, hash)) {
-        if (!obor_zip_space_ok(parent, total_sz + (64ULL << 20))) return 0;
+        if (!obor_zip_space_ok(parent, total_sz + (64ULL << 20)))
+            return obor_zip_fail("Not enough free disk space to extract the ZIP.");
 #if defined(_WIN32)
         unsigned long pid = (unsigned long)GetCurrentProcessId();
 #else
@@ -613,10 +672,15 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
             FILE *file = obor_fopen(dst, "wb");
             bool ok = file && mz_zip_reader_extract_to_callback(za, entry->index, obor_zip_write, file, 0);
             if (file && fclose(file)) ok = false;
-            if (!ok) return 0;
+            if (!ok) {
+                char shown[96];
+                obor_zip_printable(entry->name, shown, sizeof(shown));
+                return obor_zip_fail("Could not extract '%s' from the ZIP.", shown);
+            }
             ++extracted;
         }
-        if (!obor_archive_expand(partial.path, entries, count, total_sz, true)) return 0;
+        if (!obor_archive_expand(partial.path, entries, count, total_sz, true))
+            return obor_zip_fail("A nested archive in the ZIP exceeds its limits or is unsupported.");
         char temp_marker[1700];
         snprintf(temp_marker, sizeof(temp_marker), "%s/.complete", partial.path);
         FILE *file = obor_fopen(temp_marker, "wb");
@@ -630,8 +694,10 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
     } else {
         obor_prepare_stage(progress, OBOR_PREPARE_SCAN_END, bulk_end, total_sz);
         for (unsigned i=0;i<count;++i)
-            if (!obor_archive_check_zip(cache,entries.data[i],za,entries.data[i].index)) return 0;
-        if (!obor_archive_expand(cache,entries,count,total_sz,false)) return 0;
+            if (!obor_archive_check_zip(cache,entries.data[i],za,entries.data[i].index))
+                return obor_zip_fail("The cached copy of the ZIP does not match it.");
+        if (!obor_archive_expand(cache,entries,count,total_sz,false))
+            return obor_zip_fail("A nested archive in the ZIP exceeds its limits or is unsupported.");
         log_cb(RETRO_LOG_INFO, "[OpenBOR] zip: using imohash cache\n");
     }
     qsort(entries.data,count,sizeof(*entries.data),obor_zip_compare_entries);
@@ -647,7 +713,7 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
         size_t len = strlen(entry->lower);
         if (entry->directory || len < 7 || strcmp(entry->lower + len - 7, ".anybor")) continue;
         if (descriptor_name[0] || entry->size > OBOR_DESCRIPTOR_MAX_BYTES) {
-            log_cb(RETRO_LOG_ERROR, "[OpenBOR] zip: ambiguous or oversized descriptor\n"); return 0;
+            return obor_zip_fail("The ZIP has more than one .anybor descriptor or one that is too large.");
         }
         char *text = (char *)malloc((size_t)entry->size + 1);
         char path[2200];
@@ -656,7 +722,7 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
                   obor_descriptor_parse(text,(size_t)entry->size,descriptor,false);
         if(input) fclose(input);
         free(text);
-        if (!ok) { log_cb(RETRO_LOG_ERROR, "[OpenBOR] zip: invalid descriptor\n"); return 0; }
+        if (!ok) return obor_zip_fail("The .anybor descriptor in the ZIP is not valid.");
         snprintf(descriptor_name, sizeof(descriptor_name), "%s", entry->name);
         char target[1024], lower[1024];
         const char *base = strrchr(entry->name, '/');
@@ -666,7 +732,7 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
         obor_zip_lower(target, lower, sizeof(lower));
         const obor_zip_content_entry *found = obor_zip_find_entry(entries.data, count, lower);
         if (!found || found->directory) {
-            log_cb(RETRO_LOG_ERROR, "[OpenBOR] zip: descriptor payload not found\n"); return 0;
+            return obor_zip_fail("The .anybor descriptor names a payload that is not in the ZIP.");
         }
         descriptor_target = (int)(found - entries.data);
     }
@@ -734,7 +800,13 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
     }
     if (games != 1 || unknown) {
         log_cb(RETRO_LOG_ERROR, "[OpenBOR] zip: %u recognizable games, %u inconclusive candidates; one game and no inconclusive candidates required\n", games, unknown);
-        return 0;
+        if (games > 1)
+            return obor_zip_fail("The ZIP holds %u OpenBOR games; it must hold exactly one.", games);
+        if (games)
+            return obor_zip_fail("The ZIP holds an OpenBOR game and %u unrecognizable PAK or data/models.txt candidates.", unknown);
+        if (unknown)
+            return obor_zip_fail("The ZIP holds %u PAK or data/models.txt candidates, none a recognizable game.", unknown);
+        return obor_zip_fail("The ZIP holds no data/models.txt or PAK game.");
     }
     if (chosen_raw) {
         char prepared[4096];
@@ -744,8 +816,7 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
         if (!obor_loose_prepare(cache,chosen,source,entries,count,save_dir,system_dir,
                 outer?content_choice->transform:descriptor.transform,
                 outer?&content_choice->function:&descriptor.function,prepared,sizeof(prepared))) {
-            log_cb(RETRO_LOG_ERROR,"[OpenBOR] Could not prepare descriptor-selected loose files.\n");
-            return 0;
+            return obor_zip_fail("Could not prepare the descriptor-selected loose files.");
         }
         snprintf(chosen,sizeof(chosen),"%s",prepared);
     }
