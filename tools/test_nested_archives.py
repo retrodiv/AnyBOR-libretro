@@ -6,6 +6,7 @@ Copyright (c) 2026 retrodiv <retrodiv@proton.me>
 import io
 import os
 from pathlib import Path
+import shutil
 import struct
 import subprocess
 import sys
@@ -126,6 +127,23 @@ static FILE *traced_fopen(const char *path,const char *mode) {
         self.assertEqual(result,(1,1,4000))
         self.assertEqual(self.run_zip({'a.rar':rar(self.game()),'b.rar':rar(self.game())})[0][0],0)
         self.assertEqual(self.run_zip({'a.rar':rar(self.game()),'unknown.pak':b'not a game'})[0][0],0)
+
+    def test_stored_members_that_are_programs_or_wrappers(self):
+        game = list(self.game().items())
+        # A program without an archive after its sections is not a container:
+        # extraction leaves it alone, so the in-place route does too.
+        _, plain = self.run_loose(game + [('tools/converter.exe', b'MZ' + bytes(70))])
+        self.assertEqual(plain.stdout.split(' ', 1)[0], '1', plain.stderr)
+        self.assertIn('stored loose files in place', plain.stderr)
+        # A RAR5 stream after the sections, or bare, is unpacked by extraction.
+        for label, member in (('wrapper', sfx(rar({'extra.txt': b'hello'}))),
+                              ('bare', rar({'extra.txt': b'hello'}))):
+            with self.subTest(label=label):
+                shutil.rmtree(self.folder / 'save', ignore_errors=True)
+                _, run = self.run_loose(game + [('setup.exe', member)])
+                self.assertEqual(run.stdout.split(' ', 1)[0], '1', run.stderr)
+                self.assertNotIn('in place', run.stderr)
+                self.assertIn('extracted', run.stderr)
 
     def test_wrapper_never_enters_engine_identity(self):
         result,_,_=self.run_zip({'OpenBOR.exe':sfx(rar(dict(self.game(),**{'OpenBOR.exe':b'engine A'})))})

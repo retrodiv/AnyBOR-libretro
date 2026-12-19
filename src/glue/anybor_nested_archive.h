@@ -104,36 +104,53 @@ static int64_t obor_archive_length(FILE *file) {
 
 static uint16_t obor_archive_u16(const unsigned char *p) { return p[0] | (uint16_t)p[1] << 8; }
 
+/* Reads `bytes` at `offset` of the object being classified. */
+typedef bool (*obor_archive_reader)(void *context, uint64_t offset, void *data, size_t bytes);
+
 /* Accept a bare RAR5 stream or a PE with a RAR5 stream exactly after all raw
- * sections. No signature search, executable launch or engine-scan limit change. */
-static bool obor_archive_rar_offset(FILE *file, uint64_t *offset, uint64_t *length)
+ * sections. No signature search, executable launch or engine-scan limit change.
+ * `end` is the object's length. The same rule serves a file on disk and a
+ * member stored in a ZIP, so both routes classify an executable alike. */
+static bool obor_archive_rar_locate(obor_archive_reader read, void *context, int64_t end,
+                                    uint64_t *offset, uint64_t *length)
 {
     unsigned char header[64];
     static const unsigned char signature[8] = {'R','a','r','!',0x1a,7,1,0};
-    int64_t end = obor_archive_length(file);
-    if (end < 8 || obor_archive_seek(file,0) || fread(header,1,8,file)!=8) return false;
+    if (end < 8 || !read(context,0,header,8)) return false;
     uint64_t start = 0;
     if (memcmp(header,signature,8)) {
-        if (end < 64 || obor_archive_seek(file,0) || fread(header,1,64,file)!=64 || memcmp(header,"MZ",2)) return false;
+        if (end < 64 || !read(context,0,header,64) || memcmp(header,"MZ",2)) return false;
         uint64_t pe = obor_pak_u32(header+60);
-        if (pe < 64 || pe > (uint64_t)end-24 || obor_archive_seek(file,pe) || fread(header,1,24,file)!=24 || memcmp(header,"PE\0\0",4)) return false;
+        if (pe < 64 || pe > (uint64_t)end-24 || !read(context,pe,header,24) || memcmp(header,"PE\0\0",4)) return false;
         unsigned sections = obor_archive_u16(header+6), optional = obor_archive_u16(header+20);
         uint64_t table = pe+24+optional;
         if (!sections || sections>96 || optional<64 || table>(uint64_t)end || sections*40ULL>(uint64_t)end-table) return false;
-        if (obor_archive_seek(file,pe+24) || fread(header,1,64,file)!=64 ||
+        if (!read(context,pe+24,header,64) ||
             (obor_archive_u16(header)!=0x10b && obor_archive_u16(header)!=0x20b)) return false;
         start = obor_pak_u32(header+60); /* SizeOfHeaders */
         if (start < table+sections*40ULL || start>(uint64_t)end) return false;
         for (unsigned i=0;i<sections;++i) {
-            if (obor_archive_seek(file,table+i*40ULL) || fread(header,1,40,file)!=40) return false;
+            if (!read(context,table+i*40ULL,header,40)) return false;
             uint64_t bytes=obor_pak_u32(header+16), raw=obor_pak_u32(header+20);
             if (bytes && (raw < table+sections*40ULL || raw>(uint64_t)end || bytes>(uint64_t)end-raw)) return false;
             if (bytes && raw+bytes>start) start=raw+bytes;
         }
-        if (start>(uint64_t)end-8 || obor_archive_seek(file,start) || fread(header,1,8,file)!=8 || memcmp(header,signature,8)) return false;
+        if (start>(uint64_t)end-8 || !read(context,start,header,8) || memcmp(header,signature,8)) return false;
     }
     *offset=start;*length=(uint64_t)end-start;
-    return !obor_archive_seek(file,start);
+    return true;
+}
+
+static bool obor_archive_file_read(void *context, uint64_t offset, void *data, size_t bytes)
+{
+    FILE *file=(FILE *)context;
+    return !obor_archive_seek(file,offset) && fread(data,1,bytes,file)==bytes;
+}
+
+static bool obor_archive_rar_offset(FILE *file, uint64_t *offset, uint64_t *length)
+{
+    return obor_archive_rar_locate(obor_archive_file_read,file,obor_archive_length(file),offset,length) &&
+           !obor_archive_seek(file,*offset);
 }
 
 /* Bound and validate RAR5 block framing independently of decoder EOF. Missing

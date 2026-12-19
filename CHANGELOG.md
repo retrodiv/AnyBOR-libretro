@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.105
+
+- Read a stored loose game or PAK directly from its ZIP when the ZIP also holds
+  program files, such as a tool or an engine executable. The programs are
+  verified and identify the engine build exactly as after extraction. A program
+  that carries an archive after its sections, a bare RAR5 stream, a nested ZIP
+  and a compressed program beside a PAK still use the cache.
+
 ## 0.3.104
 
 - Load a ZIP of up to 131072 entries. The limit was 8192, which refused games

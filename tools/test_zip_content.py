@@ -256,8 +256,6 @@ class ZipContentTests(unittest.TestCase):
                 ('deflated', self.loose_members(), zipfile.ZIP_DEFLATED),
                 ('nested root', [('mod/' + name, data) for name, data in self.loose_members()],
                  zipfile.ZIP_STORED),
-                ('engine program', self.loose_members() + [('OpenBOR.exe', b'MZ' + bytes(64))],
-                 zipfile.ZIP_STORED),
                 ('payload archive', self.loose_members() + [('extra.pak', b'PACK' + bytes(64))],
                  zipfile.ZIP_STORED),
                 ('descriptor', self.loose_members() + [('game.anybor', b'payload=extra.pak\n')],
@@ -269,6 +267,49 @@ class ZipContentTests(unittest.TestCase):
                 _, run = self.run_loose(members, compression=compression)
                 self.assertNotIn('in place', run.stderr)
                 self.assertNotIn('loose', run.stdout)
+
+    def test_engine_program_beside_stored_content_identifies_the_build_in_place(self):
+        # Programs among the members are hashed as they are checked, so the
+        # in-place route names the same build the extraction route does.
+        cases = (('one program', [('OpenBOR.exe', b'engine A')], '1 1 4000'),
+                 ('two builds', [('one.exe', b'engine A'), ('tools/two.exe', b'engine B')], '1 2 0'),
+                 ('not an engine', [('tools/converter.exe', b'some tool')], '1 0 0'))
+        for label, extra, expected in cases:
+            with self.subTest(label=label, content='loose'):
+                members = self.loose_members() + extra
+                shutil.rmtree(self.folder / 'save', ignore_errors=True)
+                _, direct = self.run_loose(members)
+                self.assertIn('stored loose files in place', direct.stderr)
+                self.assertEqual(' '.join(direct.stdout.split(' ', 3)[:3]), expected)
+                shutil.rmtree(self.folder / 'save', ignore_errors=True)
+                _, cached = self.run_loose(members, direct=False)
+                self.assertEqual(' '.join(cached.stdout.split(' ', 3)[:3]), expected)
+            with self.subTest(label=label, content='pak'):
+                archive = self.folder / 'content.zip'
+                with zipfile.ZipFile(archive, 'w') as stream:
+                    stream.writestr('folder/game.pak', self.pak(), zipfile.ZIP_STORED)
+                    for name, data in extra:
+                        stream.writestr(name, data, zipfile.ZIP_STORED)
+                shutil.rmtree(self.folder / 'save', ignore_errors=True)
+                run = subprocess.run([str(self.binary), str(archive), str(self.folder / 'save')],
+                                     capture_output=True, text=True, check=True, timeout=30,
+                                     env=dict(sanitizer_environment(), OBOR_TEST_DIRECT_STORE='1'))
+                self.assertIn('reading stored PAK in place', run.stderr)
+                self.assertEqual(' '.join(run.stdout.split(' ', 3)[:3]), expected)
+                shutil.rmtree(self.folder / 'save', ignore_errors=True)
+                forced = subprocess.run([str(self.binary), str(archive), str(self.folder / 'save')],
+                                        capture_output=True, text=True, check=True, timeout=30,
+                                        env=sanitizer_environment())
+                self.assertEqual(' '.join(forced.stdout.split(' ', 3)[:3]), expected)
+
+    def test_damaged_program_member_is_not_read_in_place(self):
+        def damage(archive):
+            data = bytearray(archive.read_bytes())
+            data[data.index(b'engine A')] ^= 1
+            archive.write_bytes(bytes(data))
+        _, run = self.run_loose(self.loose_members() + [('OpenBOR.exe', b'engine A')], patch=damage)
+        self.assertTrue(run.stdout.startswith('0 '), run.stdout)
+        self.assertNotIn('in place', run.stderr)
 
     def test_loose_game_rejects_damaged_members(self):
         def damage(archive):
