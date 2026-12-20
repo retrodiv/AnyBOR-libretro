@@ -22,6 +22,7 @@ PACKAGES = {
     'windows-x86_64': BASE + ('nasm', 'gcc-mingw-w64-x86-64', 'g++-mingw-w64-x86-64', 'wine64', 'wine'),
     'android-arm64': BASE,
     'state-linux': ('build-essential', 'python3', 'ffmpeg'),
+    'player-linux': BASE + ('cmake',),
     'state-windows': ('python3', 'wine64', 'wine', 'gcc-mingw-w64-x86-64-posix'),
 }
 INDEX_SECONDS = 120

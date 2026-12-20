@@ -689,6 +689,48 @@ jobs:
       ANYBOR_TEST_EVIDENCE_DIR: .build/native-test-evidence
     steps: *native-macos-regression-steps
 
+  # The player in frontend/ has its own job: it is not part of the core's
+  # gate, and a failure here does not block a core change. It runs the exact
+  # core built from this commit.
+  player-linux:
+    needs: build-linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    continue-on-error: true
+    env:
+      SDL_VERSION: "3.2.30"
+      SDL_SHA256: 4c3b09330d866dc52eb65b66259a6684ad387252ca8c57901b3a2b534eb42e3d
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: anybor-linux-x86_64
+          path: .build/ci-package
+      - name: Verify and unpack the exact built core
+        run: python3 tools/unpack_ci_core.py --target linux-x86_64
+      - name: Install player build tools
+        timeout-minutes: 16
+        run: |
+          python3 tools/run_guarded.py --memory-mib 1024 --seconds 900 -- python3 tools/ci_packages.py --role player-linux --install
+      - name: Build the pinned SDL 3 release without display or sound backends
+        timeout-minutes: 10
+        run: |
+          curl --fail --location --retry 3 --max-time 300 --output "$RUNNER_TEMP/sdl3.tar.gz" \
+            "https://github.com/libsdl-org/SDL/releases/download/release-$SDL_VERSION/SDL3-$SDL_VERSION.tar.gz"
+          echo "$SDL_SHA256  $RUNNER_TEMP/sdl3.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/sdl3.tar.gz" -C "$RUNNER_TEMP"
+          cmake -S "$RUNNER_TEMP/SDL3-$SDL_VERSION" -B "$RUNNER_TEMP/sdl3-build" \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/sdl3" \
+            -DSDL_UNIX_CONSOLE_BUILD=ON -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF -DSDL_TEST_LIBRARY=OFF
+          cmake --build "$RUNNER_TEMP/sdl3-build" --parallel 4
+          cmake --install "$RUNNER_TEMP/sdl3-build"
+          echo "PKG_CONFIG_PATH=$RUNNER_TEMP/sdl3/lib/pkgconfig" >> "$GITHUB_ENV"
+      - name: Build the player and run its scripted smoke test
+        run: |
+          python3 tools/run_guarded.py --memory-mib 2048 --seconds 600 -- make player-check CORE="$PWD/anybor_libretro.so"
+
   state-linux:
     needs: build-linux
     runs-on: ubuntu-24.04
