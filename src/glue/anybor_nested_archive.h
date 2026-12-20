@@ -338,7 +338,9 @@ static bool obor_archive_zip(const char *root, const char *path, const char *pre
             st.m_uncomp_size>OBOR_ZIP_MAX_FILE || total>OBOR_ZIP_MAX_TOTAL-st.m_uncomp_size ||
             (st.m_uncomp_size>(1U<<20) && (!st.m_comp_size || st.m_uncomp_size/st.m_comp_size>OBOR_ZIP_MAX_RATIO))) return false;
         total+=st.m_uncomp_size;
-        obor_zip_content_entry *entry=obor_archive_add(entries,count,prefix,st.m_filename,st.m_is_directory,st.m_uncomp_size,depth);
+        char host[1536];
+        if (!obor_zip_host_name(st.m_filename,host,sizeof(host))) return false;
+        obor_zip_content_entry *entry=obor_archive_add(entries,count,prefix,host,st.m_is_directory,st.m_uncomp_size,depth);
         char destination[2200];
         if (!entry || !obor_archive_disk_path(root,entry->name,destination,sizeof(destination),cold,entry->directory)) return false;
         entry->crc=st.m_crc32;

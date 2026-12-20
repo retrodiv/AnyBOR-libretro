@@ -23,7 +23,7 @@ GLUE = Path(os.environ.get('OBOR_GLUE_DIR', ROOT / 'src/glue'))
 THIRD = Path(os.environ.get('OBOR_THIRD_PARTY', ROOT / 'src/third_party'))
 
 
-def build_probe(directory, *, synthetic=True, program=None, archive_reader=None):
+def build_probe(directory, *, synthetic=True, program=None, archive_reader=None, defines=()):
     source = directory / 'zip-probe.cpp'
     table = ''
     if synthetic:
@@ -108,6 +108,7 @@ int main(int argc, char **argv) {
 }
 ''').replace('@TABLE@', table))
     flags = ['-g', '-O1', '-fsanitize=address,undefined', '-fno-sanitize-recover=all']
+    flags += list(defines)
     objects = []
     for name, path in (('miniz', THIRD / 'miniz.c'),
                        ('anybor_transform_vm', GLUE / 'anybor_transform_vm.c'),
@@ -269,6 +270,64 @@ class ZipContentTests(unittest.TestCase):
         status, _, stderr = self.run_zip([('Paks/Game.pak', b'')])
         self.assertEqual(status[0], 0)
         self.assertIn('holds no data/models.txt or PAK game', stderr)
+
+    def non_utf8_members(self):
+        # '#' stands for the byte 0xF3 of a name written in a legacy code page.
+        return self.loose_members() + [('data/chars/pal02 - c#pia.gif', b'GIF89a')]
+
+    @staticmethod
+    def legacy_name(archive):
+        data = archive.read_bytes().replace(b'c#pia', b'c\xf3pia')
+        archive.write_bytes(data)
+
+    def test_non_utf8_member_name_is_extracted_where_the_host_needs_utf8(self):
+        directory = self.directory / 'utf8-host'
+        directory.mkdir()
+        binary = build_probe(directory, defines=['-DOBOR_ZIP_UTF8_HOST=1'])
+        for compression in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+            with self.subTest(compression=compression):
+                shutil.rmtree(self.folder / 'save', ignore_errors=True)
+                archive = self.folder / 'content.zip'
+                with zipfile.ZipFile(archive, 'w', compression=compression) as stream:
+                    for name, data in self.non_utf8_members():
+                        stream.writestr(name, data, compression)
+                self.legacy_name(archive)
+                run = subprocess.run([str(binary), str(archive), str(self.folder / 'save')],
+                                     capture_output=True, text=True, check=True, timeout=30,
+                                     env=sanitizer_environment())
+                self.assertEqual(run.stdout.split(' ', 1)[0], '1', run.stderr)
+                # CP437 maps 0xF3 to U+2264.
+                found = [path.name for path in (self.folder / 'save').rglob('*.gif')]
+                self.assertEqual(found, ['pal02 - c\u2264pia.gif'])
+
+    def test_non_utf8_member_name_is_read_in_place_with_the_same_name(self):
+        directory = self.directory / 'utf8-host-direct'
+        directory.mkdir()
+        binary = build_probe(directory, defines=['-DOBOR_ZIP_UTF8_HOST=1'])
+        members = self.non_utf8_members()
+        archive = self.folder / 'content.zip'
+        with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_STORED) as stream:
+            for name, data in members:
+                stream.writestr(name, data, zipfile.ZIP_STORED)
+        self.legacy_name(archive)
+        run = subprocess.run([str(binary), str(archive), str(self.folder / 'save')],
+                             capture_output=True, text=True, check=True, timeout=30,
+                             env=dict(sanitizer_environment(), OBOR_TEST_DIRECT_STORE='1'))
+        self.assertIn('reading %d stored loose files in place' % len(members), run.stderr)
+        self.assertIn('data/chars/pal02 - c\u2264pia.gif', run.stdout)
+
+    def test_other_hosts_keep_every_byte_of_a_member_name(self):
+        archive = self.folder / 'content.zip'
+        with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as stream:
+            for name, data in self.non_utf8_members():
+                stream.writestr(name, data)
+        self.legacy_name(archive)
+        run = subprocess.run([str(self.binary), str(archive), str(self.folder / 'save')],
+                             capture_output=True, text=True, check=True, timeout=30,
+                             env=sanitizer_environment())
+        self.assertEqual(run.stdout.split(' ', 1)[0], '1', run.stderr)
+        found = [path.name for path in (self.folder / 'save').rglob('*.gif')]
+        self.assertEqual(found, ['pal02 - c\udcf3pia.gif'])
 
     def test_forced_extraction_of_loose_game_matches_in_place_route(self):
         members = self.loose_members()

@@ -85,6 +85,7 @@ class NestedArchiveTests(base.ZipContentTests):
                 target,_=build.configure_target('auto','unix')
                 reader=build.build_archive_reader(target)
         finally:build.BUILD_ROOT=cls.old_build
+        cls.reader=reader
         cls.binary=base.build_probe(cls.directory,archive_reader=reader)
         traced=(cls.directory/'zip-probe.cpp').read_text()
         traced=traced.replace('#include "anybor_zip.h"', r'''
@@ -121,6 +122,17 @@ static FILE *traced_fopen(const char *path,const char *mode) {
                     warm=subprocess.run(command,capture_output=True,text=True,check=True,timeout=30,env=sanitizer_environment())
                     self.assertTrue(warm.stdout.startswith('1 '),warm.stderr)
                     self.assertIn('using imohash cache',warm.stderr)
+
+    def test_nested_zip_member_with_a_legacy_code_page_name_is_extracted_on_utf8_hosts(self):
+        members=dict(self.game(),**{'data/chars/pal02 - c#pia.gif':b'GIF89a'})
+        inner=zip_bytes(members).replace(b'c#pia',b'c\xf3pia')
+        archive=self.folder/'content.zip'
+        with zipfile.ZipFile(archive,'w') as stream:stream.writestr('inner.zip',inner)
+        directory=self.directory/'utf8-host-nested';directory.mkdir()
+        binary=base.build_probe(directory,archive_reader=self.reader,defines=['-DOBOR_ZIP_UTF8_HOST=1'])
+        run=subprocess.run([str(binary),str(archive),str(self.folder/'save')],capture_output=True,text=True,check=True,timeout=30,env=sanitizer_environment())
+        self.assertEqual(run.stdout.split(' ',1)[0],'1',run.stderr)
+        self.assertEqual([path.name for path in (self.folder/'save').rglob('*.gif')],['pal02 - c\u2264pia.gif'])
 
     def test_nested_zip_shares_game_ambiguity_and_engine_rules(self):
         result,_,_=self.run_zip({'a.zip':zip_bytes({'b.rar':rar(dict(self.game(),**{'OpenBOR.exe':b'engine A'}))})})

@@ -48,6 +48,71 @@ static void obor_zip_printable(const char *in, char *out, size_t cap)
     if (cap) out[i] = '\0';
 }
 
+/* Windows and macOS open files by UTF-8 names and refuse any other bytes, so
+ * a member whose name is not UTF-8 could not be extracted there. */
+#if defined(_WIN32) || defined(__APPLE__)
+#define OBOR_ZIP_UTF8_HOST 1
+#endif
+
+static bool obor_zip_valid_utf8(const char *text)
+{
+    const unsigned char *p = (const unsigned char *)text;
+    while (*p) {
+        unsigned char c = *p;
+        unsigned extra = c < 0x80 ? 0 : c >= 0xc2 && c <= 0xdf ? 1 : c >= 0xe0 && c <= 0xef ? 2 :
+                         c >= 0xf0 && c <= 0xf4 ? 3 : 4;
+        if (extra == 4) return false;
+        for (unsigned i = 1; i <= extra; ++i)
+            if ((p[i] & 0xc0) != 0x80) return false;
+        if ((c == 0xe0 && p[1] < 0xa0) || (c == 0xed && p[1] > 0x9f) ||
+            (c == 0xf0 && p[1] < 0x90) || (c == 0xf4 && p[1] > 0x8f)) return false;
+        p += extra + 1;
+    }
+    return true;
+}
+
+/* The name of a member as the host will store it. A ZIP name that is not UTF-8
+ * is in the legacy code page the format defines, CP437; where the host needs
+ * UTF-8 it is transcoded, and the extraction and in-place routes then agree.
+ * Elsewhere every byte is kept. */
+static bool obor_zip_host_name(const char *in, char *out, size_t cap)
+{
+#if defined(OBOR_ZIP_UTF8_HOST)
+    static const uint16_t cp437[128] = {
+        0x00c7, 0x00fc, 0x00e9, 0x00e2, 0x00e4, 0x00e0, 0x00e5, 0x00e7, 0x00ea, 0x00eb, 0x00e8, 0x00ef, 0x00ee, 0x00ec, 0x00c4, 0x00c5,
+        0x00c9, 0x00e6, 0x00c6, 0x00f4, 0x00f6, 0x00f2, 0x00fb, 0x00f9, 0x00ff, 0x00d6, 0x00dc, 0x00a2, 0x00a3, 0x00a5, 0x20a7, 0x0192,
+        0x00e1, 0x00ed, 0x00f3, 0x00fa, 0x00f1, 0x00d1, 0x00aa, 0x00ba, 0x00bf, 0x2310, 0x00ac, 0x00bd, 0x00bc, 0x00a1, 0x00ab, 0x00bb,
+        0x2591, 0x2592, 0x2593, 0x2502, 0x2524, 0x2561, 0x2562, 0x2556, 0x2555, 0x2563, 0x2551, 0x2557, 0x255d, 0x255c, 0x255b, 0x2510,
+        0x2514, 0x2534, 0x252c, 0x251c, 0x2500, 0x253c, 0x255e, 0x255f, 0x255a, 0x2554, 0x2569, 0x2566, 0x2560, 0x2550, 0x256c, 0x2567,
+        0x2568, 0x2564, 0x2565, 0x2559, 0x2558, 0x2552, 0x2553, 0x256b, 0x256a, 0x2518, 0x250c, 0x2588, 0x2584, 0x258c, 0x2590, 0x2580,
+        0x03b1, 0x00df, 0x0393, 0x03c0, 0x03a3, 0x03c3, 0x00b5, 0x03c4, 0x03a6, 0x0398, 0x03a9, 0x03b4, 0x221e, 0x03c6, 0x03b5, 0x2229,
+        0x2261, 0x00b1, 0x2265, 0x2264, 0x2320, 0x2321, 0x00f7, 0x2248, 0x00b0, 0x2219, 0x00b7, 0x221a, 0x207f, 0x00b2, 0x25a0, 0x00a0};
+    if (!obor_zip_valid_utf8(in)) {
+        size_t k = 0;
+        for (const unsigned char *p = (const unsigned char *)in; *p; ++p) {
+            unsigned code = *p < 0x80 ? *p : cp437[*p - 0x80];
+            size_t bytes = code < 0x80 ? 1 : code < 0x800 ? 2 : 3;
+            if (k + bytes >= cap) return false;
+            if (bytes == 1) out[k++] = (char)code;
+            else if (bytes == 2) {
+                out[k++] = (char)(0xc0 | (code >> 6));
+                out[k++] = (char)(0x80 | (code & 0x3f));
+            } else {
+                out[k++] = (char)(0xe0 | (code >> 12));
+                out[k++] = (char)(0x80 | ((code >> 6) & 0x3f));
+                out[k++] = (char)(0x80 | (code & 0x3f));
+            }
+        }
+        out[k] = 0;
+        return true;
+    }
+#endif
+    size_t length = strlen(in);
+    if (length >= cap) return false;
+    memcpy(out, in, length + 1);
+    return true;
+}
+
 static int obor_zip_fail(const char *format, ...) __attribute__((format(printf, 1, 2)));
 static int obor_zip_fail(const char *format, ...)
 {
@@ -666,11 +731,12 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
     for (unsigned i = 0; i < n; ++i) {
         if (!obor_prepare_checkpoint()) return 0;
         mz_zip_archive_file_stat st;
-        char name[512], low[512], shown[96];
+        char name[512], low[512], shown[96], host[1536];
         if (!mz_zip_reader_file_stat(za, i, &st))
             return obor_zip_fail("The ZIP entry %u is damaged.", i);
         obor_zip_printable(st.m_filename, shown, sizeof(shown));
-        if (!obor_zip_safe_name(st.m_filename, name, sizeof(name)))
+        if (!obor_zip_host_name(st.m_filename, host, sizeof(host)) ||
+            !obor_zip_safe_name(host, name, sizeof(name)))
             return obor_zip_fail("The ZIP entry '%s' has an unsafe or unsupported path.", shown);
         if (((st.m_external_attr >> 16) & 0170000) == 0120000)
             return obor_zip_fail("The ZIP entry '%s' is a link.", shown);

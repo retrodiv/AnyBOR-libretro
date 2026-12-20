@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.107
+
+- Extract a ZIP member whose name is not UTF-8 on Windows and macOS. Such a name
+  is in the legacy CP437 code page the ZIP format defines for it; those hosts
+  open files by UTF-8 names only, so extraction failed with "Could not extract
+  ... from the ZIP". The name is now transcoded from CP437, and the in-place
+  and extraction routes use the same name, and so does a ZIP nested in another
+  archive. Other hosts keep every byte of the name.
+
 ## 0.3.106
 
 - A zero-byte PAK or SPK inside a ZIP is no longer a candidate game. The
