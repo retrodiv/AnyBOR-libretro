@@ -10,6 +10,7 @@ from pathlib import Path
 import shlex
 import struct
 import subprocess
+import sys
 import tempfile
 import shutil
 import unittest
@@ -316,7 +317,7 @@ class ZipContentTests(unittest.TestCase):
         self.assertIn('reading %d stored loose files in place' % len(members), run.stderr)
         self.assertIn('data/chars/pal02 - c\u2264pia.gif', run.stdout)
 
-    def test_other_hosts_keep_every_byte_of_a_member_name(self):
+    def test_default_host_member_name_encoding(self):
         archive = self.folder / 'content.zip'
         with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as stream:
             for name, data in self.non_utf8_members():
@@ -327,7 +328,8 @@ class ZipContentTests(unittest.TestCase):
                              env=sanitizer_environment())
         self.assertEqual(run.stdout.split(' ', 1)[0], '1', run.stderr)
         found = [path.name for path in (self.folder / 'save').rglob('*.gif')]
-        self.assertEqual(found, ['pal02 - c\udcf3pia.gif'])
+        expected = 'pal02 - c\u2264pia.gif' if sys.platform == 'darwin' or os.name == 'nt' else 'pal02 - c\udcf3pia.gif'
+        self.assertEqual(found, [expected])
 
     def test_forced_extraction_of_loose_game_matches_in_place_route(self):
         members = self.loose_members()

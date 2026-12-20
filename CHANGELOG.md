@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.110
+
+- Correct the ZIP member name regression test for hosts that use UTF-8 paths.
+
 ## 0.3.109
 
 - Correct the historical path lookup regression probe and its assertion boundary.
