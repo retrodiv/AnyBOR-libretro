@@ -78,6 +78,7 @@ core rejects one, the player says so and keeps the file.
 | `player_platform_sdl3.c` | That layer on SDL 3; the only file that includes SDL. |
 | `player_main.c` | The interactive player: command line, hotkeys, pacing. |
 | `tests/session_smoke.c` | A scripted host for the session code alone. |
+| `tests/window_keys.sh` | The real window driven by key presses on a virtual X11 display. |
 
 The session has no window, sound or input of its own, so a test and another
 presentation layer can drive it. It runs on one thread: the thread that opens
@@ -104,3 +105,9 @@ changes and after a stall.
 
 The player itself runs with SDL's dummy video and audio drivers and saves the
 last picture it presented. `CORE=FILE` selects the core to test.
+
+`tests/window_keys.sh PLAYER CORE CONTENT OUTPUT_DIR` goes one step further on
+a machine without a screen: it opens the real window on an Xvfb display, sends
+key presses with xdotool (Start, save and load state, slot change, fullscreen)
+and saves a screenshot after each step for a person to look at. It needs a
+game and an SDL 3 built with X11, so it is not part of `make player-check`.
