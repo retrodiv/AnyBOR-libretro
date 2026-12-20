@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.106
+
+- A zero-byte PAK or SPK inside a ZIP is no longer a candidate game. The
+  original engine loads the loose `data` folder beside it, so a ZIP holding an
+  unpacked game, an empty PAK and program files loads that folder, in place
+  when it is stored and from the cache otherwise. Before, the empty PAK was
+  refused as an "unrecognizable PAK or data/models.txt candidate".
+
 ## 0.3.105
 
 - Read a stored loose game or PAK directly from its ZIP when the ZIP also holds

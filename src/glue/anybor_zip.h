@@ -382,6 +382,14 @@ static bool obor_zip_member_is_container(mz_zip_archive *archive, const obor_zip
 #endif
 }
 
+/* A PAK or SPK with no bytes carries no game. The original engine falls back
+ * to the loose data folder beside it, so such a file is not a candidate. */
+static bool obor_zip_empty_pak(const obor_zip_content_entry &entry, const char *extension)
+{
+    return !entry.directory && !entry.size && extension &&
+           (!strcmp(extension, ".pak") || !strcmp(extension, ".spk"));
+}
+
 /* Return to the ordinary preparation path whenever resolving the game
  * depends on extraction, a transform, or archive composition. */
 static bool obor_zip_stored_pak(mz_zip_archive *archive, const char *path,
@@ -399,6 +407,7 @@ static bool obor_zip_stored_pak(mz_zip_archive *archive, const char *path,
         const char *name = strrchr(entry.lower, '/');
         name = name ? name + 1 : entry.lower;
         const char *extension = strrchr(name, '.');
+        if (obor_zip_empty_pak(entry, extension)) continue;
         if (extension && (!strcmp(extension, ".pak") || !strcmp(extension, ".spk"))) {
             if (pak || strcmp(extension, ".pak")) return false;
             pak = &entry;
@@ -524,8 +533,9 @@ static bool obor_zip_loose_direct(mz_zip_archive *archive, const char *path,
         const char *name = strrchr(entry.lower, '/');
         name = name ? name + 1 : entry.lower;
         const char *extension = strrchr(name, '.');
-        if (extension && (!strcmp(extension, ".pak") || !strcmp(extension, ".spk") ||
-                          !strcmp(extension, ".anybor")))
+        if (!obor_zip_empty_pak(entry, extension) && extension &&
+            (!strcmp(extension, ".pak") || !strcmp(extension, ".spk") ||
+             !strcmp(extension, ".anybor")))
             return false;
         if (bytes >= 15 && !strcmp(entry.lower + bytes - 15, "data/models.txt") &&
             (bytes == 15 || entry.lower[bytes - 16] == '/')) {
@@ -861,6 +871,10 @@ static int obor_zip_prepare(const char *zip_path, const char *save_dir,
             obor_engine_inspect_file(&identity, path);
         size_t length = strlen(low);
         bool packed = length > 4 && (!strcmp(low + length - 4, ".pak") || !strcmp(low + length - 4, ".spk"));
+        if (packed && !entry->size) {
+            log_cb(RETRO_LOG_INFO, "[OpenBOR] zip: ignoring empty %s\n", entry->name);
+            continue;
+        }
         const size_t models_length = strlen("data/models.txt");
         const char *models = length >= models_length && !strcmp(low + length - models_length, "data/models.txt") ?
             low + length - models_length : NULL;

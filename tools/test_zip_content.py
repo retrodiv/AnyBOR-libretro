@@ -237,6 +237,39 @@ class ZipContentTests(unittest.TestCase):
         self.assertEqual(cached.stdout.split(' ', 1)[0], '1', cached.stderr)
         self.assertIn('extracted %d files' % len(members), cached.stderr)
 
+    def test_empty_pak_beside_loose_game_is_not_a_candidate(self):
+        # Packaging tools leave a zero-byte PAK beside the data folder; the
+        # engine then loads the folder, so the loose game is the one game.
+        members = self.loose_members() + [('Paks/Game.pak', b''), ('Tool.exe', b'plain bytes')]
+        for label, direct, compression in (('in place', True, zipfile.ZIP_STORED),
+                                           ('stored, extracted', False, zipfile.ZIP_STORED),
+                                           ('deflated', False, zipfile.ZIP_DEFLATED)):
+            with self.subTest(label=label):
+                shutil.rmtree(self.folder / 'save', ignore_errors=True)
+                _, run = self.run_loose(members, direct=direct, compression=compression)
+                self.assertEqual(run.stdout.split(' ', 1)[0], '1', run.stderr)
+                self.assertNotIn('unrecognizable', run.stderr)
+                if direct:
+                    self.assertIn('reading %d stored loose files in place' % len(members), run.stderr)
+                else:
+                    self.assertIn('ignoring empty Paks/Game.pak', run.stderr)
+
+    def test_empty_pak_beside_a_real_pak_is_ignored_in_place(self):
+        archive = self.folder / 'content.zip'
+        with zipfile.ZipFile(archive, 'w') as stream:
+            stream.writestr('Paks/Real.pak', self.pak(), zipfile.ZIP_STORED)
+            stream.writestr('Paks/Empty.pak', b'', zipfile.ZIP_STORED)
+        run = subprocess.run([str(self.binary), str(archive), str(self.folder / 'save')],
+                             capture_output=True, text=True, check=True, timeout=30,
+                             env=dict(sanitizer_environment(), OBOR_TEST_DIRECT_STORE='1'))
+        self.assertIn('reading stored PAK in place', run.stderr)
+        self.assertTrue(run.stdout.split(' ', 3)[3].startswith(str(archive / 'Paks/Real.pak')))
+
+    def test_zip_with_only_an_empty_pak_names_the_missing_game(self):
+        status, _, stderr = self.run_zip([('Paks/Game.pak', b'')])
+        self.assertEqual(status[0], 0)
+        self.assertIn('holds no data/models.txt or PAK game', stderr)
+
     def test_forced_extraction_of_loose_game_matches_in_place_route(self):
         members = self.loose_members()
         _, direct = self.run_loose(members)
