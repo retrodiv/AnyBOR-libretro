@@ -15,12 +15,14 @@ from run_guarded import require_limits
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def exercise(port, fixtures, work):
+def exercise(port, fixtures, work, include_dirs=()):
     port, fixtures, work = map(Path, (port, fixtures, work))
     shim = fixtures / 'darwin_file_abi_shim.h'
     common = shlex.split(os.environ.get('HOST_CC', 'cc')) + [
         '-std=gnu99', '-O1', '-g', '-Wall', '-Wextra', '-Werror', '-Wno-error=deprecated-declarations',
         '-fPIC', '-D_GNU_SOURCE', '-I', str(port)]
+    for directory in include_dirs:
+        common.extend(['-I', str(directory)])
     objects = []
     for name in ('anybor_files', 'anybor_paths', 'anybor_loose'):
         obj = work / (name + '.o')

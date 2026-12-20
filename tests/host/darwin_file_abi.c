@@ -8,6 +8,7 @@ char savesDir[4096] = "Saves", logsDir[4096] = "Logs";
 char screenShotsDir[4096] = "ScreenShots";
 void (*obor_resource_event)(uint32_t, uintptr_t);
 int provider_abi_correct(void);
+int obor_pak_descriptor_stat(const char *, struct stat *);
 
 /* The runner inserts the exact current obor_make_dir() implementation here. */
 /* ANYBOR_DIRECTORY_HELPER */
@@ -33,6 +34,9 @@ int main(int argc, char **argv)
     assert(found); assert(!closedir(directory));
     struct stat status;
     assert(!stat("Saves", &status) && S_ISDIR(status.st_mode));
+    assert(!stat("Saves/session", &status) && S_ISREG(status.st_mode) && status.st_size == 7);
+    assert(!obor_pak_descriptor_stat("Saves/session", &status) &&
+           S_ISREG(status.st_mode) && status.st_size == 7);
     assert(provider_abi_correct());
     assert(getcwd(after, sizeof(after)) && !strcmp(before, after));
     obor_paths_clear();

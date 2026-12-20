@@ -21,6 +21,7 @@ struct obor_test_stat {
     uint32_t device;
     uint16_t st_mode, links;
     uint64_t inode;
+    int64_t st_size;
 };
 int obor_test_stat(const char *, struct obor_test_stat *) __asm__("stat$INODE64");
 DIR *opendir(const char *) __asm__("opendir$INODE64");

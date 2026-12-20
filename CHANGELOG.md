@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.111
+
+- Correct the native file ABI regression fixture for file sizes.
+
 ## 0.3.110
 
 - Correct the ZIP member name regression test for hosts that use UTF-8 paths.

@@ -11,8 +11,8 @@
 
 /* Equal-sized records deliberately put mode at different offsets. A lookup
  * of the legacy name must not fill a caller's current-layout buffer. */
-struct current_status { uint32_t device; uint16_t mode, links; uint64_t inode; };
-struct legacy_status { uint32_t device, inode; uint16_t mode, links; uint32_t spare; };
+struct current_status { uint32_t device; uint16_t mode, links; uint64_t inode; int64_t size; };
+struct legacy_status { uint32_t device, inode; uint16_t mode, links; uint32_t spare; int64_t size; };
 static unsigned legacy_stats, current_stats, legacy_dirs, current_dirs;
 
 static int native_stat(const char *path, struct stat *buffer)
@@ -32,6 +32,7 @@ int legacy_status_call(const char *path, void *buffer)
     if (!result) {
         struct legacy_status old = {0};
         old.mode = live.st_mode;
+        old.size = live.st_size;
         memcpy(buffer, &old, sizeof(old));
     }
     return result;
@@ -46,6 +47,7 @@ int current_status_call(const char *path, void *buffer)
     if (!result) {
         struct current_status current = {0};
         current.mode = live.st_mode;
+        current.size = live.st_size;
         memcpy(buffer, &current, sizeof(current));
     }
     return result;
@@ -74,5 +76,7 @@ int provider_abi_correct(void)
 {
     assert(offsetof(struct current_status, mode) == 4);
     assert(offsetof(struct legacy_status, mode) == 8);
+    assert(sizeof(struct current_status) == sizeof(struct legacy_status));
+    assert(offsetof(struct current_status, size) == offsetof(struct legacy_status, size));
     return current_stats && current_dirs && !legacy_stats && !legacy_dirs;
 }
