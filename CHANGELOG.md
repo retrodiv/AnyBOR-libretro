@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.108
+
+- Correct the regression tests for the ZIP loading option registration.
+
 ## 0.3.107
 
 - Extract a ZIP member whose name is not UTF-8 on Windows and macOS. Such a name

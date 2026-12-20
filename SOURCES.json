@@ -5,7 +5,7 @@
     ".github/workflows/ci.yml": "d30c3bf765f947cb3da7a432e8ecb36090d303e917fe941b4dc3b58e30d59828",
     ".gitignore": "51eef046f754b4d264790dd07ff3c3d6b32b5245c682b3e1f64e92bb7a4ed39f",
     ".gitlab-ci.yml": "d0a7a43ff1dbcd3324279db48cdafb93d3963ef28f0d802f59c1741db1b2f087",
-    "CHANGELOG.md": "89b50a04c5c6796fcb3b5007790ab676b15ae18124643b5ec5c62b7b2f6f59b9",
+    "CHANGELOG.md": "edd1ceb842178a7e70e1ead87572e2af7a09b5f7c1cf352d28fc1cf388757c0a",
     "COMPATIBILITY.md": "aa5853af0832b39b89fbc43cf5d97e523735ac5e3fc12d4b1fdf6033213f986a",
     "CONTRIBUTING.md": "345aee08f3f3d82bc1a6db4accfa7d5c2d835e23344aa1bb100cdaa4721e9aa6",
     "LICENSE": "abeb4a9677c142a681910f7a2e937918213c68b83849b1431ccb4f3f5466a0fa",
@@ -90,7 +90,7 @@
     "NOTICE.txt": "6e369d6a3fc2f7a8a2a31a288e1278af26e55371d8bf8a756bf4d7bdab1d9505",
     "PROVENANCE.md": "9f67136efb5c160a6a2fded33c89deeec89f39f5c8cb8dd90f2439a678075fc2",
     "README.md": "85c616d20161e1d2d5b7774ca448a63d99e55701319048e4a4ddec5a46d28121",
-    "SBOM.spdx.json": "efc83e574601ee189b0dce8fc692de71c2cdce34345be25a71397412efa23bbb",
+    "SBOM.spdx.json": "1e548c1659d6a8c646fd1d99dc5d1f089d89b042ae27a6d7bc50816b55ee5b24",
     "SECURITY.md": "3aaf7f8f89ef7abc1cac8d4f25f358a5529410673fa04d97ddc123ae21f96f4b",
     "anybor_libretro.info": "db4f68083ea9ae4419761f3569b524bb921a17cfb1cd431a67860d7f8e39308b",
     "docs/ANYBOR.md": "b8795e2b192f314045dfee39d8cb9129a8b2b96e357885deece48f67127048f5",
@@ -2979,7 +2979,7 @@
     "src/glue/anybor_engine_executables.h": "7614b46be69675b8213800e3e7da388a7c37c1cffb57d3f1cb5fb7bcc2163805",
     "src/glue/anybor_engine_identity.h": "bfb8da7038d2ccc517373f76ae7bb1953a993e2a8086fd936dba7ea7c4d8ec28",
     "src/glue/anybor_engine_resources.h": "8196f17ba5110e51c4b71388f005e3beb26c2cc72aaf0fb559a255c10842223b",
-    "src/glue/anybor_engines.h": "2dc994dba739fbfcdc672a6ca39af85fb98d465937dab82b51b136bcb6005a14",
+    "src/glue/anybor_engines.h": "a3d4f9d44a4f11511caf218163f81a27944609ce7e73bd6068fe769215b57c47",
     "src/glue/anybor_error_screen.h": "fecbcac98fa9dc7305c8219bee35b4b3bf266bc1e26410daa0571d7ae2d5a490",
     "src/glue/anybor_file64.h": "294f0122691bf162431678d49a6dcf5d91b89908b1b5379957af40b128e7ab0c",
     "src/glue/anybor_file_io.h": "575e074bbc6b99075200042c3579a580276320c7f6c32cf189539acec29dd68d",
@@ -3033,7 +3033,7 @@
     "src/glue/exports.macho": "97150280ad24c4636b55e7fa760bbb3060bd9b200716547c5b939899751fde31",
     "src/glue/exports.map": "6313cbda366a9d3f60c42ace4a660baf39b6037f40a92bf486741a424c754c50",
     "src/glue/libretro.cpp": "ebb5cd9a2a76c091528c29f55d03bb2c2bedf8b6c7acc0fbfb93895a0112c13f",
-    "src/pin.json": "df5557ebd9e5601dfeeaa37c5e033633cbf3b000d9c3c27a5f23e1a0383ec703",
+    "src/pin.json": "403b17885b8b7c128cf50d3de77948f8c2c6efbb6fb5555716b6161af7d1a0fa",
     "src/port/libretro/anybor_abi.h": "90f20b37272f7d61f9108a936a0e19af21e5e23c1dc65afcac2921206f571c94",
     "src/port/libretro/anybor_adpcm.c": "40eed9f1f6f51f7b3a8d06083b7033945c014d763b896e6319e5e637b475ccc6",
     "src/port/libretro/anybor_alloc.c": "6a1de9a2b927d87393523b2e41e58cdc0dc6392b4fc1a2ce6695bec8de1dc2bc",
@@ -4959,8 +4959,8 @@
     "tools/test_content_overrides.py": "8360b538911cfd1a7fb307a8ffbde0055f609fd4e473ee953e3b44d140c5e1c0",
     "tools/test_content_triage.py": "50e65d43d0035baf6131502b691a050d41d60a51de1749de94c46975c4e76164",
     "tools/test_contract_fixtures.py": "062ceb75e04f4d4b3e021a97019801d84a42c5dceff0bf458a607760f87aa45b",
-    "tools/test_core_options.py": "bb37eb4d0b87fc591280465fda27bc18bef87c3458ebb8b433e5ac6dbe221561",
-    "tools/test_crt.py": "d909b4f1748ec9f2d2e7f29bdb36bcc823a05ee8ce38391635a20be5086b66f4",
+    "tools/test_core_options.py": "1297bba1c1d495a9ccd6a1a3d459e6967eedb79a060ed138f122654fb9b8e710",
+    "tools/test_crt.py": "6dfd6855e7bf9bea6d84470057d6e02909c62f3b0014705f3063707f66690e5d",
     "tools/test_defense_query_bounds.py": "d034bbd750fe37330dceef0df7518264b5376e516a903c25fa4d0f4f670f2099",
     "tools/test_dot_bounds.py": "dfc9b4b55f9edfd1bfccc0c434d8cdb98991c2f6b8e531b7b16540b31b424b0b",
     "tools/test_draw_fast_paths.py": "1b0e05ddb3ac2c21e096c9f5ece87c55000b50c398bdd24f03919283aafdbcae",
@@ -5461,5 +5461,5 @@
     "tools/zoom_pixels.c.in": "b1964154c7ee6eb28300e75a8cfff5bc7cc59d1e8f544e42bfa7f1fd3ba21763"
   },
   "schema": 1,
-  "version": "0.3.107"
+  "version": "0.3.108"
 }
