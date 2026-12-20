@@ -830,6 +830,12 @@ class LooseCasePathTests(unittest.TestCase):
 #define stricmp strcasecmp
 uint32_t obor_profile_build;
 static void obor_profile_casesearch_assert(void) { abort(); }
+static unsigned port_assertions;
+static void obor_port_assert(int value, const char *expression, const char *function,
+                             const char *file, int line) {
+    (void)expression; (void)function; (void)file; (void)line;
+    if (!value) ++port_assertions;
+}
 static unsigned open_directories;
 static DIR *counted_opendir(const char *path) {
     DIR *dir = opendir(path);
@@ -873,6 +879,7 @@ int main(int argc, char **argv) {
 #if OBOR_ENGINE_BUILD == 3842
     assert(open_directories == 0);
     assert(casesearch(".", "/leaf.gif") == NULL);
+    assert(port_assertions == (obor_profile_build >= 3761u && obor_profile_build < 3814u));
     assert(open_directories == 0);
     assert(casesearch(".", "assets//actors/player/frame.gif") == NULL);
     assert(open_directories == 0);

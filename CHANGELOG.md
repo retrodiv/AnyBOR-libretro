@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.109
+
+- Correct the historical path lookup regression probe and its assertion boundary.
+
 ## 0.3.108
 
 - Correct the regression tests for the ZIP loading option registration.

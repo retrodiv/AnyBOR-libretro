@@ -5,7 +5,7 @@
     ".github/workflows/ci.yml": "d30c3bf765f947cb3da7a432e8ecb36090d303e917fe941b4dc3b58e30d59828",
     ".gitignore": "51eef046f754b4d264790dd07ff3c3d6b32b5245c682b3e1f64e92bb7a4ed39f",
     ".gitlab-ci.yml": "d0a7a43ff1dbcd3324279db48cdafb93d3963ef28f0d802f59c1741db1b2f087",
-    "CHANGELOG.md": "edd1ceb842178a7e70e1ead87572e2af7a09b5f7c1cf352d28fc1cf388757c0a",
+    "CHANGELOG.md": "b5cdeab67f35aea08c141d369c0ff330383c237e442b8694776946c912311bb3",
     "COMPATIBILITY.md": "aa5853af0832b39b89fbc43cf5d97e523735ac5e3fc12d4b1fdf6033213f986a",
     "CONTRIBUTING.md": "345aee08f3f3d82bc1a6db4accfa7d5c2d835e23344aa1bb100cdaa4721e9aa6",
     "LICENSE": "abeb4a9677c142a681910f7a2e937918213c68b83849b1431ccb4f3f5466a0fa",
@@ -90,7 +90,7 @@
     "NOTICE.txt": "6e369d6a3fc2f7a8a2a31a288e1278af26e55371d8bf8a756bf4d7bdab1d9505",
     "PROVENANCE.md": "9f67136efb5c160a6a2fded33c89deeec89f39f5c8cb8dd90f2439a678075fc2",
     "README.md": "85c616d20161e1d2d5b7774ca448a63d99e55701319048e4a4ddec5a46d28121",
-    "SBOM.spdx.json": "1e548c1659d6a8c646fd1d99dc5d1f089d89b042ae27a6d7bc50816b55ee5b24",
+    "SBOM.spdx.json": "0ca4ceb4bf3e4445b6bd539d3cbc45b3b032a989ad91a5773e95e7928f975193",
     "SECURITY.md": "3aaf7f8f89ef7abc1cac8d4f25f358a5529410673fa04d97ddc123ae21f96f4b",
     "anybor_libretro.info": "db4f68083ea9ae4419761f3569b524bb921a17cfb1cd431a67860d7f8e39308b",
     "docs/ANYBOR.md": "b8795e2b192f314045dfee39d8cb9129a8b2b96e357885deece48f67127048f5",
@@ -2979,7 +2979,7 @@
     "src/glue/anybor_engine_executables.h": "7614b46be69675b8213800e3e7da388a7c37c1cffb57d3f1cb5fb7bcc2163805",
     "src/glue/anybor_engine_identity.h": "bfb8da7038d2ccc517373f76ae7bb1953a993e2a8086fd936dba7ea7c4d8ec28",
     "src/glue/anybor_engine_resources.h": "8196f17ba5110e51c4b71388f005e3beb26c2cc72aaf0fb559a255c10842223b",
-    "src/glue/anybor_engines.h": "a3d4f9d44a4f11511caf218163f81a27944609ce7e73bd6068fe769215b57c47",
+    "src/glue/anybor_engines.h": "418eafd6d95e1a5638abbce7f09fb10c3f4070245e3b0d254ba64ec2d7426063",
     "src/glue/anybor_error_screen.h": "fecbcac98fa9dc7305c8219bee35b4b3bf266bc1e26410daa0571d7ae2d5a490",
     "src/glue/anybor_file64.h": "294f0122691bf162431678d49a6dcf5d91b89908b1b5379957af40b128e7ab0c",
     "src/glue/anybor_file_io.h": "575e074bbc6b99075200042c3579a580276320c7f6c32cf189539acec29dd68d",
@@ -3033,7 +3033,7 @@
     "src/glue/exports.macho": "97150280ad24c4636b55e7fa760bbb3060bd9b200716547c5b939899751fde31",
     "src/glue/exports.map": "6313cbda366a9d3f60c42ace4a660baf39b6037f40a92bf486741a424c754c50",
     "src/glue/libretro.cpp": "ebb5cd9a2a76c091528c29f55d03bb2c2bedf8b6c7acc0fbfb93895a0112c13f",
-    "src/pin.json": "403b17885b8b7c128cf50d3de77948f8c2c6efbb6fb5555716b6161af7d1a0fa",
+    "src/pin.json": "5adb32d64c7fa00e22ba2b6fff7ce7170a320c5526ba58ea13b7cd0e36a10638",
     "src/port/libretro/anybor_abi.h": "90f20b37272f7d61f9108a936a0e19af21e5e23c1dc65afcac2921206f571c94",
     "src/port/libretro/anybor_adpcm.c": "40eed9f1f6f51f7b3a8d06083b7033945c014d763b896e6319e5e637b475ccc6",
     "src/port/libretro/anybor_alloc.c": "6a1de9a2b927d87393523b2e41e58cdc0dc6392b4fc1a2ce6695bec8de1dc2bc",
@@ -5426,7 +5426,7 @@
     "tools/test_windows_unicode.py": "b8606d227862122a5ead4abcc115eb10299932c0e25b03ebba48b8d9eca09853",
     "tools/test_windows_workers.py": "e0bdc4fc7acaec2866eb53c7808a8b244b41857fd6e52983e2a7552041b7c99c",
     "tools/test_write_watch.py": "9e84057c64c844b51b6fd5b4ee3a698f84facb28dab96062ff8cea00ee3ce77b",
-    "tools/test_zip_content.py": "7dded6e5aee3720d63c91ee4c3d1c7f88e1e12c79d82999d3e83fcfaae84d0ea",
+    "tools/test_zip_content.py": "331894f8c1b0c2bbb60b25a9fb25b143490e00004125bb89da2445d791dec240",
     "tools/test_zoom_pixels.py": "257b4d5a1e7ddd7dbd125ef6c649b4d68076f9e8c3be64557ba52aa0ef8e17a0",
     "tools/text_object_profile_contract.c.in": "e0650ddb6b0b8b4638c8a709598498f687944566c63fed7c0231418c0635a87d",
     "tools/text_object_queries_contract.c.in": "c93a5255848e3089de0f352ba1ced3a5d80f7257c56d5679aa89b0f005f15c92",
@@ -5461,5 +5461,5 @@
     "tools/zoom_pixels.c.in": "b1964154c7ee6eb28300e75a8cfff5bc7cc59d1e8f544e42bfa7f1fd3ba21763"
   },
   "schema": 1,
-  "version": "0.3.108"
+  "version": "0.3.109"
 }
