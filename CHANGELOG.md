@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.117
+
+- v3.0 7391-dev and 7420-dev: the debug log written for a child spawn setting
+  shows its type and option numbers as those builds did.
+
 ## 0.3.116
 
 - v4.0 8028-fab: game scripts can read how the core takes credits with

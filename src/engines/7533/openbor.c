@@ -7023,21 +7023,26 @@ void child_spawn_dump_object(s_child_spawn* object)
         //bind_dump_object(cursor->bind);
     }
     
-    printf("\n\t\t %-*s %d", space_label, "->candamage:", object->candamage);
+    printf("\n\t\t %-*s %d", space_label, "->candamage:", (int)obor_type_mask_to_script(object->candamage));
     if (obor_profile_build >= 7435u)
     {
         printf("\n\t\t %-*s %d", space_label, "->color:", object->color);
     }
-    printf("\n\t\t %-*s %d", space_label, "->config:", object->config);
+    /* The log keeps the bit positions of the build (before 7432: aimove first, colour flags after shot). */
+    const unsigned flags = object->config;
+    const unsigned logged = obor_profile_build >= 7432u ? flags :
+        ((flags & 0x0000000fu) << 1) | ((flags & 0x000ffff0u) << 3) | ((flags & 0x01e00000u) << 2) |
+        ((flags >> 25) & 1u) | ((flags >> 22) & 0x20u) | ((flags >> 20) & 0x40u);
+    printf("\n\t\t %-*s %d", space_label, "->config:", (int)logged);
     printf("\n\t\t %-*s %d", space_label, "->direction_adjust:", object->direction_adjust);
-    printf("\n\t\t %-*s %d", space_label, "->hostile:", object->hostile);
+    printf("\n\t\t %-*s %d", space_label, "->hostile:", (int)obor_type_mask_to_script(object->hostile));
     printf("\n\t\t %-*s %d", space_label, "->index:", object->index);
     printf("\n\t\t %-*s %d", space_label, "->model_index:", object->model_index);
     const char *move_label = obor_profile_build < 7498u ? "->move_constraint:" : "->move_config_flags:";
     printf("\n\t\t %-*s %d", space_label, move_label, (int)obor_move_flags_to_script(object->move_config_flags));
     printf("\n\t\t %-*s %p", space_label, "->next:", object->next);
     printf("\n\t\t %-*s %d, %d, %d", space_label, "->position:", object->position.x, object->position.y, object->position.z);
-    printf("\n\t\t %-*s %d", space_label, "->projectilehit:", object->projectilehit);
+    printf("\n\t\t %-*s %d", space_label, "->projectilehit:", (int)obor_type_mask_to_script(object->projectilehit));
     printf("\n\t\t %-*s %p", space_label, "->takedamage:", object->takedamage);
     printf("\n\t\t %-*s %f, %f, %f", space_label, "->velocity:", object->velocity.x, object->velocity.y, object->velocity.z);
     
