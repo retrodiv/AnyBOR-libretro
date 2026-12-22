@@ -768,6 +768,7 @@ int                 bonus				= 0;					// Used for unlocking Bonus difficulties
 /* AnyBOR: System Type (defined with the credit button below). */
 static int obor_arcade_first_credits(int p);
 static int obor_arcade_can_join(int p);
+static int obor_arcade_waiting(int p);
 static int obor_arcade_free(void);
 static const char *obor_arcade_insert(int pool);
 
@@ -22651,6 +22652,22 @@ static int obor_arcade_can_join(int p)
 	return !obor_system_type || obor_arcade_free() || obor_arcade_coins[p] > 0;
 }
 
+/* With noshare, whether player p holds no credit but can still start: coins
+ * waiting in their pool or, before anybody has played, a Free Play machine.
+ * The clock of a level without players must not end for lack of credits then. */
+static int obor_arcade_waiting(int p)
+{
+	int i;
+	if(!obor_system_type)
+		return 0;
+	if(obor_arcade_coins[p] > 0)
+		return 1;
+	for(i = 0; i < 4; i++)
+		if(player[i].hasplayed)
+			return 0;
+	return obor_arcade_free();
+}
+
 /* After levels.txt is read: the set names for the core options and, in the
  * arcade machine, the credits already inserted at power-on (Credits 1-9;
  * Default inserts none). */
@@ -22927,7 +22944,7 @@ void update(int ingame, int usevwait)
 					{
 						if(timeleft>0) --timeleft;
 						else if((level->settime > 0 && !player[0].joining && !player[1].joining && !player[2].joining && !player[3].joining) ||
-								(((!noshare && credits < 1) || (noshare && player[0].credits < 1 && player[1].credits < 1 && player[2].credits <1 && player[3].credits <1))
+								(((!noshare && credits < 1) || (noshare && player[0].credits < 1 && !obor_arcade_waiting(0) && player[1].credits < 1 && !obor_arcade_waiting(1) && player[2].credits < 1 && !obor_arcade_waiting(2) && player[3].credits < 1 && !obor_arcade_waiting(3)))
 								 && !player[0].joining && !player[1].joining && !player[2].joining && !player[3].joining )
 								)
 						{

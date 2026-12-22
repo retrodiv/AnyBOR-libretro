@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.113
+
+- In an arcade machine with individual coin slots, a level without players, such
+  as a title the game plays as a level, no longer ends at once while a player can
+  still start: with coins inserted, or in Free Play before anybody has played.
+  The game could loop through its game over and hall of fame without reaching the
+  title.
+- This change is based on zanac's proposal in
+  [pull request 30](https://github.com/retrodiv/AnyBOR-libretro/pull/30).
+
 ## 0.3.112
 
 - v4.0 4011: a special move that may only be cancelled from the idle animation keeps that condition.

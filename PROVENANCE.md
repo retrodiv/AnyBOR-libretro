@@ -276,6 +276,10 @@ OpenBOR's BSD-3-Clause licence and original OpenBOR Team copyright notices
 apply and are retained. Attribution identifies the author; it does not imply
 endorsement.
 
+The arcade machine check that keeps a level without players running while a
+player can still start, in every engine, is based on zanac's proposal in
+[pull request 30](https://github.com/retrodiv/AnyBOR-libretro/pull/30).
+
 The fixed Linux ARM64 module base in the build tooling and the Linux memory
 headroom in the allocator adapt changes cjom made in the REG-Linux fork:
 [`5c20f988326cc3184b0068ff49579ede14d38240`](https://github.com/REG-Linux/AnyBOR-libretro/commit/5c20f988326cc3184b0068ff49579ede14d38240)
