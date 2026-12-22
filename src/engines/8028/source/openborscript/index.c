@@ -1,3 +1,16 @@
+/* AnyBOR modification record: 2026-09-12.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Register native functions according to each logical profile's upstream
+ * API. In the 8028-fab profile only, add the rumble(player, msec) script
+ * function, contributed by zanac in AnyBOR-libretro pull request 24.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8028.md
+ * at the source repository root. Original notices follow below.
+ */
+
 /*
  * OpenBOR - http://www.chronocrash.com
  * -----------------------------------------------------------------------
@@ -7,6 +20,7 @@
  */
 
 #include "scriptcommon.h"
+#include "anybor_master_revision.h"
 
 //return name of function from pointer to function
 const char *Script_GetFunctionName(void *functionRef)
@@ -788,6 +802,10 @@ const char *Script_GetFunctionName(void *functionRef)
     else if (functionRef == ((void *)openbor_shutdown))
     {
         return "shutdown";
+    }
+    else if (functionRef == ((void *)openbor_rumble))
+    {
+        return "rumble";
     }
     else if (functionRef == ((void *)openbor_jumptobranch))
     {
@@ -1892,6 +1910,12 @@ void Script_LoadSystemFunctions()
                      (void *)openbor_recordinputs, "recordinputs");
     List_InsertAfter(&theFunctionList,
                      (void *)openbor_getsaveinfo, "getsaveinfo");
+
+    /* AnyBOR: a script function of the 8028-fab profile only. */
+    if(obor_profile_is_fab())
+    {
+        List_InsertAfter(&theFunctionList, (void *)openbor_rumble, "rumble");
+    }
 
     //printf("Done!\n");
 

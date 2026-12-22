@@ -89,10 +89,11 @@
       "upstream_sha256": "e3891b5810d35f0584af98f9eb3dd6f7f2305a7185d0f6ffcbca3f1cfacd6964"
     },
     "openborscript.c": {
-      "distributed_sha256": "ac7588da0da1571257d4a50580695d578b770aeda707078e46b04a5cc4928462",
+      "distributed_sha256": "d3c50645639c10149728e246e438028d2198d02fcbac4ea4804cc523dc6a36a6",
       "modified": true,
-      "summary": "Dispatch native string mapping through explicitly tagged compiled call targets. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Compact compiler-only instruction records after resolving value ownership, preserving branch and export anchors, all mutable values and exactly-once pool cleanup. Retain shared interpreters through the last script reference while preserving independent variables, replacement and native callbacks. Track diagnostic comments independently so interpreter replacement can retain them. Resolve text-property names within the actual table bounds while preserving native numeric selectors. Read a missing colourtable index as 0 and keep selector arithmetic and table reads defined. Index script heap allocations by pointer so free() finds a node without scanning the heap list, and store arrays unnamed so removal does not scan one shared name bucket; ownership, allocation order and the shutdown dump are unchanged. Report a rewritten sprite file name to the sprite name index so that it starts again from the names the entries hold. Contributed by zanac (AnyBOR-libretro pull request 14). Hand freed script sprites and screens, with the mask the original released first, to the drawing queue's deferred release.",
+      "summary": "Dispatch native string mapping through explicitly tagged compiled call targets. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Compact compiler-only instruction records after resolving value ownership, preserving branch and export anchors, all mutable values and exactly-once pool cleanup. Retain shared interpreters through the last script reference while preserving independent variables, replacement and native callbacks. Track diagnostic comments independently so interpreter replacement can retain them. Resolve text-property names within the actual table bounds while preserving native numeric selectors. Read a missing colourtable index as 0 and keep selector arithmetic and table reads defined. Index script heap allocations by pointer so free() finds a node without scanning the heap list, and store arrays unnamed so removal does not scan one shared name bucket; ownership, allocation order and the shutdown dump are unchanged. Report a rewritten sprite file name to the sprite name index so that it starts again from the names the entries hold. Contributed by zanac (AnyBOR-libretro pull request 14). Hand freed script sprites and screens, with the mask the original released first, to the drawing queue's deferred release. In the 8028-fab profile only, add the rumble(player, msec) script function, contributed by zanac in AnyBOR-libretro pull request 24.",
       "topics": [
+        "8028-fab-script-functions",
         "collision-selector-inputs",
         "colourtable-selector-bounds",
         "defense-query-input-bounds",
@@ -686,10 +687,11 @@
       "upstream_sha256": "442139566fac12ff9f1189221724c96dc7ea7bbc588071279fd635c25ffddf4a"
     },
     "source/openborscript/config.h": {
-      "distributed_sha256": "950cc1616a0b030ed282b8994756386cd0f5c298cc886e356ef33bf61aa42f08",
+      "distributed_sha256": "da785d00822e2ed344518467f1ba3adda0cb21c066f8f7a500216f4fadc1458b",
       "modified": true,
-      "summary": "Declare the modern logical profiles' unload_model script entry point.",
+      "summary": "Declare the modern logical profiles' unload_model script entry point. In the 8028-fab profile only, add the rumble(player, msec) script function, contributed by zanac in AnyBOR-libretro pull request 24.",
       "topics": [
+        "8028-fab-script-functions",
         "record-dates-and-file-notices",
         "script-shared-storage",
         "script-variable-ownership"
@@ -791,9 +793,13 @@
       "upstream_sha256": "00fe52601bfab561a9a9a3bda4e0e3a0f79e925dbd4c5483eeee7f841e9f6e71"
     },
     "source/openborscript/index.c": {
-      "distributed_sha256": "fb14b874fa453e10110cd7159523f709adf2b1c2103c3495a1785ef95811e6b8",
-      "modified": false,
-      "topics": [],
+      "distributed_sha256": "d6b9aa5a9612fb08dd8a23ae5cd0e7841ad0e769d469a4b809f99d813e55f44b",
+      "modified": true,
+      "summary": "Register native functions according to each logical profile's upstream API. In the 8028-fab profile only, add the rumble(player, msec) script function, contributed by zanac in AnyBOR-libretro pull request 24.",
+      "topics": [
+        "8028-fab-script-functions",
+        "record-dates-and-file-notices"
+      ],
       "upstream_sha256": "fb14b874fa453e10110cd7159523f709adf2b1c2103c3495a1785ef95811e6b8"
     },
     "source/openborscript/layer.c": {

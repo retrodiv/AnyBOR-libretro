@@ -1004,15 +1004,17 @@ selection sort, which can reorder sprites with equal layer and sort ID; from
 follows the pre-8023, pre-8025 and pre-8028 behavior of these three
 contracts.
 
-### 8028 with a file cache that serves blocked readers first
+### 8028-fab: blocked readers served first and one script addition
 
-The v4.0 8028-fab profile is master build 8028, as v4.0 8028-dev, with one
-engine change contributed by zanac in AnyBOR-libretro
+The v4.0 8028-fab profile is master build 8028, as v4.0 8028-dev, with a file
+cache change contributed by zanac in AnyBOR-libretro
 [pull request 14](https://github.com/retrodiv/AnyBOR-libretro/pull/14): a PAK
 read blocked on the file cache is served before stream read-ahead and returns
 as soon as its block is cached, so many open streams cannot starve it. The
 data read is the same; only the order in which the cache fetches blocks
-differs. See [MODIFICATIONS](../MODIFICATIONS.md#8028-fab-file-cache).
+differs. See [MODIFICATIONS](../MODIFICATIONS.md#8028-fab-file-cache). The
+profile also adds one function to the script API, `rumble(player, msec)`; see
+[MODIFICATIONS](../MODIFICATIONS.md#8028-fab-script-functions).
 
 A game is routed to it only by the exact `8028-fab` build tag or a manual
 choice. The script heap index and the sprite name index
@@ -1082,7 +1084,7 @@ row bytes written by the original reader. Unwritten pixel bytes are cleared.
 | v4.0 8023-ncc-dev | `16aae1a30b81063778f21977ae20b849bd1c76f9` | [8023 controller branch](#8023-controller-branch) |
 | v4.0 8025-dev | `787b6770409935137579715febf80cf7a529b748` | [Master script and drawing revisions](#master-script-and-drawing-revisions) |
 | v4.0 8028-dev | `541e59c5525b22f706c2d0260831fe07b7ab8b2e` | [v4.0 8028-dev](modifications/8028.md) |
-| v4.0 8028-fab | `541e59c5525b22f706c2d0260831fe07b7ab8b2e` | [8028 with a file cache that serves blocked readers first](#8028-with-a-file-cache-that-serves-blocked-readers-first) |
+| v4.0 8028-fab | `541e59c5525b22f706c2d0260831fe07b7ab8b2e` | [8028-fab](#8028-fab-blocked-readers-served-first-and-one-script-addition) |
 
 Each inventory links every modified or added engine file to its explanation,
 original source at the pinned commit (where it existed). The accompanying `ANYBOR-SOURCE.json` also lists unchanged

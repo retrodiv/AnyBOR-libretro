@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.115
+
+- v4.0 8028-fab: game scripts can vibrate a player's pad with
+  `rumble(player, msec)`. Other profiles are unchanged.
+- This change is based on zanac's contribution in
+  [pull request 24](https://github.com/retrodiv/AnyBOR-libretro/pull/24).
+
 ## 0.3.114
 
 - Find the array of script `get()`, `set()`, `size()` and `add()` calls faster

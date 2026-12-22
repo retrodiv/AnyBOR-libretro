@@ -284,6 +284,10 @@ Moving a found script array collection to the front of its registry chain, and
 `tools/test_varlist_registry.py`, are zanac's contribution in
 [pull request 28](https://github.com/retrodiv/AnyBOR-libretro/pull/28).
 
+The `rumble(player, msec)` script function of the v4.0 8028-fab profile is based
+on zanac's contribution in
+[pull request 24](https://github.com/retrodiv/AnyBOR-libretro/pull/24).
+
 The fixed Linux ARM64 module base in the build tooling and the Linux memory
 headroom in the allocator adapt changes cjom made in the REG-Linux fork:
 [`5c20f988326cc3184b0068ff49579ede14d38240`](https://github.com/REG-Linux/AnyBOR-libretro/commit/5c20f988326cc3184b0068ff49579ede14d38240)

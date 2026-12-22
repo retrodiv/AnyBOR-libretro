@@ -2152,6 +2152,15 @@ so many open streams cannot starve it. Every other profile keeps the original
 file cache. The change was contributed by zanac in
 [pull request 14](https://github.com/retrodiv/AnyBOR-libretro/pull/14).
 
+## 8028-fab script functions
+
+In the v4.0 8028-fab profile only, game scripts have one more function:
+`rumble(player, msec)` asks the engine's own rumble path to vibrate the pad of
+player 0 to 3 and returns 1; a player or a duration out of range returns 0.
+Every other profile rejects the name, as its official build does. The function
+was contributed by zanac in
+[pull request 24](https://github.com/retrodiv/AnyBOR-libretro/pull/24).
+
 ## File cache blocked reader
 
 A PAK read that the file cache cannot satisfy asks the cache for the block and

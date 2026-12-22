@@ -3,7 +3,9 @@
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
  * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
  * Upstream code retains its original license and notices.
- * Declare the modern logical profiles' unload_model script entry point.
+ * Declare the modern logical profiles' unload_model script entry point. In
+ * the 8028-fab profile only, add the rumble(player, msec) script function,
+ * contributed by zanac in AnyBOR-libretro pull request 24.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/8028.md
  * at the source repository root. Original notices follow below.
@@ -286,6 +288,7 @@ HRESULT openbor_setentityvar(ScriptVariant **varlist , ScriptVariant **pretvar, 
 
 HRESULT openbor_shutdown(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount);
 
+HRESULT openbor_rumble(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount);
 HRESULT openbor_jumptobranch(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount);
 
 HRESULT openbor_changelight(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount);

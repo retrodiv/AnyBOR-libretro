@@ -21,7 +21,8 @@
  * that it starts again from the names the entries hold. Contributed by zanac
  * (AnyBOR-libretro pull request 14). Hand freed script sprites and screens,
  * with the mask the original released first, to the drawing queue's deferred
- * release.
+ * release. In the 8028-fab profile only, add the rumble(player, msec) script
+ * function, contributed by zanac in AnyBOR-libretro pull request 24.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/8028.md
  * at the source repository root. Original notices follow below.
@@ -15586,6 +15587,29 @@ HRESULT openbor_shutdown(ScriptVariant **varlist , ScriptVariant **pretvar, int 
 shutdown_error:
     printf("shutdown(status, message): both parameters are optional but must be valid.\n");
     return E_FAIL;
+}
+
+/* AnyBOR, 8028-fab only: rumble(player, msec) vibrates the pad of player 0-3
+   through the engine's own control_rumble(). Returns 1 when it asks for a
+   vibration and 0 for a player or a duration out of range. */
+HRESULT openbor_rumble(ScriptVariant **varlist, ScriptVariant **pretvar, int paramCount)
+{
+    LONG player, msec;
+
+    if(paramCount < 2 || FAILED(ScriptVariant_IntegerValue(varlist[0], &player))
+            || FAILED(ScriptVariant_IntegerValue(varlist[1], &msec)))
+    {
+        printf("rumble(player, msec): two integers are required.\n");
+        *pretvar = NULL;
+        return E_FAIL;
+    }
+    ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+    (*pretvar)->lVal = player >= 0 && player < MAX_PLAYERS && msec > 0;
+    if((*pretvar)->lVal)
+    {
+        control_rumble((int)player, 1, msec > INT_MAX ? INT_MAX : (int)msec);
+    }
+    return S_OK;
 }
 
 //jumptobranch(name, immediate)
