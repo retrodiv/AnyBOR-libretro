@@ -10782,7 +10782,8 @@ int mapstrings_transconst(ScriptVariant** varlist, int paramCount)
 		ICMPCONST(ANI_RUNSLIDE)
 		ICMPCONST(ANI_DUCKATTACK)
 		ICMPCONST(ANI_WALKOFF)
-		ICMPCONST(ANI_FREESPECIAL)
+        else if(obor_profile_build >= 3826u && stricmp("ANI_FREESPECIAL", constname) == 0)
+            v.lVal = (LONG)ANI_FREESPECIAL;
 
 		// for the extra animation ids
 		ICMPSCONSTA(ANI_DOWN, animdowns)

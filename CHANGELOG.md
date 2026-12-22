@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.119
+
+- v3.0 3761-dev to 3824 profiles: `openbor_transconst("ANI_FREESPECIAL")`, without a
+  number, is left untranslated, as in those builds.
+
 ## 0.3.118
 
 - Fix a build test of the level update order that did not provide the arcade
