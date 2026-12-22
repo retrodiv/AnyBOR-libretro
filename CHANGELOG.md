@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.118
+
+- Fix a build test of the level update order that did not provide the arcade
+  start-waiting query. The core is unchanged.
+
 ## 0.3.117
 
 - v3.0 7391-dev and 7420-dev: the debug log written for a child spawn setting

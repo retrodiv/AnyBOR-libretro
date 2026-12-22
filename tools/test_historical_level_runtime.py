@@ -225,6 +225,9 @@ static void mark(char code)
     trace[length] = 0;
 }
 
+/* Nobody waits to start in this update-order contract. */
+static int obor_arcade_waiting(int p) { (void)p; return 0; }
+
 static unsigned timer_getinterval(int speed)
 {
     assert(speed == GAME_SPEED);

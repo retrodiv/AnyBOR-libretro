@@ -5,7 +5,7 @@
     ".github/workflows/ci.yml": "d30c3bf765f947cb3da7a432e8ecb36090d303e917fe941b4dc3b58e30d59828",
     ".gitignore": "51eef046f754b4d264790dd07ff3c3d6b32b5245c682b3e1f64e92bb7a4ed39f",
     ".gitlab-ci.yml": "d0a7a43ff1dbcd3324279db48cdafb93d3963ef28f0d802f59c1741db1b2f087",
-    "CHANGELOG.md": "babe65a8091faccdfaefd4658f33265238544e3eb1be1a14188194cd6998328c",
+    "CHANGELOG.md": "f6759a01d777ed048307af5e3877a670bd12385496ee0f99f6314c2e8f14638c",
     "COMPATIBILITY.md": "aa5853af0832b39b89fbc43cf5d97e523735ac5e3fc12d4b1fdf6033213f986a",
     "CONTRIBUTING.md": "345aee08f3f3d82bc1a6db4accfa7d5c2d835e23344aa1bb100cdaa4721e9aa6",
     "LICENSE": "abeb4a9677c142a681910f7a2e937918213c68b83849b1431ccb4f3f5466a0fa",
@@ -90,7 +90,7 @@
     "NOTICE.txt": "d1cd14992feef389a99cc0b3ec7fe4cdd32e3d610a5b38ebb5630d501ab11d3a",
     "PROVENANCE.md": "6d8bc53e52adcdbf554e9c5e251f51ae25c60bd94fd742cfd655e232694bfda5",
     "README.md": "85c616d20161e1d2d5b7774ca448a63d99e55701319048e4a4ddec5a46d28121",
-    "SBOM.spdx.json": "bd28e7a4c41a74cd78027c7af54f39fe6c2cfb0b7280e6ba881465ee2313fcb5",
+    "SBOM.spdx.json": "213131cca4cb740e54f4d37c6675c090d4179c66a1bd5939961455d9fa2dea74",
     "SECURITY.md": "3aaf7f8f89ef7abc1cac8d4f25f358a5529410673fa04d97ddc123ae21f96f4b",
     "anybor_libretro.info": "db4f68083ea9ae4419761f3569b524bb921a17cfb1cd431a67860d7f8e39308b",
     "docs/ANYBOR.md": "b8795e2b192f314045dfee39d8cb9129a8b2b96e357885deece48f67127048f5",
@@ -2979,7 +2979,7 @@
     "src/glue/anybor_engine_executables.h": "7614b46be69675b8213800e3e7da388a7c37c1cffb57d3f1cb5fb7bcc2163805",
     "src/glue/anybor_engine_identity.h": "bfb8da7038d2ccc517373f76ae7bb1953a993e2a8086fd936dba7ea7c4d8ec28",
     "src/glue/anybor_engine_resources.h": "8196f17ba5110e51c4b71388f005e3beb26c2cc72aaf0fb559a255c10842223b",
-    "src/glue/anybor_engines.h": "e3651f8a9c0c49437ed0a67e8b94382981a98ea188e2f29d3649cd18c154bb7c",
+    "src/glue/anybor_engines.h": "a740f1814d6130273e35bee845e152c49428c6c4becf2b07486ec2fbef705aad",
     "src/glue/anybor_error_screen.h": "fecbcac98fa9dc7305c8219bee35b4b3bf266bc1e26410daa0571d7ae2d5a490",
     "src/glue/anybor_file64.h": "294f0122691bf162431678d49a6dcf5d91b89908b1b5379957af40b128e7ab0c",
     "src/glue/anybor_file_io.h": "575e074bbc6b99075200042c3579a580276320c7f6c32cf189539acec29dd68d",
@@ -3033,7 +3033,7 @@
     "src/glue/exports.macho": "97150280ad24c4636b55e7fa760bbb3060bd9b200716547c5b939899751fde31",
     "src/glue/exports.map": "6313cbda366a9d3f60c42ace4a660baf39b6037f40a92bf486741a424c754c50",
     "src/glue/libretro.cpp": "ebb5cd9a2a76c091528c29f55d03bb2c2bedf8b6c7acc0fbfb93895a0112c13f",
-    "src/pin.json": "a10ba9f6d2a9ebc1abe91beb90dbf54a404c91481627f9228f72b15122899d0a",
+    "src/pin.json": "e0c42df3d116b2b55063bd34765c06ae67d738828adaa55051171f5e5b4d6004",
     "src/port/libretro/anybor_abi.h": "90f20b37272f7d61f9108a936a0e19af21e5e23c1dc65afcac2921206f571c94",
     "src/port/libretro/anybor_adpcm.c": "40eed9f1f6f51f7b3a8d06083b7033945c014d763b896e6319e5e637b475ccc6",
     "src/port/libretro/anybor_alloc.c": "6a1de9a2b927d87393523b2e41e58cdc0dc6392b4fc1a2ce6695bec8de1dc2bc",
@@ -5167,7 +5167,7 @@
     "tools/test_historical_level_consumers.py": "fa7d3ec3c56e5b7972dd5784a4d2148bf713a88c86b99e287945e0e12a2b73a6",
     "tools/test_historical_level_entries.py": "6ab0a59125e5564e8237c93a3c7b6cb681b6c17c77294d0e39f8032e1ec46d9f",
     "tools/test_historical_level_progression.py": "0c5e717d815e9327704bd59019b8cc9c032b5cfb7d45c06b80c655af6b85dfc8",
-    "tools/test_historical_level_runtime.py": "732be4e3e35bdaec941dd7c327cf3c5d9d30e3c6cba8517a6d43b42d68a868de",
+    "tools/test_historical_level_runtime.py": "5965db4ddc04caa106508aa034ebd2ab2b653dd9d44f2963ef606536cabd3a94",
     "tools/test_historical_level_saves.py": "edb58985aa8daa3dd4128e9a9e3e6a02769906b386bad6728adcce5ebe2fc808",
     "tools/test_historical_level_sets.py": "b88538839c3521adc060f1bf5342092988a40817f72f28825acfb2f0b6d2192f",
     "tools/test_historical_line_arguments.py": "80f3e9d6c0988347372f5281d6a8f22df5b5a49718cd4241cd196d64dd36fc23",
@@ -5462,5 +5462,5 @@
     "tools/zoom_pixels.c.in": "b1964154c7ee6eb28300e75a8cfff5bc7cc59d1e8f544e42bfa7f1fd3ba21763"
   },
   "schema": 1,
-  "version": "0.3.117"
+  "version": "0.3.118"
 }
