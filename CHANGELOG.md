@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.112
+
+- v4.0 4011: a special move that may only be cancelled from the idle animation keeps that condition.
+
 ## 0.3.111
 
 - Correct the native file ABI regression fixture for file sizes.

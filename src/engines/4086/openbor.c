@@ -9813,7 +9813,8 @@ s_model *load_cached_model(char *name, char *owner, char unload)
                         newchar->special[newchar->specials_loaded].anim = animspecials[tempInt - 1];
                         newchar->special[newchar->specials_loaded].frame.min = GET_INT_ARG(1); // stores start frame
                         newchar->special[newchar->specials_loaded].frame.max = GET_INT_ARG(2); // stores end frame
-                        newchar->special[newchar->specials_loaded].cancel = ani_id;                    // stores current anim
+                        /* 0 means "not a cancel": keep the source's own number, so an idle cancel stays a cancel where idle is not 0 */
+                        newchar->special[newchar->specials_loaded].cancel = obor_animation_public(ani_id, obor_profile_build); // stores current anim
                         newchar->special[newchar->specials_loaded].hits = GET_INT_ARG(3);// stores hits
                     }
                     else
@@ -26719,7 +26720,7 @@ int check_combo()
         com = self->modeldata.special + i;
 
         if(self->animation->cancel &&
-                (self->animnum != com->cancel ||
+                (obor_animation_public(self->animnum, obor_profile_build) != com->cancel ||
                  com->frame.min > self->animpos ||
                  com->frame.max < self->animpos ||
                  self->animation->animhits < com->hits))
