@@ -5,7 +5,7 @@
  * Upstream code retains its original license and notices.
  * Register native functions according to each logical profile's upstream
  * API. In the 8028-fab profile only, add the rumble(player, msec) script
- * function, contributed by zanac in AnyBOR-libretro pull request 24.
+ * function, contributed by zanac in AnyBOR-libretro pull requests 24 and 29.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/8028.md
  * at the source repository root. Original notices follow below.

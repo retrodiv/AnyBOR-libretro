@@ -2,9 +2,9 @@
 
 The two indexes run in every profile of the 8028 engine and must return what the
 original list scans return, in the original order. The file-cache change and the
-script function rumble() run only in the 8028-fab profile, which is never
-selected automatically. rumble() was contributed by zanac in AnyBOR-libretro
-pull request 24.
+script names rumble() and openborvariant("credit_mode") run only in the 8028-fab
+profile, which is never selected automatically. The two script names were
+contributed by zanac in AnyBOR-libretro pull requests 24 and 29.
 
 SPDX-License-Identifier: BSD-3-Clause
 Copyright (c) 2026 retrodiv <retrodiv@proton.me>
@@ -89,13 +89,14 @@ class FabProfileRegistryTests(unittest.TestCase):
 
 
 class FabHookGatingTests(unittest.TestCase):
-    """The file cache and rumble() are selected by obor_profile_is_fab()."""
+    """The file cache and the two script names are selected by obor_profile_is_fab()."""
 
     def test_only_these_changes_ask_for_the_profile(self):
         users = sorted(str(p.relative_to(ENGINE)) for p in ENGINE.rglob('*.[ch]')
                        if 'obor_profile_is_fab' in p.read_text(errors='surrogateescape'))
-        self.assertEqual(users, ['source/gamelib/filecache.c', 'source/openborscript/index.c'])
-        self.assertEqual(read('openborscript.c').count('obor_profile_is_fab()'), 0)
+        self.assertEqual(users, ['openborscript.c', 'source/gamelib/filecache.c',
+                                 'source/openborscript/index.c'])
+        self.assertEqual(read('openborscript.c').count('obor_profile_is_fab()'), 2)
         self.assertEqual(read('source/openborscript/index.c').count('obor_profile_is_fab()'), 1)
         self.assertEqual(read('source/gamelib/filecache.c').count('obor_profile_is_fab()'), 3)
 
@@ -110,6 +111,11 @@ class FabHookGatingTests(unittest.TestCase):
         self.assertRegex(index, r'if\(obor_profile_is_fab\(\)\)\s*\{\s*List_InsertAfter\(&theFunctionList, '
                                 r'\(void \*\)openbor_rumble, "rumble"\);\s*\}')
         self.assertEqual(index.count('(void *)openbor_rumble, "rumble"'), 1)
+
+    def test_credit_mode_is_outside_the_engine_name_list(self):
+        script = read('openborscript.c')
+        names = between(script, 'static const char *svlist[] =', '};')
+        self.assertNotIn('credit_mode', names)
 
     def test_the_indexes_have_no_profile_condition(self):
         script = read('openborscript.c')
@@ -359,15 +365,21 @@ SCRIPT_HARNESS = r'''
 #include <limits.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <strings.h>
+#define stricmp strcasecmp
 #define MAX_PLAYERS 4
 #define VT_INTEGER 1
 #define VT_STR 3
+#define SYSTEM_PROPERTY_THE_END 200
 typedef int LONG;
 typedef int HRESULT;
 #define S_OK 0
 #define E_FAIL (-1)
 #define FAILED(x) ((x) < 0)
 typedef struct { int vt; LONG lVal; const char *strVal; } ScriptVariant;
+static int fab, obor_system_type, obor_coins_per_credit;
+static int obor_profile_is_fab(void) { return fab; }
+static const char *StrCache_Get(const char *s) { return s; }
 static void ScriptVariant_ChangeType(ScriptVariant *v, int type) { v->vt = type; }
 static HRESULT ScriptVariant_IntegerValue(ScriptVariant *v, LONG *out)
 { if(v->vt != VT_INTEGER) return E_FAIL; *out = v->lVal; return S_OK; }
@@ -375,6 +387,16 @@ static int calls, last_port, last_ratio, last_msec;
 static void control_rumble(int port, int ratio, int msec)
 { calls++; last_port = port; last_ratio = ratio; last_msec = msec; }
 RUMBLE_CODE
+static int map_name(ScriptVariant **varlist)
+{
+NAME_CODE
+    return 0;
+}
+static int get_value(ScriptVariant *var, int index)
+{
+VALUE_CODE
+    return 0;
+}
 static int failures;
 #define CHECK(x) do { if(!(x)) { failures++; fprintf(stderr, "line %d\n", __LINE__); } } while(0)
 int main(void)
@@ -395,6 +417,25 @@ int main(void)
     args[1] = &text; pret = &ret;
     CHECK(openbor_rumble(args, &pret, 2) == E_FAIL && !pret && !calls);
 
+    for(fab = 0; fab < 2; fab++) {
+        ScriptVariant name = { VT_STR, 0, "Credit_Mode" }, other = { VT_STR, 0, "count_players" };
+        ScriptVariant *first[1] = { &name }, *second[1] = { &other };
+        CHECK(map_name(first) == fab);
+        CHECK(fab ? name.vt == VT_INTEGER && name.lVal == SYSTEM_PROPERTY_THE_END : name.vt == VT_STR);
+        CHECK(!map_name(second) && other.vt == VT_STR);
+        obor_system_type = 0; obor_coins_per_credit = 1;
+        CHECK(get_value(&ret, SYSTEM_PROPERTY_THE_END) == fab);
+        if(fab) {
+            CHECK(ret.lVal == 0);
+            obor_system_type = 1; obor_coins_per_credit = 0;
+            CHECK(get_value(&ret, SYSTEM_PROPERTY_THE_END) && ret.lVal == 1);
+            obor_coins_per_credit = -4;
+            CHECK(get_value(&ret, SYSTEM_PROPERTY_THE_END) && ret.lVal == 2);
+            obor_coins_per_credit = 3;
+            CHECK(get_value(&ret, SYSTEM_PROPERTY_THE_END) && ret.lVal == 2);
+        }
+        CHECK(!get_value(&ret, SYSTEM_PROPERTY_THE_END - 1));
+    }
     printf("{\"status\":\"%s\"}\n", failures ? "FAIL" : "PASS");
     return failures != 0;
 }
@@ -402,10 +443,12 @@ int main(void)
 
 
 class ScriptFunctionTests(unittest.TestCase):
-    def test_rumble(self):
+    def test_rumble_and_credit_mode(self):
         script = read('openborscript.c')
         rumble = between(script, 'HRESULT openbor_rumble(', '    return S_OK;\n}\n')
-        source = SCRIPT_HARNESS.replace('RUMBLE_CODE', rumble)
+        name = between(script, 'if(obor_profile_is_fab() && varlist[0]->vt == VT_STR', 'return 1;\n    }')
+        value = between(script, 'if(index == SYSTEM_PROPERTY_THE_END && obor_profile_is_fab())', 'return 1;\n    }')
+        source = SCRIPT_HARNESS.replace('RUMBLE_CODE', rumble).replace('NAME_CODE', name).replace('VALUE_CODE', value)
         self.assertEqual(compile_and_run(self, source, 'fab_script')['status'], 'PASS')
 
 

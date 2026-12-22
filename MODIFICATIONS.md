@@ -2154,12 +2154,15 @@ file cache. The change was contributed by zanac in
 
 ## 8028-fab script functions
 
-In the v4.0 8028-fab profile only, game scripts have one more function:
+In the v4.0 8028-fab profile only, game scripts have two additions.
 `rumble(player, msec)` asks the engine's own rumble path to vibrate the pad of
 player 0 to 3 and returns 1; a player or a duration out of range returns 0.
-Every other profile rejects the name, as its official build does. The function
-was contributed by zanac in
-[pull request 24](https://github.com/retrodiv/AnyBOR-libretro/pull/24).
+`openborvariant("credit_mode")` reads how the core takes credits: 0 Game
+Console, 1 Arcade Machine in Free Play, 2 Arcade Machine with coins. Every
+other profile rejects both names, as its official build does. The functions
+were contributed by zanac in
+[pull request 24](https://github.com/retrodiv/AnyBOR-libretro/pull/24) and
+[pull request 29](https://github.com/retrodiv/AnyBOR-libretro/pull/29).
 
 ## File cache blocked reader
 

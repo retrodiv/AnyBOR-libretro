@@ -25,7 +25,8 @@ static inline int obor_profile_is_ncc(void)
 }
 
 /* The 8028-fab profile runs the changes added for it: a blocked file-cache
- * reader is served first, and scripts have rumble(). The other 8028 profiles keep the original behavior. */
+ * reader is served first, and scripts have rumble() and the credit_mode system
+ * variant. The other 8028 profiles keep the original behavior. */
 static inline int obor_profile_is_fab(void)
 {
     return (obor_profile_features & OBOR_PROFILE_FAB_8028) != 0;

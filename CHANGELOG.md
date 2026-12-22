@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.116
+
+- v4.0 8028-fab: game scripts can read how the core takes credits with
+  `openborvariant("credit_mode")`: 0 Game Console, 1 Arcade Machine in Free Play,
+  2 Arcade Machine with coins. Other profiles are unchanged.
+- This change is based on zanac's contribution in
+  [pull request 29](https://github.com/retrodiv/AnyBOR-libretro/pull/29).
+
 ## 0.3.115
 
 - v4.0 8028-fab: game scripts can vibrate a player's pad with

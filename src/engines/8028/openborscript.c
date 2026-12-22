@@ -22,7 +22,8 @@
  * (AnyBOR-libretro pull request 14). Hand freed script sprites and screens,
  * with the mask the original released first, to the drawing queue's deferred
  * release. In the 8028-fab profile only, add the rumble(player, msec) script
- * function, contributed by zanac in AnyBOR-libretro pull request 24.
+ * function and openborvariant("credit_mode"), contributed by zanac in
+ * AnyBOR-libretro pull requests 24 and 29.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/8028.md
  * at the source repository root. Original notices follow below.
@@ -1616,6 +1617,15 @@ int mapstrings_systemvariant(ScriptVariant **varlist, int paramCount)
     char *propname;
     int prop;
 
+    /* AnyBOR, 8028-fab only: credit_mode takes the first number after the
+       engine's variables, so the list and its numbering stay as built. */
+    if(obor_profile_is_fab() && varlist[0]->vt == VT_STR
+            && !stricmp(StrCache_Get(varlist[0]->strVal), "credit_mode"))
+    {
+        ScriptVariant_ChangeType(varlist[0], VT_INTEGER);
+        varlist[0]->lVal = SYSTEM_PROPERTY_THE_END;
+        return 1;
+    }
 
     MAPSTRINGS(varlist[0], svlist, SYSTEM_PROPERTY_THE_END,
                "openborvariant: System variable name not found: '%s'\n");
@@ -9872,6 +9882,15 @@ int getsyspropertybyindex(ScriptVariant *var, int index)
     if(!var)
     {
         return 0;
+    }
+
+    /* AnyBOR, 8028-fab only, read only: 0 Game-Defined (Game Console), 1 Arcade
+       Machine in Free Play, 2 Arcade Machine with coins. */
+    if(index == SYSTEM_PROPERTY_THE_END && obor_profile_is_fab())
+    {
+        ScriptVariant_ChangeType(var, VT_INTEGER);
+        var->lVal = !obor_system_type ? 0 : obor_coins_per_credit == 0 ? 1 : 2;
+        return 1;
     }
 
     switch(index)
