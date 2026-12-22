@@ -3942,6 +3942,16 @@
       "ci": "shared"
     },
     {
+      "id": "test_varlist_registry",
+      "memory_mib": 1024,
+      "seconds": 300,
+      "command": [
+        "python3",
+        "tools/test_varlist_registry.py"
+      ],
+      "ci": "shared"
+    },
+    {
       "id": "test_script_constructor_storage",
       "memory_mib": 1024,
       "seconds": 300,

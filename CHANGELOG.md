@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.114
+
+- Find the array of script `get()`, `set()`, `size()` and `add()` calls faster
+  when a script reads the same arrays repeatedly among a very large number of
+  live ones, in the v3.0 6997-dev, 7039-dev, 7086-dev, 7091-dev, 7123-dev, v4.0
+  7142-alpha, v3.0 7369-dev, 7391-dev, 7420-dev, v4.0 7530, 7533, 7555, 7556,
+  7612-dev, 7735, 8020-dev, 8023-dev, 8023-ncc-dev, 8025-dev, 8028-dev and
+  8028-fab profiles. Results are unchanged.
+- This change is based on zanac's contribution in
+  [pull request 28](https://github.com/retrodiv/AnyBOR-libretro/pull/28).
+
 ## 0.3.113
 
 - In an arcade machine with individual coin slots, a level without players, such
