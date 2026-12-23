@@ -258,6 +258,38 @@ void drawbox32(int x, int y, int width, int height, unsigned colour, s_screen *s
 
     blendfp = getblendfunction32(alpha);
 
+    /*
+    * A blended box has one colour, and every blend works on the three
+    * channels apart: 256 results give the whole box. One blend call per
+    * level instead of one per pixel, for the boxes with more pixels than
+    * that (a full screen tint, fade or flash), with the same result. Without
+    * its table a blend may exchange red and blue, and a tint or the channel
+    * factors replace it: left as they are.
+    */
+    if(alpha > 0 && blendfp == blendfunctions32[alpha - 1] && blendtables[alpha - 1] && height > 1024 / width)
+    {
+        unsigned table[3][256], blended;
+        int level;
+
+        for(level = 0; level < 256; level++)
+        {
+            blended = blendfp(colour, level * 0x010101u);
+            table[0][level] = blended & 0x0000FF;
+            table[1][level] = blended & 0x00FF00;
+            table[2][level] = blended & 0xFF0000;
+        }
+        while(--height >= 0)
+        {
+            for(x = 0; x < width; x++)
+            {
+                *cp = table[0][*cp & 0xFF] | table[1][(*cp >> 8) & 0xFF] | table[2][(*cp >> 16) & 0xFF];
+                cp++;
+            }
+            cp += (screen->width - width);
+        }
+        return;
+    }
+
     while(--height >= 0)
     {
         for(x = 0; x < width; x++)
