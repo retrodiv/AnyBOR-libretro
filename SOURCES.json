@@ -5,7 +5,7 @@
     ".github/workflows/ci.yml": "d30c3bf765f947cb3da7a432e8ecb36090d303e917fe941b4dc3b58e30d59828",
     ".gitignore": "51eef046f754b4d264790dd07ff3c3d6b32b5245c682b3e1f64e92bb7a4ed39f",
     ".gitlab-ci.yml": "d0a7a43ff1dbcd3324279db48cdafb93d3963ef28f0d802f59c1741db1b2f087",
-    "CHANGELOG.md": "14c2b1d800caf88bb9d5fbcefc7bff48ecaeccff3e479cd308c93ee1ab86101e",
+    "CHANGELOG.md": "f8f4604a81c6eb80580120cc7cdd151e3af5fef271aacd8dc02bd69f3231bad6",
     "COMPATIBILITY.md": "aa5853af0832b39b89fbc43cf5d97e523735ac5e3fc12d4b1fdf6033213f986a",
     "CONTRIBUTING.md": "345aee08f3f3d82bc1a6db4accfa7d5c2d835e23344aa1bb100cdaa4721e9aa6",
     "LICENSE": "abeb4a9677c142a681910f7a2e937918213c68b83849b1431ccb4f3f5466a0fa",
@@ -90,7 +90,7 @@
     "NOTICE.txt": "b0eaf9ee296e970625a7c507e87b5cba3ee191197474d99088995322d0035ada",
     "PROVENANCE.md": "6d8bc53e52adcdbf554e9c5e251f51ae25c60bd94fd742cfd655e232694bfda5",
     "README.md": "85c616d20161e1d2d5b7774ca448a63d99e55701319048e4a4ddec5a46d28121",
-    "SBOM.spdx.json": "4b332f959b45ff202e04ffcbef41eb93d6469ecb20fc46ad04dfbb518cf969fa",
+    "SBOM.spdx.json": "9711ea6e2058e30e93788b170969afb1b9603f11e8e941e4ad0c313aa1b77793",
     "SECURITY.md": "3aaf7f8f89ef7abc1cac8d4f25f358a5529410673fa04d97ddc123ae21f96f4b",
     "anybor_libretro.info": "db4f68083ea9ae4419761f3569b524bb921a17cfb1cd431a67860d7f8e39308b",
     "docs/ANYBOR.md": "b8795e2b192f314045dfee39d8cb9129a8b2b96e357885deece48f67127048f5",
@@ -2979,7 +2979,7 @@
     "src/glue/anybor_engine_executables.h": "7614b46be69675b8213800e3e7da388a7c37c1cffb57d3f1cb5fb7bcc2163805",
     "src/glue/anybor_engine_identity.h": "bfb8da7038d2ccc517373f76ae7bb1953a993e2a8086fd936dba7ea7c4d8ec28",
     "src/glue/anybor_engine_resources.h": "8196f17ba5110e51c4b71388f005e3beb26c2cc72aaf0fb559a255c10842223b",
-    "src/glue/anybor_engines.h": "955065cb5e62770f618d467ad75590d2ef2eb44afa305c41f513a9f7470030f7",
+    "src/glue/anybor_engines.h": "18d97965c6fba09e12f25b44e21bb862ea19376c5c64aab89406cfcc392f4c67",
     "src/glue/anybor_error_screen.h": "fecbcac98fa9dc7305c8219bee35b4b3bf266bc1e26410daa0571d7ae2d5a490",
     "src/glue/anybor_file64.h": "294f0122691bf162431678d49a6dcf5d91b89908b1b5379957af40b128e7ab0c",
     "src/glue/anybor_file_io.h": "575e074bbc6b99075200042c3579a580276320c7f6c32cf189539acec29dd68d",
@@ -3033,7 +3033,7 @@
     "src/glue/exports.macho": "97150280ad24c4636b55e7fa760bbb3060bd9b200716547c5b939899751fde31",
     "src/glue/exports.map": "6313cbda366a9d3f60c42ace4a660baf39b6037f40a92bf486741a424c754c50",
     "src/glue/libretro.cpp": "ebb5cd9a2a76c091528c29f55d03bb2c2bedf8b6c7acc0fbfb93895a0112c13f",
-    "src/pin.json": "a3179c1ddc95b940fe7db7ae22067057342b8bc19b0efddc9edd27578c792465",
+    "src/pin.json": "0bb36fd5a326e536aa54002f7d7dacc9bdd2d0df0158dbefd2036563bdea1458",
     "src/port/libretro/anybor_abi.h": "90f20b37272f7d61f9108a936a0e19af21e5e23c1dc65afcac2921206f571c94",
     "src/port/libretro/anybor_adpcm.c": "40eed9f1f6f51f7b3a8d06083b7033945c014d763b896e6319e5e637b475ccc6",
     "src/port/libretro/anybor_alloc.c": "6a1de9a2b927d87393523b2e41e58cdc0dc6392b4fc1a2ce6695bec8de1dc2bc",
@@ -5019,7 +5019,7 @@
     "tools/test_early_script_macros.py": "0daa6350d9f07c505ac89bcfc41c49ed9e01f91c44ad603e845d8d9731113046",
     "tools/test_early_script_passes.py": "4f52c064d106d384e5ab29e19f250e6bf1e42d7d9be1b837296ac98547dfdb57",
     "tools/test_early_select_music.py": "b9cc4f072294e3f2daaa1c22e43909dd823e64a46545112c5e5d53a9801edbc4",
-    "tools/test_early_settings_records.py": "d7c9fbb6134f51795ed314d29515e1a0656b3b6926c2ff55514b5aa393019718",
+    "tools/test_early_settings_records.py": "8d290d06733db20cca5ec1de1a216cf3c80c8b2fe698a586a49dd2ad3d484494",
     "tools/test_early_spawn_continuation.py": "30c7fb5c4772a15d00d3a73e3b92b53a15f37dbf14d0f883ab45965fb2b3ea0f",
     "tools/test_early_sprite_lines.py": "c9fc9db117b1b9f20a32e8b54d344b8b77715a348382c50edcba0b6835b7f5ed",
     "tools/test_early_spritea.py": "21d9f056cdcec5457e6dccc565e4ab8696836afba9f307d834e3c621f975a1e0",
@@ -5463,5 +5463,5 @@
     "tools/zoom_pixels.c.in": "b1964154c7ee6eb28300e75a8cfff5bc7cc59d1e8f544e42bfa7f1fd3ba21763"
   },
   "schema": 1,
-  "version": "0.3.122"
+  "version": "0.3.123"
 }

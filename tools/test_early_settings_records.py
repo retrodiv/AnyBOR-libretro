@@ -185,7 +185,9 @@ int main(void) {@CHECKS@ puts("early_settings_records=1");return 0;}
             unit = work / 'probe.c'
             unit.write_text(program)
             layouts = [('native', [])]
-            if machine().lower() in ('x86_64', 'amd64', 'i386', 'i686'):
+            # The emulated Windows layout keeps the oracle records in GCC layout,
+            # which clang (the macOS compiler) cannot request per structure.
+            if sys.platform != 'darwin' and machine().lower() in ('x86_64', 'amd64', 'i386', 'i686'):
                 layouts.append(('windows', ['-mms-bitfields',
                                             '-DORACLE_LAYOUT=__attribute__((gcc_struct))']))
             for label, layout_flags in layouts:

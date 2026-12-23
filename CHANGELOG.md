@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.123
+
+- Fix a build test of the early settings records that did not compile on macOS.
+  The core is unchanged.
+
 ## 0.3.122
 
 - Game settings files (`<game>.cfg` and `default.cfg`) can be exchanged in both
