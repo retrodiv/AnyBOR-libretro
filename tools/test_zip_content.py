@@ -193,7 +193,10 @@ class ZipContentTests(unittest.TestCase):
         archive = self.folder / 'content.zip'
         with zipfile.ZipFile(archive, 'w', compression=compression) as stream:
             for name, data in members:
-                stream.writestr(name, data, compression)
+                # A fixed date: tests compare the content digests of repeated builds.
+                entry = zipfile.ZipInfo(name, date_time=(2000, 1, 1, 0, 0, 0))
+                entry.external_attr = 0o600 << 16
+                stream.writestr(entry, data, compression)
         if patch: patch(archive)
         env = dict(sanitizer_environment())
         if direct: env['OBOR_TEST_DIRECT_STORE'] = '1'

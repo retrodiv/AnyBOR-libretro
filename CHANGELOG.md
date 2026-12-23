@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.124
+
+- Fix an unstable build test of extracted ZIP content that depended on the clock.
+  The core is unchanged.
+
 ## 0.3.123
 
 - Fix a build test of the early settings records that did not compile on macOS.
