@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.121
+
+- Fix build tests of the player status, time-over and level update order contracts
+  that did not provide the arcade start-waiting query. The core is unchanged.
+
 ## 0.3.120
 
 - v3.0 3761-dev to 3824 profiles: `openborconstant("ANI_FREESPECIAL")`, without a

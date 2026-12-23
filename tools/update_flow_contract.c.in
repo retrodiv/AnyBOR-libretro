@@ -112,6 +112,9 @@ static void screenshot(s_screen *p,void *palette,int value)
 static void video_copy_screen(s_screen *p){CHECK(p==vscreen);event("video",0,0);}
 static int fontheight(int font){CHECK(0);return 0;}
 static void screen_printf(s_screen *p,int x,int y,int font,const char *format,...){CHECK(0);}
+/* Nobody waits to start in this contract. */
+static int obor_arcade_waiting(int p) { (void)p; return 0; }
+
 @METHODS@
 static void initialize(const int *c,int fixed_format)
 {

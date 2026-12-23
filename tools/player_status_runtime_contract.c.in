@@ -14,6 +14,9 @@ uint32_t obor_profile_build;
 s_player player[MAX_PLAYERS];
 int noshare, credits;
 
+/* Nobody waits to start in this contract. */
+static int obor_arcade_waiting(int p) { (void)p; return 0; }
+
 @METHOD@
 
 static void reset_at_site(unsigned site, int i)

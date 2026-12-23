@@ -56,6 +56,9 @@ static void execute_timetick_script(int value, int go)
     display_at_tick = timetoshow;
 }
 
+/* Nobody waits to start in this contract. */
+static int obor_arcade_waiting(int p) { (void)p; return 0; }
+
 @METHODS@
 
 static void update_countdown(void)
