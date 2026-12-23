@@ -45,8 +45,15 @@ check:
 check-binary:
 	$(PYTHON) tools/check.py --binary $(BINARY) $(SYSTEM_DEPS_FLAG)
 
+# The player in frontend/ loads the built core from a file; it needs SDL 3.
+player:
+	+$(MAKE) -C frontend player
+
+player-check:
+	+$(MAKE) -C frontend check
+
 clean:
 	rm -rf .build
 	rm -f anybor_libretro.so anybor_libretro.dll anybor_libretro_android.so anybor_libretro.dylib
 
-.PHONY: all glue release deploy source-release check check-binary clean
+.PHONY: all glue release deploy source-release check check-binary player player-check clean
