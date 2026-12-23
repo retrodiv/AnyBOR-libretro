@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.120
+
+- v3.0 3761-dev to 3824 profiles: `openborconstant("ANI_FREESPECIAL")`, without a
+  number, gives the animation number again, as in those builds.
+
 ## 0.3.119
 
 - v3.0 3761-dev to 3824 profiles: `openbor_transconst("ANI_FREESPECIAL")`, without a
