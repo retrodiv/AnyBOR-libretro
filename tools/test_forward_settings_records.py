@@ -15,6 +15,7 @@ import tempfile
 import unittest
 
 from contract_fixtures import contract_profiles, contract_revisions, load_contract_fixture
+from core_service_stubs import stub_core_services
 from native_sanitizers import sanitizer_environment
 from test_early_jump_walkoff import braced_statement
 from test_historical_player import function
@@ -31,8 +32,10 @@ class ForwardSettingsRecordTests(unittest.TestCase):
         core_header = (engine / 'openbor.h').read_text()
         cheat_flags = re.search(r'typedef enum e_cheat_options\s*\{[^{}]*\}\s*e_cheat_options;',
                                 core_header)[0]
-        for entry in ('savesettings', 'saveasdefault', 'loadsettings', 'loadfromdefault'):
-            self.assertIn('obor_profile_settings_io(handle,', function(source, entry))
+        for entry, call in (('savesettings', 'obor_cfg_save'), ('saveasdefault', 'obor_cfg_save'),
+                            ('loadsettings', 'obor_cfg_load'), ('loadfromdefault', 'obor_cfg_load')):
+            self.assertIn(call + '(handle)', function(source, entry))
+        self.assertIn('obor_profile_settings_io(handle, 0)', function(source, 'obor_cfg_load'))
         code = r'''
 #include <assert.h>
 #include <stdbool.h>
@@ -158,7 +161,7 @@ int main(void)
         with tempfile.TemporaryDirectory(prefix='forward-settings-') as directory:
             work = Path(directory)
             source, binary = work / 'probe.c', work / 'probe'
-            source.write_text(program)
+            source.write_text(stub_core_services(program))
             command = shlex.split(os.environ.get('HOST_CC', 'cc')) + [
                 '-std=gnu99', '-O1', '-g', '-Wall', '-Wextra', '-Werror',
                 '-fsanitize=address,undefined', '-fno-sanitize-recover=all',

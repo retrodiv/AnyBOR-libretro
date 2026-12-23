@@ -114,6 +114,7 @@
 /////////////////////////////////////////////////////////////////////////////
 
 #include "openbor.h"
+#include "anybor_cfg.h"
 #include <limits.h>
 #include "anybor_resources.h"
 #include "anybor_rise_inputs.h"
@@ -3129,6 +3130,7 @@ void execute_pdie_script(int index)
 void clearsettings()
 {
     savedata.swfilter = 0;
+    anybor_cfg_reset();
     savedata.compatibleversion = COMPATIBLEVERSION;
     savedata.gamma = 0;
     savedata.brightness = 0;
@@ -3284,14 +3286,19 @@ static size_t obor_profile_write_settings(FILE *stream)
 {
     unsigned char record[sizeof(savedata)];
     size_t bytes = obor_settings_record(record, 0);
-    return fwrite(record, 1, bytes, stream);
+    anybor_cfg_write(stream, record, bytes,
+                     obor_profile_build ? obor_profile_build : OBOR_ENGINE_BUILD, 0);
+    return bytes;
 }
 
 static size_t obor_profile_read_settings(FILE *stream)
 {
     unsigned char record[sizeof(savedata)];
     size_t bytes = obor_settings_record(record, 0);
-    size_t received = fread(record, 1, bytes, stream);
+    size_t received = bytes;
+    if(!anybor_cfg_read(stream, record, bytes,
+                        obor_profile_build ? obor_profile_build : OBOR_ENGINE_BUILD, 0))
+        received = fread(record, 1, bytes, stream);
     /* An unread byte retains its previous value, including partial fields. */
     obor_settings_record(record, 1);
     return received;
@@ -33185,6 +33192,7 @@ void keyboard_setup(int player)
                 if(k)
                 {
                     safe_set(savedata.keys[player], setting, k, ok);
+                    anybor_cfg_redefined(player, setting);
                     sound_play_sample(SAMPLE_BEEP2, 0, savedata.effectvol, savedata.effectvol, 100);
                     setting = -1;
                     // Prevent accidental screenshot

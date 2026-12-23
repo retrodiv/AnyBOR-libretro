@@ -63,6 +63,7 @@
 /////////////////////////////////////////////////////////////////////////////
 
 #include "openbor.h"
+#include "anybor_cfg.h"
 #include "anybor_rise_inputs.h"
 #include <limits.h>
 #include <stdint.h>
@@ -2349,6 +2350,7 @@ void execute_pdie_script(int index)
 
 void clearsettings()
 {
+	anybor_cfg_reset();
 	savedata.compatibleversion = COMPATIBLEVERSION;
 	savedata.gamma = 0;
 	savedata.brightness = 0;
@@ -2529,17 +2531,48 @@ static void obor_settings_from_early(s_savedata *to, const obor_early_settings *
     memcpy(to->keys, from->keys, sizeof(to->keys));
     memcpy(to->screen, from->screen, sizeof(to->screen));
 }
+static void obor_cfg_record(unsigned char *record, int writing)
+{
+    int32_t value;
+#define OBOR_CFG_FIELD(name, offset, bytes) \
+    if(writing) { value = savedata.name; memcpy(record + offset, &value, bytes); } \
+    else { value = 0; memcpy(&value, record + offset, bytes); savedata.name = value; }
+    ANYBOR_CFG_EARLY_SCALARS(OBOR_CFG_FIELD)
+#undef OBOR_CFG_FIELD
+    if(writing)
+    {
+        memcpy(record + 24, savedata.keys, sizeof(savedata.keys));
+        memcpy(record + 218, savedata.screen, sizeof(savedata.screen));
+    }
+    else
+    {
+        memcpy(savedata.keys, record + 24, sizeof(savedata.keys));
+        memcpy(savedata.screen, record + 218, sizeof(savedata.screen));
+    }
+}
+
 static size_t obor_profile_write_settings(FILE *stream)
 {
-    obor_early_settings legacy = {0};
-    if(obor_profile_build >= 3384) return fwrite(&savedata, 1, sizeof(savedata), stream);
-    obor_settings_to_early(&legacy, &savedata);
-    return fwrite(&legacy, 1, sizeof(legacy), stream);
+    unsigned char record[ANYBOR_CFG_EARLY_END] = {0};
+    obor_cfg_record(record, 1);
+    anybor_cfg_write(stream, record, sizeof(record),
+                     obor_profile_build ? obor_profile_build : OBOR_ENGINE_BUILD, 0);
+    return ANYBOR_CFG_EARLY_END;
 }
+
 static size_t obor_profile_read_settings(FILE *stream)
 {
+    unsigned char record[ANYBOR_CFG_EARLY_END] = {0};
     obor_early_settings legacy = {0};
     size_t received;
+    obor_cfg_record(record, 1);
+    if(anybor_cfg_read(stream, record, sizeof(record),
+                       obor_profile_build ? obor_profile_build : OBOR_ENGINE_BUILD, 0))
+    {
+        obor_cfg_record(record, 0);
+        return (size_t)ftell(stream);
+    }
+    /* A record of the former format, read as it was written. */
     if(obor_profile_build >= 3384) return fread(&savedata, 1, sizeof(savedata), stream);
     obor_settings_to_early(&legacy, &savedata);
     received = fread(&legacy, 1, sizeof(legacy), stream);
@@ -25475,6 +25508,7 @@ void keyboard_setup(int player){
 				k = control_scankey();
 				if(k){
 					safe_set(savedata.keys[player], setting, k, ok);
+					anybor_cfg_redefined(player, setting);
 					sound_play_sample(SAMPLE_BEEP2, 0, savedata.effectvol,savedata.effectvol, 100);
 					setting = -1;
 					// Prevent accidental screenshot

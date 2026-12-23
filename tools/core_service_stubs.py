@@ -60,6 +60,15 @@ MACROS = {
     'obor_model_attack_type': '#define obor_model_attack_type(number) ((number) + @ATK@ - 1)',
     'OBOR_CREDIT_TEXT': '#define OBOR_CREDIT_TEXT "Credit %i"',
     'OBOR_LIVES_SHOWN': '#define OBOR_LIVES_SHOWN(n) (n)',
+    # The settings record as the engine lays it out, without the translation of
+    # <game>.cfg: written as it is, and read by the engine's own former path.
+    'anybor_cfg_reset': '#define anybor_cfg_reset() ((void)0)',
+    'anybor_cfg_redefined': '#define anybor_cfg_redefined(player, action) ((void)(player), (void)(action))',
+    'anybor_cfg_forget': '#define anybor_cfg_forget(player) ((void)(player))',
+    'anybor_cfg_write': '#define anybor_cfg_write(stream, record, size, build, flags) ((void)fwrite((record), 1, (size), (stream)))',
+    'anybor_cfg_read': '#define anybor_cfg_read(stream, record, size, build, flags) ((void)(record), (void)(size), 0)',
+    'obor_cfg_save': '#define obor_cfg_save(stream) ((void)fwrite(&savedata, 1, sizeof(savedata), (stream)))',
+    'obor_cfg_load': '#define obor_cfg_load(stream) __extension__ ({ size_t obor_read = fread(&savedata, 1, sizeof(savedata), (stream)); (int)obor_read; })',
 }
 
 

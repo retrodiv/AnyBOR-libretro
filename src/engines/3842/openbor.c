@@ -103,6 +103,7 @@
 /////////////////////////////////////////////////////////////////////////////
 
 #include "openbor.h"
+#include "anybor_cfg.h"
 #include <limits.h>
 #include "anybor_resources.h"
 #include "anybor_rise_inputs.h"
@@ -2766,6 +2767,7 @@ void execute_pdie_script(int index)
 
 void clearsettings()
 {
+	anybor_cfg_reset();
 	savedata.compatibleversion = COMPATIBLEVERSION;
 	savedata.gamma = 0;
 	savedata.brightness = 0;
@@ -2865,6 +2867,20 @@ void clearsettings()
 }
 
 
+static void obor_cfg_save(FILE *stream)
+{
+    anybor_cfg_write(stream, &savedata, sizeof(savedata),
+                     obor_profile_build ? obor_profile_build : OBOR_ENGINE_BUILD, 0);
+}
+
+static void obor_cfg_load(FILE *stream)
+{
+    s_savedata record = savedata;
+    if(anybor_cfg_read(stream, &record, sizeof(record),
+                       obor_profile_build ? obor_profile_build : OBOR_ENGINE_BUILD, 0)) savedata = record;
+    else fread(&savedata, 1, sizeof(savedata), stream);
+}
+
 void savesettings(){
 #ifndef DC
 	FILE *handle = NULL;
@@ -2875,7 +2891,7 @@ void savesettings(){
 	if(!obor_pak_path_append(path, sizeof(path), tmpname)) borExit(1);
 	handle = fopen(path, "wb");
 	if(handle==NULL) return;
-    fwrite(&savedata, 1, sizeof(savedata), handle);
+    obor_cfg_save(handle);
 	fclose(handle);
 #endif
 }
@@ -2888,7 +2904,7 @@ void saveasdefault(){
 	strncat(path, "default.cfg", 128);
 	handle = fopen(path, "wb");
 	if(handle==NULL) return;
-    fwrite(&savedata, 1, sizeof(savedata), handle);
+    obor_cfg_save(handle);
 	fclose(handle);
 #endif
 }
@@ -2910,7 +2926,7 @@ void loadsettings(){
 	clearsettings();
 	handle = fopen(path, "rb");
 	if(handle == NULL) return;
-    fread(&savedata, 1, sizeof(savedata), handle);
+    obor_cfg_load(handle);
 	fclose(handle);
 	if(savedata.compatibleversion != COMPATIBLEVERSION) clearsettings();
 #else
@@ -2927,7 +2943,7 @@ void loadfromdefault(){
 	clearsettings();
 	handle = fopen(path, "rb");
 	if(handle == NULL) return;
-    fread(&savedata, 1, sizeof(savedata), handle);
+    obor_cfg_load(handle);
 	fclose(handle);
 	if(savedata.compatibleversion != COMPATIBLEVERSION) clearsettings();
 #else
@@ -25504,6 +25520,7 @@ void keyboard_setup(int player){
 				k = control_scankey();
 				if(k){
 					safe_set(savedata.keys[player], setting, k, ok);
+					anybor_cfg_redefined(player, setting);
 					sound_play_sample(SAMPLE_BEEP2, 0, savedata.effectvol,savedata.effectvol, 100);
 					setting = -1;
 					// Prevent accidental screenshot

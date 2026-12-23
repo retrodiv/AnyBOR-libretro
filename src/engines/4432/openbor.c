@@ -106,6 +106,7 @@
 /////////////////////////////////////////////////////////////////////////////
 
 #include "openbor.h"
+#include "anybor_cfg.h"
 #include <limits.h>
 #include "anybor_resources.h"
 #include "anybor_rise_inputs.h"
@@ -3286,6 +3287,7 @@ void execute_pdie_script(int index)
 
 void clearsettings()
 {
+    anybor_cfg_reset();
     savedata.compatibleversion = COMPATIBLEVERSION;
     savedata.gamma = 0;
     savedata.brightness = 0;
@@ -3451,35 +3453,47 @@ static void obor_unpack_settings_4432(const unsigned char *data)
     memcpy((unsigned char *)&savedata + suffix, data + middle, sizeof(savedata) - suffix);
 }
 
-static void obor_write_settings(FILE *handle)
+/* The settings record of the selected build, without the SDL block. */
+static size_t obor_settings_record_4432(unsigned char *data)
 {
     if(obor_profile_build >= 4453 && obor_profile_build <= 4905)
     {
-        fwrite(&savedata, 1, sizeof(savedata), handle);
+        memcpy(data, &savedata, sizeof(savedata));
+        return sizeof(savedata);
     }
-    else
+    obor_pack_settings_4432(data);
+    return OBOR_SETTINGS_4432_SIZE - obor_settings_debug_omission();
+}
+
+static void obor_settings_unrecord_4432(const unsigned char *data)
+{
+    if(obor_profile_build >= 4453 && obor_profile_build <= 4905)
     {
-        unsigned char data[OBOR_SETTINGS_4432_SIZE];
-        obor_pack_settings_4432(data);
-        fwrite(data, 1, sizeof(data) - obor_settings_debug_omission(), handle);
+        memcpy(&savedata, data, sizeof(savedata));
+        return;
     }
+    obor_unpack_settings_4432(data);
+}
+
+static void obor_write_settings(FILE *handle)
+{
+    unsigned char data[sizeof(savedata)];
+    size_t bytes = obor_settings_record_4432(data);
+    anybor_cfg_write(handle, data, bytes,
+                     obor_profile_build ? obor_profile_build : OBOR_ENGINE_BUILD, 0);
 }
 
 static size_t obor_read_settings(FILE *handle)
 {
-    if(obor_profile_build >= 4453 && obor_profile_build <= 4905)
-    {
-        return fread(&savedata, 1, sizeof(savedata), handle);
-    }
-    else
-    {
-        unsigned char data[OBOR_SETTINGS_4432_SIZE];
-        /* Like the upstream partial read, leave unread fields at defaults. */
-        obor_pack_settings_4432(data);
-        size_t bytes = fread(data, 1, sizeof(data) - obor_settings_debug_omission(), handle);
-        obor_unpack_settings_4432(data);
-        return bytes;
-    }
+    unsigned char data[sizeof(savedata)];
+    /* Like the upstream partial read, leave unread fields at defaults. */
+    size_t bytes = obor_settings_record_4432(data);
+    size_t received = bytes;
+    if(!anybor_cfg_read(handle, data, bytes,
+                        obor_profile_build ? obor_profile_build : OBOR_ENGINE_BUILD, 0))
+        received = fread(data, 1, bytes, handle);
+    obor_settings_unrecord_4432(data);
+    return received;
 }
 
 void savesettings()
@@ -37739,6 +37753,7 @@ void keyboard_setup(int player)
                 if(k)
                 {
                     safe_set(savedata.keys[player], setting, k, ok);
+                    anybor_cfg_redefined(player, setting);
                     sound_play_sample(SAMPLE_BEEP2, 0, savedata.effectvol, savedata.effectvol, 100);
                     setting = -1;
                     // Prevent accidental screenshot

@@ -100,7 +100,10 @@ class EarlySettingsRecordTests(unittest.TestCase):
         for name in ['early', 'later']:
             text = fixture['records'][name]
             self.assertRegex(text, r'\bs_savedata\s*;\s*$')
+            text = text.replace('typedef struct', 'typedef struct ORACLE_LAYOUT', 1)
             oracles.append(re.sub(r'\bs_savedata\b', 'oracle_' + name, text))
+        port = (ROOT / 'src/port/libretro/anybor_cfg.h').read_text()
+        scalars = re.search(r'#define ANYBOR_CFG_EARLY_SCALARS\(X\)(?:[^\n]*\\\n)*[^\n]*', port)[0]
         program = r'''
 #include <assert.h>
 #include <stdint.h>
@@ -110,12 +113,24 @@ class EarlySettingsRecordTests(unittest.TestCase):
 #define MAX_PLAYERS 4
 #define SDL 0
 #define PSP 0
+#ifndef ORACLE_LAYOUT
+#define ORACLE_LAYOUT
+#endif
 #pragma pack(push,4)
 @CURRENT@
 @ORACLES@
 #pragma pack(pop)
 uint32_t obor_profile_build;
 static s_savedata savedata;
+/* The record before the SDL video block, written and read as it is: the
+ * translation of its key words is not part of this layout contract. */
+#define ANYBOR_CFG_EARLY_END 237
+@SCALARS@
+#define anybor_cfg_write(stream,record,size,build,flags) ((void)fwrite((record),1,(size),(stream)))
+static int read_record(void *record,size_t size,FILE *stream) {
+ size_t received=fread(record,1,size,stream);(void)received;return 1;
+}
+#define anybor_cfg_read(stream,record,size,build,flags) read_record((record),(size),(stream))
 @HELPER@
 #define INITIALIZE(record,fullscreen_value) do { \
  memset(&(record),0,sizeof(record)); \
@@ -141,7 +156,7 @@ static void check(unsigned revision,int early) {
   oracle_early old;oracle_later newer;
   INITIALIZE(old,mode);INITIALIZE(newer,mode);INITIALIZE(savedata,mode);
   const void *expected=early?(const void *)&old:(const void *)&newer;
-  size_t length=early?sizeof(old):sizeof(newer);
+  size_t length=ANYBOR_CFG_EARLY_END;
   compare_bytes(expected,length);
   // Full input, ignored trailing bytes and every prefix preserve original fread semantics.
   for(size_t prefix=0;prefix<=length;prefix++) {
@@ -163,7 +178,7 @@ static void check(unsigned revision,int early) {
 }
 int main(void) {@CHECKS@ puts("early_settings_records=1");return 0;}
 '''.replace('@CURRENT@', current[0]).replace('@ORACLES@', '\n'.join(oracles)).replace(
-            '@HELPER@', helper[0]).replace('@CHECKS@', '\n'.join(checks))
+            '@HELPER@', helper[0]).replace('@CHECKS@', '\n'.join(checks)).replace('@SCALARS@', scalars)
         observations = []
         with tempfile.TemporaryDirectory(prefix='early-settings-records-') as name:
             work = Path(name)
@@ -171,7 +186,8 @@ int main(void) {@CHECKS@ puts("early_settings_records=1");return 0;}
             unit.write_text(program)
             layouts = [('native', [])]
             if machine().lower() in ('x86_64', 'amd64', 'i386', 'i686'):
-                layouts.append(('windows', ['-mms-bitfields']))
+                layouts.append(('windows', ['-mms-bitfields',
+                                            '-DORACLE_LAYOUT=__attribute__((gcc_struct))']))
             for label, layout_flags in layouts:
                 binary = work / label
                 command = shlex.split(os.environ.get('HOST_CC', 'cc')) + [

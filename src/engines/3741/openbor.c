@@ -195,6 +195,7 @@
 #include "anybor_pak_name.h"
 #include "anybor_rise_inputs.h"
 #include "openbor.h"
+#include "anybor_cfg.h"
 #include "commands.h"
 #include "models.h"
 #include "anybor_colourmap_storage.h"
@@ -2727,6 +2728,7 @@ void execute_pdie_script(int index)
 
 void clearsettings()
 {
+	anybor_cfg_reset();
 	savedata.compatibleversion = COMPATIBLEVERSION;
 	savedata.gamma = 0;
 	savedata.brightness = 0;
@@ -2826,6 +2828,45 @@ void clearsettings()
 }
 
 
+static void obor_cfg_record(unsigned char *record, int writing)
+{
+    int32_t value;
+#define OBOR_CFG_FIELD(name, offset, bytes) \
+    if(writing) { value = savedata.name; memcpy(record + offset, &value, bytes); } \
+    else { value = 0; memcpy(&value, record + offset, bytes); savedata.name = value; }
+    ANYBOR_CFG_EARLY_SCALARS(OBOR_CFG_FIELD)
+#undef OBOR_CFG_FIELD
+    if(writing)
+    {
+        memcpy(record + 24, savedata.keys, sizeof(savedata.keys));
+        memcpy(record + 218, savedata.screen, sizeof(savedata.screen));
+    }
+    else
+    {
+        memcpy(savedata.keys, record + 24, sizeof(savedata.keys));
+        memcpy(savedata.screen, record + 218, sizeof(savedata.screen));
+    }
+}
+
+static void obor_cfg_save(FILE *stream)
+{
+    unsigned char record[ANYBOR_CFG_EARLY_END] = {0};
+    obor_cfg_record(record, 1);
+    anybor_cfg_write(stream, record, sizeof(record),
+                     obor_profile_build ? obor_profile_build : OBOR_ENGINE_BUILD, 0);
+}
+
+/* 0: a record of the former format, to be read as it was written. */
+static int obor_cfg_load(FILE *stream)
+{
+    unsigned char record[ANYBOR_CFG_EARLY_END] = {0};
+    obor_cfg_record(record, 1);
+    if(!anybor_cfg_read(stream, record, sizeof(record),
+                        obor_profile_build ? obor_profile_build : OBOR_ENGINE_BUILD, 0)) return 0;
+    obor_cfg_record(record, 0);
+    return 1;
+}
+
 void savesettings(){
 #ifndef DC
 	FILE *handle = NULL;
@@ -2836,7 +2877,7 @@ void savesettings(){
 	if(!obor_pak_path_append(path, sizeof(path), tmpname)) borExit(1);
 	handle = fopen(path, "wb");
 	if(handle==NULL) return;
-    fwrite(&savedata, 1, sizeof(s_savedata), handle);
+    obor_cfg_save(handle);
 	fclose(handle);
 #endif
 }
@@ -2849,7 +2890,7 @@ void saveasdefault(){
 	strncat(path, "default.cfg", 128);
 	handle = fopen(path, "wb");
 	if(handle==NULL) return;
-    fwrite(&savedata, 1, sizeof(s_savedata), handle);
+    obor_cfg_save(handle);
 	fclose(handle);
 #endif
 }
@@ -2871,7 +2912,7 @@ void loadsettings(){
 	clearsettings();
 	handle = fopen(path, "rb");
 	if(handle == NULL) return;
-    fread(&savedata, 1, sizeof(s_savedata), handle);
+    if(!obor_cfg_load(handle)) fread(&savedata, 1, sizeof(s_savedata), handle);
 	fclose(handle);
 	if(savedata.compatibleversion != COMPATIBLEVERSION) clearsettings();
 #else
@@ -2888,7 +2929,7 @@ void loadfromdefault(){
 	clearsettings();
 	handle = fopen(path, "rb");
 	if(handle == NULL) return;
-    fread(&savedata, 1, sizeof(s_savedata), handle);
+    if(!obor_cfg_load(handle)) fread(&savedata, 1, sizeof(s_savedata), handle);
 	fclose(handle);
 	if(savedata.compatibleversion != COMPATIBLEVERSION) clearsettings();
 #else
@@ -29221,6 +29262,7 @@ void keyboard_setup(int player){
 				k = control_scankey();
 				if(k){
 					safe_set(savedata.keys[player], setting, k, ok);
+					anybor_cfg_redefined(player, setting);
 					sound_play_sample(SAMPLE_BEEP2, 0, savedata.effectvol,savedata.effectvol, 100);
 					setting = -1;
 					// Prevent accidental screenshot

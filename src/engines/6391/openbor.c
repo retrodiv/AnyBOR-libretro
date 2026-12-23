@@ -125,6 +125,7 @@
 /////////////////////////////////////////////////////////////////////////////
 
 #include "openbor.h"
+#include "anybor_cfg.h"
 #include <limits.h>
 #include "anybor_resources.h"
 #include "anybor_rise_inputs.h"
@@ -2739,6 +2740,7 @@ void clearsettings()
 {
     int i = 0;
 
+    anybor_cfg_reset();
     savedata.compatibleversion = COMPATIBLEVERSION;
     savedata.gamma = 0;
     savedata.brightness = 0;
@@ -2802,21 +2804,24 @@ void clearsettings()
 }
 
 
-static void obor_profile_settings_bytes(FILE *file, size_t start, size_t end, bool writing)
+static void obor_profile_settings_bytes(unsigned char **cursor, size_t start, size_t end, bool writing)
 {
     char *bytes = (char *)&savedata + start;
-    if(writing) fwrite(bytes, 1, end - start, file);
-    else fread(bytes, 1, end - start, file);
+    if(writing) memcpy(*cursor, bytes, end - start);
+    else memcpy(bytes, *cursor, end - start);
+    *cursor += end - start;
 }
 
-static void obor_profile_settings_io(FILE *file, bool writing)
+/* Gathers (writing) or scatters the settings record of the selected build. */
+static size_t obor_profile_settings_io(unsigned char *record, bool writing)
 {
+    unsigned char *cursor = record;
     size_t start = 0;
     size_t end = (obor_profile_features & OBOR_PROFILE_LNS_6330)
         ? sizeof(savedata) : offsetof(s_savedata, vsync);
     if(obor_profile_build && obor_profile_build < 6228)
     {
-        obor_profile_settings_bytes(file, 0, offsetof(s_savedata, joyrumble), writing);
+        obor_profile_settings_bytes(&cursor, 0, offsetof(s_savedata, joyrumble), writing);
         start = offsetof(s_savedata, showtitles);
         if(!writing) memset(savedata.joyrumble, 0, sizeof(savedata.joyrumble));
     }
@@ -2829,21 +2834,32 @@ static void obor_profile_settings_io(FILE *file, bool writing)
 #endif
     if(obor_profile_build && obor_profile_build < 6332)
     {
-        obor_profile_settings_bytes(file, start, offsetof(s_savedata, debug_collision_entity), writing);
+        obor_profile_settings_bytes(&cursor, start, offsetof(s_savedata, debug_collision_entity), writing);
         start = offsetof(s_savedata, debug_collision_range);
         if(!writing) savedata.debug_collision_entity = 0;
     }
-    obor_profile_settings_bytes(file, start, end, writing);
+    obor_profile_settings_bytes(&cursor, start, end, writing);
+    return (size_t)(cursor - record);
 }
 
 static void obor_profile_read_settings(FILE *file)
 {
-    obor_profile_settings_io(file, false);
+    unsigned char record[sizeof(savedata)];
+    size_t bytes = obor_profile_settings_io(record, true);
+    if(!anybor_cfg_read(file, record, bytes,
+                        obor_profile_build ? obor_profile_build : OBOR_ENGINE_BUILD,
+                        (obor_profile_features & OBOR_PROFILE_LNS_6330) ? ANYBOR_CFG_TRAILING_VSYNC : 0))
+        fread(record, 1, bytes, file);
+    obor_profile_settings_io(record, false);
 }
 
 static void obor_profile_write_settings(FILE *file)
 {
-    obor_profile_settings_io(file, true);
+    unsigned char record[sizeof(savedata)];
+    size_t bytes = obor_profile_settings_io(record, true);
+    anybor_cfg_write(file, record, bytes,
+                     obor_profile_build ? obor_profile_build : OBOR_ENGINE_BUILD,
+                     (obor_profile_features & OBOR_PROFILE_LNS_6330) ? ANYBOR_CFG_TRAILING_VSYNC : 0);
 }
 
 void savesettings()
@@ -41947,6 +41963,7 @@ void keyboard_setup(int player)
                 if(k)
                 {
                     safe_set(savedata.keys[player], setting, k, ok);
+                    anybor_cfg_redefined(player, setting);
                     sound_play_sample(SAMPLE_BEEP2, 0, savedata.effectvol, savedata.effectvol, 100);
                     setting = -1;
                     // Prevent accidental screenshot
@@ -42021,6 +42038,7 @@ void keyboard_setup(int player)
                 }
                 else if(selector == OPTIONS_NUM) // default
                 {
+                    anybor_cfg_forget(player);
                     clearbuttons(player);
                 }
                 else

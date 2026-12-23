@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.122
+
+- Game settings files (`<game>.cfg` and `default.cfg`) can be exchanged in both
+  directions with the original Windows builds of the profiles: they use the
+  original format and the original keyboard and joystick numbers. Files saved by
+  earlier AnyBOR versions are converted. The separate controls file of the
+  7369 to 7391 and 8023-ncc-dev profiles keeps the core's format.
+
 ## 0.3.121
 
 - Fix build tests of the player status, time-over and level update order contracts

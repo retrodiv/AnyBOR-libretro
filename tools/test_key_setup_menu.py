@@ -135,9 +135,11 @@ def key(button, player=0):
 
 
 def check_row(data, expected, label):
+    build = int(label)
     """The settings record holds player 1's row once and player 2's default."""
-    row = struct.pack('<12i', *[key(b) for b in expected])
-    second = struct.pack('<12i', *[key(b, 1) for b in DEFAULT_ROW])
+    row = struct.pack('<12i', *test_multiplayer.file_row(build, 0, [key(b) for b in expected]))
+    second = struct.pack('<12i', *test_multiplayer.file_row(
+        build, 1, [key(b, 1) for b in DEFAULT_ROW]))
     first = data.find(row)
     assert first >= 0 and data.find(row, first + 1) < 0, (label, 'player 1 row not saved')
     assert 0 < data.find(second, first + 1) - first < 256, (label, 'player 2 row moved')

@@ -108,12 +108,30 @@ def default_row(player):
     return [100 + player * 32 + key for key in list(range(11)) + [12]]
 
 
-def find_rows(data):
+def file_key(build, player, code):
+    """The word <game>.cfg holds for a core key code: the key or joystick number
+    the original Windows build of the profile uses by default for the action
+    whose default RetroPad button it is."""
+    if code == NONE_KEY:
+        return code
+    action = (list(range(11)) + [12, 11]).index(code - 100 - player * 32)
+    if not player:
+        return ([273, 274, 276, 275, 97, 115, 122, 120, 100, 102, 13, 293, 27] if build < 4111
+                else [82, 81, 80, 79, 4, 22, 29, 27, 7, 9, 40, 69, 41])[action]
+    return ((500 if build < 3761 else 600) + (32 if build < 6175 else 64) * player
+            + [1, 3, 4, 2, 5, 6, 7, 8, 9, 10, 11, 12, 15][action])
+
+
+def file_row(build, player, row):
+    return [file_key(build, player, code) for code in row]
+
+
+def find_rows(data, build):
     """Locate each player's key row in a settings record written by the engine."""
-    first = struct.pack('<%di' % ROW_KEYS, *default_row(0))
+    first = struct.pack('<%di' % ROW_KEYS, *file_row(build, 0, default_row(0)))
     base = data.find(first)
     assert base >= 0 and data.find(first, base + 1) < 0, 'Player 1 default row not found'
-    second = struct.pack('<%di' % ROW_KEYS, *default_row(1))
+    second = struct.pack('<%di' % ROW_KEYS, *file_row(build, 1, default_row(1)))
     gap = data.find(second, base + 1) - base
     assert 0 < gap < 256, 'Player 2 default row not found beside player 1'
     return [base + p * gap for p in range(4)]
@@ -125,18 +143,26 @@ def read_row(data, offset):
 
 def check_saved_rows(run, engine, system, config):
     """Players 2-4 own their defaults in the settings record; saved rows stay as stored."""
+    build = int(engine.split('-')[0])
     data = config.read_bytes()
-    offsets = find_rows(data)
+    offsets = find_rows(data, build)
     for player in range(1, 4):
-        assert read_row(data, offsets[player]) == default_row(player), (engine, player)
+        assert read_row(data, offsets[player]) == file_row(build, player, default_row(player)), (
+            engine, player)
     # A saved row with no binding stays empty, as in the original engine:
-    # players 2-4 cannot join and their buttons never reach the game.
+    # players 2-4 cannot join and their buttons never reach the game. From
+    # 7123 the originals leave exactly those rows unbound themselves, so the
+    # core plays them with its defaults and keeps the file's rows.
     rows = [default_row(0)] + [[NONE_KEY] * ROW_KEYS for _ in range(3)]
     empty = bytearray(data)
     for player in range(1, 4):
         struct.pack_into('<%di' % ROW_KEYS, empty, offsets[player], *rows[player])
     config.write_bytes(bytes(empty))
-    run(engine, 'empty saved rows kept', system, remap(schedule()[1], rows), (1, 0, 0, 0))
+    if build < 7123:
+        run(engine, 'empty saved rows kept', system, remap(schedule()[1], rows), (1, 0, 0, 0))
+    else:
+        run(engine, 'unbound original rows play the defaults', system,
+            remap(schedule()[1], [default_row(p) for p in range(4)]))
     kept = config.read_bytes()
     for player in range(1, 4):
         assert read_row(kept, offsets[player]) == rows[player], (engine, player, 'empty row changed')
@@ -148,13 +174,14 @@ def check_saved_rows(run, engine, system, config):
     custom[4] = default_row(2)[8]
     rows[2] = custom
     partial = bytearray(data)
-    struct.pack_into('<%di' % ROW_KEYS, partial, offsets[2], *custom)
+    struct.pack_into('<%di' % ROW_KEYS, partial, offsets[2], *file_row(build, 2, custom))
     config.write_bytes(bytes(partial))
     run(engine, 'partially bound row kept', system, remap(schedule()[1], rows))
     kept = config.read_bytes()
-    assert read_row(kept, offsets[2]) == custom, (engine, 'partial row changed')
+    assert read_row(kept, offsets[2]) == file_row(build, 2, custom), (engine, 'partial row changed')
     for player in (1, 3):
-        assert read_row(kept, offsets[player]) == default_row(player), (engine, player)
+        assert read_row(kept, offsets[player]) == file_row(build, player, default_row(player)), (
+            engine, player)
 
 
 def check_inputs(text, expected, joined=(1, 1, 1, 1)):

@@ -173,6 +173,18 @@ saves an image; Off makes the engine's screenshot function write nothing.
 
 The video options menu shows Back on the line where the desktop original of each profile draws it, after Brightness, Gamma and Window Offset in their own lines. Selecting it returns to the options menu. The desktop rows that have no effect in a core are not drawn and the selector skips them.
 
+The game settings files (`<game>.cfg` and `default.cfg`) are read and written in
+the format of the original Windows build of the selected profile, so a file can
+be exchanged in both directions. Key words hold that build's keyboard codes
+(SDL 1.2 or SDL 2) for the first player's default keys and its joystick codes for
+players 2 to 4; the engine keeps the core's codes in memory. A key without a
+RetroPad button keeps its value in the file until the action is redefined. An
+action the file leaves unbound stays unbound; from build 7123, a player 2 to 4
+with no action bound, as those originals leave them, plays the default buttons.
+Settings of the original's video output are preserved. Files with the core's
+former button codes are recognised by their length and converted. Builds that
+bind input devices keep their device file in the core's own format.
+
 The System Type option is read when content loads. Game-Defined (Game Console)
 uses the engine's menu and game startup. Arcade Machine replaces the title's PRESS
 START text with INSERT COIN while there are no credits and, with credits,

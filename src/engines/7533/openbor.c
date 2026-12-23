@@ -73,6 +73,7 @@
 /////////////////////////////////////////////////////////////////////////////
 
 #include "openbor.h"
+#include "anybor_cfg.h"
 #include <limits.h>
 #include "anybor_resources.h"
 #include "anybor_rise_inputs.h"
@@ -2893,6 +2894,55 @@ static size_t obor_profile_settings_io(FILE *handle, int writing)
                                   gap, removed, writing);
 }
 
+/* The settings record the above reads and writes, in memory. */
+static size_t obor_profile_settings_record(unsigned char *record, int writing)
+{
+    size_t gap = offsetof(s_savedata, vsync);
+    size_t removed = 0;
+    unsigned char *fields = (unsigned char *)&savedata;
+    if(obor_profile_build < 7416u)
+    {
+        gap = offsetof(s_savedata, fpslimit);
+        removed = sizeof(savedata.fpslimit);
+    }
+    else if(obor_profile_build >= 7617u)
+    {
+        removed = sizeof(savedata.vsync);
+    }
+    if(writing)
+    {
+        memcpy(record, fields, gap);
+        memcpy(record + gap, fields + gap + removed, sizeof(savedata) - gap - removed);
+    }
+    else
+    {
+        memcpy(fields, record, gap);
+        memcpy(fields + gap + removed, record + gap, sizeof(savedata) - gap - removed);
+    }
+    return sizeof(savedata) - removed;
+}
+
+static void obor_cfg_save(FILE *handle)
+{
+    unsigned char record[sizeof(savedata)];
+    size_t bytes = obor_profile_settings_record(record, 1);
+    anybor_cfg_write(handle, record, bytes,
+                     obor_profile_build ? obor_profile_build : OBOR_ENGINE_BUILD,
+                     control_uses_device_mappings() ? ANYBOR_CFG_DEVICE_KEYS : 0);
+}
+
+static void obor_cfg_load(FILE *handle)
+{
+    unsigned char record[sizeof(savedata)];
+    size_t bytes = obor_profile_settings_record(record, 1);
+    if(anybor_cfg_read(handle, record, bytes,
+                       obor_profile_build ? obor_profile_build : OBOR_ENGINE_BUILD,
+                       control_uses_device_mappings() ? ANYBOR_CFG_DEVICE_KEYS : 0))
+        obor_profile_settings_record(record, 0);
+    else
+        obor_profile_settings_io(handle, 0);
+}
+
 static size_t obor_profile_game_record_size(void)
 {
     size_t gap = offsetof(s_savelevel, dName) + sizeof(savelevel->dName);
@@ -2914,6 +2964,7 @@ void clearsettings()
 {
     int i = 0;
 
+    anybor_cfg_reset();
     savedata.compatibleversion = COMPATIBLEVERSION;
     savedata.gamma = 0;
     savedata.brightness = 0;
@@ -3022,7 +3073,7 @@ void savesettings()
     {
         return;
     }
-    obor_profile_settings_io(handle, 1);
+    obor_cfg_save(handle);
     fclose(handle);
     if (obor_profile_build < 7403u && control_uses_device_mappings())
     {
@@ -3043,7 +3094,7 @@ void saveasdefault()
     {
         return;
     }
-    obor_profile_settings_io(handle, 1);
+    obor_cfg_save(handle);
     fclose(handle);
     if (obor_profile_build < 7403u && control_uses_device_mappings())
     {
@@ -3073,7 +3124,7 @@ void loadsettings()
     {
         return;
     }
-    obor_profile_settings_io(handle, 0);
+    obor_cfg_load(handle);
     fclose(handle);
     if(savedata.compatibleversion != COMPATIBLEVERSION)
     {
@@ -3101,7 +3152,7 @@ void loadfromdefault()
     {
         return;
     }
-    obor_profile_settings_io(handle, 0);
+    obor_cfg_load(handle);
     fclose(handle);
     if(savedata.compatibleversion != COMPATIBLEVERSION)
     {
@@ -52507,6 +52558,7 @@ finish:
                 if(k)
                 {
                     safe_set(savedata.keys[player], setting, k, ok);
+                    anybor_cfg_redefined(player, setting);
                     sound_play_sample(global_sample_list.beep_2, 0, savedata.effectvol, savedata.effectvol, 100);
                     setting = -1;
                     // Prevent accidental screenshot
@@ -52573,6 +52625,7 @@ finish:
                 }
                 else if(selector == OPTIONS_NUM) // default
                 {
+                    anybor_cfg_forget(player);
                     clearbuttons(player);
                 }
                 else

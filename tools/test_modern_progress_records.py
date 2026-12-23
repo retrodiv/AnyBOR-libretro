@@ -40,6 +40,9 @@ def program(data, kind):
                  'savesettings', 'saveasdefault', 'loadsettings', 'loadfromdefault',
                  'clearSavedGame', 'clearHighScore', 'saveGameFile', 'loadGameFile',
                  'saveHighScoreFile', 'loadHighScoreFile')
+        if 'obor_cfg_save(' in source:
+            names = names[:2] + ('obor_profile_settings_record', 'obor_cfg_save',
+                                 'obor_cfg_load') + names[2:]
         parts['FUNCTIONS'] = '\n'.join(function(source, name) for name in names)
         parts['CASES'] = ',\n'.join('{' + ','.join(str(row[key]) for key in
             ('kind', 'base', 'delta', 'bad_signature', 'failed_open', 'missing')) + '}'
