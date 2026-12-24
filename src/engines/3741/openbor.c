@@ -11073,7 +11073,8 @@ void load_level(char *filename){
 				__realloc(level->layers,level->numlayers);
 				bgl = &(level->layers[level->numlayers]);
 				*bgl = *(bgl-1);
-				panels[panelcount-1][1] = level->numlayers;
+				/* A front panel declared before any panel has no panel row. Its extra images are layers only; the builds before 3740 stored them outside the table and went on. */
+				if(panelcount || obor_profile_build >= 3740) panels[panelcount-1][1] = level->numlayers;
 
 				bgl->z = NEONPANEL_Z;
 				bgl->neon = 1;
@@ -11092,7 +11093,7 @@ void load_level(char *filename){
 				__realloc(level->layers,level->numlayers);
 				bgl = &(level->layers[level->numlayers]);
 				*bgl = *(bgl-1);
-				panels[panelcount-1][2] = level->numlayers;
+				if(panelcount || obor_profile_build >= 3740) panels[panelcount-1][2] = level->numlayers;
 				dm = &(bgl->drawmethod);
 
 				bgl->z = SCREENPANEL_Z;

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.125
+
+- v3.0 3500 to 3738 profiles: a level with a "frontpanel" line with several
+  images before its first "panel" loads, as in those builds.
+
 ## 0.3.124
 
 - Fix an unstable build test of extracted ZIP content that depended on the clock.

@@ -1180,8 +1180,9 @@ forward playback/reset/unload, and is never serialized into game history.
 Dynamic panel tables are indexed only for panels declared by the level.
 An order slot without a loaded panel keeps its position and contributes no
 render layer. Loaded panels, optional layers and repeated entries retain
-their bindings and offsets. Sanitizer fixtures exercise these boundaries
-in every engine with a dynamic panel table.
+their bindings and offsets. A front panel with further images declared before
+any panel adds its layers and writes no panel row. Sanitizer fixtures exercise
+the order boundaries in every engine with a dynamic panel table.
 
 ## Text buffer bounds
 
