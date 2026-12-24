@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.126
+
+- A negative or too large "alpha" in the layers or spawn entries of a level no
+  longer makes the core fail; the level loads with the value as written.
+
 ## 0.3.125
 
 - v3.0 3500 to 3738 profiles: a level with a "frontpanel" line with several

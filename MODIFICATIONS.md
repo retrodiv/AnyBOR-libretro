@@ -1909,7 +1909,8 @@ row exists. Points that would address pixels beyond the image are discarded.
 Screen drawing selects blend operations within each profile's supported range.
 Missing indexed tables use transparent copy. Unavailable true-color operations
 use the existing unblended path. Valid native blend and tint selections retain
-their operation and side effects.
+their operation and side effects. Level loading requests a blending table only
+for a selector inside the table list; other values are kept as written.
 
 Optional true-color blend tables are filled when memory is available. If a
 table allocation is refused, the pixel mixer uses its native blend arithmetic.
