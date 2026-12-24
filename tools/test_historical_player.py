@@ -333,6 +333,10 @@ typedef struct {
 static player_state player[4];
 static entity subject;
 static int noshare, credits, weapon_calls, weapon_value, weapon_extra;
+/* The arcade layer: the noshare credits read adds the coins waiting for that
+ * player, and System Type: Arcade Machine keeps scripts from writing credits. */
+static int obor_system_type, waiting_coins;
+int obor_arcade_held_credits(int p) { return player[p].credits + waiting_coins; }
 static char strings[64][512];
 static unsigned next_string;
 static char *StrCache_Get(int index) { assert(index>=0 && index<64); return strings[index]; }
@@ -363,7 +367,8 @@ static void reset(void) {
     player[0].lives=17; player[0].credits=19; player[0].playkeys=23;
     player[0].keys=29; player[0].spawnhealth=31; player[0].spawnmp=37;
     player[0].weapnum=41; strcpy(player[0].name,"before");
-    credits=43; noshare=0; weapon_calls=0; weapon_value=weapon_extra=-99;
+    credits=43; noshare=0; obor_system_type=0; waiting_coins=0;
+    weapon_calls=0; weapon_value=weapon_extra=-99;
 }
 static int set(ScriptVariant *property, ScriptVariant *value,
                ScriptVariant *extra, ScriptVariant *result, int *has_result) {
@@ -428,12 +433,22 @@ int main(void) {
         assert(player[0].score==731);
         if(obor_profile_build<3797) { assert(number_status==S_OK); expect_result(&number_result,number_has,0); }
         else assert(number_status==E_FAIL && !number_has);
+        for(int waiting=0;waiting<=5;waiting+=5) {
+            reset(); noshare=1; waiting_coins=waiting;
+            ScriptVariant index=integer(0), prop=text("credits"), r={0}, *out=&r;
+            ScriptVariant *args[]={&index,&prop};
+            assert(openbor_getplayerproperty(args,&out,2)==S_OK && out==&r);
+            assert(r.vt==VT_INTEGER && r.lVal==19+waiting && player[0].credits==19);
+        }
         for(int resource=0;resource<2;++resource) {
             reset(); ScriptVariant prop=text(resource?"spawnmp":"spawnhealth");
             ScriptVariant value=integer(59), r={0}; int has;
             int status=set(&prop,&value,NULL,&r,&has);
-            if(obor_profile_build<3797)
-                assert(status==E_FAIL && !has && player[0].spawnhealth==31 && player[0].spawnmp==37);
+            /* Builds before 3805 fail here but keep the result of 1 already stored. */
+            if(obor_profile_build<3797) {
+                assert(status==E_FAIL && has && r.vt==VT_INTEGER && r.lVal==1);
+                assert(player[0].spawnhealth==31 && player[0].spawnmp==37);
+            }
             else {
                 assert(status==S_OK && !has);
                 assert((resource?player[0].spawnmp:player[0].spawnhealth)==59);
@@ -475,9 +490,10 @@ int main(void) {
         else assert(status==S_OK && !has && player[0].keys==53);
         /* Unsupported names and invalid name values remain safe errors. */
         reset(); prop=text("no_such_property"); v=integer(1); r=(ScriptVariant){0};
-        assert(set(&prop,&v,NULL,&r,&has)==E_FAIL && !has);
+        assert(set(&prop,&v,NULL,&r,&has)==E_FAIL && has==(obor_profile_build<3797));
         reset(); prop=integer(6); v=(ScriptVariant){0}; r=(ScriptVariant){0};
-        assert(set(&prop,&v,NULL,&r,&has)==E_FAIL && !has && !strcmp(player[0].name,"before"));
+        assert(set(&prop,&v,NULL,&r,&has)==E_FAIL && has==(obor_profile_build<3797) &&
+               !strcmp(player[0].name,"before"));
         reset(); player_state before=player[0]; prop=integer(99); v=integer(1); r=(ScriptVariant){0};
         status=set(&prop,&v,NULL,&r,&has);
         assert(!memcmp(&before,&player[0],sizeof(before)));

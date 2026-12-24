@@ -55,7 +55,7 @@ PROFILES = (
     '7420',
 )
 # The per-device menus keep their own remap path and are controls.
-DEVICE_PROFILES = ('7391', '8023-ncc-dev')
+DEVICE_PROFILES = ('7369', '7391', '8023-ncc-dev')
 
 
 def fixture():

@@ -30,6 +30,8 @@ HRESULT Interpreter_EvalInstruction(Interpreter *p) {(void)p;abort();}
 s_player player[MAX_PLAYERS];
 s_modelcache *model_cache;
 int credits, noshare;
+/* The arcade layer's noshare credits read with no coin waiting: the player's own. */
+int obor_arcade_held_credits(int p) { assert(p>=0 && p<MAX_PLAYERS); return player[p].credits; }
 static entity actor;
 static char strings[64][1024], diagnostic[2048];
 static int used[64], weapon_calls, weapon_number, weapon_flag;

@@ -13,6 +13,7 @@ static long g_frame_no;
 static struct { FILE *file; } g_profile;
 static FILE *g_trace;
 static int g_capture_cadence;
+static const uint32_t kRawStateMagic = 0x3153424fU; /* OBS1, as in the glue */
 static unsigned char *real_buffer;
 static size_t real_extent;
 static void obor_profile_init(void) {}

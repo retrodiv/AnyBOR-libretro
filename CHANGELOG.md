@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.136
+
+- Update the source tests for the arcade credits of 0.3.132, the refused
+  property writes of early builds and the device menu of build 7369. The core
+  is unchanged.
+
 ## 0.3.135
 
 - Implacable March, Multihit Glitch and Touch of Death now offer Game-Defined,

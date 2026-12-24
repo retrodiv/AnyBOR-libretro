@@ -22,6 +22,11 @@ HRESULT Interpreter_Call(Interpreter *p) { (void)p; abort(); }
 HRESULT Interpreter_EvalInstruction(Interpreter *p) { (void)p; abort(); }
 s_player player[MAX_PLAYERS];
 int credits, noshare;
+/* The arcade layer's noshare credits read: a player's own credits plus the
+ * coins waiting for that player, which only System Type: Arcade Machine holds. */
+static int waiting_coins;
+int obor_arcade_held_credits(int p)
+{ assert(p>=0 && p<MAX_PLAYERS); return player[p].credits+waiting_coins; }
 int models_cached;
 int get_cached_model_index(char *name) { (void)name; abort(); }
 static entity actor, other;
@@ -86,7 +91,7 @@ static void expected_get(const char *name,ScriptVariant *result)
     if(!strcmp(name,"ent") || !strcmp(name,"entity")) {assert(result->vt==VT_PTR && result->ptrVal==&actor);return;}
     if(!strcmp(name,"name")) {assert(result->vt==VT_STR && !strcmp(StrCache_Get(result->strVal),"Player"));return;}
     int value=-1;
-    if(!strcmp(name,"colourmap"))value=11; else if(!strcmp(name,"credits"))value=noshare?12:22;
+    if(!strcmp(name,"colourmap"))value=11; else if(!strcmp(name,"credits"))value=noshare?12+waiting_coins:22;
     else if(!strcmp(name,"hasplayed"))value=13;else if(!strcmp(name,"keys"))value=14;
     else if(!strcmp(name,"lives"))value=15;else if(!strcmp(name,"newkeys"))value=16;
     else if(!strcmp(name,"playkeys"))value=17;else if(!strcmp(name,"score"))value=18;
@@ -115,6 +120,7 @@ int main(void)
             else {value.vt=VT_INTEGER;value.lVal=42;}
             for(int repeat=0;repeat<2;++repeat)
             {
+                waiting_coins=repeat?5:0;
                 ++active_case;reset_player();returned=&result;
                 assert(openbor_getplayerproperty(args,&returned,2)==S_OK && returned==&result);
                 expected_get(active_name,&result);expected_player(active_name,0);

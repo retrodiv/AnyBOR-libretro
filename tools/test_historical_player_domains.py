@@ -89,6 +89,10 @@ typedef struct {
 static player_state player[4];
 static entity subject;
 static int noshare, credits, weapon_calls, weapon_value, weapon_extra;
+/* The arcade layer's noshare credits read: a player's own credits plus the
+ * coins waiting for that player, which only System Type: Arcade Machine holds. */
+static int waiting_coins;
+int obor_arcade_held_credits(int p) { return player[p].credits + waiting_coins; }
 static char strings[64][512];
 static unsigned next_string;
 static char *StrCache_Get(int index) { assert(index>=0 && index<64); return strings[index]; }
@@ -122,7 +126,7 @@ static void reset(void) {
     player[0].lives=17; player[0].credits=19; player[0].playkeys=23;
     player[0].keys=29; player[0].spawnhealth=31; player[0].spawnmp=37;
     player[0].weapnum=41; strcpy(player[0].name,"before");
-    credits=43; noshare=0; weapon_calls=0; weapon_value=weapon_extra=-99;
+    credits=43; noshare=0; waiting_coins=0; weapon_calls=0; weapon_value=weapon_extra=-99;
 }
 static int set(ScriptVariant *property, ScriptVariant *value,
                ScriptVariant *extra, ScriptVariant *result, int *has_result) {
@@ -338,6 +342,13 @@ int main(int argc, char **argv) {
         reset();prop=text("credits");ScriptVariant value=integer(59);int has;
         noshare=1;assert(set(&prop,&value,NULL,&r,&has)==S_OK);
         assert(player[0].credits==59 && credits==43);expect_result(&r,has,1);
+        for(int waiting=0;waiting<=5;waiting+=5) {
+            ScriptVariant index=integer(0),credit=text("credits"),held={0},*out=&held;
+            ScriptVariant *args[]={&index,&credit};
+            waiting_coins=waiting;
+            assert(openbor_getplayerproperty(args,&out,2)==S_OK && out==&held);
+            assert(held.vt==VT_INTEGER && held.lVal==59+waiting && player[0].credits==59);
+        }
     }
     assert(matched > 0);
     return 0;
