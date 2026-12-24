@@ -27,7 +27,7 @@
 extern "C" {
 #endif
 
-#define OBOR_ABI_VERSION 20u
+#define OBOR_ABI_VERSION 21u
 
 #define OBOR_EXIT_MEMORY_FAULT (-2)
 #define OBOR_LOW_RAM_MESSAGE "Not enough RAM to run this game."
@@ -231,6 +231,14 @@ typedef struct {
      * Called repeatedly; engines whose content cannot set them never call it.
      * May be NULL. */
     void (*game_cheats)(uint32_t flags);
+    /* The Rumble option, read at every use so that a change applies at once:
+     * 0 = Game-Defined (the game's own per-player vibration setting and its
+     * menu row), 1 = always on, -1 = off. May be NULL (Game-Defined). */
+    const int32_t *rumble;
+    /* The game's per-player vibration settings, one bit per player. Called
+     * after each frame by the engines whose builds have the setting.
+     * May be NULL. */
+    void (*game_rumble)(uint32_t players);
 } obor_boot_info;
 
 /* Every function below is implemented by each linked engine object and wired

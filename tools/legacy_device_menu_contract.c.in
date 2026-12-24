@@ -13,6 +13,8 @@
 #include <assert.h>
 
 uint32_t obor_profile_build;
+/* Rumble = Enabled: the menus list no rumble row, which these schedules assume. */
+int obor_rumble_choice(void) { return 1; }
 unsigned char obor_pad[4][16];
 static s_playercontrols players[4];
 s_playercontrols *playercontrolpointers[] = {&players[0], &players[1], &players[2], &players[3]};

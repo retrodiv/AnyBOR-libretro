@@ -97,6 +97,14 @@ uint32_t obor_extra_cheats OBOR_RUNTIME;
 uint32_t obor_extra_cheats_off OBOR_RUNTIME;
 static void (*game_cheats)(uint32_t flags) OBOR_RUNTIME;
 
+static const int32_t *rumble_option OBOR_RUNTIME;
+static void (*game_rumble)(uint32_t players) OBOR_RUNTIME;
+
+int obor_rumble_choice(void)
+{
+    return rumble_option ? *rumble_option : 0;
+}
+
 void obor_report_cheats(uint32_t flags)
 {
     if (game_cheats)
@@ -699,6 +707,8 @@ int32_t obor_boot(const obor_boot_info *info)
     obor_extra_cheats = info->extra_cheats;
     obor_extra_cheats_off = info->extra_cheats_off;
     game_cheats = info->game_cheats;
+    rumble_option = info->rumble;
+    game_rumble = info->game_rumble;
     obor_coins_per_credit = info->coins_per_credit >= -4 && info->coins_per_credit <= 9 ? info->coins_per_credit : 1;
     obor_coin_slots = info->coin_slots >= 0 && info->coin_slots <= 2 ? info->coin_slots : 0;
     game_log_write = info->log_write;
@@ -919,6 +929,10 @@ int32_t obor_run_frame(void)
     frame_ready = 0;
     while (!frame_ready && engine_alive)
         switch_to_engine();
+#if OBOR_ENGINE_BUILD >= 6391
+    if (game_rumble && engine_alive)
+        game_rumble((uint32_t)obor_rumble_players());
+#endif
     {
         static int dbg = -1, n;
         if (dbg < 0)

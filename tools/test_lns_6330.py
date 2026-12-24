@@ -21,6 +21,7 @@ ABI = Path(os.environ.get('OBOR_PROFILE_ABI_HEADER', ROOT / 'src/glue/anybor_abi
 READER_HEADER = Path(os.environ.get('OBOR_LNS_READER_HEADER', ROOT / 'src/port/libretro/anybor_lns_pak.h'))
 CONTROL_HEADER = Path(os.environ.get('OBOR_CONTROL_HEADER', ROOT / 'src/port/libretro/control.h'))
 CONTROL_SOURCE = Path(os.environ.get('OBOR_CONTROL_SOURCE', CONTROL_HEADER.with_name('control.c')))
+PORT_HEADER = CONTROL_HEADER.with_name('libretroport.h')
 
 
 def default_key_macros(control):
@@ -641,6 +642,7 @@ int main(void) {
         events = [line.strip() for name in callers for line in function(source, name).splitlines()
                   if 'control_rumble(' in line]
         self.assertEqual(len(events), 8)
+        self.assertTrue(all(line.startswith('if (OBOR_RUMBLE(') for line in events))
         values = {
             'ABI': json.dumps(str(ABI)), 'LIMITS': limits, 'KEYS': keys, 'CONTROL_CODES': control_codes,
             'RECORD': saved_record_type(savedata, 's_savedata'), 'ORIGINALS': '\n'.join(contracts),
@@ -652,13 +654,9 @@ int main(void) {
             'EVENTS': '\n'.join(line + f'\n    check_event(port, enabled, durations[{i}]);'
                                 for i, line in enumerate(events)),
             'TESTS': '\n'.join(cases),
+            'CHOICE': '\n'.join(re.findall(r'^#define OBOR_RUMBLE\(p\)[^\r\n]*', PORT_HEADER.read_text(), re.M)),
         }
         template = (Path(__file__).with_name('fixtures') / 'early-controls-contract.c.in').read_text()
-        # The frontend option filters vibration. Both saved setting values still
-        # exercise the same engine event, and the saved-data checks remain historical.
-        saved_setting_filter = 'bool enabled = has_output && configured;'
-        self.assertEqual(template.count(saved_setting_filter), 1)
-        template = template.replace(saved_setting_filter, 'bool enabled = has_output;')
         native(re.sub(r'@([A-Z_]+)@', lambda match: values[match[1]], template),
                extra_flags=('-DSDL=1', '-DOBOR_ENGINE_BUILD=6391'))
 

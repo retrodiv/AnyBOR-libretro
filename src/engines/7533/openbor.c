@@ -2761,6 +2761,20 @@ static void libretro_default_buttons(int player)
 }
 #endif
 
+/* The game's own vibration settings, one bit per player, for the core option's label. */
+int obor_rumble_players(void)
+{
+    int i, players = 0;
+    for(i = 0; i < MAX_PLAYERS; i++)
+    {
+        if(savedata.joyrumble[i])
+        {
+            players |= 1 << i;
+        }
+    }
+    return players;
+}
+
 void clearbuttons(int player)
 {
     savedata.joyrumble[player] = 0;
@@ -29827,11 +29841,11 @@ void check_gravity(entity *e)
                             }
                             if(self->modeldata.type & TYPE_PLAYER)
                             {
-                                control_rumble(self->playerindex, 1, 100 * (int)self->velocity.y / 2);
+                                if (OBOR_RUMBLE(self->playerindex)) control_rumble(self->playerindex, 1, 100 * (int)self->velocity.y / 2);
                             }
                             for(i = 0; i < MAX_PLAYERS; i++)
                             {
-                                control_rumble(i, 1, 75 * (int)self->velocity.y / 2);
+                                if (OBOR_RUMBLE(i)) control_rumble(i, 1, 75 * (int)self->velocity.y / 2);
                             }
                         }
                         else if((!self->animation->move[self->animpos]->base || self->animation->move[self->animpos]->base < 0) &&
@@ -34864,7 +34878,7 @@ void checkhitscore(entity *other, s_attack *attack)
     {
         // Added obstacle so explosions can hurt enemies
         addscore(opp->playerindex, attack->attack_force * self->modeldata.multiple);  // New multiple variable
-        control_rumble(opp->playerindex, 1, attack->attack_force * 2);
+        if (OBOR_RUMBLE(opp->playerindex)) control_rumble(opp->playerindex, 1, attack->attack_force * 2);
     }
     // Don't animate or fall if hurt by self, since
     // it means self fell to the ground already. :)
@@ -36794,7 +36808,7 @@ int common_takedamage(entity *other, s_attack *attack, int fall_flag, s_defense*
 
     if(acting_entity->modeldata.type & TYPE_PLAYER)
     {
-        control_rumble(acting_entity->playerindex, 1, attack->attack_force * 3);
+        if (OBOR_RUMBLE(acting_entity->playerindex)) control_rumble(acting_entity->playerindex, 1, attack->attack_force * 3);
     }
     if(acting_entity->position.y <= PIT_DEPTH && acting_entity->death_state & DEATH_STATE_DEAD)
     {
@@ -36907,7 +36921,7 @@ int common_takedamage(entity *other, s_attack *attack, int fall_flag, s_defense*
 
         if(acting_entity->modeldata.type & TYPE_PLAYER)
         {
-            control_rumble(acting_entity->playerindex, 1, attack->attack_force * 3);
+            if (OBOR_RUMBLE(acting_entity->playerindex)) control_rumble(acting_entity->playerindex, 1, attack->attack_force * 3);
         }
     }
     else if(attack->grab && !attack->no_pain)
@@ -41926,7 +41940,7 @@ void player_die()
         execute_respawn_script(playerindex);
         if(!nodropen)
         {
-            control_rumble(playerindex, 1, 125);
+            if (OBOR_RUMBLE(playerindex)) control_rumble(playerindex, 1, 125);
             drop_all_enemies();
         }
     }
@@ -46504,7 +46518,7 @@ void bike_crash()
     }
     for(i = 0; i < levelsets[current_set].maxplayers; i++)
     {
-        control_rumble(i, 1, 100);
+        if (OBOR_RUMBLE(i)) control_rumble(i, 1, 100);
     }
     //if(self->position.x < advancex-100 || self->position.x > advancex+(videomodes.hRes+100)) kill_entity(self);
 }
@@ -46612,7 +46626,7 @@ int obstacle_takedamage(entity *other, s_attack *attack, int fall_flag, s_defens
     set_opponent(other, self);
     if(self->opponent && (self->opponent->modeldata.type & TYPE_PLAYER))
     {
-        control_rumble(self->opponent->playerindex, 1, 75);
+        if (OBOR_RUMBLE(self->opponent->playerindex)) control_rumble(self->opponent->playerindex, 1, 75);
     }
     
     /* Calculate and apply HP damage. */
@@ -52441,7 +52455,7 @@ void keyboard_setup(int player)
     ArgList arglist;
     
     char argbuf[MAX_ARG_LEN + 1] = "";
-    const int rumble_menu = 0;
+    const int rumble_menu = OBOR_RUMBLE_ROW();
     int OPTIONS_NUM = btnnum + 2 + rumble_menu;
 
     screen_status |= IN_SCREEN_BUTTON_CONFIG_MENU;

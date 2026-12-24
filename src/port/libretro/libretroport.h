@@ -162,6 +162,15 @@ extern int obor_energy_option;
 extern uint32_t obor_extra_cheats;
 extern uint32_t obor_extra_cheats_off;
 void obor_report_cheats(uint32_t flags);
+/* The Rumble option: 0 = Game-Defined, 1 = on, -1 = off. */
+int obor_rumble_choice(void);
+/* Whether a vibration of player p is played: the game's own per-player setting
+ * decides unless the option forces it. */
+#define OBOR_RUMBLE(p) (obor_rumble_choice() ? obor_rumble_choice() > 0 : savedata.joyrumble[p])
+/* The key setup menu offers its rumble row only when the game's setting decides,
+ * in the builds that vibrate. */
+#define OBOR_RUMBLE_ROW() (!obor_rumble_choice() && (!obor_profile_build || obor_profile_build >= 6229))
+int obor_rumble_players(void);
 extern int obor_system_type;
 /* getplayerproperty "credits": player p's credits, with waiting coins. */
 int obor_arcade_held_credits(int p);

@@ -257,7 +257,7 @@ File Logging option (On by default) decides whether the engine writes
 `OpenBorLog.txt` and `ScriptLog.txt`; Off makes both writers return before
 opening a file.
 
-The controller vibration option governs engine haptic events. The controller binding menus share that setting through the core option. The video adapter applies the original OpenGL colour curve to supported true-colour frames. Indexed palettes retain their engine correction. On Windows, content and save paths use the Unicode filesystem APIs.
+The Rumble core option follows the game's per-player vibration setting and its key setup row, or forces vibration on or off. The video adapter applies the original OpenGL colour curve to supported true-colour frames. Indexed palettes retain their engine correction. On Windows, content and save paths use the Unicode filesystem APIs.
 
 ## Music buffer safety
 
@@ -802,7 +802,8 @@ enabled for every profile.
 Combo labels, saved progress and high scores retain the selected profile's
 original text widths and file layout.
 Controller defaults and saved settings follow the profile's original
-behavior. Vibration requests follow the selected profile's support.
+behavior. Vibration requests follow the selected profile's support and, with
+Rumble at Game-Defined, the game's per-player setting.
 Input recordings retain the profile's original row layout.
 Live player controls retain the profile's original input width.
 Entity collision boxes are created in the profiles that define them.
@@ -2198,7 +2199,8 @@ file cache. The change was contributed by zanac in
 ## 8028-fab script functions
 
 In the v4.0 8028-fab profile only, game scripts have two additions.
-`rumble(player, msec)` asks the engine's own rumble path to vibrate the pad of
+`rumble(player, msec)` asks the engine's own rumble path, under the player's
+vibration setting and the Rumble option, to vibrate the pad of
 player 0 to 3 and returns 1; a player or a duration out of range returns 0.
 `openborvariant("credit_mode")` reads how the core takes credits: 0 Game
 Console, 1 Arcade Machine in Free Play, 2 Arcade Machine with coins. Every

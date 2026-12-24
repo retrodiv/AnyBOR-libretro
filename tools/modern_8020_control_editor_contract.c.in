@@ -12,6 +12,8 @@
 #undef _menutextm
 
 uint32_t obor_profile_build = 8020;
+/* Rumble = Enabled: the menus list no rumble row, which these schedules assume. */
+int obor_rumble_choice(void) { return 1; }
 key_mask_t bothnewkeys;
 unsigned screen_status;
 s_savedata savedata;

@@ -15609,8 +15609,9 @@ shutdown_error:
 }
 
 /* AnyBOR, 8028-fab only: rumble(player, msec) vibrates the pad of player 0-3
-   through the engine's own control_rumble(). Returns 1 when it asks for a
-   vibration and 0 for a player or a duration out of range. */
+   through the engine's own control_rumble(), under the player's vibration
+   setting like every other vibration. Returns 1 for a valid request and 0 for
+   a player or a duration out of range. */
 HRESULT openbor_rumble(ScriptVariant **varlist, ScriptVariant **pretvar, int paramCount)
 {
     LONG player, msec;
@@ -15624,7 +15625,7 @@ HRESULT openbor_rumble(ScriptVariant **varlist, ScriptVariant **pretvar, int par
     }
     ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
     (*pretvar)->lVal = player >= 0 && player < MAX_PLAYERS && msec > 0;
-    if((*pretvar)->lVal)
+    if((*pretvar)->lVal && OBOR_RUMBLE(player))
     {
         control_rumble((int)player, 1, msec > INT_MAX ? INT_MAX : (int)msec);
     }

@@ -117,7 +117,9 @@ def menu_schedule(build, device):
         timeline.press('down')
     timeline.press('attack', ENTRY)
     timeline.press('attack4', 6)
-    timeline.press('down')
+    # Builds from 6229 list the game's rumble row between the keys and OK.
+    for _ in range(2 if int(build.split('-')[0]) >= 6229 else 1):
+        timeline.press('down')
     timeline.press('attack', 2)     # OK: apply and save
     timeline.wait(SCREEN)
     return timeline.text(), timeline.frame + 60

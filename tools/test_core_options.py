@@ -92,7 +92,7 @@ struct frontend_fixture {
     const retro_variable *retained_legacy;
     const char *selected, *option_value, *crt, *allow_coins, *groups[5];
     std::vector<int> builds;
-    bool cheat_visible[4], visible[5], width_visible, height_visible, orientation_visible, dip_visible[5], display_supported;
+    bool cheat_visible[4], rumble_visible, visible[5], width_visible, height_visible, orientation_visible, dip_visible[5], display_supported;
     unsigned display_calls;
     bool (*update_display)(void);
     // A frontend may ignore every request while it calls retro_set_environment again.
@@ -160,6 +160,10 @@ static void check_values(const option_snapshot &option) {
     }
     if (option.key=="anybor_implacable_march" || option.key=="anybor_multihit_glitch" ||
         option.key=="anybor_touch_of_death") {
+        assert(option.default_value=="Game-Defined");
+        assert(option.values==std::vector<std::string>({"Game-Defined","Enabled","Disabled"}));
+    }
+    if (option.key=="anybor_rumble") {
         assert(option.default_value=="Game-Defined");
         assert(option.values==std::vector<std::string>({"Game-Defined","Enabled","Disabled"}));
     }
@@ -355,6 +359,7 @@ static bool environment(unsigned command,void *data) {
         else if (!strcmp(display->key,"anybor_credits")) active->dip_visible[2]=display->visible;
         else if (!strcmp(display->key,"anybor_coins_per_credit")) active->dip_visible[3]=display->visible;
         else if (!strcmp(display->key,"anybor_coin_slots")) active->dip_visible[4]=display->visible;
+        else if (!strcmp(display->key,"anybor_rumble")) active->rumble_visible=display->visible;
         else if (!strcmp(display->key,"anybor_energy")) active->cheat_visible[0]=display->visible;
         else if (!strcmp(display->key,"anybor_implacable_march")) active->cheat_visible[1]=display->visible;
         else if (!strcmp(display->key,"anybor_multihit_glitch")) active->cheat_visible[2]=display->visible;
@@ -405,8 +410,8 @@ void run(void) {
             if (fixture.retained_v2) read_v2(fixture.retained_v2);else read_legacy(fixture.retained_legacy);
             assert(fixture.options==captured);
             // Three CRT hints, five engine groups, the three options System Type hides and Coins Per Credit and
-            // Coin Slots, and four profile-specific cheats.
-            assert(fixture.update_display && fixture.display_calls==17);
+            // Coin Slots, four profile-specific cheats and Rumble.
+            assert(fixture.update_display && fixture.display_calls==18);
             assert(fixture.dip_visible[0] && fixture.dip_visible[1] && fixture.dip_visible[2]);
             assert(!fixture.dip_visible[3] && !fixture.dip_visible[4]);
             fixture.allow_coins="On";
@@ -532,7 +537,7 @@ void run(void) {
                 assert(fixture.v2_expected ? fixture.retained_v2 && !fixture.retained_legacy :
                                              fixture.retained_legacy && !fixture.retained_v2);
                 // Every display hint is sent again for the new declaration.
-                assert(fixture.display_calls==hints+17);
+                assert(fixture.display_calls==hints+18);
                 if (fixture.retained_v2) {
                     const retro_core_option_v2_definition *def=fixture.retained_v2->definitions;
                     while (strcmp(def->key,"anybor_system_type")) ++def;
@@ -621,6 +626,23 @@ void run(void) {
                 assert(fixture.cheat_visible[2]==(build>=7369u));
                 assert(fixture.cheat_visible[3]==(build>=7369u));
             }
+            // Rumble names the game's per-player settings once the engine reports them.
+            check_label("anybor_rumble",NULL);
+            const struct { uint32_t players; const char *label; } rumbles[]={
+                {0u,"Game-Defined (Disabled)"},{15u,"Game-Defined (Enabled)"},
+                {1u,"Game-Defined (Per Player)"},{14u,"Game-Defined (Per Player)"}};
+            for (const auto &rumble : rumbles) {
+                engine_game_rumble(rumble.players);
+                publish_system_type_sets();
+                check_label("anybor_rumble",rumble.label);
+            }
+            assert(fixture.rumble_visible);
+            // A build without vibration does not offer the option.
+            g_rumble_absent=true;
+            g_sets_pending=true;
+            publish_system_type_sets();
+            assert(!fixture.rumble_visible);
+            check_label("anybor_rumble",NULL);
             fixture.option_value="Arcade Machine 2";
             reset_game_option_metadata();
             publish_system_type_sets();
@@ -632,6 +654,8 @@ void run(void) {
                                     "anybor_multihit_glitch","anybor_touch_of_death"})
                 check_label(key,NULL);
             for (bool visible : fixture.cheat_visible) assert(!visible);
+            assert(fixture.rumble_visible);
+            check_label("anybor_rumble",NULL);
             fixture.option_value=NULL;
             engine_sets_loaded(0,NULL,-1);
             publish_system_type_sets();

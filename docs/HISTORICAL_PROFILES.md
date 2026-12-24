@@ -964,8 +964,8 @@ signature 33749 at 7617. Earlier record prefixes and short-read behavior remain
 source-defined. These wire formats do not depend on the host's pointer width.
 
 Font loading order and GIF palette retention change at 7587; the model palette
-failure diagnostic and controlled stop change at 7732. Menu entry layout and
-rumble controls follow the 7690 boundary. Allocation diagnostics select their
+failure diagnostic and controlled stop change at 7732. Menu entry layout
+follows the 7690 boundary. Allocation diagnostics select their
 source-defined fields while adapting allocator statistics to host capability.
 The matching `tools/test_modern_*.py` contracts use authored data and explicit
 boundary controls; they do not establish whole-game or native-host acceptance.

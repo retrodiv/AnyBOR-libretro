@@ -16,6 +16,10 @@ static uint32_t obor_profile_build, obor_profile_features;
 @RECORD@
 
 static s_savedata savedata;
+/* The Rumble option: 0 = the saved per-player setting decides. */
+static int rumble_choice;
+static int obor_rumble_choice(void) { return rumble_choice; }
+@CHOICE@
 #define JOY_MAX_INPUTS 64
 typedef uint64_t u64;
 typedef struct { int settings[JOY_MAX_INPUTS]; u64 keyflags, newkeyflags; int kb_break; } s_playercontrols;
@@ -72,7 +76,7 @@ static void check_rumble_events(int port, bool has_output, bool configured)
     struct { int attack_force; } hit = {.attack_force = 7}, *attack = &hit;
     struct actor *self = &actor, *opp = &target;
     int playerindex = port, i = port;
-    bool enabled = has_output && configured;
+    bool enabled = has_output && (rumble_choice ? rumble_choice > 0 : configured);
     static const int durations[] = {300, 225, 14, 21, 21, 125, 100, 75};
     savedata.joyrumble[port] = configured;
     @EVENTS@
@@ -123,6 +127,12 @@ static void check_default_fallback(bool enabled)
         assert(savedata.joyrumble[p] == haptics); \
         check_rumble_events(p, output, false); \
         check_rumble_events(p, output, true); \
+        for(rumble_choice = -1; rumble_choice <= 1; rumble_choice += 2) \
+        { \
+            check_rumble_events(p, output, false); \
+            check_rumble_events(p, output, true); \
+        } \
+        rumble_choice = 0; \
         savedata.joyrumble[p] = haptics; \
         binding_count = 0; \
         clearbuttons_##revision(p); \

@@ -16,6 +16,12 @@ u32 time;
 static entity *driver_service,*callback_self,*callback_other;
 static unsigned callbacks,checks,deaths;
 static unsigned player_feedback, player_losses;
+/* The player routes vibrate as the Rumble option and the player's setting say. */
+static int rumble_choice;
+#if OBOR_ENGINE_BUILD >= 6391
+s_savedata savedata;
+int obor_rumble_choice(void){return rumble_choice;}
+#endif
 unsigned char *model_get_colourmap(s_model *model,unsigned which){(void)model;(void)which;abort();}
 void ent_set_colourmap(entity *ent,unsigned map){(void)ent;(void)map;abort();}
 int inair(entity *ent){(void)ent;return 0;}
@@ -88,10 +94,20 @@ int main(void){
         for(unsigned i=0;i<sizeof(types)/sizeof(*types);++i){
             self=&victim;self->modeldata.type=types[i];self->playerindex=2;
             s_attack attack={0};attack.attack_force=7;
-            player_feedback=player_losses=0;
-            exercise_player_routes(&attack);
             unsigned expected=(i==0 || (i==2 && context->compound_player)) ? 2 : 0;
-            assert(player_feedback==expected && player_losses==expected);
+            /* Rumble option, the player's setting, whether the pad vibrates. */
+            const int rumble[][3]={{0,1,1},{0,0,0},{1,0,1},{-1,1,0}};
+            for(unsigned r=0;r<sizeof(rumble)/sizeof(*rumble);++r){
+                rumble_choice=rumble[r][0];
+#if OBOR_ENGINE_BUILD >= 6391
+                savedata.joyrumble[2]=rumble[r][1];
+#endif
+                player_feedback=player_losses=0;
+                exercise_player_routes(&attack);
+                /* Earlier engines have no setting and no gate. */
+                assert(player_feedback==(rumble[r][2] || OBOR_ENGINE_BUILD<6391?expected:0) &&
+                       player_losses==expected);
+            }
             ++cases;
         }
     }

@@ -119,6 +119,9 @@ void addscore(int playerindex, int score)
     observe('S');
 }
 
+/* Forced on: a rumble call that these cases must not reach still aborts. */
+int obor_rumble_choice(void) { return 1; }
+
 #if OBOR_ENGINE_BUILD == 6391
 void control_rumble(int port, int ratio, int msec) { abort(); }
 #else

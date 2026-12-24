@@ -18,10 +18,11 @@ from test_historical_player import function
 FIXTURE = Path(__file__).with_name('fixtures') / 'modern-control-menu-contracts.json'
 
 
-def program(data):
+def program(data, rumble_choice=0):
     engine = Path(os.environ.get('OBOR_HISTORICAL_ENGINE', ROOT / 'src/engines' / data['engine']))
     parts = dict(FUNCTION=function((engine / 'openbor.c').read_text(), 'keyboard_setup'),
-                 PROFILES=','.join(str(row['revision']) + 'u' for row in data['sources']))
+                 PROFILES=','.join(str(row['revision']) + 'u' for row in data['sources']),
+                 RUMBLE_CHOICE=str(rumble_choice))
     code = Path(__file__).with_name('modern_control_menu_contract.c.in').read_text()
     for key, value in parts.items():
         code = code.replace('@' + key + '@', value)
@@ -623,15 +624,19 @@ int main(void)
             code = code.replace('@MAP_PATH@', json.dumps(str(Path(directory) / 'mappings.controls')))
             self.assertEqual(native_output(code, data, engine_source=engine), 'PASS\n')
 
-    def test_native_menu_commit_cancel_and_default_with_core_managed_rumble(self):
+    def test_native_menu_commit_cancel_and_default_follow_the_rumble_option(self):
         data = load_contract_fixture(FIXTURE)
         self.assertEqual({row['revision'] for row in data['sources']},
                          contract_revisions(data, data['expected_revisions']))
-        without_game_rumble = next(row['contract'] for row in data['sources']
-                                   if row['revision'] < 7690)
-        expected = dict(status='PASS', profiles=[dict(revision=row['revision'],
-            cases=data['contracts'][without_game_rumble]) for row in data['sources']])
-        self.assertEqual(json.loads(native_output(program(data), data)), expected)
+        # The recorded originals are built without SDL, where only builds from 7690
+        # have the rumble row; the SDL builds of every revision here show it.
+        with_row = next(row['contract'] for row in data['sources'] if row['revision'] >= 7690)
+        without_row = next(row['contract'] for row in data['sources'] if row['revision'] < 7690)
+        for choice, contract in ((0, with_row), (1, without_row), (-1, without_row)):
+            with self.subTest(rumble=choice):
+                expected = dict(status='PASS', profiles=[dict(revision=row['revision'],
+                    cases=data['contracts'][contract]) for row in data['sources']])
+                self.assertEqual(json.loads(native_output(program(data, choice), data)), expected)
 
 
     def test_rumble_strength_and_live_stop_across_engine_families(self):
@@ -647,7 +652,8 @@ int main(void)
 #define OBOR_MAX_PLAYERS 4
 static uint32_t obor_profile_build;
 static long g_frame_no;
-static bool g_rumble_have = true, g_rumble_on = true;
+static bool g_rumble_have = true;
+static int32_t g_rumble_mode;
 static uint64_t g_rumble_off_at[4];
 static struct retro_rumble_interface g_rumble_if;
 static int last_strength[2], events;
@@ -700,12 +706,12 @@ int main(void)
 #endif
     assert(events == 2 && last_strength[0] == UINT16_MAX && last_strength[1] == UINT16_MAX);
     g_frame_no = 1;
-    g_rumble_on = false;
+    g_rumble_mode = -1;
     hit();
     assert(events == 4 && !last_strength[0] && !last_strength[1]);
     hit();
     assert(events == 4);
-    g_rumble_on = true;
+    g_rumble_mode = 0;
     hit();
     assert(events == 6 && last_strength[0] == UINT16_MAX && last_strength[1] == UINT16_MAX);
     g_frame_no = 3;

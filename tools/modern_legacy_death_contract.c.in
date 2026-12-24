@@ -121,6 +121,8 @@ void kill_entity(entity *ent, e_kill_entity_trigger trigger)
 
 @METHODS@
 
+/* Forced on: a rumble call that these cases must not reach still aborts. */
+int obor_rumble_choice(void) { return 1; }
 #undef control_rumble
 #define control_rumble(...) abort()
 static int damage_fall(entity *acting_entity, entity *other, s_attack *attack, int fall_flag,

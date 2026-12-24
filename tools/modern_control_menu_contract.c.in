@@ -11,6 +11,7 @@
 #undef _menutext
 #undef _menutextm
 uint32_t obor_profile_build;
+int obor_rumble_choice(void) { return @RUMBLE_CHOICE@; }
 s_savedata savedata;
 s_level *level;
 unsigned screen_status,bothnewkeys;

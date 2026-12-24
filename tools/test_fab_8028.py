@@ -384,6 +384,9 @@ static void ScriptVariant_ChangeType(ScriptVariant *v, int type) { v->vt = type;
 static HRESULT ScriptVariant_IntegerValue(ScriptVariant *v, LONG *out)
 { if(v->vt != VT_INTEGER) return E_FAIL; *out = v->lVal; return S_OK; }
 static int calls, last_port, last_ratio, last_msec;
+/* The vibration setting and Rumble option, as OBOR_RUMBLE reads them. */
+static int setting = 1;
+#define OBOR_RUMBLE(p) (setting)
 static void control_rumble(int port, int ratio, int msec)
 { calls++; last_port = port; last_ratio = ratio; last_msec = msec; }
 RUMBLE_CODE
@@ -412,6 +415,10 @@ int main(void)
         CHECK(ret.lVal == cases[i][2] && calls == cases[i][2]);
         if(calls) CHECK(last_port == cases[i][0] && last_ratio == 1 && last_msec == cases[i][1]);
     }
+    /* A player whose vibration is off gets none; the request is still valid. */
+    setting = 0; calls = 0; pret = &ret; player.lVal = 0; msec.lVal = 250;
+    CHECK(openbor_rumble(args, &pret, 2) == S_OK && ret.lVal == 1 && !calls);
+    setting = 1;
     calls = 0; pret = &ret;
     CHECK(openbor_rumble(args, &pret, 1) == E_FAIL && !pret && !calls);
     args[1] = &text; pret = &ret;

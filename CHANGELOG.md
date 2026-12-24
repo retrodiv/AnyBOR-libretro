@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.137
+
+- Rumble now offers Game-Defined, Enabled and Disabled. Game-Defined, the
+  default, follows the vibration setting of the game for each player, which
+  starts off: turn it on in the key setup menu or choose Enabled. Enabled and
+  Disabled also hide that menu row. Builds before 6229 never vibrate and do
+  not show the option. Earlier On or Off choices return to Game-Defined.
+
 ## 0.3.136
 
 - Update the source tests for the arcade credits of 0.3.132, the refused

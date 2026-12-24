@@ -41,6 +41,9 @@ void dropweapon(int flag) { abort(); }
 int reset_backpain(entity *ent) { abort(); }
 #undef unfrozen
 void unfrozen(entity *ent) { abort(); }
+/* Forced on: a rumble call that these cases must not reach still aborts. */
+int obor_rumble_choice(void) { return 1; }
+
 #if OBOR_ENGINE_BUILD == 4432
 void control_rumble(int port, int msec) { abort(); }
 #else

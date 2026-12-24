@@ -16,13 +16,16 @@
 #undef _menutextm
 
 #if SDL || WII || DC
-#error The libretro menu runs without the standalone rumble row.
+#error The libretro menu is compiled without the standalone platform macros.
 #endif
 #ifndef stricmp
 #define stricmp strcasecmp
 #endif
 
 uint32_t obor_profile_build, obor_profile_features;
+/* The Rumble option: 0 = Game-Defined, 1 = Enabled, -1 = Disabled. */
+static int rumble_choice;
+int obor_rumble_choice(void) { return rumble_choice; }
 s_savedata savedata;
 s_level *level;
 unsigned bothnewkeys;
@@ -222,6 +225,7 @@ int main(void)
         active = &contexts[p];
         obor_profile_build = active->revision;
         check_all_player_defaults();
+        for(rumble_choice = -1; rumble_choice <= 1; ++rumble_choice)
         for(scenario = 0; scenario < 7; ++scenario)
         {
             frame = saves = applies = loads = defaults = updates = 0;
@@ -242,7 +246,9 @@ int main(void)
             const int restored = active->has_default && (scenario == 1 || scenario == 3);
             assert(applies == accepted && loads == !accepted && saves == 1 + accepted);
             assert(defaults == restored && default_rows == (active->has_default ? frame : 0));
-            assert(!rumble_rows && !bothnewkeys && updates == frame + 1);
+            /* Only Game-Defined lists the row, in the builds that have it. */
+            assert(rumble_rows == (!rumble_choice && active->revision >= 6229 ? frame : 0));
+            assert(!bothnewkeys && updates == frame + 1);
             assert((wraps != 0) == (scenario != 0));
             assert(labels == (renamed ? frame : 0));
             if(renamed) assert(wraps == 1 && selected_labels == 2);

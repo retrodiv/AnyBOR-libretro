@@ -720,7 +720,8 @@ static void get_engine_option(char *out, size_t out_len)
 }
 
 static bool g_analog = true;  /* left stick doubles as D-pad */
-static bool g_rumble_on = true;
+/* The Rumble option: 0 = Game-Defined, 1 = Enabled, -1 = Disabled. */
+static int32_t g_rumble_mode;
 static bool g_macros_on = true;
 static bool g_gamelog_on = false;
 struct video_options {
@@ -800,12 +801,14 @@ static int g_start_amounts[2];
 /* Options whose Game-Defined value shows what the loaded game assigns. */
 static const char *const kDefaultLabelOptions[] = {
     "anybor_coin_slots", "anybor_lives", "anybor_credits", "anybor_health", "anybor_energy",
-    "anybor_implacable_march", "anybor_multihit_glitch", "anybor_touch_of_death" };
+    "anybor_implacable_march", "anybor_multihit_glitch", "anybor_touch_of_death", "anybor_rumble" };
 #define OBOR_DEFAULT_LABELS (sizeof(kDefaultLabelOptions) / sizeof(kDefaultLabelOptions[0]))
 static struct retro_core_option_v2_definition *g_default_definitions[OBOR_DEFAULT_LABELS];
 static char g_default_labels[OBOR_DEFAULT_LABELS][40];
 /* OBOR_CHEAT_* the running game turns on itself. */
 static uint32_t g_game_cheats;
+/* The game's per-player vibration settings; -1 until the engine reports them. */
+static int g_game_rumble = -1;
 
 static const struct {
     const char *key;
@@ -886,6 +889,17 @@ static void engine_game_cheats(uint32_t flags)
     g_sets_pending = true;
 }
 
+static void engine_game_rumble(uint32_t players)
+{
+    if (g_game_rumble == (int)players) return;
+    g_game_rumble = (int)players;
+    g_sets_pending = true;
+}
+
+/* Builds before 6229 have no vibration: the option is not offered for them. */
+static bool g_rumble_absent;
+static int g_rumble_option_visible = -1;
+
 static void reset_game_option_metadata(void)
 {
     /* Keep the declared mode values until the next catalog arrives so the
@@ -896,6 +910,8 @@ static void reset_game_option_metadata(void)
     g_start_amounts[0] = g_start_amounts[1] = 0;
     g_cheat_options = 0;
     g_game_cheats = 0;
+    g_game_rumble = -1;
+    g_rumble_absent = false;
     g_sets_pending = true;
 }
 
@@ -936,6 +952,10 @@ static bool update_game_defined_labels(void)
             snprintf(labels[3 + i], sizeof(labels[0]), "Game-Defined (%s)",
                      g_game_cheats & kStates[i].flag ? kStates[i].on : kStates[i].off);
     }
+    if (!g_rumble_absent && g_game_rumble >= 0)
+        snprintf(labels[8], sizeof(labels[0]), "Game-Defined (%s)",
+                 !g_game_rumble ? "Disabled" :
+                 g_game_rumble == (1 << OBOR_MAX_PLAYERS) - 1 ? "Enabled" : "Per Player");
     if (!memcmp(labels, g_default_labels, sizeof(labels))) return false;
     memcpy(g_default_labels, labels, sizeof(labels));
     for (unsigned i = 0; i < OBOR_DEFAULT_LABELS; ++i)
@@ -998,6 +1018,7 @@ static void publish_system_type_sets(void)
     g_crt_options_visible = -1;
     g_dip_options_visible = -1;
     g_cheat_options_visible = -1;
+    g_rumble_option_visible = -1;
     update_option_visibility();
 }
 
@@ -1105,6 +1126,13 @@ static bool update_option_visibility(void)
         }
         if (delivered) g_cheat_options_visible = (int)g_cheat_options;
     }
+    if (g_rumble_option_visible != (int)!g_rumble_absent) {
+        struct retro_core_option_display display = { "anybor_rumble", !g_rumble_absent };
+        if (env_cb(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_DISPLAY, &display)) {
+            g_rumble_option_visible = (int)!g_rumble_absent;
+            changed = true;
+        }
+    }
     return changed;
 }
 
@@ -1145,7 +1173,7 @@ static void refresh_options(void)
 {
     update_option_visibility();
     g_analog = opt_is_on("anybor_analog", true);
-    g_rumble_on = opt_is_on("anybor_rumble", true);
+    g_rumble_mode = opt_cheat_state("anybor_rumble");
     g_macros_on = opt_is_on("anybor_macros", true);
     g_gamelog_on = opt_is_on("anybor_gamelog", false);
     g_video_options.crt = opt_is_on("anybor_crt_tv", false);
@@ -1187,13 +1215,13 @@ static void rumble_frame(void)
     for (int pl = 0; pl < OBOR_MAX_PLAYERS; pl++) {
         int32_t ratio = 0, ms = 0;
         p_get_rumble(pl, &ratio, &ms);
-        if (ratio > 0 && ms > 0 && g_rumble_on) {
+        if (ratio > 0 && ms > 0 && g_rumble_mode >= 0) {
             uint16_t s = (uint16_t)(ratio * 65535 / 100);
             g_rumble_if.set_rumble_state((unsigned)pl, RETRO_RUMBLE_STRONG, s);
             g_rumble_if.set_rumble_state((unsigned)pl, RETRO_RUMBLE_WEAK, s);
             uint64_t frames = ((uint64_t)ms * 60 + 999) / 1000;
             g_rumble_off_at[pl] = (uint64_t)g_frame_no + frames;
-        } else if (g_rumble_off_at[pl] && (!g_rumble_on || (uint64_t)g_frame_no >= g_rumble_off_at[pl])) {
+        } else if (g_rumble_off_at[pl] && (g_rumble_mode < 0 || (uint64_t)g_frame_no >= g_rumble_off_at[pl])) {
             g_rumble_if.set_rumble_state((unsigned)pl, RETRO_RUMBLE_STRONG, 0);
             g_rumble_if.set_rumble_state((unsigned)pl, RETRO_RUMBLE_WEAK, 0);
             g_rumble_off_at[pl] = 0;
@@ -1553,6 +1581,7 @@ void retro_set_environment(retro_environment_t cb)
     g_crt_options_visible = -1;
     g_dip_options_visible = -1;
     g_cheat_options_visible = -1;
+    g_rumble_option_visible = -1;
     memset(g_default_labels, 0, sizeof(g_default_labels));
     g_options_v2 = NULL;
     g_legacy_variables = NULL;
@@ -1608,9 +1637,12 @@ void retro_set_environment(retro_environment_t cb)
               { { "On", NULL }, { "Off", NULL }, { NULL, NULL } }, "On" },
             { "anybor_rumble", "Rumble",
               "Rumble",
-              "Enable controller vibration in the profiles whose original build vibrates.",
+              "Game-Defined follows the game's own vibration setting for each player, "
+              "changed in its key setup menu. Enabled always vibrates and Disabled never "
+              "does; both remove the setting from that menu.",
               NULL, "input",
-              { { "On", NULL }, { "Off", NULL }, { NULL, NULL } }, "On" },
+              { { "Game-Defined", NULL }, { "Enabled", NULL }, { "Disabled", NULL }, { NULL, NULL } },
+              "Game-Defined" },
             { "anybor_macros", "Special Move Macros (L3/R3)",
               "Special Move Macros (L3/R3)",
               "Bind the active character's special-move sequences (from the "
@@ -1876,7 +1908,7 @@ void retro_set_environment(retro_environment_t cb)
         { "anybor_os_screen_orientation", "OS Screen Orientation; Horizontal|Vertical" },
         { "anybor_image_rotation", "Image Rotation; None|Left|Right|Upside Down" },
         { "anybor_analog", "Left Analog Stick as D-Pad; On|Off" },
-        { "anybor_rumble", "Rumble; On|Off" },
+        { "anybor_rumble", "Rumble; Game-Defined|Enabled|Disabled" },
         { "anybor_macros", "Special Move Macros (L3/R3); On|Off" },
         { "anybor_engine", "Automatic Engine Selection; On|Off" },
         { kEngineOptionGroups[0].key, values[0] },
@@ -2297,6 +2329,7 @@ static bool boot_engine(void)
     boot.credits = opt_cheat_amount("anybor_credits");
     boot.health = opt_cheat_state("anybor_health");
     g_cheat_options = profile_cheat_options(boot.profile_build);
+    g_rumble_absent = boot.profile_build < 6229;
     g_sets_pending = true;
     boot.energy = (g_cheat_options & OBOR_CHEAT_ENERGY) ? opt_cheat_state("anybor_energy") : 0;
     for (const auto &cheat : kCheatOptions) {
@@ -2310,6 +2343,8 @@ static bool boot_engine(void)
     boot.set_selected = engine_set_selected;
     boot.start_amount = engine_start_amount;
     boot.game_cheats = engine_game_cheats;
+    boot.rumble = &g_rumble_mode;
+    boot.game_rumble = engine_game_rumble;
     boot.coins_per_credit = coins_per_credit_option();
     boot.coin_slots = coin_slots_option();
     if (boot.system_type) {
@@ -2904,7 +2939,8 @@ typedef struct {
     gseg input_segments[16];
     int input_segment_count;
     long frame_no, last_unser;
-    bool analog, rumble, macros, gamelog, raw, arena_owned;
+    bool analog, macros, gamelog, raw, arena_owned;
+    int32_t rumble;
     retro_rumble_interface rumble_if;
     bool rumble_have;
     uint64_t rumble_off_at[OBOR_MAX_PLAYERS];
@@ -2953,7 +2989,7 @@ static void glue_save(glue_regs *r)
     memcpy(r->input_segments, g_gsegs, sizeof(g_gsegs));
     r->input_segment_count = g_ngsegs;
     r->frame_no = g_frame_no; r->last_unser = g_last_unser;
-    r->analog = g_analog; r->rumble = g_rumble_on;
+    r->analog = g_analog; r->rumble = g_rumble_mode;
     r->macros = g_macros_on; r->gamelog = g_gamelog_on;
     r->raw = g_raw; r->arena_owned = g_arena_owned;
     r->rumble_if = g_rumble_if; r->rumble_have = g_rumble_have;
@@ -3004,7 +3040,7 @@ static void glue_load(const glue_regs *r)
     memcpy(g_gsegs, r->input_segments, sizeof(g_gsegs));
     g_ngsegs = r->input_segment_count;
     g_frame_no = r->frame_no; g_last_unser = r->last_unser;
-    g_analog = r->analog; g_rumble_on = r->rumble;
+    g_analog = r->analog; g_rumble_mode = r->rumble;
     g_macros_on = r->macros; g_gamelog_on = r->gamelog;
     g_raw = r->raw; g_arena_owned = r->arena_owned;
     g_rumble_if = r->rumble_if; g_rumble_have = r->rumble_have;
