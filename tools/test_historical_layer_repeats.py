@@ -43,7 +43,7 @@ def program(data):
              '_getlayer', 'openbor_getlayerproperty', 'openbor_changelayerproperty')),
         NORMALIZER=function(core, 'load_layer'),
         LAYER=parser_window(layer, 'if(cmd==CMD_LEVEL_BACKGROUND || cmd==CMD_LEVEL_BGLAYER)',
-                            'if(blendfx_is_set==0'),
+                            'if(blendfx_is_set == 0'),
         WATER=parser_window(water, 'dm = &(bgl->drawmethod);', 'load_layer(GET_ARG(1)'),
         PANEL=parser_window(panel, 'if(bgl->oldtype==bgt_panel)', 'load_layer(GET_ARG(1)'),
         CONTEXTS=','.join('{%du,%d,%d,%d,%s}' % (row['revision'], row['all_speed_default'],

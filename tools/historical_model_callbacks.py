@@ -227,6 +227,8 @@ static size_t read_spawn(char *buf, size_t size, Script *output)
     size_t pos = 0;
     char *scriptbuf = NULL, *filename = "level.txt";
     const char *errormessage = NULL;
+    int bar_overshoot = 0;
+    (void)bar_overshoot;
     struct { Script spawnscript; } next = {*output};
     switch(CMD_LEVEL_AT_SCRIPT)
     {

@@ -209,6 +209,7 @@ static int run(int existing) {
     char *buf=text,*filename="level.txt",*scriptbuf=NULL,*errormessage=NULL;
     void *levelcmdlist=NULL,*arglist=NULL;char fnbuf[32],command_buffer[64];
     char *command;int pos=0,size=(int)strlen(text),after=0;
+    int bar_overshoot=0;(void)bar_overshoot;
     int end_marker=(int)(strstr(text,"@end_script")-text)+11;
     struct { Script spawnscript; } next={{existing}};
     while(pos<size) {

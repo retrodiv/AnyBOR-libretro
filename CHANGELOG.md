@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.129
+
+- Update the source tests for the level loading fixes of 0.3.125 to 0.3.128.
+  The core is unchanged.
+
 ## 0.3.128
 
 - v3.0 3143 to 3208 profiles: warnings for nonnumeric "loadingbg" values are
