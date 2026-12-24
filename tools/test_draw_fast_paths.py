@@ -131,6 +131,65 @@ int main(int argc, char **argv) {
 }
 '''
 
+BOX = r'''
+#include <assert.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include "types.h"
+void drawbox32(int, int, int, int, unsigned, s_screen *, int);
+unsigned char *create_screen32_tbl();
+unsigned char *create_multiply32_tbl();
+unsigned char *create_overlay32_tbl();
+unsigned char *create_hardlight32_tbl();
+unsigned char *create_dodge32_tbl();
+unsigned char *create_half32_tbl();
+uint32_t obor_profile_build;
+void *checkAlloc(void *p) { return p; }
+static uint32_t seed = 2463534242u;
+static unsigned r(void) { seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; return seed; }
+static int range(int low, int high) { return low + (int)(r() % (unsigned)(high - low + 1)); }
+
+int main(int argc, char **argv) {
+    enum { W = 97, H = 61 };
+    unsigned char *tables[6] = { create_screen32_tbl(), create_multiply32_tbl(), create_overlay32_tbl(),
+                                 create_hardlight32_tbl(), create_dodge32_tbl(), create_half32_tbl() };
+    size_t bytes = W * H * 4;
+    s_screen *s = calloc(1, sizeof(*s) + bytes);
+    unsigned *base = malloc(bytes), *out = (unsigned *)s->data;
+    s->width = W;
+    s->height = H;
+    for(int c = 0; c < 3000; c++) {
+        obor_profile_build = (uint32_t)atoi(argv[1 + c % (argc - 1)]);
+        for(int i = 0; i < 6; i++) blendtables[i] = c % 5 ? tables[i] : NULL;
+        /* 7 is past the six blends of the box table: a plain fill, or the
+           seventh blend of some profiles. 3400 has no check for it. */
+        int mode = c % (OBOR_ENGINE_BUILD > 3400 ? 8 : 7), w = range(1, W + 8), h = range(1, H + 8), x = range(-8, W), y = range(-8, H);
+        if(r() & 1) { x = range(-4, 4); y = range(-4, 4); w = range(60, W + 8); h = range(30, H + 8); }
+        unsigned colour = r() & 0xFFFFFF;
+        /* A screen pixel with its top byte set, where the blends read their
+           tables: without them the original arithmetic overflows on it. */
+        int dirty = c % 5 && !(OBOR_ENGINE_BUILD == 3400 && obor_profile_build < 3454);
+        for(int i = 0; i < W * H; i++) base[i] = out[i] = r() & (dirty ? 0xFFFFFFFF : 0xFFFFFF);
+        drawbox32(x, y, w, h, colour, s, mode);
+        blend32fp blend = NULL;
+        if(mode && mode < 7) blend = blendfunctions32[mode - 1];
+#if OBOR_ENGINE_BUILD > 3400
+        if(mode == 7) blend = getblendfunction32(mode);
+#endif
+        for(int dy = 0; dy < H; dy++) for(int dx = 0; dx < W; dx++) {
+            unsigned expected = base[dy * W + dx];
+            if(dx >= x && dx < x + w && dy >= y && dy < y + h)
+                expected = blend ? blend(colour, expected) : colour;
+            assert(out[dy * W + dx] == expected);
+        }
+    }
+    for(int i = 0; i < 6; i++) free(tables[i]);
+    free(base); free(s);
+    return 0;
+}
+'''
+
 VIDEO = r'''
 #include <assert.h>
 #include <string.h>
@@ -173,6 +232,12 @@ class DrawFastPathTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr[-12000:])
 
     def test_every_profile_draws_the_plain_path_pixels(self):
+        self.check_engines(PROGRAM, ('screen32.c', 'spritex8p32.c', 'pixelformat.c'))
+
+    def test_every_profile_blends_a_box_as_pixel_by_pixel(self):
+        self.check_engines(BOX, ('draw32.c', 'pixelformat.c'))
+
+    def check_engines(self, program, units):
         compiler = shlex.split(os.environ.get('HOST_CC', 'cc'))
         pin = json.loads((ROOT/'src/pin.json').read_text())
         link = ['-Wl,-dead_strip'] if sys.platform == 'darwin' else ['-Wl,--gc-sections']
@@ -182,7 +247,7 @@ class DrawFastPathTests(unittest.TestCase):
             self.assertTrue(profiles, build)
             with self.subTest(engine=build), tempfile.TemporaryDirectory(prefix='draw-fast-') as temp:
                 work = Path(temp)
-                (work/'probe.c').write_text(PROGRAM)
+                (work/'probe.c').write_text(program)
                 source = ROOT/'src/engines'/build/'source'
                 flags = ['-std=gnu99', '-O2', '-g', '-fcommon', '-fsigned-char', '-fno-strict-aliasing',
                          '-DLIBRETRO=1', '-DOBOR_ENGINE_BUILD=' + build, SANITIZE,
@@ -190,8 +255,7 @@ class DrawFastPathTests(unittest.TestCase):
                          '-I', str(source), '-I', str(source/'gamelib'),
                          '-I', str(ROOT/'src/port/libretro')]
                 self.run_program([*compiler, *flags, str(work/'probe.c'),
-                                  *[str(source/'gamelib'/name) for name in
-                                    ('screen32.c', 'spritex8p32.c', 'pixelformat.c')],
+                                  *[str(source/'gamelib'/name) for name in units],
                                   *link, '-lm', '-o', str(work/'probe')], work, profiles)
 
     def test_video_conversion_of_every_short_length(self):

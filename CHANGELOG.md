@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.133
+
+- Draw large blended boxes (full screen tints, fades and flashes) faster, in
+  every profile. The drawn pixels are unchanged.
+- This change is based on zanac's contribution in
+  [pull request 34](https://github.com/retrodiv/AnyBOR-libretro/pull/34).
+
 ## 0.3.132
 
 - In an arcade machine with individual coin slots, `getplayerproperty(player,

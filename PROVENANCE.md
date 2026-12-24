@@ -284,6 +284,10 @@ Counting the coins that wait for a player in the `credits` property that scripts
 read, in the 3741, 3842, 4086, 4432, 6391, 7142, 7533 and 8028 engines, is based on zanac's proposal in
 [issue 33](https://github.com/retrodiv/AnyBOR-libretro/issues/33).
 
+Blending a large box through a table of its colour, in every engine, and its
+case in `tools/test_draw_fast_paths.py` are based on zanac's contribution in
+[pull request 34](https://github.com/retrodiv/AnyBOR-libretro/pull/34).
+
 Moving a found script array collection to the front of its registry chain, and
 `tools/test_varlist_registry.py`, are zanac's contribution in
 [pull request 28](https://github.com/retrodiv/AnyBOR-libretro/pull/28).

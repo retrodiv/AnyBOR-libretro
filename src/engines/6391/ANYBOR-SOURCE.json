@@ -202,10 +202,11 @@
       "upstream_sha256": "cc63d97b4d3e6d77015b608103428dc25a107d6b4b397c567392ffd7325eeb5a"
     },
     "source/gamelib/draw32.c": {
-      "distributed_sha256": "62728b3acd6574ba259e42edecbcf286fde1881e316002a48e5a97e0ab156e85",
+      "distributed_sha256": "67db59ad760d1a24884bd2a1445f72cbd834063c18cf2f0233570d197b06aa30",
       "modified": true,
-      "summary": "Validate point coordinates before writing native 32-bit pixels.",
+      "summary": "Validate point coordinates before writing native 32-bit pixels. Blend a large box of one colour through a table of its 256 levels; the drawn pixels are unchanged.",
       "topics": [
+        "platform-integration",
         "primitive-coordinate-bounds",
         "record-dates-and-file-notices"
       ],

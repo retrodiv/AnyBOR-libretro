@@ -2087,18 +2087,6 @@ Source: src/deps/zlib/deflate.c, src/deps/zlib/inftrees.c
   copyright string in the executable of your product.
  */
 
-Source: src/engines/7533/source/gamelib/draw32.c
-/* AnyBOR modification record: 2026-10-23.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Validate point coordinates before writing native 32-bit pixels.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/7533.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/deps/libvorbis/lib/barkmel.c
 /********************************************************************
  *                                                                  *
@@ -2198,18 +2186,6 @@ Source: src/deps/zlib/inftrees.c
 /* inftrees.c -- generate Huffman trees for efficient decoding
  * Copyright (C) 1995-2026 Mark Adler
  * For conditions of distribution and use, see copyright notice in zlib.h
- */
-
-Source: src/engines/3741/source/gamelib/draw32.c
-/* AnyBOR modification record: 2026-10-23.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Validate point coordinates before writing native 32-bit pixels.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3741.md
- * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/3842/source/globals.h
@@ -2444,6 +2420,20 @@ Source: src/deps/libvorbis/lib/backends.h
            static mode headers
 
  ********************************************************************/
+
+Source: src/engines/3400/source/gamelib/draw32.c
+/* AnyBOR modification record: 2026-12-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Validate point coordinates before writing native 32-bit pixels. Blend a
+ * large box of one colour through a table of its 256 levels; the drawn
+ * pixels are unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3400.md
+ * at the source repository root. Original notices follow below.
+ */
 
 Source: src/deps/libpng/arm/palette_neon_intrinsics.c
 /* palette_neon_intrinsics.c - NEON optimised palette expansion functions
@@ -3591,18 +3581,6 @@ Source: src/engines/3842/source/scriptlib/ScriptVariant.c
  * storage.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3842.md
- * at the source repository root. Original notices follow below.
- */
-
-Source: src/engines/6391/source/gamelib/draw32.c
-/* AnyBOR modification record: 2026-10-23.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Validate point coordinates before writing native 32-bit pixels.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/6391.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -5639,6 +5617,20 @@ Source: src/engines/7533/source/openborscript/flash.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/7142/source/gamelib/draw32.c
+/* AnyBOR modification record: 2026-12-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Validate point coordinates before writing native 32-bit pixels. Blend a
+ * large box of one colour through a table of its 256 levels; the drawn
+ * pixels are unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7142.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/deps/libvpx/y4minput.c, src/deps/libvpx/y4minput.h
 /*
  *  Copyright (c) 2010 The WebM project authors. All Rights Reserved.
@@ -7248,18 +7240,6 @@ Source: src/engines/4432/source/utils.c
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/3842/source/gamelib/draw32.c
-/* AnyBOR modification record: 2026-10-23.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Validate point coordinates before writing native 32-bit pixels.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3842.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/3741/source/scriptlib/ImportCache.c
 /* AnyBOR modification record: 2026-11-15.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -7365,6 +7345,20 @@ Source: src/engines/4432/source/scriptlib/ParserSet.c
  * first/follow memberships and error-recovery sets by profile.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/4432.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/3741/source/gamelib/draw32.c
+/* AnyBOR modification record: 2026-12-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Validate point coordinates before writing native 32-bit pixels. Blend a
+ * large box of one colour through a table of its 256 levels; the drawn
+ * pixels are unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3741.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -8742,18 +8736,6 @@ Source: src/engines/3842/openborscript.c
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/3400/source/gamelib/draw32.c
-/* AnyBOR modification record: 2026-10-23.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Validate point coordinates before writing native 32-bit pixels.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3400.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/7533/source/scriptlib/Instruction.c
 /* AnyBOR modification record: 2026-09-29.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -9368,6 +9350,20 @@ Source: src/engines/6391/source/gamelib/soundmix.c
  * verified reconstruction; preserve allocation tails and mutable mixer
  * state. Retain native mixed-sample carryover when a music buffer is absent,
  * without dereferencing a null buffer.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/6391.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/6391/source/gamelib/draw32.c
+/* AnyBOR modification record: 2026-12-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Validate point coordinates before writing native 32-bit pixels. Blend a
+ * large box of one colour through a table of its 256 levels; the drawn
+ * pixels are unchanged.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/6391.md
  * at the source repository root. Original notices follow below.
@@ -10159,6 +10155,20 @@ Source: src/engines/7142/source/utils.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/7533/source/gamelib/draw32.c
+/* AnyBOR modification record: 2026-12-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Validate point coordinates before writing native 32-bit pixels. Blend a
+ * large box of one colour through a table of its 256 levels; the drawn
+ * pixels are unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7533.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/4432/source/savedata.h
 /* AnyBOR modification record: 2026-09-30.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -10607,18 +10617,6 @@ Source: src/deps/libvorbis/lib/modes/setup_44.h
 
  ********************************************************************/
 
-Source: src/engines/7142/source/gamelib/draw32.c
-/* AnyBOR modification record: 2026-10-23.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Validate point coordinates before writing native 32-bit pixels.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/7142.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/deps/libarchive/libarchive/archive_read_support_format_zip.c
 /*-
  * Copyright (c) 2004-2013 Tim Kientzle
@@ -10645,6 +10643,20 @@ Source: src/deps/libarchive/libarchive/archive_read_support_format_zip.c
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+Source: src/engines/4432/source/gamelib/draw32.c
+/* AnyBOR modification record: 2026-12-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Validate point coordinates before writing native 32-bit pixels. Blend a
+ * large box of one colour through a table of its 256 levels; the drawn
+ * pixels are unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4432.md
+ * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/3741/source/preprocessorlib/pp_lexer.c
@@ -10839,6 +10851,19 @@ Source: src/deps/libarchive/libarchive/archive_write_set_format_iso9660.c
 ;
 #define OPT_COPYRIGHT_FILE_DEFAULT	0	/* Not specified */
 #define COPYRIGHT_FILE_SIZE		37
+
+Source: src/engines/8028/source/gamelib/draw32.c
+/* AnyBOR modification record: 2026-12-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Blend a large box of one colour through a table of its 256 levels; the
+ * drawn pixels are unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8028.md
+ * at the source repository root. Original notices follow below.
+ */
 
 Source: src/deps/libarchive/libarchive/archive_write_set_format_cpio_binary.c, src/deps/libarchive/libarchive/archive_write_set_format_cpio_odc.c, src/deps/libarchive/libarchive/archive_write_set_format_ustar.c, src/deps/libarchive/libarchive/archive_write_set_format_v7tar.c
 /*-
@@ -12423,18 +12448,6 @@ Source: src/engines/3741/source/gamelib/spritex8p32.c
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/4086/source/gamelib/draw32.c
-/* AnyBOR modification record: 2026-10-23.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Validate point coordinates before writing native 32-bit pixels.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/4086.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/3400/source/gamelib/bitmap.c
 /* AnyBOR modification record: 2026-09-12.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -13589,18 +13602,6 @@ Source: src/deps/libvpx/vpx_dsp/arm/idct4x4_add_neon.asm, src/deps/libvpx/vpx_ds
 ;  be found in the AUTHORS file in the root of the source tree.
 ;
 
-Source: src/engines/4432/source/gamelib/draw32.c
-/* AnyBOR modification record: 2026-10-23.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Validate point coordinates before writing native 32-bit pixels.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/4432.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/4432/source/gamelib/anigif.h
 /* AnyBOR modification record: 2026-09-30.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -13938,6 +13939,20 @@ Source: src/deps/libarchive/libarchive/archive_entry_copy_bhfi.c, src/deps/libar
  * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+Source: src/engines/4086/source/gamelib/draw32.c
+/* AnyBOR modification record: 2026-12-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Validate point coordinates before writing native 32-bit pixels. Blend a
+ * large box of one colour through a table of its 256 levels; the drawn
+ * pixels are unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4086.md
+ * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/4086/source/gamelib/threads.h
@@ -16089,6 +16104,20 @@ Source: src/engines/4432/source/gamelib/packfile.h
  * where macOS lacks it.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/4432.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/3842/source/gamelib/draw32.c
+/* AnyBOR modification record: 2026-12-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Validate point coordinates before writing native 32-bit pixels. Blend a
+ * large box of one colour through a table of its 256 levels; the drawn
+ * pixels are unchanged.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3842.md
  * at the source repository root. Original notices follow below.
  */
 

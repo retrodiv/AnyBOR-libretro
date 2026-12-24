@@ -201,9 +201,13 @@
       "upstream_sha256": "0d1c0a1ebc4b2f296ab10b683fefb0a10ac993b89d888c527da7b7e49cb85fb3"
     },
     "source/gamelib/draw32.c": {
-      "distributed_sha256": "d52b763bcfe74a656de28ef92b8f16da5f6f97465848991107758e97b5c68798",
-      "modified": false,
-      "topics": [],
+      "distributed_sha256": "47231f1f81011a94d50a568b1f8220787d33dfc34025fc1408c7ddb288cf9d97",
+      "modified": true,
+      "summary": "Blend a large box of one colour through a table of its 256 levels; the drawn pixels are unchanged.",
+      "topics": [
+        "platform-integration",
+        "record-dates-and-file-notices"
+      ],
       "upstream_sha256": "d52b763bcfe74a656de28ef92b8f16da5f6f97465848991107758e97b5c68798"
     },
     "source/gamelib/filecache.c": {

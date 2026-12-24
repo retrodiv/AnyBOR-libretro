@@ -185,6 +185,11 @@ Settings of the original's video output are preserved. Files with the core's
 former button codes are recognised by their length and converted. Builds that
 bind input devices keep their device file in the core's own format.
 
+`drawbox32` blends a large box of one colour through a table of the 256
+levels of each channel, with the same pixels as the per-pixel loop. zanac
+contributed this in
+[pull request 34](https://github.com/retrodiv/AnyBOR-libretro/pull/34).
+
 The same series has the `credits` player property that a script reads include,
 in an arcade machine with `noshare`, the coins that wait for a player who has
 not joined (`obor_arcade_held_credits`), from the 3741 engine on: build 3400

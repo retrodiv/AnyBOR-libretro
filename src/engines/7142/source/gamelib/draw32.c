@@ -1,9 +1,11 @@
-/* AnyBOR modification record: 2026-10-23.
+/* AnyBOR modification record: 2026-12-24.
  * Port maintained by retrodiv <retrodiv@proton.me>.
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
  * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
  * Upstream code retains its original license and notices.
- * Validate point coordinates before writing native 32-bit pixels.
+ * Validate point coordinates before writing native 32-bit pixels. Blend a
+ * large box of one colour through a table of its 256 levels; the drawn
+ * pixels are unchanged.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/7142.md
  * at the source repository root. Original notices follow below.
@@ -268,6 +270,43 @@ void drawbox32(int x, int y, int width, int height, unsigned colour, s_screen *s
     colour &= 0x00FFFFFF;
 
     blendfp = getblendfunction32(alpha);
+
+    /*
+    * A blended box has one colour, and every blend works on the three
+    * channels apart: 256 results give the whole box. One blend call per
+    * level instead of one per pixel, for the boxes with more pixels than
+    * that (a full screen tint, fade or flash), with the same result. Without
+    * its table a blend may exchange red and blue, and a tint or the channel
+    * factors replace it: left as they are. A pixel with its top byte set keeps
+    * the blend call: some blends index their table with it. Based on zanac's
+    * contribution.
+    */
+    if(alpha > 0 && alpha <= MAX_BLENDINGS && blendfp == blendfunctions32[alpha - 1]
+            && blendtables[alpha - 1] && height > 1024 / width)
+    {
+        unsigned table[3][256], blended;
+        int level;
+
+        for(level = 0; level < 256; level++)
+        {
+            blended = blendfp(colour, level * 0x010101u);
+            table[0][level] = blended & 0x0000FF;
+            table[1][level] = blended & 0x00FF00;
+            table[2][level] = blended & 0xFF0000;
+        }
+        while(--height >= 0)
+        {
+            for(x = 0; x < width; x++)
+            {
+                blended = *cp;
+                *cp = blended >> 24 ? blendfp(colour, blended)
+                      : table[0][blended & 0xFF] | table[1][(blended >> 8) & 0xFF] | table[2][blended >> 16];
+                cp++;
+            }
+            cp += (screen->width - width);
+        }
+        return;
+    }
 
     while(--height >= 0)
     {
