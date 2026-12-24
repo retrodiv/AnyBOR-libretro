@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.128
+
+- v3.0 3143 to 3208 profiles: warnings for nonnumeric "loadingbg" values are
+  logged left to right, as in those builds.
+
 ## 0.3.127
 
 - v3.0 3880 profile: when a spawn "@script" ends the level file, the loading

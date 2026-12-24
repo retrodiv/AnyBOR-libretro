@@ -10011,8 +10011,12 @@ void load_level(char *filename){
 		switch(cmd) {
 			case CMD_LEVEL_LOADINGBG:
 				load_background(GET_ARG(1), 0);
-                if(obor_profile_build < 3241)
-                    errormessage = fill_s_loadingbar(&bgPosi, 1, GET_INT_ARG(2), GET_INT_ARG(3), GET_INT_ARG(4), GET_INT_ARG(5), GET_INT_ARG(6), GET_INT_ARG(7), 0);
+                if(obor_profile_build < 3241) {
+                    /* These builds read the six values in a loop, so their warnings come out left to right. */
+                    int value_of[6], k;
+                    for(k = 0; k < 6; ++k) value_of[k] = GET_INT_ARG(k + 2);
+                    errormessage = fill_s_loadingbar(&bgPosi, 1, value_of[0], value_of[1], value_of[2], value_of[3], value_of[4], value_of[5], 0);
+                }
                 else if(obor_profile_build < 3275)
                     errormessage = fill_s_loadingbar(&bgPosi, 1, GET_INT_ARG(2), GET_INT_ARG(3), GET_INT_ARG(4), GET_INT_ARG(5), GET_INT_ARG(6), GET_INT_ARG(7), GET_INT_ARG(8));
                 else
