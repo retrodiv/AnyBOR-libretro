@@ -23107,7 +23107,7 @@ void update(int ingame, int usevwait)
 
 	if(ingame==1 || selectScreen) obor_content_draw(display_ents);
 
-    if(obor_profile_build >= 3366 && zoom_scale_x > 0 && zoom_scale_y > 0)
+    if(obor_profile_build >= 3366 && obor_zoom_composes(vscreen->width, vscreen->height, zoom_center_x, zoom_center_y, zoom_scale_x, zoom_scale_y))
 	{
         if(!zoombuffer)
         {

@@ -39,7 +39,7 @@ class EarlyZoomTests(unittest.TestCase):
         variant = (engine / 'source/scriptlib/ScriptVariant.c').read_text()
         queue_source = (engine / 'source/gamelib/spriteq.c').read_text()
         update = function(core, 'update')
-        start = update.index('if(obor_profile_build >= 3366 && zoom_scale_x > 0 && zoom_scale_y > 0)')
+        start = update.index('if(obor_profile_build >= 3366 && obor_zoom_composes(')
         first = block(update, start)
         second_start = start + len(first)
         self.assertRegex(update[second_start:], r'^\s*else\s*\{')
@@ -118,7 +118,9 @@ void putscreen(s_screen *dest,s_screen *src,int x,int y,s_drawmethod *method){
  assert(!x && !y && method);draw_mask|=src->data[0];draw_count++;dest->data[0]=src->data[0];event(dest==zoombuffer?'L':'U');
 }
 void zoomscreen(s_screen *dest,s_screen *src,int x,int y,int scalex,int scaley){
- assert(dest==vscreen && src==zoombuffer && x==7 && y==9 && scalex==256 && scaley==300);
+ assert(dest==vscreen && src==zoombuffer);
+ if(scalex<=0 || scaley<=0){event('z');return;} /* draws nothing */
+ assert(x==7 && y==9 && scalex==256 && scaley==300);
  observed_background=src->data[1];memcpy(dest->data,src->data,4);event('Z');
 }
 @PIECES@
@@ -180,6 +182,22 @@ static void verify_composition(int available,int copies){
  }
  zoom_scale_x=0;reset_trace();compose();assert(!strcmp(trace,available?"FUUU":"UUU") && !zoombuffer && draw_count==3);
  if(available){
+  /* A non-positive scale composes exactly when the window misses the 4x1 screen,
+   * where the original zoomscreen returns before touching memory. */
+  static const int window[][5]={ /* scalex, scaley, centerx, centery, composes */
+   {-256,300,7,9,1},{-256,300,3,9,1},{-256,300,2,9,0},{256,-256,2,-2,1},{256,-256,2,-1,0},
+   {-256,-256,7,9,1},{-256,-256,0,0,0},{-256,0,7,9,0},{256,0,7,9,0}};
+  zoom_z=0;
+  for(unsigned i=0;i<sizeof(window)/sizeof(window[0]);i++){
+   if(zoombuffer)freescreen(&zoombuffer);
+   zoom_scale_x=window[i][0];zoom_scale_y=window[i][1];zoom_center_x=window[i][2];zoom_center_y=window[i][3];
+   reset_trace();compose();
+   if(window[i][4])assert(!strcmp(trace,copies?"ABLLzU":"ACLLzU") && zoombuffer);
+   else assert(!strcmp(trace,"UUU") && !zoombuffer);
+   assert(draw_count==3);
+  }
+  if(zoombuffer)freescreen(&zoombuffer);
+  zoom_center_x=7;zoom_center_y=9;
   zoom_scale_x=256;zoom_scale_y=300;refuse_allocation=1;stop_count=0;reset_trace();compose();
   assert(!strcmp(trace,"AS") && stop_count==1 && !zoombuffer && draw_count==0);
   zoom_scale_y=0;reset_trace();compose();assert(!strcmp(trace,"UUU") && !zoombuffer);

@@ -42,6 +42,20 @@ void putscreen(s_screen* dest, s_screen* src, int x, int y, s_drawmethod* drawme
 void putscreen_water(s_screen* dest, s_screen* src, int x, int y, int amplitude, float wavelength, int time, int watermode, s_drawmethod* drawmethod);
 void zoomscreen(s_screen* dest, s_screen* src, int centerx, int centery, int scalex, int scaley);
 
+/* Whether the original builds' zoom composition can run: positive scales, or a
+ * window that misses the screen, which the original zoomscreen leaves before it
+ * touches memory whatever the sign of the scales. */
+static inline int obor_zoom_composes(int width, int height, int centerx, int centery, int scalex, int scaley)
+{
+    long long w, h, left, top;
+    if(scalex > 0 && scaley > 0) return 1;
+    if(!scalex || !scaley) return 0;
+    w = width * 256LL / scalex; h = height * 256LL / scaley;
+    left = (w >> 1) - centerx; top = (h >> 1) - centery;
+    if(left < -2147483647LL - 1 || left > 2147483647LL || top < -2147483647LL - 1 || top > 2147483647LL) return 0;
+    return left >= width || left + ((w * scalex) >> 8) < 0 || top >= height;
+}
+
 //------------------------------16
 
 void putscreenx8p16(s_screen * dest, s_screen * src, int x, int y, int key, u16* remap, u16(*blendfp)(u16,u16));

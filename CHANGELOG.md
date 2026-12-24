@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.130
+
+- v3.0 3366 to 3551 profiles: when a script sets a zoom with a negative scale
+  whose window misses the screen, the previous frame stays on screen under the
+  layers above the zoom, as in those builds.
+
 ## 0.3.129
 
 - Update the source tests for the level loading fixes of 0.3.125 to 0.3.128.

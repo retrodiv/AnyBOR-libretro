@@ -3606,6 +3606,19 @@ Source: src/deps/libarchive/libarchive/archive_read_support_filter_compress.c
  * SUCH DAMAGE.
  */
 
+Source: src/engines/3741/source/gamelib/screen.h
+/* AnyBOR modification record: 2026-10-21.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Declare when the original builds' zoom composition can run, including
+ * windows that miss the screen.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3741.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/3400/source/gamelib/soundmix.c
 /* AnyBOR modification record: 2026-10-30.
  * Port maintained by retrodiv <retrodiv@proton.me>.

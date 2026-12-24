@@ -468,7 +468,9 @@ are preserved.
 
 ## Zoom scaling safety
 
-Zoom validates positive scales and allocated pixel storage before sampling.
+Zoom composes with positive scales and, up to build 3551, also with a window
+that misses the screen, which the original builds leave without drawing over the
+previous frame. Allocated pixel storage is validated before sampling.
 Cropping preserves aligned frame widths, native fixed-point sampling and
 clipping. Previously unassigned crop pixels have a defined zero value.
 

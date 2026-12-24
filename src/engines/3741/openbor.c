@@ -26834,7 +26834,7 @@ if(ingame==1 &&
         if(background) putscreen(vscreen,background,0,0,NULL);
     }
 
-	if(obor_profile_build < 3552 && zoom_scale_x > 0 && zoom_scale_y > 0)
+	if(obor_profile_build < 3552 && obor_zoom_composes(vscreen->width, vscreen->height, zoom_center_x, zoom_center_y, zoom_scale_x, zoom_scale_y))
     {
         if(!zoombuffer) zoombuffer=allocscreen(vscreen->width,vscreen->height,vscreen->pixelformat);
         if(!zoombuffer) { shutdown(1,"Unable to allocate zoom buffer"); return; }

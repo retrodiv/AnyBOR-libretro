@@ -22,7 +22,7 @@ def program(data):
     screen = (engine / 'source/gamelib/screen.c').read_text()
     variant = (engine / 'source/scriptlib/ScriptVariant.c').read_text()
     update = function((engine / 'openbor.c').read_text(), 'update')
-    start = update.index('if(obor_profile_build < 3552 && zoom_scale_x > 0 && zoom_scale_y > 0)')
+    start = update.index('if(obor_profile_build < 3552 && obor_zoom_composes(')
     first = block(update, start)
     second = block(update, start+len(first))
     parts = dict(VARIANTS='\n'.join(function(variant, name) for name in
