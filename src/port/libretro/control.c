@@ -338,7 +338,7 @@ static void bind_records(void)
         name_port(device++, keyboard ? keyboard->name : "Keyboard",
                   CONTROLS_KEYBOARD);
     for (; device < 4; ++device) {
-        char name[16];
+        char name[24];
         snprintf(name, sizeof(name), "RetroPad %d", device + 1);
         name_port(device, name, CONTROLS_PAD);
     }

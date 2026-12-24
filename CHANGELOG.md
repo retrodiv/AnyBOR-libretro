@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.138
+
+- Fix a compiler warning in the `.controls` support that stopped test builds
+  with newer GCC releases. The core behaves as before.
+
 ## 0.3.137
 
 - Rumble now offers Game-Defined, Enabled and Disabled. Game-Defined, the
