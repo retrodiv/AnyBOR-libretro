@@ -21,6 +21,11 @@
  * except for a whole row of players 2-4 from build 7123, which is how those
  * originals leave the players they do not bind: the core binds its defaults.
  *
+ * No original's clearsettings or "default" key setup touches the Exit word, so
+ * it outlives both: a file of another version leaves its Exit keys in place.
+ * The builds that bind devices (before 7404) assign no key word at all, and
+ * keep every one of them.
+ *
  * Settings records written by AnyBOR before this format have no SDL block and
  * hold core codes: a file is such a record when its length is not the length
  * of the original record and every key word is 0, "none" or a core code. The
@@ -47,7 +52,9 @@
 #define ANYBOR_CFG_PRIVATE 0x43520000
 
 /* Flags of the record. */
-#define ANYBOR_CFG_TRAILING_VSYNC 1 /* 6330-lns: one word follows the SDL block */
+/* 6330-lns: one word follows the SDL block, and player 1 has other default
+ * attack, jump and special keys. */
+#define ANYBOR_CFG_TRAILING_VSYNC 1
 #define ANYBOR_CFG_DEVICE_KEYS 2    /* the build binds devices: keys are unused */
 
 /* Record of the builds with bit-field settings (before 3761). */
@@ -72,6 +79,8 @@ static struct
     int32_t original[ANYBOR_CFG_PLAYERS][ANYBOR_CFG_ACTIONS];
     int32_t assigned[ANYBOR_CFG_PLAYERS][ANYBOR_CFG_ACTIONS];
     unsigned char kept[ANYBOR_CFG_PLAYERS][ANYBOR_CFG_ACTIONS];
+    /* The key words of a build that binds devices: it never assigns them. */
+    int32_t device[ANYBOR_CFG_PLAYERS * ANYBOR_CFG_ACTIONS];
 } anybor_cfg_state;
 
 /* RetroPad button of each action, in the order of the keys array: Up, Down,
@@ -80,10 +89,13 @@ static const unsigned char anybor_cfg_buttons[ANYBOR_CFG_ACTIONS] = {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 11
 };
 
+/* clearsettings: everything but the Exit words (and the device builds' key
+ * words) is forgotten. */
 static inline void anybor_cfg_reset(void)
 {
     anybor_cfg_state.image_length = 0;
-    memset(anybor_cfg_state.kept, 0, sizeof(anybor_cfg_state.kept));
+    for (int player = 0; player < ANYBOR_CFG_PLAYERS; ++player)
+        memset(anybor_cfg_state.kept[player], 0, ANYBOR_CFG_ESC);
 }
 
 /* The menu bound this action: its key of the file is replaced. */
@@ -94,15 +106,16 @@ static inline void anybor_cfg_redefined(int player, int action)
         anybor_cfg_state.kept[player][action] = 0;
 }
 
-/* The menu restored the defaults of a player. */
+/* The menu restored the defaults of a player, which leave Exit as it was. */
 static inline void anybor_cfg_forget(int player)
 {
     if (player >= 0 && player < ANYBOR_CFG_PLAYERS)
-        memset(anybor_cfg_state.kept[player], 0, sizeof(anybor_cfg_state.kept[player]));
+        memset(anybor_cfg_state.kept[player], 0, ANYBOR_CFG_ESC);
 }
 
 /* Key word the original Windows build uses by default for an action. */
-static inline int32_t anybor_cfg_original_key(unsigned build, int player, int action)
+static inline int32_t anybor_cfg_original_key(unsigned build, unsigned flags,
+                                              int player, int action)
 {
     /* SDLK_UP ... and SDL_SCANCODE_UP ... */
     static const int16_t sdl1[ANYBOR_CFG_ACTIONS] = {
@@ -111,6 +124,10 @@ static inline int32_t anybor_cfg_original_key(unsigned build, int player, int ac
     static const int16_t sdl2[ANYBOR_CFG_ACTIONS] = {
         82, 81, 80, 79, 4, 22, 29, 27, 7, 9, 40, 69, 41
     };
+    /* 6330-lns (SDL 2): Attack2 f, Jump s, Special d. */
+    static const int16_t lns[ANYBOR_CFG_ACTIONS] = {
+        82, 81, 80, 79, 4, 9, 29, 27, 22, 7, 40, 69, 41
+    };
     /* CONTROL_DEFAULT2_*: up, right, down and left are inputs 1 to 4. */
     static const unsigned char pad[ANYBOR_CFG_ACTIONS] = {
         1, 3, 4, 2, 5, 6, 7, 8, 9, 10, 11, 12, 15
@@ -118,7 +135,11 @@ static inline int32_t anybor_cfg_original_key(unsigned build, int player, int ac
     const int first = build < 3761u ? 500 : 600;
     const int span = build < 6175u ? 32 : 64;
     if (!player)
+    {
+        if (flags & ANYBOR_CFG_TRAILING_VSYNC)
+            return lns[action];
         return build < 4111u ? sdl1[action] : sdl2[action];
+    }
     return first + span * player + pad[action];
 }
 
@@ -127,7 +148,7 @@ static inline int anybor_cfg_is_core(int32_t key)
     return key >= ANYBOR_CFG_CORE_FIRST && key < ANYBOR_CFG_CORE_END;
 }
 
-static inline int32_t anybor_cfg_encode(unsigned build, int32_t key)
+static inline int32_t anybor_cfg_encode(unsigned build, unsigned flags, int32_t key)
 {
     if (!anybor_cfg_is_core(key))
         return key;
@@ -135,18 +156,18 @@ static inline int32_t anybor_cfg_encode(unsigned build, int32_t key)
     const int button = (key - ANYBOR_CFG_CORE_FIRST) % ANYBOR_CFG_CORE_SPAN;
     for (int action = 0; action < ANYBOR_CFG_ACTIONS; ++action)
         if (anybor_cfg_buttons[action] == button)
-            return anybor_cfg_original_key(build, port, action);
+            return anybor_cfg_original_key(build, flags, port, action);
     return ANYBOR_CFG_PRIVATE | key;
 }
 
 /* Core code of a key word of the file, or -1 without an equivalent. */
-static inline int32_t anybor_cfg_decode(unsigned build, int32_t key)
+static inline int32_t anybor_cfg_decode(unsigned build, unsigned flags, int32_t key)
 {
     if ((key & ~0xffff) == ANYBOR_CFG_PRIVATE && anybor_cfg_is_core(key & 0xffff))
         return key & 0xffff;
     for (int port = 0; port < ANYBOR_CFG_PLAYERS; ++port)
         for (int action = 0; action < ANYBOR_CFG_ACTIONS; ++action)
-            if (anybor_cfg_original_key(build, port, action) == key)
+            if (anybor_cfg_original_key(build, flags, port, action) == key)
                 return ANYBOR_CFG_CORE_FIRST + port * ANYBOR_CFG_CORE_SPAN +
                        anybor_cfg_buttons[action];
     return -1;
@@ -237,17 +258,26 @@ static inline void anybor_cfg_spread(unsigned char *full, const unsigned char *r
            size - layout->insert);
 }
 
+/* Key word of the file for an action the record binds to "key". */
+static inline int32_t anybor_cfg_file_word(unsigned build, unsigned flags,
+                                           int player, int action, int32_t key)
+{
+    if (anybor_cfg_state.kept[player][action] &&
+        anybor_cfg_state.assigned[player][action] == key)
+        return anybor_cfg_state.original[player][action];
+    anybor_cfg_state.kept[player][action] = 0;
+    return anybor_cfg_encode(build, flags, key);
+}
+
 static inline void anybor_cfg_write(FILE *file, const void *data, size_t size,
                                     unsigned build, unsigned flags)
 {
     const unsigned char *record = (const unsigned char *)data;
     const anybor_cfg_layout layout = anybor_cfg_layout_of(build, size, flags);
-    const size_t key_bytes = (size_t)ANYBOR_CFG_PLAYERS * layout.per_player * 4;
-    unsigned char full[ANYBOR_CFG_CAPACITY], file_keys[ANYBOR_CFG_PLAYERS * ANYBOR_CFG_ACTIONS * 4];
+    unsigned char full[ANYBOR_CFG_CAPACITY];
     if (layout.length > ANYBOR_CFG_CAPACITY)
         return;
     anybor_cfg_template(full, build, &layout);
-    memcpy(file_keys, full + layout.keys_at, key_bytes);
     anybor_cfg_spread(full, record, size, build, &layout);
     for (int player = 0; player < ANYBOR_CFG_PLAYERS; ++player)
         for (int action = 0; action < layout.per_player; ++action)
@@ -255,15 +285,9 @@ static inline void anybor_cfg_write(FILE *file, const void *data, size_t size,
             const int at = (player * layout.per_player + action) * 4;
             int32_t key = anybor_cfg_read_word(record + layout.keys_at + at);
             if (flags & ANYBOR_CFG_DEVICE_KEYS)
-                key = anybor_cfg_read_word(file_keys + at);
-            else if (anybor_cfg_state.kept[player][action] &&
-                     anybor_cfg_state.assigned[player][action] == key)
-                key = anybor_cfg_state.original[player][action];
+                key = anybor_cfg_state.device[player * layout.per_player + action];
             else
-            {
-                anybor_cfg_state.kept[player][action] = 0;
-                key = anybor_cfg_encode(build, key);
-            }
+                key = anybor_cfg_file_word(build, flags, player, action, key);
             anybor_cfg_word(full + layout.keys_at + at, key);
         }
     fwrite(full, 1, layout.length, file);
@@ -356,9 +380,14 @@ static inline int anybor_cfg_read(FILE *file, void *data, size_t size,
     for (int i = 0; i < keys; ++i)
     {
         unsigned char *at = full + layout.keys_at + i * 4;
-        anybor_cfg_word(at, anybor_cfg_encode(build, anybor_cfg_read_word(at)));
+        anybor_cfg_word(at, anybor_cfg_file_word(build, flags, i / layout.per_player,
+                                                 i % layout.per_player,
+                                                 anybor_cfg_read_word(at)));
     }
     memcpy(full, input, length);
+    if (flags & ANYBOR_CFG_DEVICE_KEYS)
+        for (int i = 0; i < keys; ++i)
+            anybor_cfg_state.device[i] = anybor_cfg_read_word(full + layout.keys_at + i * 4);
     memcpy(anybor_cfg_state.image, full, layout.length);
     anybor_cfg_state.image_length = layout.length;
 
@@ -379,16 +408,16 @@ static inline int anybor_cfg_read(FILE *file, void *data, size_t size,
     {
         const int player = i / layout.per_player, action = i % layout.per_player;
         const int32_t key = anybor_cfg_read_word(full + layout.keys_at + i * 4);
-        int32_t code = anybor_cfg_decode(build, key);
+        int32_t code = anybor_cfg_decode(build, flags, key);
         if (key == ANYBOR_CFG_NONE &&
             !(player && build >= 7123u &&
               anybor_cfg_unbound_row(full + layout.keys_at +
                                      (size_t)player * layout.per_player * 4)))
             code = ANYBOR_CFG_NONE;
+        anybor_cfg_state.kept[player][action] = code < 0;
         if (code < 0)
         {
             anybor_cfg_state.original[player][action] = key;
-            anybor_cfg_state.kept[player][action] = 1;
             code = 0;
         }
         anybor_cfg_word(record + layout.keys_at + i * 4, code);

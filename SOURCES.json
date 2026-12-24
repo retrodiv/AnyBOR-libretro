@@ -5,7 +5,7 @@
     ".github/workflows/ci.yml": "d30c3bf765f947cb3da7a432e8ecb36090d303e917fe941b4dc3b58e30d59828",
     ".gitignore": "51eef046f754b4d264790dd07ff3c3d6b32b5245c682b3e1f64e92bb7a4ed39f",
     ".gitlab-ci.yml": "d0a7a43ff1dbcd3324279db48cdafb93d3963ef28f0d802f59c1741db1b2f087",
-    "CHANGELOG.md": "edd687d728bae73f395164fc2c9140ced60c482905003d82efc7b1b173d802a8",
+    "CHANGELOG.md": "1a83c6ce1d1c7ea4f89ba5e74b959a950302608ad9271c0ea2aa58201693651c",
     "COMPATIBILITY.md": "aa5853af0832b39b89fbc43cf5d97e523735ac5e3fc12d4b1fdf6033213f986a",
     "CONTRIBUTING.md": "345aee08f3f3d82bc1a6db4accfa7d5c2d835e23344aa1bb100cdaa4721e9aa6",
     "LICENSE": "abeb4a9677c142a681910f7a2e937918213c68b83849b1431ccb4f3f5466a0fa",
@@ -90,7 +90,7 @@
     "NOTICE.txt": "1f6463169fd76b3be2c1a89ff4725ce8a45192aac85d0ddfaa5b17502e1caa5f",
     "PROVENANCE.md": "6d8bc53e52adcdbf554e9c5e251f51ae25c60bd94fd742cfd655e232694bfda5",
     "README.md": "85c616d20161e1d2d5b7774ca448a63d99e55701319048e4a4ddec5a46d28121",
-    "SBOM.spdx.json": "79e82b5330ef1a4abddd5f92da5920e5b2c877f8c665fa5a9fea6ff94291ad80",
+    "SBOM.spdx.json": "7b708c82c9f5c919c7d0300f40f29197d04b86bca65672e06680014e5dff04a4",
     "SECURITY.md": "3aaf7f8f89ef7abc1cac8d4f25f358a5529410673fa04d97ddc123ae21f96f4b",
     "anybor_libretro.info": "db4f68083ea9ae4419761f3569b524bb921a17cfb1cd431a67860d7f8e39308b",
     "docs/ANYBOR.md": "b8795e2b192f314045dfee39d8cb9129a8b2b96e357885deece48f67127048f5",
@@ -2979,7 +2979,7 @@
     "src/glue/anybor_engine_executables.h": "7614b46be69675b8213800e3e7da388a7c37c1cffb57d3f1cb5fb7bcc2163805",
     "src/glue/anybor_engine_identity.h": "bfb8da7038d2ccc517373f76ae7bb1953a993e2a8086fd936dba7ea7c4d8ec28",
     "src/glue/anybor_engine_resources.h": "8196f17ba5110e51c4b71388f005e3beb26c2cc72aaf0fb559a255c10842223b",
-    "src/glue/anybor_engines.h": "6cbeb16b8c757019642e810c34514cb504495cf727376eb69b71d78b71688c43",
+    "src/glue/anybor_engines.h": "4f0c270ec3c3a3f9e23ad25411452ce1f8545e5d398c02ff47d0f56aee744e1f",
     "src/glue/anybor_error_screen.h": "fecbcac98fa9dc7305c8219bee35b4b3bf266bc1e26410daa0571d7ae2d5a490",
     "src/glue/anybor_file64.h": "294f0122691bf162431678d49a6dcf5d91b89908b1b5379957af40b128e7ab0c",
     "src/glue/anybor_file_io.h": "575e074bbc6b99075200042c3579a580276320c7f6c32cf189539acec29dd68d",
@@ -3033,7 +3033,7 @@
     "src/glue/exports.macho": "97150280ad24c4636b55e7fa760bbb3060bd9b200716547c5b939899751fde31",
     "src/glue/exports.map": "6313cbda366a9d3f60c42ace4a660baf39b6037f40a92bf486741a424c754c50",
     "src/glue/libretro.cpp": "ebb5cd9a2a76c091528c29f55d03bb2c2bedf8b6c7acc0fbfb93895a0112c13f",
-    "src/pin.json": "2bc23b64c45da092951dbb34dd10dd03a2f766a2180f4a32dc1c981fea052e6b",
+    "src/pin.json": "b74b9532163d354868ecba3c18acf3bf6c92912928b7a3d021ac50bf53cca461",
     "src/port/libretro/anybor_abi.h": "90f20b37272f7d61f9108a936a0e19af21e5e23c1dc65afcac2921206f571c94",
     "src/port/libretro/anybor_adpcm.c": "40eed9f1f6f51f7b3a8d06083b7033945c014d763b896e6319e5e637b475ccc6",
     "src/port/libretro/anybor_alloc.c": "6a1de9a2b927d87393523b2e41e58cdc0dc6392b4fc1a2ce6695bec8de1dc2bc",
@@ -3044,7 +3044,7 @@
     "src/port/libretro/anybor_block_threads.h": "80283c2cc16eb5ede639a2ea635351d9af68435fa546e65b6132bf802cc1fc45",
     "src/port/libretro/anybor_block_worker.inc": "9e068f14dd2b6211ba2c8fb22871306dd4f51ce3cbe60b75ab4273854e3b2f85",
     "src/port/libretro/anybor_block_worker_policy.h": "d592d6dd7bfa558b18a8f65c29e9fe9fff28947adc9e7e8088db39b45b9f38e2",
-    "src/port/libretro/anybor_cfg.h": "aba71f8e59e60256117978dd3a57d3a82b976ddb2a66318ed43a8cfbabda1969",
+    "src/port/libretro/anybor_cfg.h": "beebe3344bfb6980fd097e544757ad0b7723d9132d65ce95ece1a0b338a1c3cf",
     "src/port/libretro/anybor_circle.h": "e6e16b9c7c46dcf17a7a71291b5db8eb5f5d1219938f82456c4160927e251b3e",
     "src/port/libretro/anybor_colourmap_storage.h": "8c8cb6b8960e4d125574718e2d5070e0e9827ea7d11455e4a908eebbce2aab45",
     "src/port/libretro/anybor_content_error.h": "962a5b1c414856dc0e3fe926078b9acee8c0bd65a383528b9e80701f520a8940",
@@ -5463,5 +5463,5 @@
     "tools/zoom_pixels.c.in": "b1964154c7ee6eb28300e75a8cfff5bc7cc59d1e8f544e42bfa7f1fd3ba21763"
   },
   "schema": 1,
-  "version": "0.3.130"
+  "version": "0.3.131"
 }

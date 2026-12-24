@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.131
+
+- Settings files: after a file of another version or an unreadable one, the
+  Exit keys are kept as the original builds keep them (every key word on
+  builds before 7404). 6330-lns-010g writes its own default attack 2, jump and
+  special keys.
+
 ## 0.3.130
 
 - v3.0 3366 to 3551 profiles: when a script sets a zoom with a negative scale
