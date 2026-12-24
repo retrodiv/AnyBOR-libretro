@@ -10244,6 +10244,7 @@ void load_level(char *filename){
 	levelCommands cmd;
 	levelCommands cmd2;
 	int line = 0;
+	int bar_overshoot = 0;
 	char* errormessage = NULL;
 	char* scriptname = NULL;
 	Script* tempscript = NULL;
@@ -11066,6 +11067,8 @@ void load_level(char *filename){
                 {
                     const size_t skipped = remaining - consumed;
                     consumed += skipped < sizeof("@end_script") - 1 ? skipped : sizeof("@end_script") - 1;
+                    /* The builds went on past a script that ends the file and drew the bar there. */
+                    if(skipped < sizeof("@end_script") - 1) bar_overshoot = (int)(sizeof("@end_script") - 1 - skipped);
                 }
                 pos += consumed;
                 break;
@@ -11095,10 +11098,10 @@ void load_level(char *filename){
 		pos += getNewLineStart(buf + pos);
 
 		if(isLoadingScreenTypeBar(bgPosi.set) || isLoadingScreenTypeBg(bgPosi.set))
-			update_loading(&bgPosi, pos, size);
+			update_loading(&bgPosi, pos + bar_overshoot, size);
 			//update_loading(bgPosi[0]+videomodes.hShift, bgPosi[1]+videomodes.vShift, bgPosi[2], bgPosi[3]+videomodes.hShift, bgPosi[4]+videomodes.vShift, pos, size, bgPosi[5]);
 		else
-			update_loading(&loadingbg[1], pos, size);
+			update_loading(&loadingbg[1], pos + bar_overshoot, size);
 	}
 
 	if(level->numpanels < 1) {

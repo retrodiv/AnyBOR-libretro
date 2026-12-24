@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.127
+
+- v3.0 3880 profile: when a spawn "@script" ends the level file, the loading
+  bar gets the same position as in that build.
+
 ## 0.3.126
 
 - A negative or too large "alpha" in the layers or spawn entries of a level no
