@@ -26625,6 +26625,16 @@ static void obor_out_countdown_input(int coin)
 	}
 }
 
+/* getplayerproperty "credits": with noshare, the coins that wait for a player
+ * who has not joined count as that player's. */
+int obor_arcade_held_credits(int p)
+{
+    int n = player[p].credits;
+    if(obor_system_type && p >= 0 && p < 4)
+        n += obor_arcade_coins[p];
+    return n;
+}
+
 static void obor_credit_insert(void)
 {
 	int p;

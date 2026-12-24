@@ -185,6 +185,12 @@ Settings of the original's video output are preserved. Files with the core's
 former button codes are recognised by their length and converted. Builds that
 bind input devices keep their device file in the core's own format.
 
+The same series has the `credits` player property that a script reads include,
+in an arcade machine with `noshare`, the coins that wait for a player who has
+not joined (`obor_arcade_held_credits`), from the 3741 engine on: build 3400
+reads no property of a player without a character. zanac proposed this in
+[issue 33](https://github.com/retrodiv/AnyBOR-libretro/issues/33).
+
 The System Type option is read when content loads. Game-Defined (Game Console)
 uses the engine's menu and game startup. Arcade Machine replaces the title's PRESS
 START text with INSERT COIN while there are no credits and, with credits,

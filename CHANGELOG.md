@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.132
+
+- In an arcade machine with individual coin slots, `getplayerproperty(player,
+  "credits")` counts the coins that player has inserted before joining, as the
+  engine's own title does. The v3.0 3020-dev to 3482 profiles are unchanged:
+  as in those builds, a script reads no property of a player who has not joined.
+- This change is based on zanac's proposal in
+  [issue 33](https://github.com/retrodiv/AnyBOR-libretro/issues/33).
+
 ## 0.3.131
 
 - Settings files: after a file of another version or an unreadable one, the

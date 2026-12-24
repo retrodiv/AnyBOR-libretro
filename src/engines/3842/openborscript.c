@@ -8721,7 +8721,7 @@ HRESULT openbor_getplayerproperty(ScriptVariant** varlist , ScriptVariant** pret
 	case _pp_credits:
 	{
 		ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
-		if(noshare) (*pretvar)->lVal = (LONG)player[index].credits;
+		if(noshare) (*pretvar)->lVal = (LONG)obor_arcade_held_credits(index);
 		else        (*pretvar)->lVal = credits;
 		break;
 	}
