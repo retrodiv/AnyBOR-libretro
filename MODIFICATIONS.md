@@ -182,8 +182,19 @@ RetroPad button keeps its value in the file until the action is redefined. An
 action the file leaves unbound stays unbound; from build 7123, a player 2 to 4
 with no action bound, as those originals leave them, plays the default buttons.
 Settings of the original's video output are preserved. Files with the core's
-former button codes are recognised by their length and converted. Builds that
-bind input devices keep their device file in the core's own format.
+former button codes are recognised by their length and converted.
+
+Builds 7369, 7391 and 8023-ncc-dev bind input devices, and their
+`<game>.controls` and `default.controls` files are also read and written in the
+original format: one record per device name. The records of the original's pads
+give the first RetroPad ports their bindings, in the order of the file; the port
+after them takes the keyboard record; the remaining ports use records named
+`RetroPad 2` to `RetroPad 4`. Key words are translated through the default
+bindings of each kind of device in that build. A key without a RetroPad button
+keeps its value in the file until the action is redefined, and the records of
+other devices are written back as they were. A button without a key of the
+original is stored as a code that the original never reads as pressed. Files
+with the core's former format are recognised by their header and converted.
 
 `drawbox32` blends a large box of one colour through a table of the 256
 levels of each channel, with the same pixels as the per-pixel loop. zanac

@@ -278,16 +278,20 @@ def main():
             if engine == '8023-ncc-dev':
                 controls = config.with_suffix('.controls')
                 original = controls.read_bytes()
-                assert len(original) == 8 + 4 * 13 * 4 and original[:8] == b'ABCTRL01', 'Unexpected 8023-ncc-dev controls format'
-                rows = [list(struct.unpack_from('<13i', original, 8 + p * 52)) for p in range(4)]
-                for row in rows:
+                assert len(original) == 4 * 120, 'Unexpected 8023-ncc-dev controls format'
+                custom = bytearray(original)
+                for p in range(4):
+                    row = list(struct.unpack_from('<13i', custom, p * 120 + 64))
                     row[4], row[8] = row[8], row[4]
-                custom = original[:8] + struct.pack('<52i', *[key for row in rows for key in row])
+                    struct.pack_into('<13i', custom, p * 120 + 64, *row)
+                custom = bytes(custom)
                 controls.write_bytes(custom)
-                virtual_rows = [[100 + p * 32 + key for key in row] for p, row in enumerate(rows)]
+                buttons = list(range(11)) + [12, 11]
+                buttons[4], buttons[8] = buttons[8], buttons[4]
+                virtual_rows = [[100 + p * 32 + key for key in buttons] for p in range(4)]
                 run(engine, 'saved per-device remapping', system, remap(vectors, virtual_rows))
                 assert controls.read_bytes() == custom, '8023-ncc-dev overwrote custom per-device mappings'
-                controls.write_bytes(custom[:-1])
+                controls.write_bytes(custom[:119])
                 run(engine, 'truncated controls reset to defaults', system)
                 continue
             if engine in keyed:

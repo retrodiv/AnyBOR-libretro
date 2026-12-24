@@ -85,6 +85,202 @@ static const int default_buttons[OBOR_INPUT_COUNT] = {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 11
 };
 
+/* <game>.controls and default.controls as builds 7369, 7391 and 8023-ncc-dev
+ * write them: one record for each device name, with the name, a key word for
+ * each action and a mark.
+ *
+ * A port takes the record of a pad in the order of the file, then the port
+ * after the last pad takes the keyboard record, as the originals number their
+ * devices; the remaining ports have records under the core's own names, which
+ * the originals keep and do not use. A key word is translated through the
+ * default bindings of its device. One without a RetroPad equivalent stays in
+ * the file while its action is not redefined, and the action gets its default
+ * button, or another free one. Records of other devices are written back as
+ * they were read. */
+#define CONTROLS_RECORDS 128
+#define CONTROLS_NAME 64
+#define CONTROLS_SENTINEL UINT32_C(0x9cf232d4)
+/* Key words that no original reads as pressed: a core button without an
+ * original key, and no button. */
+#define CONTROLS_PRIVATE 480
+#define CONTROLS_UNBOUND (CONTROLS_PRIVATE + 31)
+/* A record written by AnyBOR before this format. */
+#define CONTROLS_FORMER_SIZE (8 + 4 * OBOR_INPUT_COUNT * 4)
+
+enum { CONTROLS_KEYBOARD, CONTROLS_PAD, CONTROLS_JOYSTICK };
+
+typedef struct {
+    char name[CONTROLS_NAME];
+    int32_t map[OBOR_INPUT_COUNT];
+} controls_record;
+
+static controls_record records[CONTROLS_RECORDS];
+static int record_count;
+static struct {
+    char name[CONTROLS_NAME];
+    int kind;
+    int base;                       /* first direction of a joystick */
+    int assigned[OBOR_INPUT_COUNT]; /* buttons whose key words are current */
+} ports[4];
+
+/* SDL_SCANCODE_UP, DOWN, LEFT, RIGHT, A, S, Z, X, D, F, RETURN, F12, ESCAPE */
+static const int keyboard_words[OBOR_INPUT_COUNT] = {
+    82, 81, 80, 79, 4, 22, 29, 27, 7, 9, 40, 69, 41
+};
+/* SDL_CONTROLLER_BUTTON_* of a game controller and the buttons of a joystick
+ * from Attack1 on, as each build assigns them. */
+#if OBOR_ENGINE_BUILD == 7533
+static const int pad_words[OBOR_INPUT_COUNT] = {
+    11, 12, 13, 14, 0, 2, 9, 10, 1, 3, 6, 4, 1
+};
+static const int joystick_words[OBOR_INPUT_COUNT - 4] = {
+    0, 3, 4, 5, 1, 2, 6, 7, 2
+};
+#else
+static const int pad_words[OBOR_INPUT_COUNT] = {
+    11, 12, 13, 14, 0, 3, 10, 9, 1, 2, 6, 4, 41
+};
+static const int joystick_words[OBOR_INPUT_COUNT - 4] = {
+    0, 2, 5, 4, 1, 3, 6, 7, 41
+};
+#endif
+
+static int default_word(int kind, int base, int action)
+{
+    if (kind == CONTROLS_KEYBOARD)
+        return keyboard_words[action];
+    if (kind == CONTROLS_PAD)
+        return pad_words[action];
+    if (action >= 4)
+        return joystick_words[action - 4];
+    return base < 0 ? -1 : base + action;
+}
+
+/* Core button of a key word, -1 for none, or -2 without an equivalent. */
+static int decode_word(int kind, int base, int action, int32_t word)
+{
+    if (word >= CONTROLS_PRIVATE && word < CONTROLS_PRIVATE + 16)
+        return word - CONTROLS_PRIVATE;
+    if (word == CONTROLS_UNBOUND)
+        return -1;
+    if (word < 0)
+        return -2;
+    if (word == default_word(kind, base, action))
+        return default_buttons[action];
+    for (int other = 0; other < OBOR_INPUT_COUNT; ++other)
+        if (word == default_word(kind, base, other))
+            return default_buttons[other];
+    return -2;
+}
+
+static int32_t encode_button(int kind, int base, int action, int button)
+{
+    if (button < 0)
+        return CONTROLS_UNBOUND;
+    for (int other = 0; other < OBOR_INPUT_COUNT; ++other) {
+        if (default_buttons[other] != button)
+            continue;
+        const int word = default_word(kind, base, other);
+        if (word >= 0 && decode_word(kind, base, action, word) == button)
+            return word;
+    }
+    return CONTROLS_PRIVATE + button;
+}
+
+static controls_record *find_record(const char *name)
+{
+    for (int i = 0; i < record_count; ++i)
+        if (!strcmp(records[i].name, name))
+            return &records[i];
+    return NULL;
+}
+
+static int is_keyboard_name(const char *name)
+{
+    return !strcmp(name, "Keyboard") || !strcmp(name, "On-Screen Controller");
+}
+
+static int is_core_name(const char *name)
+{
+    return !strncmp(name, "RetroPad ", 9) && name[9] >= '1' &&
+        name[9] <= '4' && !name[10];
+}
+
+static void forget_assigned(int device)
+{
+    for (int button = 0; button < OBOR_INPUT_COUNT; ++button)
+        ports[device].assigned[button] = -2;
+}
+
+static void name_port(int device, const char *name, int kind)
+{
+    snprintf(ports[device].name, sizeof(ports[device].name), "%s", name);
+    ports[device].kind = kind;
+    ports[device].base = -1;
+    forget_assigned(device);
+}
+
+/* A joystick record matches the joystick defaults better than a controller's. */
+static void classify_pad(int device, const controls_record *record)
+{
+    int directions = 0, base = -1, pad = 0, joystick;
+    for (int action = 0; action < 4; ++action) {
+        /* Bounded: no joystick has thousands of inputs. */
+        const int first = record->map[action] >= action && record->map[action] < 4096
+            ? record->map[action] - action : -1;
+        int agree = 0;
+        for (int other = 0; other < 4; ++other)
+            agree += first >= 0 && record->map[other] == first + other;
+        if (agree > directions) {
+            directions = agree;
+            base = first;
+        }
+    }
+    joystick = directions;
+    for (int action = 0; action < OBOR_INPUT_COUNT - 1; ++action) {
+        pad += record->map[action] == pad_words[action];
+        if (action >= 4)
+            joystick += record->map[action] == joystick_words[action - 4];
+    }
+    if (joystick > pad) {
+        ports[device].kind = CONTROLS_JOYSTICK;
+        ports[device].base = base;
+    }
+}
+
+/* Give the actions of a record's port their buttons. */
+static void apply_record(int device, const controls_record *record)
+{
+    static const unsigned char order[OBOR_INPUT_COUNT] = {
+        4, 5, 6, 7, 8, 9, 10, 0, 1, 2, 3, 12, 11
+    };
+    unsigned char used[16] = {0};
+    int *map = mappings[device];
+    for (int action = 0; action < OBOR_INPUT_COUNT; ++action) {
+        map[action] = decode_word(ports[device].kind, ports[device].base,
+                                  action, record->map[action]);
+        if (map[action] >= 0)
+            used[map[action]] = 1;
+    }
+    for (int other = 0; other < 2; ++other)
+        for (int action = 0; action < OBOR_INPUT_COUNT; ++action) {
+            int button = default_buttons[action];
+            if (map[action] != -2)
+                continue;
+            if (other) {
+                int i = 0;
+                while (i < OBOR_INPUT_COUNT && used[order[i]])
+                    ++i;
+                button = i < OBOR_INPUT_COUNT ? order[i] : -1;
+            } else if (used[button])
+                continue;
+            if (button >= 0)
+                used[button] = 1;
+            map[action] = button;
+        }
+    memcpy(ports[device].assigned, map, sizeof(ports[device].assigned));
+}
+
 static void defaults(int device)
 {
     memcpy(mappings[device], default_buttons, sizeof(default_buttons));
@@ -114,17 +310,64 @@ static void end_device_input(void)
     remap_key = -1;
 }
 
+/* The ports of a file that was not read: every record is written anew. */
+static void name_default_ports(void)
+{
+    static const char *names[4] = {
+        "Keyboard", "RetroPad 2", "RetroPad 3", "RetroPad 4"
+    };
+    for (int device = 0; device < 4; ++device)
+        name_port(device, names[device],
+                  device ? CONTROLS_PAD : CONTROLS_KEYBOARD);
+}
+
+static void bind_records(void)
+{
+    const controls_record *keyboard = find_record("Keyboard");
+    int device = 0;
+    if (!keyboard)
+        keyboard = find_record("On-Screen Controller");
+    for (int i = 0; i < record_count && device < 4; ++i) {
+        if (is_keyboard_name(records[i].name) || is_core_name(records[i].name))
+            continue;
+        name_port(device, records[i].name, CONTROLS_PAD);
+        classify_pad(device, &records[i]);
+        ++device;
+    }
+    if (device < 4)
+        name_port(device++, keyboard ? keyboard->name : "Keyboard",
+                  CONTROLS_KEYBOARD);
+    for (; device < 4; ++device) {
+        char name[16];
+        snprintf(name, sizeof(name), "RetroPad %d", device + 1);
+        name_port(device, name, CONTROLS_PAD);
+    }
+    for (device = 0; device < 4; ++device) {
+        const controls_record *record = find_record(ports[device].name);
+        defaults(device);
+        if (record)
+            apply_record(device, record);
+        else
+            memcpy(ports[device].assigned, mappings[device],
+                   sizeof(ports[device].assigned));
+    }
+}
+
 void control_clearmappings(void)
 {
     for (int device = 0; device < 4; ++device)
         defaults(device);
+    record_count = 0;
+    name_default_ports();
     mapping_ready = 1;
 }
 
 void control_resetmappings(int deviceID)
 {
-    if (control_isvaliddevice(deviceID))
+    if (control_isvaliddevice(deviceID)) {
         defaults(deviceID);
+        forget_assigned(deviceID);
+    }
 }
 
 int *control_getmappings(int deviceID)
@@ -153,6 +396,11 @@ static void update_device_input(s_playercontrols **players, int count)
         for (int button = 0; button < 16; ++button) {
             if (obor_pad[remap_device][button] && !remap_previous[button]) {
                 remap_key = button;
+                /* The menu binds this button: its action is redefined even
+                 * when it already has it. */
+                for (int action = 0; action < OBOR_INPUT_COUNT; ++action)
+                    if (mappings[remap_device][action] == button)
+                        ports[remap_device].assigned[action] = -2;
                 break;
             }
         }
@@ -195,45 +443,100 @@ const char *control_getdevicename(int deviceID)
     return control_isvaliddevice(deviceID) ? names[deviceID] : "None";
 }
 
-/* Independent of the SDL controller database. Only our own versioned map is
- * accepted; malformed or truncated files leave the defaults intact. */
-bool control_loadmappings(const char *filename)
+/* The record AnyBOR wrote before it used the originals' format. */
+static bool load_former_mappings(FILE *file)
 {
-    static const unsigned char magic[8] = {'A','B','C','T','R','L','0','1'};
-    unsigned char header[8];
+    unsigned char input[CONTROLS_FORMER_SIZE + 1];
     int32_t saved[4][OBOR_INPUT_COUNT];
-    FILE *file = fopen(filename, "rb");
-    if (!file)
+    if (fread(input, 1, sizeof(input), file) != CONTROLS_FORMER_SIZE)
         return false;
-    bool valid = fread(header, 1, sizeof(header), file) == sizeof(header) &&
-        memcmp(header, magic, sizeof(magic)) == 0 &&
-        fread(saved, 1, sizeof(saved), file) == sizeof(saved) &&
-        fgetc(file) == EOF;
-    fclose(file);
-    if (!valid)
-        return false;
+    memcpy(saved, input + 8, sizeof(saved));
     for (int device = 0; device < 4; ++device)
         for (int button = 0; button < OBOR_INPUT_COUNT; ++button)
             if (saved[device][button] < -1 || saved[device][button] >= 16)
                 return false;
+    record_count = 0;
+    name_default_ports();
     for (int device = 0; device < 4; ++device)
         for (int button = 0; button < OBOR_INPUT_COUNT; ++button)
             mappings[device][button] = saved[device][button];
     return true;
 }
 
+/* As the originals: the known devices are replaced by those of the file, a
+ * truncated record ends it and a wrong mark fails without applying it. */
+bool control_loadmappings(const char *filename)
+{
+    char magic[8] = {0};
+    bool valid = true;
+    FILE *file = fopen(filename, "rb");
+    if (!file)
+        return false;
+    if (fread(magic, 1, sizeof(magic), file) == sizeof(magic) &&
+        !memcmp(magic, "ABCTRL01", sizeof(magic))) {
+        rewind(file);
+        valid = load_former_mappings(file);
+        fclose(file);
+        return valid;
+    }
+    rewind(file);
+    record_count = 0;
+    while (record_count < CONTROLS_RECORDS) {
+        controls_record *record = &records[record_count];
+        uint32_t mark;
+        if (fread(record->name, 1, sizeof(record->name), file) != sizeof(record->name) ||
+            fread(record->map, 1, sizeof(record->map), file) != sizeof(record->map) ||
+            fread(&mark, 1, sizeof(mark), file) != sizeof(mark))
+            break;
+        if (mark != CONTROLS_SENTINEL) {
+            valid = false;
+            break;
+        }
+        record->name[sizeof(record->name) - 1] = '\0';
+        ++record_count;
+    }
+    fclose(file);
+    if (valid)
+        bind_records();
+    else
+        name_default_ports();
+    return valid;
+}
+
 bool control_savemappings(const char *filename)
 {
-    static const unsigned char magic[8] = {'A','B','C','T','R','L','0','1'};
-    int32_t saved[4][OBOR_INPUT_COUNT];
-    for (int device = 0; device < 4; ++device)
-        for (int button = 0; button < OBOR_INPUT_COUNT; ++button)
-            saved[device][button] = mappings[device][button];
+    const int fresh = !record_count;
+    for (int device = 0; device < 4; ++device) {
+        controls_record *record = find_record(ports[device].name);
+        if (!record) {
+            /* A device the file does not have, still at its defaults, needs
+             * no record beside those of the file. */
+            if (record_count == CONTROLS_RECORDS ||
+                (!fresh && !memcmp(mappings[device], default_buttons,
+                                   sizeof(default_buttons))))
+                continue;
+            record = &records[record_count++];
+            memset(record, 0, sizeof(*record));
+            memcpy(record->name, ports[device].name, sizeof(record->name));
+            forget_assigned(device);
+        }
+        for (int action = 0; action < OBOR_INPUT_COUNT; ++action) {
+            if (mappings[device][action] == ports[device].assigned[action])
+                continue;
+            record->map[action] = encode_button(ports[device].kind,
+                ports[device].base, action, mappings[device][action]);
+            ports[device].assigned[action] = mappings[device][action];
+        }
+    }
     FILE *file = fopen(filename, "wb");
     if (!file)
         return false;
-    bool valid = fwrite(magic, 1, sizeof(magic), file) == sizeof(magic) &&
-        fwrite(saved, 1, sizeof(saved), file) == sizeof(saved);
+    const uint32_t mark = CONTROLS_SENTINEL;
+    bool valid = true;
+    for (int i = 0; i < record_count && valid; ++i)
+        valid = fwrite(records[i].name, 1, sizeof(records[i].name), file) == sizeof(records[i].name) &&
+            fwrite(records[i].map, 1, sizeof(records[i].map), file) == sizeof(records[i].map) &&
+            fwrite(&mark, 1, sizeof(mark), file) == sizeof(mark);
     if (fclose(file) != 0)
         valid = false;
     return valid;

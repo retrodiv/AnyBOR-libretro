@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.134
+
+- The v3.0 7369-dev, v3.0 7391-dev and v4.0 8023-ncc-dev profiles read and
+  write `<game>.controls` and `default.controls` in the format of their
+  original builds, so those files can be exchanged in both directions; files
+  in the former format are converted.
+
 ## 0.3.133
 
 - Draw large blended boxes (full screen tints, fades and flashes) faster, in

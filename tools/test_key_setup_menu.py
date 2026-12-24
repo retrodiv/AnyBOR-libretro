@@ -146,11 +146,16 @@ def check_row(data, expected, label):
 
 
 def check_controls(data, label):
-    """Device profiles save RetroPad button numbers per device."""
-    assert len(data) == 8 + 4 * 13 * 4 and data[:8] == b'ABCTRL01', (label, 'controls format')
-    first = list(struct.unpack_from('<13i', data, 8))
-    expected = DEFAULT_ROW + [ESC]
-    expected[ATTACK4], expected[ROW_SCREENSHOT] = SCREENSHOT, ATTACK4
+    """Device profiles save one record per device name, in the originals'
+    key words; player 1 is the keyboard, with SDL 2 scancodes."""
+    assert len(data) == 4 * 120, (label, 'controls format')
+    records = [struct.unpack_from('<64s13iI', data, at) for at in range(0, len(data), 120)]
+    names = [record[0].split(b'\0')[0] for record in records]
+    assert names == [b'Keyboard', b'RetroPad 2', b'RetroPad 3', b'RetroPad 4'], (label, names)
+    assert all(record[-1] == 0x9cf232d4 for record in records), (label, 'record mark')
+    first = list(records[0][1:14])
+    expected = [82, 81, 80, 79, 4, 22, 29, 27, 7, 9, 40, 69, 41]
+    expected[ATTACK4], expected[ROW_SCREENSHOT] = expected[ROW_SCREENSHOT], expected[ATTACK4]
     assert first == expected, (label, first, expected)
 
 
