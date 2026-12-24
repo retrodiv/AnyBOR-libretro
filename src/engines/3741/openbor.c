@@ -880,7 +880,7 @@ static void obor_cheat_apply(void)
 	if(obor_credits_option)
 		creditscheat = obor_credits_option < 0;
 	if(obor_health_option)
-		healthcheat = 1;
+		healthcheat = obor_health_option > 0;
 }
 
 int                 versusdamage		= 2;					// Used for setting mode. (ability to hit other players)

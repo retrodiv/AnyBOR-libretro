@@ -36,6 +36,8 @@ FUNCTIONS = {
     'ScriptVariant_Init': ('void ScriptVariant_Init();',
                            'void ScriptVariant_Init(ScriptVariant *var) { var->ptrVal = NULL; var->vt = VT_EMPTY; }'),
     'obor_cheat_apply': ('void obor_cheat_apply(void);', 'void obor_cheat_apply(void) {}'),
+    'obor_cheat_game_write': ('void obor_cheat_game_write(unsigned int changed);',
+                              'void obor_cheat_game_write(unsigned int changed) { (void)changed; }'),
     'obor_lives_limit': ('void obor_lives_limit(void);', 'void obor_lives_limit(void) {}'),
     'obor_credit_insert': ('void obor_credit_insert(void);', 'void obor_credit_insert(void) {}'),
     'obor_arcade_first_credits': ('int obor_arcade_first_credits(int p);',

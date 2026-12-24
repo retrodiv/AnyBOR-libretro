@@ -797,9 +797,15 @@ static int g_native_credits[OBOR_SYSTEM_TYPE_SETS];
 /* Lives and credits the running game starts with when its level-start script
  * sets them; 0 = the declared values apply. */
 static int g_start_amounts[2];
-static const char *const kDefaultLabelOptions[] = { "anybor_coin_slots", "anybor_lives", "anybor_credits" };
-static struct retro_core_option_v2_definition *g_default_definitions[3];
-static char g_default_labels[3][40];
+/* Options whose Game-Defined value shows what the loaded game assigns. */
+static const char *const kDefaultLabelOptions[] = {
+    "anybor_coin_slots", "anybor_lives", "anybor_credits", "anybor_health", "anybor_energy",
+    "anybor_implacable_march", "anybor_multihit_glitch", "anybor_touch_of_death" };
+#define OBOR_DEFAULT_LABELS (sizeof(kDefaultLabelOptions) / sizeof(kDefaultLabelOptions[0]))
+static struct retro_core_option_v2_definition *g_default_definitions[OBOR_DEFAULT_LABELS];
+static char g_default_labels[OBOR_DEFAULT_LABELS][40];
+/* OBOR_CHEAT_* the running game turns on itself. */
+static uint32_t g_game_cheats;
 
 static const struct {
     const char *key;
@@ -873,6 +879,13 @@ static void engine_set_selected(int32_t index)
     g_sets_pending = true;
 }
 
+static void engine_game_cheats(uint32_t flags)
+{
+    if (g_game_cheats == flags) return;
+    g_game_cheats = flags;
+    g_sets_pending = true;
+}
+
 static void reset_game_option_metadata(void)
 {
     /* Keep the declared mode values until the next catalog arrives so the
@@ -882,6 +895,7 @@ static void reset_game_option_metadata(void)
     g_active_set = -1;
     g_start_amounts[0] = g_start_amounts[1] = 0;
     g_cheat_options = 0;
+    g_game_cheats = 0;
     g_sets_pending = true;
 }
 
@@ -898,18 +912,33 @@ static int native_amount(const int *amounts)
 static bool update_game_defined_labels(void)
 {
     if (!g_options_v2) return false;
-    char labels[3][sizeof(g_default_labels[0])] = {};
+    char labels[OBOR_DEFAULT_LABELS][sizeof(g_default_labels[0])] = {};
     if (g_native_coin_slots >= 0)
         snprintf(labels[0], sizeof(labels[0]), "Game-Defined (%s)",
                  g_native_coin_slots ? "Individual" : "Shared");
     const int amounts[] = { g_start_amounts[0] ? g_start_amounts[0] : native_amount(g_native_lives),
                             g_start_amounts[1] ? g_start_amounts[1] : native_amount(g_native_credits) };
+    const unsigned infinite[] = { OBOR_CHEAT_LIVES, OBOR_CHEAT_CREDITS };
     for (unsigned i = 0; i < 2; ++i)
-        if (amounts[i])
+        if (g_mode_defaults_available && (g_game_cheats & infinite[i]))
+            snprintf(labels[i + 1], sizeof(labels[0]), "Game-Defined (Infinite)");
+        else if (amounts[i])
             snprintf(labels[i + 1], sizeof(labels[0]), "Game-Defined (%d)", amounts[i]);
+    if (g_mode_defaults_available) {
+        static const struct { unsigned flag; const char *off, *on; } kStates[] = {
+            { OBOR_CHEAT_HEALTH, "Normal", "Infinite" },
+            { OBOR_CHEAT_ENERGY, "Normal", "Infinite" },
+            { OBOR_CHEAT_IMPLACABLE, "Disabled", "Enabled" },
+            { OBOR_CHEAT_MULTIHIT, "Disabled", "Enabled" },
+            { OBOR_CHEAT_TOD, "Disabled", "Enabled" },
+        };
+        for (unsigned i = 0; i < sizeof(kStates) / sizeof(kStates[0]); ++i)
+            snprintf(labels[3 + i], sizeof(labels[0]), "Game-Defined (%s)",
+                     g_game_cheats & kStates[i].flag ? kStates[i].on : kStates[i].off);
+    }
     if (!memcmp(labels, g_default_labels, sizeof(labels))) return false;
     memcpy(g_default_labels, labels, sizeof(labels));
-    for (unsigned i = 0; i < 3; ++i)
+    for (unsigned i = 0; i < OBOR_DEFAULT_LABELS; ++i)
         g_default_definitions[i]->values[0].label = labels[i][0] ? g_default_labels[i] : NULL;
     return true;
 }
@@ -980,6 +1009,15 @@ static int opt_cheat_amount(const char *key)
     const char *value = option_value(key);
     if (!strcmp(value, "Infinite") || !strcmp(value, "Infinite (Free Play)")) return -1;
     return value[0] >= '1' && value[0] <= '9' && !value[1] ? value[0] - '0' : 0;
+}
+
+/* A cheat choice: "Enabled" or "Infinite" = 1 (forced on), "Disabled" or
+ * "Normal" = -1 (forced off). Anything else is Game-Defined = 0. */
+static int opt_cheat_state(const char *key)
+{
+    const char *value = option_value(key);
+    if (!strcmp(value, "Enabled") || !strcmp(value, "Infinite")) return 1;
+    return !strcmp(value, "Disabled") || !strcmp(value, "Normal") ? -1 : 0;
 }
 
 /* Coins Per Credit: "1/4" = -4 and "1/2" = -2 (credits per coin), "0" (labelled
@@ -1708,38 +1746,43 @@ void retro_set_environment(retro_environment_t cb)
               "Game-Defined" },
             { "anybor_health", "Health",
               "Health",
-              "Infinite turns on the engine's infinite health. Game-Defined keeps the "
-              "game's own setting. Infinite removes the infinite health entry "
-              "from the game's cheat menu. Changes apply when content is loaded.",
+              "Infinite turns on the engine's infinite health and Normal turns it off. "
+              "Game-Defined keeps the game's own setting. Normal and Infinite remove the "
+              "infinite health entry from the game's cheat menu. Changes apply when content "
+              "is loaded.",
               NULL, "dip_switches",
-              { { "Game-Defined", NULL }, { "Infinite", NULL }, { NULL, NULL } },
+              { { "Game-Defined", NULL }, { "Normal", NULL }, { "Infinite", NULL }, { NULL, NULL } },
               "Game-Defined" },
             { "anybor_energy", "Energy",
               "Energy",
-              "Infinite energy for players. "
-              "Infinite removes the infinite energy entry from the game's cheat "
-              "menu. Changes apply when content is loaded.",
+              "Infinite turns on infinite energy for players and Normal turns it off. "
+              "Game-Defined keeps the game's own setting. Normal and Infinite remove the "
+              "infinite energy entry from the game's cheat menu. Changes apply when content "
+              "is loaded.",
               NULL, "dip_switches",
-              { { "Game-Defined", NULL }, { "Infinite", NULL }, { NULL, NULL } },
+              { { "Game-Defined", NULL }, { "Normal", NULL }, { "Infinite", NULL }, { NULL, NULL } },
               "Game-Defined" },
             { "anybor_implacable_march", "Implacable March", "Implacable March",
-              "On allows players to scroll forward while the game is waiting for enemies to be cleared. "
-              "Off keeps the game's setting. On removes the entry from the game's cheat menu. "
-              "Changes apply when content is loaded.",
+              "Enabled allows players to scroll forward while the game is waiting for enemies to be cleared. "
+              "Game-Defined keeps the game's setting. Enabled and Disabled remove the entry "
+              "from the game's cheat menu. Changes apply when content is loaded.",
               NULL, "dip_switches",
-              { { "Off", NULL }, { "On", NULL }, { NULL, NULL } }, "Off" },
+              { { "Game-Defined", NULL }, { "Enabled", NULL }, { "Disabled", NULL }, { NULL, NULL } },
+              "Game-Defined" },
             { "anybor_multihit_glitch", "Multihit Glitch", "Multihit Glitch",
-              "On allows attacks to hit the same target repeatedly. "
-              "Off keeps the game's setting. On removes the entry from the game's cheat menu. "
-              "Changes apply when content is loaded.",
+              "Enabled allows attacks to hit the same target repeatedly. "
+              "Game-Defined keeps the game's setting. Enabled and Disabled remove the entry "
+              "from the game's cheat menu. Changes apply when content is loaded.",
               NULL, "dip_switches",
-              { { "Off", NULL }, { "On", NULL }, { NULL, NULL } }, "Off" },
+              { { "Game-Defined", NULL }, { "Enabled", NULL }, { "Disabled", NULL }, { NULL, NULL } },
+              "Game-Defined" },
             { "anybor_touch_of_death", "Touch of Death", "Touch of Death",
-              "On raises player attack damage to the target's current health before damage modifiers. "
-              "Off keeps the game's setting. On removes the entry from the game's cheat menu. "
-              "Changes apply when content is loaded.",
+              "Enabled raises player attack damage to the target's current health before damage modifiers. "
+              "Game-Defined keeps the game's setting. Enabled and Disabled remove the entry "
+              "from the game's cheat menu. Changes apply when content is loaded.",
               NULL, "dip_switches",
-              { { "Off", NULL }, { "On", NULL }, { NULL, NULL } }, "Off" },
+              { { "Game-Defined", NULL }, { "Enabled", NULL }, { "Disabled", NULL }, { NULL, NULL } },
+              "Game-Defined" },
             { "anybor_content_overrides", "Content Override Directives", "Content Override Directives",
               "Applies the override directives of AnyBOR.ini rules and .anybor descriptors: engine profile, "
               "presentation and CRT directives, controls and labels. Off ignores them; payload selection "
@@ -1853,11 +1896,11 @@ void retro_set_environment(retro_environment_t cb)
         { "anybor_coin_slots", "Coin Slots; Game-Defined|Shared|Individual" },
         { "anybor_lives", "Lives; Game-Defined|1|2|3|4|5|6|7|8|9|Infinite" },
         { "anybor_credits", "Credits; Game-Defined|1|2|3|4|5|6|7|8|9|Infinite (Free Play)" },
-        { "anybor_health", "Health; Game-Defined|Infinite" },
-        { "anybor_energy", "Energy; Game-Defined|Infinite" },
-        { "anybor_implacable_march", "Implacable March; Off|On" },
-        { "anybor_multihit_glitch", "Multihit Glitch; Off|On" },
-        { "anybor_touch_of_death", "Touch of Death; Off|On" },
+        { "anybor_health", "Health; Game-Defined|Normal|Infinite" },
+        { "anybor_energy", "Energy; Game-Defined|Normal|Infinite" },
+        { "anybor_implacable_march", "Implacable March; Game-Defined|Enabled|Disabled" },
+        { "anybor_multihit_glitch", "Multihit Glitch; Game-Defined|Enabled|Disabled" },
+        { "anybor_touch_of_death", "Touch of Death; Game-Defined|Enabled|Disabled" },
         { "anybor_content_overrides", "Content Override Directives; On|Off" },
         { "anybor_zip_content_loading_mode", "ZIP Loading Mode; Read Stored ZIP Content In Place|Always Extract to Cache" },
         { "anybor_clear_local_data", "Clear Current Game Saved Data on Load; Off|On" },
@@ -2252,18 +2295,21 @@ static bool boot_engine(void)
     boot.unlock_all_modes = opt_is_on("anybor_unlock_all_secrets", false) ? 1 : 0;
     boot.lives = opt_cheat_amount("anybor_lives");
     boot.credits = opt_cheat_amount("anybor_credits");
-    boot.health = !strcmp(option_value("anybor_health"), "Infinite") ? 1 : 0;
+    boot.health = opt_cheat_state("anybor_health");
     g_cheat_options = profile_cheat_options(boot.profile_build);
     g_sets_pending = true;
-    boot.energy = (g_cheat_options & OBOR_CHEAT_ENERGY) &&
-                  !strcmp(option_value("anybor_energy"), "Infinite");
-    for (const auto &cheat : kCheatOptions)
-        if (cheat.flag != OBOR_CHEAT_ENERGY && (g_cheat_options & cheat.flag) && opt_is_on(cheat.key, false))
-            boot.extra_cheats |= cheat.flag;
+    boot.energy = (g_cheat_options & OBOR_CHEAT_ENERGY) ? opt_cheat_state("anybor_energy") : 0;
+    for (const auto &cheat : kCheatOptions) {
+        if (cheat.flag == OBOR_CHEAT_ENERGY || !(g_cheat_options & cheat.flag)) continue;
+        const int state = opt_cheat_state(cheat.key);
+        if (state > 0) boot.extra_cheats |= cheat.flag;
+        if (state < 0) boot.extra_cheats_off |= cheat.flag;
+    }
     boot.system_type = system_type_option();
     boot.sets_loaded = engine_sets_loaded;
     boot.set_selected = engine_set_selected;
     boot.start_amount = engine_start_amount;
+    boot.game_cheats = engine_game_cheats;
     boot.coins_per_credit = coins_per_credit_option();
     boot.coin_slots = coin_slots_option();
     if (boot.system_type) {

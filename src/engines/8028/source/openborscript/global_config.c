@@ -1,3 +1,15 @@
+/* AnyBOR modification record: 2026-12-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Apply the core's cheat options again after a script writes the cheat
+ * flags.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8028.md
+ * at the source repository root. Original notices follow below.
+ */
+
 /*
  * OpenBOR - http://www.chronocrash.com
  * -----------------------------------------------------------------------
@@ -224,5 +236,10 @@ HRESULT openbor_set_global_config_property(ScriptVariant** varlist, ScriptVarian
 	* acting object and return OK/FAIL.
 	*/
 
-	return property_access_set_member(acting_object, &property_map, varlist[ARG_VALUE]);
+	const unsigned int before = global_config.cheats;
+	const HRESULT result = property_access_set_member(acting_object, &property_map, varlist[ARG_VALUE]);
+	if (before != (unsigned int)global_config.cheats) {
+	    obor_cheat_game_write(before ^ global_config.cheats);
+	}
+	return result;
 }

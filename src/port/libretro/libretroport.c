@@ -94,6 +94,14 @@ int obor_credits_option OBOR_RUNTIME;
 int obor_health_option OBOR_RUNTIME;
 int obor_energy_option OBOR_RUNTIME;
 uint32_t obor_extra_cheats OBOR_RUNTIME;
+uint32_t obor_extra_cheats_off OBOR_RUNTIME;
+static void (*game_cheats)(uint32_t flags) OBOR_RUNTIME;
+
+void obor_report_cheats(uint32_t flags)
+{
+    if (game_cheats)
+        game_cheats(flags);
+}
 /* DIP Switches System Type (0 = Default, -1 = Arcade Machine with the set
  * menu, n > 0 = Arcade Machine in set n); never part of a savestate. */
 int obor_system_type OBOR_RUNTIME;
@@ -682,13 +690,15 @@ int32_t obor_boot(const obor_boot_info *info)
     obor_unlock_all_modes = info->unlock_all_modes != 0;
     obor_lives_option = info->lives >= -1 && info->lives <= 9 ? info->lives : 0;
     obor_credits_option = info->credits >= -1 && info->credits <= 9 ? info->credits : 0;
-    obor_health_option = info->health != 0;
-    obor_energy_option = info->energy != 0;
+    obor_health_option = info->health;
+    obor_energy_option = info->energy;
     obor_system_type = info->system_type < -1 ? -1 : info->system_type;
     sets_loaded = info->sets_loaded;
     set_selected = info->set_selected;
     start_amount = info->start_amount;
     obor_extra_cheats = info->extra_cheats;
+    obor_extra_cheats_off = info->extra_cheats_off;
+    game_cheats = info->game_cheats;
     obor_coins_per_credit = info->coins_per_credit >= -4 && info->coins_per_credit <= 9 ? info->coins_per_credit : 1;
     obor_coin_slots = info->coin_slots >= 0 && info->coin_slots <= 2 ? info->coin_slots : 0;
     game_log_write = info->log_write;

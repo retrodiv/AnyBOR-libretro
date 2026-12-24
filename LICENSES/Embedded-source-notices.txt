@@ -4028,6 +4028,19 @@ Source: src/deps/libarchive/libarchive/archive_string_composition.h
  *
  */
 
+Source: src/engines/8028/source/openborscript/global_config.c
+/* AnyBOR modification record: 2026-12-24.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Apply the core's cheat options again after a script writes the cheat
+ * flags.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8028.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/3842/source/gamelib/draw.c
 /* AnyBOR modification record: 2026-10-23.
  * Port maintained by retrodiv <retrodiv@proton.me>.

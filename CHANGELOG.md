@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.135
+
+- Implacable March, Multihit Glitch and Touch of Death now offer Game-Defined,
+  Enabled and Disabled, and Health and Energy offer Game-Defined, Normal and
+  Infinite. Game-Defined shows the value of the loaded game, and Lives and
+  Credits show Infinite when the game turns that cheat on. A game can no
+  longer change a cheat you have forced. Choices previously stored as On or
+  Off return to Game-Defined.
+
 ## 0.3.134
 
 - The v3.0 7369-dev, v3.0 7391-dev and v4.0 8023-ncc-dev profiles read and

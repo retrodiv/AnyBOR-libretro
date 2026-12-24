@@ -27,7 +27,7 @@
 extern "C" {
 #endif
 
-#define OBOR_ABI_VERSION 19u
+#define OBOR_ABI_VERSION 20u
 
 #define OBOR_EXIT_MEMORY_FAULT (-2)
 #define OBOR_LOW_RAM_MESSAGE "Not enough RAM to run this game."
@@ -135,7 +135,11 @@ enum {
     OBOR_CHEAT_ENERGY = 1u << 0,
     OBOR_CHEAT_IMPLACABLE = 1u << 1,
     OBOR_CHEAT_MULTIHIT = 1u << 2,
-    OBOR_CHEAT_TOD = 1u << 3
+    OBOR_CHEAT_TOD = 1u << 3,
+    /* Reported by game_cheats only; their options travel in their own fields. */
+    OBOR_CHEAT_HEALTH = 1u << 4,
+    OBOR_CHEAT_LIVES = 1u << 5,
+    OBOR_CHEAT_CREDITS = 1u << 6
 };
 
 typedef struct {
@@ -190,7 +194,8 @@ typedef struct {
      * unlock_all_modes: 1 = the game counts as completed in memory only.
      * lives and credits: 0 = the game's own value and cheat, 1..9 = replaces the
      * per-set value, -1 = the engine's infinite cheat. health and energy:
-     * 0 = the game's own cheat, 1 = infinite (energy only in engines that have it). */
+     * 0 = the game's own cheat, 1 = infinite, -1 = not infinite (energy only in
+     * engines that have it). */
     int32_t unlock_all_modes;
     int32_t lives;
     int32_t credits;
@@ -220,6 +225,12 @@ typedef struct {
     /* The lives (kind 0) or credits (kind 1) a game starts with, when its
      * level-start script sets them over the values of levels.txt. May be NULL. */
     void (*start_amount)(int32_t kind, int32_t value);
+    /* extra_cheats forces those OBOR_CHEAT_* on; these are forced off. */
+    uint32_t extra_cheats_off;
+    /* The OBOR_CHEAT_* the game itself turns on, whatever the options force.
+     * Called repeatedly; engines whose content cannot set them never call it.
+     * May be NULL. */
+    void (*game_cheats)(uint32_t flags);
 } obor_boot_info;
 
 /* Every function below is implemented by each linked engine object and wired

@@ -17,7 +17,7 @@
       "upstream_sha256": null
     },
     "openbor.c": {
-      "distributed_sha256": "973974a56b3775e63d7c46107d7ac912cf2c5c273fe18c274b70d2728541dfa7",
+      "distributed_sha256": "19fb11c54a340baa706d3f4ca571d86277a2d82f1d353d93362f50f99d05edb7",
       "modified": true,
       "summary": "Apply the port's engine corrections and select the PC video configuration on macOS. Derive output names from the content basename with explicit destination capacities, and reject overflowing output path joins. Bound raw palette stores to the declared allocation while retaining its native in-range layout and complete input reads. Leave multiplayer slots without a selected model available to join even if game scripts preassign lives to them. Let a missing basename-only PAK self-check read the active frontend content after it has been validated and prepared. Allocate each model's animation pointer table through the highest animation index that model uses, and bound cache, copy and cleanup paths to that capacity. Move a grown table to new storage and repoint every cached model and entity that shares it before releasing the old table; entity repointing contributed by zanac (AnyBOR-libretro pull request 18). Ignore optional defense and offense entries outside the configured attack-type range with a log warning before accessing their tables. Yield after each newly completed model during explicit model-list or level preparation, and defer states until that preparation has cleaned up its intermediate parsers and handles. Use four independent RetroPad devices and per-device mappings. Place player state in aligned storage for PE SIMD reads. Yield to the frontend and decoder workers while asynchronous movies are pending. Grow each collision collection's pointer table only through its highest author-facing slot. Return a defined null result for absent colourmap models or tables while retaining valid palette fallback. Keep selected palette-conversion reads bounded and reject missing maps or flags, while preserving unselected slots and native allocation failure callbacks. Check destination animation capacity when retaining an animation across model changes, preserving the native fallback and timing. Access script-container pointer slots with byte copies, preserving record layout, pointer values and native copy/cleanup order. Pointer-slot allocation and release accept byte storage without imposing pointer alignment on a packed field. Release each sprite owner once and complete cleanup independently of alias counts. Preserve native sprite-map capacity policies, check allocation extents and retain existing storage and capacity when growth is unavailable. Validate sprite-node allocations and release partial resources without changing existing owners. Check cached sprite availability before reading metadata and ignore cache requests for absent nodes. Capture explicit shutdown failure text before cleanup and bound legacy diagnostic formatting. Receive layer screen outputs in naturally aligned storage before assigning the packed member. Index the sprite map by file name so loadsprite() finds a cached sprite without comparing every loaded one; the entries of a name are checked in the order the scan met them. Contributed by zanac (AnyBOR-libretro pull request 14). Skip the scans of the entity list for a platform while no loaded animation has platform data. Contributed by zanac (AnyBOR-libretro pull request 23).",
       "topics": [
@@ -70,7 +70,7 @@
       "upstream_sha256": "8d210999b4af34c1932e0865daf39a007aec54155b1ed909176a39af905f5b2f"
     },
     "openbor.h": {
-      "distributed_sha256": "5896cd7974699d1e7db5a4361fe1eca026e97be14eccc0f14c29a3e09338ee41",
+      "distributed_sha256": "49722cbf2938270bf3f0cc5566f744a7651005ab0b07c243158244398e20753c",
       "modified": true,
       "summary": "Allocate collision pointer slots through the highest author-facing index used by each collection. Track each model's allocated animation-table capacity and reject lookups outside it.",
       "topics": [
@@ -774,9 +774,13 @@
       "upstream_sha256": "d793eff42299f32f4154e6003ec096cefd48cbb2cf225e73e3640029874f74df"
     },
     "source/openborscript/global_config.c": {
-      "distributed_sha256": "755ff4af3716c2f42d0597fe95e79b7cfb482a92bf2a55a9122d60159f29617a",
-      "modified": false,
-      "topics": [],
+      "distributed_sha256": "6088d84cffb3f827c5faa3c00aaf8d54707f88d8373ad58b4905d88934bb62ab",
+      "modified": true,
+      "summary": "Apply the core's cheat options again after a script writes the cheat flags.",
+      "topics": [
+        "platform-integration",
+        "record-dates-and-file-notices"
+      ],
       "upstream_sha256": "755ff4af3716c2f42d0597fe95e79b7cfb482a92bf2a55a9122d60159f29617a"
     },
     "source/openborscript/global_config.h": {

@@ -1956,6 +1956,9 @@ typedef struct s_global_config {
     uint64_t command_time;      // Time to execute free special or cancel command sequence.
 } s_global_config;
 
+/* AnyBOR: call after the game writes global_config.cheats. */
+void obor_cheat_game_write(unsigned int changed);
+
 /*
 * Caskey, Damon V.
 * 2022-05-03

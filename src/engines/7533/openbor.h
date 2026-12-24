@@ -2117,6 +2117,9 @@ typedef struct s_global_config {
     unsigned int showgo;            // Enable/disable go arrow.
 } s_global_config;
 
+/* AnyBOR: call after the game writes global_config.cheats. */
+void obor_cheat_game_write(unsigned int changed);
+
 /*
 * Caskey, Damon V.
 * 2022-05-03

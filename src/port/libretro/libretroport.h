@@ -160,6 +160,8 @@ extern int obor_credits_option;
 extern int obor_health_option;
 extern int obor_energy_option;
 extern uint32_t obor_extra_cheats;
+extern uint32_t obor_extra_cheats_off;
+void obor_report_cheats(uint32_t flags);
 extern int obor_system_type;
 /* getplayerproperty "credits": player p's credits, with waiting coins. */
 int obor_arcade_held_credits(int p);

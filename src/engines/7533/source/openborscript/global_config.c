@@ -256,7 +256,13 @@ static HRESULT obor_profile_set_global_config_property(ScriptVariant** varlist, 
 	* acting object and return OK/FAIL.
 	*/
 
-	return property_access_set_member(acting_object, &property_map, varlist[ARG_VALUE]);
+	const unsigned int before = global_config.cheats;
+	const HRESULT result = property_access_set_member(acting_object, &property_map, varlist[ARG_VALUE]);
+	if (before != (unsigned int)global_config.cheats)
+	{
+		obor_cheat_game_write(before ^ global_config.cheats);
+	}
+	return result;
 }
 
 
@@ -565,7 +571,9 @@ HRESULT openbor_set_global_config_property(ScriptVariant** varlist, ScriptVarian
 
 		if (SUCCEEDED(ScriptVariant_IntegerValue(varlist[ARG_VALUE], &temp_int)))
 		{
+			const unsigned int before = handle->cheats;
 			handle->cheats = temp_int;
+			obor_cheat_game_write(before ^ handle->cheats);
 		}
 
 		break;

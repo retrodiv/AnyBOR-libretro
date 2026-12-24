@@ -158,8 +158,12 @@ static void check_values(const option_snapshot &option) {
         assert(option.default_value=="On");
         assert(option.values==std::vector<std::string>({"On","Off"}));
     }
-    if (option.key=="anybor_unlock_all_secrets" || option.key=="anybor_implacable_march" ||
-        option.key=="anybor_multihit_glitch" || option.key=="anybor_touch_of_death") {
+    if (option.key=="anybor_implacable_march" || option.key=="anybor_multihit_glitch" ||
+        option.key=="anybor_touch_of_death") {
+        assert(option.default_value=="Game-Defined");
+        assert(option.values==std::vector<std::string>({"Game-Defined","Enabled","Disabled"}));
+    }
+    if (option.key=="anybor_unlock_all_secrets") {
         assert(option.default_value=="Off");
         assert(option.values==std::vector<std::string>({"Off","On"}));
     }
@@ -169,7 +173,7 @@ static void check_values(const option_snapshot &option) {
     }
     if (option.key=="anybor_health" || option.key=="anybor_energy") {
         assert(option.default_value=="Game-Defined");
-        assert(option.values==std::vector<std::string>({"Game-Defined","Infinite"}));
+        assert(option.values==std::vector<std::string>({"Game-Defined","Normal","Infinite"}));
     }
     if (option.key=="anybor_system_type") {
         // Default, Arcade Machine and, once the game's sets are known, one value per set.
@@ -578,6 +582,37 @@ void run(void) {
             check_label("anybor_coin_slots","Game-Defined (Shared)");
             check_label("anybor_lives","Game-Defined (3)");
             check_label("anybor_credits","Game-Defined (5)");
+            // The cheat options name the loaded game's own setting; an engine that
+            // reports nothing has every cheat off.
+            check_label("anybor_health","Game-Defined (Normal)");
+            check_label("anybor_energy","Game-Defined (Normal)");
+            check_label("anybor_implacable_march","Game-Defined (Disabled)");
+            check_label("anybor_multihit_glitch","Game-Defined (Disabled)");
+            check_label("anybor_touch_of_death","Game-Defined (Disabled)");
+            engine_game_cheats(OBOR_CHEAT_HEALTH|OBOR_CHEAT_IMPLACABLE|OBOR_CHEAT_TOD|OBOR_CHEAT_LIVES);
+            publish_system_type_sets();
+            check_label("anybor_health","Game-Defined (Infinite)");
+            check_label("anybor_energy","Game-Defined (Normal)");
+            check_label("anybor_implacable_march","Game-Defined (Enabled)");
+            check_label("anybor_multihit_glitch","Game-Defined (Disabled)");
+            check_label("anybor_touch_of_death","Game-Defined (Enabled)");
+            // A game's own infinite lives or credits are named instead of the amount.
+            check_label("anybor_lives","Game-Defined (Infinite)");
+            check_label("anybor_credits","Game-Defined (5)");
+            engine_game_cheats(OBOR_CHEAT_ENERGY|OBOR_CHEAT_MULTIHIT|OBOR_CHEAT_CREDITS);
+            publish_system_type_sets();
+            check_label("anybor_health","Game-Defined (Normal)");
+            check_label("anybor_energy","Game-Defined (Infinite)");
+            check_label("anybor_multihit_glitch","Game-Defined (Enabled)");
+            check_label("anybor_lives","Game-Defined (3)");
+            check_label("anybor_credits","Game-Defined (Infinite)");
+            // Repeating the same report declares nothing again.
+            {
+                const unsigned before=fixture.registrations;
+                engine_game_cheats(OBOR_CHEAT_ENERGY|OBOR_CHEAT_MULTIHIT|OBOR_CHEAT_CREDITS);
+                publish_system_type_sets();
+                assert(fixture.registrations==before);
+            }
             for (unsigned build : {7142u,7369u,7391u}) {
                 g_cheat_options=profile_cheat_options(build);
                 fixture.update_display();
@@ -593,6 +628,9 @@ void run(void) {
             check_label("anybor_coin_slots",NULL);
             check_label("anybor_lives",NULL);
             check_label("anybor_credits",NULL);
+            for (const char *key : {"anybor_health","anybor_energy","anybor_implacable_march",
+                                    "anybor_multihit_glitch","anybor_touch_of_death"})
+                check_label(key,NULL);
             for (bool visible : fixture.cheat_visible) assert(!visible);
             fixture.option_value=NULL;
             engine_sets_loaded(0,NULL,-1);

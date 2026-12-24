@@ -904,8 +904,13 @@ static int obor_bonus(void)
 #define OBOR_CREDIT_TEXT (obor_credits_option < 0 ? Tr("Free Play") : Tr("Credit %i"))
 #define OBOR_LIVES_SHOWN(n) (obor_lives_option < 0 && (n) > 0 ? 9 : (n))
 
+/* The cheats the game itself turns on, kept apart from the ones the options
+ * force, so the options can show the game's value. */
+static unsigned int obor_game_cheats;
+
 static void obor_cheat_apply(void)
 {
+    uint32_t assigned = 0;
     e_cheat_options menu = CHEAT_OPTIONS_NONE, active = CHEAT_OPTIONS_NONE, on = CHEAT_OPTIONS_NONE;
     if(obor_lives_option)
     {
@@ -923,33 +928,49 @@ static void obor_cheat_apply(void)
     {
         menu |= (CHEAT_OPTIONS_HEALTH_MENU);
         active |= (CHEAT_OPTIONS_HEALTH_ACTIVE);
-        on |= (CHEAT_OPTIONS_HEALTH_ACTIVE);
+        if(obor_health_option > 0) on |= (CHEAT_OPTIONS_HEALTH_ACTIVE);
     }
     if(obor_energy_option)
     {
         menu |= (CHEAT_OPTIONS_ENERGY_MENU);
         active |= (CHEAT_OPTIONS_ENERGY_ACTIVE);
-        on |= (CHEAT_OPTIONS_ENERGY_ACTIVE);
+        if(obor_energy_option > 0) on |= (CHEAT_OPTIONS_ENERGY_ACTIVE);
     }
-    if(obor_extra_cheats & OBOR_CHEAT_IMPLACABLE)
+    if((obor_extra_cheats | obor_extra_cheats_off) & OBOR_CHEAT_IMPLACABLE)
     {
         menu |= (CHEAT_OPTIONS_IMPLACABLE_MENU);
         active |= (CHEAT_OPTIONS_IMPLACABLE_ACTIVE);
-        on |= (CHEAT_OPTIONS_IMPLACABLE_ACTIVE);
+        if(obor_extra_cheats & OBOR_CHEAT_IMPLACABLE) on |= (CHEAT_OPTIONS_IMPLACABLE_ACTIVE);
     }
-    if(obor_extra_cheats & OBOR_CHEAT_MULTIHIT)
+    if((obor_extra_cheats | obor_extra_cheats_off) & OBOR_CHEAT_MULTIHIT)
     {
         menu |= (CHEAT_OPTIONS_MULTIHIT_MENU);
         active |= (CHEAT_OPTIONS_MULTIHIT_ACTIVE);
-        on |= (CHEAT_OPTIONS_MULTIHIT_ACTIVE);
+        if(obor_extra_cheats & OBOR_CHEAT_MULTIHIT) on |= (CHEAT_OPTIONS_MULTIHIT_ACTIVE);
     }
-    if(obor_extra_cheats & OBOR_CHEAT_TOD)
+    if((obor_extra_cheats | obor_extra_cheats_off) & OBOR_CHEAT_TOD)
     {
         menu |= (CHEAT_OPTIONS_TOD_MENU);
         active |= (CHEAT_OPTIONS_TOD_ACTIVE);
-        on |= (CHEAT_OPTIONS_TOD_ACTIVE);
+        if(obor_extra_cheats & OBOR_CHEAT_TOD) on |= (CHEAT_OPTIONS_TOD_ACTIVE);
     }
     global_config.cheats = (global_config.cheats & ~(menu | active)) | on;
+    if(obor_game_cheats & CHEAT_OPTIONS_LIVES_ACTIVE) assigned |= OBOR_CHEAT_LIVES;
+    if(obor_game_cheats & CHEAT_OPTIONS_CREDITS_ACTIVE) assigned |= OBOR_CHEAT_CREDITS;
+    if(obor_game_cheats & CHEAT_OPTIONS_HEALTH_ACTIVE) assigned |= OBOR_CHEAT_HEALTH;
+    if(obor_game_cheats & CHEAT_OPTIONS_ENERGY_ACTIVE) assigned |= OBOR_CHEAT_ENERGY;
+    if(obor_game_cheats & CHEAT_OPTIONS_IMPLACABLE_ACTIVE) assigned |= OBOR_CHEAT_IMPLACABLE;
+    if(obor_game_cheats & CHEAT_OPTIONS_MULTIHIT_ACTIVE) assigned |= OBOR_CHEAT_MULTIHIT;
+    if(obor_game_cheats & CHEAT_OPTIONS_TOD_ACTIVE) assigned |= OBOR_CHEAT_TOD;
+    obor_report_cheats(assigned);
+}
+
+/* The game has assigned the flags in changed: they are its own values, and the
+ * core options apply again at once, so no code runs with another state. */
+void obor_cheat_game_write(unsigned int changed)
+{
+    obor_game_cheats = (obor_game_cheats & ~changed) | (global_config.cheats & changed);
+    obor_cheat_apply();
 }
 
 int                 versusdamage		= 2;					// Used for setting mode. (ability to hit other players)
@@ -15385,7 +15406,7 @@ void lcmHandleCommandGlobalConfigCheats(const char* command_line)
     while(command_argument_reader_next(&reader, &value)) {
         global_config.cheats |= find_cheat_options_from_string(value);    
     }
-
+    obor_cheat_game_write(~0u);
 }
 
 /*

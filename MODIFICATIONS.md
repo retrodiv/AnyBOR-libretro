@@ -236,9 +236,14 @@ full ten seconds when no credits are left. Off leaves both unchanged.
 
 The DIP Switches options are read when content loads. Lives and Credits replace the
 per-mode values the engine reads when a game starts, which the join paths also
-use; Infinite and the Health and Energy options set the engine's own cheat
-state each frame and clear that cheat's menu entry, so the game's cheat menu
-lists only the cheats the options leave alone. Infinite Credits chosen with
+use; Infinite, the Health and Energy options and the Implacable March, Multihit
+Glitch and Touch of Death options set the engine's own cheat state on or off
+each frame and clear that cheat's menu entry, so the game's cheat menu lists
+only the cheats the options leave alone. In engines where a game can write the
+cheat flags (the global config command of the models list and the global config
+script property), the options apply again right after each write, and the flags
+the game writes are kept apart and handed to the core for the Game-Defined
+labels. Infinite Credits chosen with
 the Credits option makes the player slots and the continue prompt draw Free Play
 in place of the credits text, and Infinite Lives chosen with the Lives option
 keeps every joined player at 9 lives and draws 9; the game's own cheat keeps
