@@ -1792,6 +1792,16 @@
       "ci": "shared"
     },
     {
+      "id": "test_list_names",
+      "memory_mib": 1024,
+      "seconds": 600,
+      "command": [
+        "python3",
+        "tools/test_list_names.py"
+      ],
+      "ci": "shared"
+    },
+    {
       "id": "test_platform_scan_skip",
       "memory_mib": 1024,
       "seconds": 600,

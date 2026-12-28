@@ -44,13 +44,71 @@ static uint64_t strhash(const char *s) {
 }
 
 /*
- * Caskey, Damon V.
- * 2026-07-29 - Reworked original implementation
- * by Anallyst, circa 2011.
+ * The name table: one block of (hash, node) slots, open
+ * addressing with linear probing. A script array is a List,
+ * and most have few names: a lookup reads the slot, then the
+ * node, where the 1024-entry bucket directory took one more
+ * block for each of directory, bucket and node array.
  *
- * Adds a named node to the list's string hash
- * index. Uses cached 64-bit FNV-1a hashes and
- * bucket-based collision handling.
+ * Nodes of the same name are found in the order they were
+ * added. Probing keeps that order: a later one lies further
+ * along, and growing and removing never swap two of them.
+ *
+ * Replaces the bucket directory of Damon V. Caskey's
+ * 2026-07-29 rework of the implementation by Anallyst,
+ * circa 2011; hash and cached name_hash are unchanged.
+ */
+static void name_table_put(NameSlot *slots, size_t size, uint64_t hash, Node *node) {
+    const size_t mask = size - 1;
+    size_t i = hash & mask;
+
+    while(slots[i].node) {
+        i = (i + 1) & mask;
+    }
+
+    slots[i].hash = hash;
+    slots[i].node = node;
+}
+
+static void name_table_grow(List *list) {
+    const size_t old_size = list->names_size;
+    const size_t size = old_size ? old_size * 2 : LIST_NAME_TABLE_INITIAL_SIZE;
+    NameSlot *old = list->names;
+    NameSlot *slots = calloc(size, sizeof(*slots));
+
+    assert(slots != NULL);
+
+    if(old) {
+        /*
+         * From the slot after an empty one, so that a run
+         * of slots that wraps around is read from its start.
+         * At most half of the table is in use: there is one.
+         */
+        size_t start = 0;
+
+        while(old[start].node) {
+            start++;
+        }
+
+        for(size_t n = 1; n <= old_size; n++) {
+            const NameSlot *slot = &old[(start + n) & (old_size - 1)];
+
+            if(slot->node) {
+                name_table_put(slots, size, slot->hash, slot->node);
+            }
+        }
+
+        free(old);
+    }
+
+    list->names = slots;
+    list->names_size = size;
+}
+
+/*
+ * Adds a named node to the list's name table and caches
+ * its hash on the node. Lists containing only unnamed
+ * entries never allocate the table.
  */
 void List_AddHash(List *list, Node *node) {
 #ifdef DEBUG
@@ -64,72 +122,20 @@ void List_AddHash(List *list, Node *node) {
         return;
     }
 
-    /*
-     * Allocate the bucket directory on the 
-     * first named insertion. Lists containing 
-     * only unnamed entries never pay this cost.
-     */
-    if(!list->buckets) {
-        list->buckets = calloc(LIST_STRING_HASH_BUCKET_COUNT, sizeof(*list->buckets));
+    node->name_hash = strhash(node->name);
 
-        assert(list->buckets != NULL);
+    if((list->names_used + 1) * 2 > list->names_size) {
+        name_table_grow(list);
     }
 
-    /*
-     * Cache the full hash on the node. The low 
-     * bits select the bucket, while lookups compare 
-     * the complete cached hash.
-     */
-    const uint64_t hash = strhash(node->name);
-    node->name_hash = hash;
-    
-    const size_t hash_bucket = hash & LIST_STRING_HASH_BUCKET_MASK;
-    Bucket *bucket = list->buckets[hash_bucket];
-
-    /*
-     * Allocate individual buckets only when 
-     * they receive an entry.
-     */
-    if(!bucket) {
-        bucket = calloc(1, sizeof(*bucket));
-        assert(bucket != NULL);
-
-        bucket->nodes = calloc(LIST_STRING_HASH_BUCKET_INITIAL_SIZE, sizeof(*bucket->nodes));
-
-        assert(bucket->nodes != NULL);
-        bucket->size = LIST_STRING_HASH_BUCKET_INITIAL_SIZE;
-        list->buckets[hash_bucket] = bucket;
-    }
-
-    /*
-     * Grow unusually crowded buckets geometrically.
-     */
-    const size_t capacity = bucket->size;
-
-    assert(bucket->used <= capacity);
-
-    if(bucket->used == capacity) {
-
-        Node **expanded_nodes = realloc(bucket->nodes, sizeof(*bucket->nodes) * (capacity * 2));
-        assert(expanded_nodes != NULL);
-
-        bucket->nodes = expanded_nodes;
-        bucket->size = capacity * 2;
-    }
-
-    bucket->nodes[bucket->used] = node;
-    bucket->used++;
+    name_table_put(list->names, list->names_size, node->name_hash, node);
+    list->names_used++;
 }
 
 /*
- * Caskey, Damon V.
- * 2026-07-29 - Reworked original implementation
- * by Anallyst, circa 2011.
- *
- * Removes a named node from the list's string hash
- * index. Compacts the bucket array to keep occupied
- * entries contiguous and preserve insertion order.
- * Empty bucket storage is retained for later reuse.
+ * Removes a named node from the list's name table. The
+ * slots after it move back where they may, so no lookup
+ * stops early and no marker of a removed entry is needed.
  */
 void List_RemoveHash(List *list, Node *node) {
 #ifdef DEBUG
@@ -139,71 +145,55 @@ void List_RemoveHash(List *list, Node *node) {
     assert(node);
 
     /*
-     * Unnamed nodes are never added to the string
-     * hash index and require no removal.
+     * Unnamed nodes are never added to the table
+     * and require no removal.
      */
     if(!node->name) {
         return;
     }
 
-    /*
-     * Use the cached hash to locate the bucket without
-     * hashing the node's name again.
-     */
-    const size_t hash_bucket = node->name_hash & LIST_STRING_HASH_BUCKET_MASK;
+    assert(list->names != NULL);
 
-    assert(list->buckets != NULL);
-
-    Bucket *bucket = list->buckets[hash_bucket];
-
-    assert(bucket != NULL);
-    assert(bucket->used > 0);
+    NameSlot *slots = list->names;
+    const size_t mask = list->names_size - 1;
+    size_t hole = node->name_hash & mask;
 
     /*
-     * Locate the exact node by pointer identity. Several
-     * nodes may occupy the same bucket or use the same name.
+     * Locate the exact node by pointer identity: several
+     * nodes may use the same name.
      */
-    for(size_t i = 0; i < bucket->used; i++) {
-        if(node == bucket->nodes[i]) {
-            /*
-             * Reduce the occupied count, then move subsequent
-             * entries down to close the removed node's slot.
-             * memmove() safely handles the overlapping ranges.
-             */
-            bucket->used--;
+    while(slots[hole].node != node) {
+        /*
+         * Reaching an empty slot means the linked list and
+         * its name table have become inconsistent.
+         */
+        assert(slots[hole].node && "node missing from name table");
 
-            if(i < bucket->used) {
-                memmove(bucket->nodes + i, bucket->nodes + i + 1, sizeof(*bucket->nodes) * (bucket->used - i));
-            }
-
-            /*
-             * Clear the now-unused final slot. Bucket storage
-             * remains allocated so later insertions can reuse it.
-             */
-            bucket->nodes[bucket->used] = NULL;
+        if(!slots[hole].node) {
             return;
+        }
+
+        hole = (hole + 1) & mask;
+    }
+
+    for(size_t i = (hole + 1) & mask; slots[i].node; i = (i + 1) & mask) {
+        /*
+         * An entry may fill the hole when its own first
+         * slot is not between the hole and where it is.
+         */
+        if(((i - slots[i].hash) & mask) >= ((i - hole) & mask)) {
+            slots[hole] = slots[i];
+            hole = i;
         }
     }
 
-    /*
-     * Reaching this point means the linked list and its
-     * string hash index have become inconsistent.
-     */
-    assert(0 && "node missing from string hash bucket");
+    slots[hole].node = NULL;
+    list->names_used--;
 }
 
 /*
- * Caskey, Damon V.
- * 2026-07-29 - Reworked original implementation
- * by Anallyst, circa 2011.
- *
- * Releases all memory owned by the list's string
- * hash index. Frees each bucket's node-pointer
- * array, each bucket, and the bucket directory.
- *
- * This function does not free the referenced Nodes,
- * their names, or their values. Those remain under
- * the ownership of the parent List.
+ * Releases the list's name table. The Nodes, their names
+ * and their values stay with the List.
  */
 void List_FreeHashes(List *list)
 {
@@ -211,33 +201,10 @@ void List_FreeHashes(List *list)
     chklist((List *)list);
 #endif
 
-    /*
-     * The bucket directory is allocated lazily, so
-     * lists without named entries have nothing to free.
-     */
-    if(!list->buckets) {
-        return;
-    }
-
-    /*
-     * Release each allocated bucket. Unused directory
-     * positions remain NULL and require no cleanup.
-     */
-    for(size_t i = 0; i < LIST_STRING_HASH_BUCKET_COUNT; i++)  {
-        Bucket *bucket = list->buckets[i];
-
-        if(bucket) {
-            free(bucket->nodes);
-            free(bucket);
-        }
-    }
-
-    /*
-     * Release the bucket directory and clear its pointer
-     * to prevent stale access or accidental double-free.
-     */
-    free(list->buckets);
-    list->buckets = NULL;
+    free(list->names);
+    list->names = NULL;
+    list->names_size = 0;
+    list->names_used = 0;
 }
 
 /*
@@ -477,7 +444,9 @@ void List_Init(List *list)
     list->mindices = NULL;
 #endif
 #ifdef USE_STRING_HASHES
-    list->buckets = NULL;
+    list->names = NULL;
+    list->names_size = 0;
+    list->names_used = 0;
 #endif
 #ifdef DEBUG
     list->initdone = 1;
@@ -1146,22 +1115,18 @@ Node *List_GetNodeByName(List *list, const char *name)
     }
 
 #ifdef USE_STRING_HASHES
-    uint64_t hash;
-    size_t i;
-    size_t h;
-
-    hash = strhash(name);
-    h = hash & LIST_STRING_HASH_BUCKET_MASK;
-    if (!list->buckets || !list->buckets[h])
+    if (!list->names)
     {
-        return 0;
+        return NULL;
     }
-    for(i = 0; i < list->buckets[h]->used; i++)
+
+    const uint64_t hash = strhash(name);
+    const size_t mask = list->names_size - 1;
+
+    for(size_t i = hash & mask; list->names[i].node; i = (i + 1) & mask)
     {
-        nptr = list->buckets[h]->nodes[i];
-        if(nptr
-           && nptr->name_hash == hash
-           && strcmp(name, nptr->name) == 0)
+        nptr = list->names[i].node;
+        if(list->names[i].hash == hash && strcmp(name, nptr->name) == 0)
         {
             return nptr;
         }
