@@ -82,9 +82,10 @@ int obor_log_files_suppressed OBOR_RUNTIME;
  * credit while a level is played and the continue countdown keeps its full
  * length); never part of a savestate. */
 int obor_allow_credits OBOR_RUNTIME;
-/* Credit-button press edges, one per port, set when the host reports the
- * button and cleared when the engine takes the press. */
-static unsigned char credit_edge[4] OBOR_RUNTIME;
+/* Credit-button presses the engine has not taken yet, one count per port.
+ * Part of a savestate, like obor_pad: in an arcade machine a coin can wait
+ * here for several frames. */
+static unsigned char credit_presses[4];
 /* DIP Switches options (0 = the game's own behaviour); never part of a savestate.
  * Lives and credits: 1..9 replace the per-set value, -1 = infinite cheat.
  * Health and energy: 1 = infinite cheat. */
@@ -145,9 +146,9 @@ void obor_report_set(int32_t index)
  * port's credit button, 0 when the option is Off or nothing was pressed. */
 int obor_credit_take(int player)
 {
-    if (!obor_allow_credits || player < 0 || player > 3 || !credit_edge[player])
+    if (!obor_allow_credits || player < 0 || player > 3 || !credit_presses[player])
         return 0;
-    credit_edge[player] = 0;
+    credit_presses[player]--;
     return 1;
 }
 static void (*game_log_write)(const char *text, uint32_t length) OBOR_RUNTIME;
@@ -1024,9 +1025,16 @@ void obor_get_video(const uint32_t **pixels, int32_t *width, int32_t *height,
 void obor_set_button(int32_t player, int32_t button, int32_t down)
 {
     if (player >= 0 && player < 4 && button >= 0 && button < 16) {
-        /* the host reports every button each frame: a press lasts one frame */
-        if (button == OBOR_BTN_CREDIT)
-            credit_edge[player] = (unsigned char)(down && !obor_pad[player][button]);
+        /* the host reports every button each frame: a press lasts one frame.
+         * In an arcade machine it is a coin and waits until the engine takes
+         * it: the loading screens show frames without reading the input. */
+        if (button == OBOR_BTN_CREDIT) {
+            int press = down && !obor_pad[player][button];
+            if (!obor_system_type)
+                credit_presses[player] = (unsigned char)press;
+            else if (press && credit_presses[player] < 99)
+                credit_presses[player]++;
+        }
         obor_pad[player][button] = (unsigned char)(down ? 1 : 0);
     }
 }
