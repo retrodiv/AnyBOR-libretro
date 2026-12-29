@@ -23,7 +23,9 @@
  * with the mask the original released first, to the drawing queue's deferred
  * release. In the 8028-fab profile only, add the rumble(player, msec) script
  * function and openborvariant("credit_mode"), contributed by zanac in
- * AnyBOR-libretro pull requests 24 and 29.
+ * AnyBOR-libretro pull requests 24 and 29. In the same profile only, add the
+ * getglobalvarat(), setglobalvarat(), getlocalvarat() and setlocalvarat() script
+ * functions, contributed by zanac.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/8028.md
  * at the source repository root. Original notices follow below.
@@ -1331,6 +1333,122 @@ slv_error:
     return E_FAIL;
 }
 //clearlocalvar();
+/* AnyBOR, 8028-fab only: getglobalvarat(name, index), setglobalvarat(name, index,
+   value), getlocalvarat(name, index) and setlocalvarat(name, index, value) use the
+   variable that getglobalvar(name + index) and the others name: the same variable,
+   so the two forms can be mixed. An integer or a pointer is written after the name
+   here, without a new string in the string cache; anything else, and a very long
+   name, goes through the script's own +. */
+static char *obor_name_at(ScriptVariant **varlist, char *buffer, size_t size)
+{
+    char digits[24];
+    const char *name;
+    size_t length, count = 0;
+    uintptr_t rest;
+
+    if(varlist[0]->vt != VT_STR)
+    {
+        return NULL;
+    }
+    name = StrCache_Get(varlist[0]->strVal);
+    length = strlen(name);
+    if((varlist[1]->vt != VT_INTEGER && varlist[1]->vt != VT_PTR)
+       || length + sizeof(digits) + 2 > size)
+    {
+        ScriptVariant *joined = ScriptVariant_Add(varlist[0], varlist[1]);
+        return joined->vt == VT_STR ? StrCache_Get(joined->strVal) : NULL;
+    }
+    memcpy(buffer, name, length);
+    if(varlist[1]->vt == VT_PTR)
+    {
+        buffer[length++] = '#';
+        rest = (uintptr_t)varlist[1]->ptrVal;
+    }
+    else if(varlist[1]->lVal < 0)
+    {
+        buffer[length++] = '-';
+        rest = (uintptr_t)0 - (uintptr_t)varlist[1]->lVal;
+    }
+    else
+    {
+        rest = (uintptr_t)varlist[1]->lVal;
+    }
+    do
+    {
+        digits[count++] = (char)('0' + rest % 10);
+        rest /= 10;
+    }
+    while(rest);
+    while(count)
+    {
+        buffer[length++] = digits[--count];
+    }
+    buffer[length] = '\0';
+    return buffer;
+}
+
+static HRESULT obor_getvarat(Varlist *vars, const char *function, ScriptVariant **varlist,
+                             ScriptVariant **pretvar, int paramCount)
+{
+    char buffer[128];
+    char *name = paramCount == 2 ? obor_name_at(varlist, buffer, sizeof(buffer)) : NULL;
+    ScriptVariant *found;
+
+    if(!name)
+    {
+        printf("%s(name, index): a string and an index are required.\n", function);
+        *pretvar = NULL;
+        return E_FAIL;
+    }
+    found = Varlist_GetByName(vars, name);
+    if(found)
+    {
+        ScriptVariant_Copy(*pretvar, found);
+    }
+    else
+    {
+        ScriptVariant_Clear(*pretvar);
+    }
+    return S_OK;
+}
+
+static HRESULT obor_setvarat(Varlist *vars, const char *function, ScriptVariant **varlist,
+                             ScriptVariant **pretvar, int paramCount)
+{
+    char buffer[128];
+    char *name = paramCount == 3 ? obor_name_at(varlist, buffer, sizeof(buffer)) : NULL;
+
+    if(!name)
+    {
+        printf("%s(name, index, value): a string, an index and a value are required.\n", function);
+        *pretvar = NULL;
+        return E_FAIL;
+    }
+    ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+    (*pretvar)->lVal = (LONG)Varlist_SetByName(vars, name, varlist[2]);
+    return S_OK;
+}
+
+HRESULT openbor_getglobalvarat(ScriptVariant **varlist, ScriptVariant **pretvar, int paramCount)
+{
+    return obor_getvarat(&global_var_list, "getglobalvarat", varlist, pretvar, paramCount);
+}
+
+HRESULT openbor_setglobalvarat(ScriptVariant **varlist, ScriptVariant **pretvar, int paramCount)
+{
+    return obor_setvarat(&global_var_list, "setglobalvarat", varlist, pretvar, paramCount);
+}
+
+HRESULT openbor_getlocalvarat(ScriptVariant **varlist, ScriptVariant **pretvar, int paramCount)
+{
+    return obor_getvarat(pcurrentscript->varlist, "getlocalvarat", varlist, pretvar, paramCount);
+}
+
+HRESULT openbor_setlocalvarat(ScriptVariant **varlist, ScriptVariant **pretvar, int paramCount)
+{
+    return obor_setvarat(pcurrentscript->varlist, "setlocalvarat", varlist, pretvar, paramCount);
+}
+
 HRESULT system_clearlocalvar(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount)
 {
     *pretvar = NULL;

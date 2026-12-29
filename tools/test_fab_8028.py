@@ -106,11 +106,14 @@ class FabHookGatingTests(unittest.TestCase):
         self.assertRegex(cache, r'request_read_pakblock = -1;\s*if\(\(obor_profile_is_fab\(\) \|\| filecache_blocked_reader_urgent\)\)')
         self.assertIn('((obor_profile_is_fab() || filecache_blocked_reader_urgent) && request_read_pakblock >= 0))', cache)
 
-    def test_rumble_is_registered_in_the_profile_only(self):
+    def test_script_functions_are_registered_in_the_profile_only(self):
         index = read('source/openborscript/index.c')
-        self.assertRegex(index, r'if\(obor_profile_is_fab\(\)\)\s*\{\s*List_InsertAfter\(&theFunctionList, '
-                                r'\(void \*\)openbor_rumble, "rumble"\);\s*\}')
-        self.assertEqual(index.count('(void *)openbor_rumble, "rumble"'), 1)
+        block = between(index, 'if(obor_profile_is_fab())', '\n    }')
+        for name in ('rumble', 'getglobalvarat', 'setglobalvarat', 'getlocalvarat', 'setlocalvarat'):
+            entry = 'List_InsertAfter(&theFunctionList, (void *)openbor_%s, "%s");' % (name, name)
+            self.assertIn(entry, block)
+            self.assertEqual(index.count(entry), 1)
+            self.assertIn('return "%s";' % name, index)
 
     def test_credit_mode_is_outside_the_engine_name_list(self):
         script = read('openborscript.c')
@@ -457,6 +460,128 @@ class ScriptFunctionTests(unittest.TestCase):
         value = between(script, 'if(index == SYSTEM_PROPERTY_THE_END && obor_profile_is_fab())', 'return 1;\n    }')
         source = SCRIPT_HARNESS.replace('RUMBLE_CODE', rumble).replace('NAME_CODE', name).replace('VALUE_CODE', value)
         self.assertEqual(compile_and_run(self, source, 'fab_script')['status'], 'PASS')
+
+
+INDEXED_HARNESS = r'''
+#include <inttypes.h>
+#include <stdio.h>
+#include <string.h>
+#define VT_EMPTY 0
+#define VT_INTEGER 1
+#define VT_DECIMAL 2
+#define VT_STR 3
+#define VT_PTR 4
+typedef int32_t LONG;
+typedef int HRESULT;
+#define S_OK 0
+#define E_FAIL (-1)
+#define NAME_MAX_TEST 400
+typedef struct { int vt; LONG lVal; double dblVal; void *ptrVal; int strVal; } ScriptVariant;
+typedef struct { char name[NAME_MAX_TEST]; ScriptVariant value; int used, sets; } Varlist;
+static char strings[2][NAME_MAX_TEST];      /* 0: the name, 1: what the script's + makes */
+static int additions;
+static char *StrCache_Get(int index) { return strings[index]; }
+static void ScriptVariant_ChangeType(ScriptVariant *v, int type) { v->vt = type; }
+static void ScriptVariant_Clear(ScriptVariant *v) { v->vt = VT_EMPTY; }
+static void ScriptVariant_Copy(ScriptVariant *to, ScriptVariant *from) { *to = *from; }
+/* the text of ScriptVariant_GetStringView() */
+static void add_text(char *out, ScriptVariant *name, ScriptVariant *index)
+{
+    char text[400];
+    switch(index->vt) {
+    case VT_INTEGER: snprintf(text, sizeof(text), "%ld", (long)index->lVal); break;
+    case VT_DECIMAL: snprintf(text, sizeof(text), "%lf", index->dblVal); break;
+    case VT_PTR: snprintf(text, sizeof(text), "#%" PRIuPTR, (uintptr_t)index->ptrVal); break;
+    default: snprintf(text, sizeof(text), "<VT_EMPTY> Unitialized"); break;
+    }
+    strcpy(out, strings[name->strVal]);
+    strcat(out, text);
+}
+static ScriptVariant *ScriptVariant_Add(ScriptVariant *name, ScriptVariant *index)
+{
+    static ScriptVariant joined = { VT_STR, 0, 0, NULL, 1 };
+    additions++;
+    add_text(strings[1], name, index);
+    return &joined;
+}
+/* one variable */
+static ScriptVariant *Varlist_GetByName(Varlist *vars, char *name)
+{ return vars->used && !strcmp(vars->name, name) ? &vars->value : NULL; }
+static int Varlist_SetByName(Varlist *vars, char *name, ScriptVariant *value)
+{ strcpy(vars->name, name); vars->value = *value; vars->used = 1; vars->sets++; return 1; }
+static Varlist global_var_list, locals;
+static struct { Varlist *varlist; } script = { &locals }, *pcurrentscript = &script;
+VARS_CODE
+static int failures;
+#define CHECK(x) do { if(!(x)) { failures++; fprintf(stderr, "line %d\n", __LINE__); } } while(0)
+static void check_name(ScriptVariant *index, int long_way)
+{
+    ScriptVariant name = { VT_STR, 0, 0, NULL, 0 }, value = { VT_INTEGER, 42, 0, NULL, 0 }, ret;
+    ScriptVariant *get[2] = { &name, index }, *set[3] = { &name, index, &value }, *pret;
+    char expected[NAME_MAX_TEST];
+    add_text(expected, &name, index);
+    memset(&global_var_list, 0, sizeof(global_var_list));
+    memset(&locals, 0, sizeof(locals));
+    additions = 0;
+    pret = &ret; CHECK(openbor_getglobalvarat(get, &pret, 2) == S_OK && ret.vt == VT_EMPTY);
+    pret = &ret; CHECK(openbor_setglobalvarat(set, &pret, 3) == S_OK && ret.vt == VT_INTEGER && ret.lVal == 1);
+    CHECK(!strcmp(global_var_list.name, expected) && !locals.used);
+    pret = &ret; CHECK(openbor_getglobalvarat(get, &pret, 2) == S_OK && ret.vt == VT_INTEGER && ret.lVal == 42);
+    pret = &ret; CHECK(openbor_getlocalvarat(get, &pret, 2) == S_OK && ret.vt == VT_EMPTY);
+    value.lVal = 7;
+    pret = &ret; CHECK(openbor_setlocalvarat(set, &pret, 3) == S_OK && !strcmp(locals.name, expected));
+    pret = &ret; CHECK(openbor_getlocalvarat(get, &pret, 2) == S_OK && ret.lVal == 7);
+    CHECK(global_var_list.value.lVal == 42);
+    CHECK(additions == (long_way ? 6 : 0));
+}
+int main(void)
+{
+    static const LONG numbers[] = { 0, 1, 9, 10, 123, -1, -10, INT32_MAX, INT32_MIN };
+    ScriptVariant name = { VT_STR, 0, 0, NULL, 0 }, index = { VT_INTEGER, 0, 0, NULL, 0 }, ret;
+    ScriptVariant *args[3] = { &name, &index, &index }, *pret;
+    unsigned i, length;
+    for(length = 0; length < 200; length++) {
+        memset(strings[0], 'n', length); strings[0][length] = 0;
+        for(i = 0; i < sizeof(numbers) / sizeof(*numbers); i++) {
+            index.vt = VT_INTEGER; index.lVal = numbers[i];
+            check_name(&index, length + 26 > 128);
+        }
+        index.vt = VT_PTR;
+        index.ptrVal = &index; check_name(&index, length + 26 > 128);
+        index.ptrVal = (void *)UINTPTR_MAX; check_name(&index, length + 26 > 128);
+        index.ptrVal = NULL; check_name(&index, length + 26 > 128);
+        index.vt = VT_DECIMAL; index.dblVal = 1.5; check_name(&index, 1);
+        index.vt = VT_EMPTY; check_name(&index, 1);
+    }
+    /* what they refuse: another count of arguments, a name that is no string */
+    index.vt = VT_INTEGER; index.lVal = 1; strcpy(strings[0], "n");
+    pret = &ret; CHECK(openbor_getglobalvarat(args, &pret, 1) == E_FAIL && !pret);
+    pret = &ret; CHECK(openbor_getglobalvarat(args, &pret, 3) == E_FAIL && !pret);
+    pret = &ret; CHECK(openbor_setglobalvarat(args, &pret, 2) == E_FAIL && !pret);
+    pret = &ret; CHECK(openbor_setlocalvarat(args, &pret, 4) == E_FAIL && !pret);
+    name.vt = VT_INTEGER;
+    pret = &ret; CHECK(openbor_getlocalvarat(args, &pret, 2) == E_FAIL && !pret);
+    pret = &ret; CHECK(openbor_setlocalvarat(args, &pret, 3) == E_FAIL && !pret);
+    printf("{\"status\":\"%s\"}\n", failures ? "FAIL" : "PASS");
+    return failures != 0;
+}
+'''
+
+
+class IndexedVariableTests(unittest.TestCase):
+    def test_they_use_the_variable_of_the_name_and_index_joined_by_the_script(self):
+        script = read('openborscript.c')
+        code = between(script, 'static char *obor_name_at(', 'HRESULT system_clearlocalvar(').rsplit('\n', 1)[0]
+        code = code.replace('        printf(', '        if(0) printf(')
+        result = compile_and_run(self, INDEXED_HARNESS.replace('VARS_CODE', code), 'indexed')
+        self.assertEqual(result['status'], 'PASS')
+
+    def test_the_original_functions_are_unchanged(self):
+        script = read('openborscript.c')
+        for name in ('getglobalvar', 'getlocalvar'):
+            self.assertIn('paramCount != 1', between(script, 'HRESULT system_%s(' % name, '\n}\n'))
+        for name in ('setglobalvar', 'setlocalvar'):
+            self.assertIn('paramCount < 2', between(script, 'HRESULT system_%s(' % name, '\n}\n'))
 
 
 class IndexEquivalenceTests(unittest.TestCase):

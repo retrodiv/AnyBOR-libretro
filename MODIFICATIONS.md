@@ -2209,6 +2209,12 @@ were contributed by zanac in
 [pull request 24](https://github.com/retrodiv/AnyBOR-libretro/pull/24) and
 [pull request 29](https://github.com/retrodiv/AnyBOR-libretro/pull/29).
 
+`getglobalvarat(name, index)`, `setglobalvarat(name, index, value)`,
+`getlocalvarat(name, index)` and `setlocalvarat(name, index, value)` use the
+variable that `getglobalvar(name + index)` and the others use: the same variable,
+so a script can mix the two forms. They do not make a new string for the name.
+The original functions are unchanged.
+
 ## File cache blocked reader
 
 A PAK read that the file cache cannot satisfy asks the cache for the block and

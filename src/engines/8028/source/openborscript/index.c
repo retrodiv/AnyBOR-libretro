@@ -807,6 +807,22 @@ const char *Script_GetFunctionName(void *functionRef)
     {
         return "rumble";
     }
+    else if (functionRef == ((void *)openbor_getglobalvarat))
+    {
+        return "getglobalvarat";
+    }
+    else if (functionRef == ((void *)openbor_setglobalvarat))
+    {
+        return "setglobalvarat";
+    }
+    else if (functionRef == ((void *)openbor_getlocalvarat))
+    {
+        return "getlocalvarat";
+    }
+    else if (functionRef == ((void *)openbor_setlocalvarat))
+    {
+        return "setlocalvarat";
+    }
     else if (functionRef == ((void *)openbor_jumptobranch))
     {
         return "jumptobranch";
@@ -1915,6 +1931,10 @@ void Script_LoadSystemFunctions()
     if(obor_profile_is_fab())
     {
         List_InsertAfter(&theFunctionList, (void *)openbor_rumble, "rumble");
+        List_InsertAfter(&theFunctionList, (void *)openbor_getglobalvarat, "getglobalvarat");
+        List_InsertAfter(&theFunctionList, (void *)openbor_setglobalvarat, "setglobalvarat");
+        List_InsertAfter(&theFunctionList, (void *)openbor_getlocalvarat, "getlocalvarat");
+        List_InsertAfter(&theFunctionList, (void *)openbor_setlocalvarat, "setlocalvarat");
     }
 
     //printf("Done!\n");
