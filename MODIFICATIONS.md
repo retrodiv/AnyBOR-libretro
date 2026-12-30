@@ -2217,6 +2217,13 @@ were contributed by zanac in
 [pull request 24](https://github.com/retrodiv/AnyBOR-libretro/pull/24) and
 [pull request 29](https://github.com/retrodiv/AnyBOR-libretro/pull/29).
 
+The profile also has `getglobalvarat(name, index)`, `setglobalvarat(name, index,
+value)`, `getlocalvarat(name, index)` and `setlocalvarat(name, index, value)`.
+They use the variable that `getglobalvar(name + index)` and the others use, so a
+script can mix the two forms, without making a new string for the name. The
+original functions are unchanged. zanac contributed them in
+[pull request 37](https://github.com/retrodiv/AnyBOR-libretro/pull/37).
+
 ## File cache blocked reader
 
 A PAK read that the file cache cannot satisfy asks the cache for the block and

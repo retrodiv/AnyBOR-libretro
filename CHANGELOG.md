@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.141
+
+- The v4.0 8028-fab profile adds the script functions `getglobalvarat(name,
+  index)`, `setglobalvarat(name, index, value)`, `getlocalvarat(name, index)`
+  and `setlocalvarat(name, index, value)`. They use the variable of
+  `name + index`, faster.
+- This change is based on zanac's contribution in
+  [pull request 37](https://github.com/retrodiv/AnyBOR-libretro/pull/37).
+
 ## 0.3.140
 
 - Games whose scripts keep many variables or arrays run faster: looking up a

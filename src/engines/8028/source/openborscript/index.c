@@ -6,6 +6,8 @@
  * Register native functions according to each logical profile's upstream
  * API. In the 8028-fab profile only, add the rumble(player, msec) script
  * function, contributed by zanac in AnyBOR-libretro pull requests 24 and 29.
+ * In the same profile only, add getglobalvarat(), setglobalvarat(),
+ * getlocalvarat() and setlocalvarat(), based on zanac's pull request 37.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/8028.md
  * at the source repository root. Original notices follow below.
@@ -806,6 +808,22 @@ const char *Script_GetFunctionName(void *functionRef)
     else if (functionRef == ((void *)openbor_rumble))
     {
         return "rumble";
+    }
+    else if (functionRef == ((void *)openbor_getglobalvarat))
+    {
+        return "getglobalvarat";
+    }
+    else if (functionRef == ((void *)openbor_setglobalvarat))
+    {
+        return "setglobalvarat";
+    }
+    else if (functionRef == ((void *)openbor_getlocalvarat))
+    {
+        return "getlocalvarat";
+    }
+    else if (functionRef == ((void *)openbor_setlocalvarat))
+    {
+        return "setlocalvarat";
     }
     else if (functionRef == ((void *)openbor_jumptobranch))
     {
@@ -1915,6 +1933,10 @@ void Script_LoadSystemFunctions()
     if(obor_profile_is_fab())
     {
         List_InsertAfter(&theFunctionList, (void *)openbor_rumble, "rumble");
+        List_InsertAfter(&theFunctionList, (void *)openbor_getglobalvarat, "getglobalvarat");
+        List_InsertAfter(&theFunctionList, (void *)openbor_setglobalvarat, "setglobalvarat");
+        List_InsertAfter(&theFunctionList, (void *)openbor_getlocalvarat, "getlocalvarat");
+        List_InsertAfter(&theFunctionList, (void *)openbor_setlocalvarat, "setlocalvarat");
     }
 
     //printf("Done!\n");
