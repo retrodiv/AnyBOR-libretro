@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.139
+
+- In an arcade machine, coins inserted while the engine is loading are no
+  longer lost: they are counted when the game reads the controls again, and a
+  saved state keeps the ones still waiting.
+- This change is based on zanac's contribution in
+  [pull request 35](https://github.com/retrodiv/AnyBOR-libretro/pull/35).
+
 ## 0.3.138
 
 - Fix a compiler warning in the `.controls` support that stopped test builds

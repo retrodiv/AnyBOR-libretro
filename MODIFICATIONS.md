@@ -233,6 +233,8 @@ The Allow Inserting Coins option (Off by default) lets each coin add one credit
 to the shared pool, or to the pressing player's credits when the game keeps
 them separate, while a level is played, and keeps the continue countdown at its
 full ten seconds when no credits are left. Off leaves both unchanged.
+In an arcade machine a coin waits until the engine reads it, up to 99 per
+player, and is part of a savestate; loading screens do not lose it.
 
 The DIP Switches options are read when content loads. Lives and Credits replace the
 per-mode values the engine reads when a game starts, which the join paths also

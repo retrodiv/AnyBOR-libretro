@@ -297,6 +297,11 @@ of the v4.0 8028-fab profile are based on zanac's contributions in
 [pull request 24](https://github.com/retrodiv/AnyBOR-libretro/pull/24) and
 [pull request 29](https://github.com/retrodiv/AnyBOR-libretro/pull/29).
 
+Keeping the coins of an arcade machine waiting while the engine does not read
+the controls, and `tools/test_credit_presses.py`, are based on zanac's
+contribution in
+[pull request 35](https://github.com/retrodiv/AnyBOR-libretro/pull/35).
+
 The fixed Linux ARM64 module base in the build tooling and the Linux memory
 headroom in the allocator adapt changes cjom made in the REG-Linux fork:
 [`5c20f988326cc3184b0068ff49579ede14d38240`](https://github.com/REG-Linux/AnyBOR-libretro/commit/5c20f988326cc3184b0068ff49579ede14d38240)
