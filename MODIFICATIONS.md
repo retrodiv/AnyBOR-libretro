@@ -162,6 +162,12 @@ The newest source tree places the player array in aligned storage. The PE linker
 allocates its tentative common symbol at a four-byte boundary even though
 compiled menu code reads it with a 16-byte SIMD operand.
 
+The names of a script list are indexed by one open-addressed table of (hash,
+node) slots, 8 at the first name and doubled when more than half are in use.
+Nodes of the same name are found in the order they were added, so scripts get the
+same answers. The design was contributed by zanac in
+[pull request 36](https://github.com/retrodiv/AnyBOR-libretro/pull/36).
+
 The platform implementation is shared under
 [`src/port/libretro/`](src/port/libretro). It replaces standalone host backends
 with frontend video, audio, controls and timing; its files are catalogued below.

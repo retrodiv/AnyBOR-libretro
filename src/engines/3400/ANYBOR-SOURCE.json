@@ -841,21 +841,23 @@
       "upstream_sha256": "8c107f1a5ae6bb7a8891fe40061875ba9fb96a7b382ad4e06b139f7861f4bdc9"
     },
     "source/scriptlib/List.c": {
-      "distributed_sha256": "fe354c1dedbe50eaa0aa11125410c3589c1dd276b9fac01fb4fdec0208d8b480",
+      "distributed_sha256": "200b2570822e5a8e3d5839dde14746850c6c27664351e89f716dd695efaf3f38",
       "modified": true,
-      "summary": "Preserve native list name lookup order and allocation failure feedback.",
+      "summary": "Preserve native list name lookup order and allocation failure feedback. Index the names of a list in one compact table; names are found in the same order. Based on zanac's AnyBOR-libretro pull request 36.",
       "topics": [
         "logical-profile-compatibility",
+        "platform-integration",
         "record-dates-and-file-notices"
       ],
       "upstream_sha256": "241b902ea080218a22201753f4c90eb74f4c2185d45cc692eb4c529b2c4beea2"
     },
     "source/scriptlib/List.h": {
-      "distributed_sha256": "d759d42daace4b7280ec166190a1bc1fc666b678a4a339afb88a6425d63aaebe",
+      "distributed_sha256": "f7375702eb98484baeb495e155e045a178893f03ff9d917eb462fed617d06482",
       "modified": true,
-      "summary": "Declare the named allocation policy for list nodes and owned names.",
+      "summary": "Declare the named allocation policy for list nodes and owned names. Index the names of a list in one compact table; names are found in the same order. Based on zanac's AnyBOR-libretro pull request 36.",
       "topics": [
         "logical-profile-compatibility",
+        "platform-integration",
         "record-dates-and-file-notices"
       ],
       "upstream_sha256": "caa94af01feec48313574fcdb38815834a355bbbc8d789b395441975f2d061be"

@@ -1,3 +1,15 @@
+/* AnyBOR modification record: 2026-09-12.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Index the names of a list in one compact table; names are found in the
+ * same order. Based on zanac's AnyBOR-libretro pull request 36.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8028.md
+ * at the source repository root. Original notices follow below.
+ */
+
 /*
  * List library.
  * 90% 2011 anallyst
@@ -34,17 +46,6 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdbool.h>
-
-/*
-* The full name hash is cached on each named 
-* node. These bits only select the lookup bucket. 
-* Increase to 12 for 4096 buckets without changing 
-* the hash, 13 for 8192 buckets, ..., .
-*/
-#define LIST_STRING_HASH_BUCKET_BITS          10U
-#define LIST_STRING_HASH_BUCKET_COUNT         (1U << LIST_STRING_HASH_BUCKET_BITS)
-#define LIST_STRING_HASH_BUCKET_MASK          (LIST_STRING_HASH_BUCKET_COUNT - 1U)
-#define LIST_STRING_HASH_BUCKET_INITIAL_SIZE  2U
 
 //A macro to simplify iterating through all this lists.
 #define FOREACH( x, y ) { \
@@ -89,12 +90,11 @@ typedef struct LIndex
 #endif
 
 #ifdef USE_STRING_HASHES
-typedef struct Bucket
+typedef struct NameSlot
 {
-    size_t size;
-    size_t used;
-    Node **nodes;
-} Bucket;
+    uint64_t hash;              // the node's name_hash
+    Node *node;                 // NULL: empty slot
+} NameSlot;
 #endif
 
 typedef struct List
@@ -110,7 +110,9 @@ typedef struct List
     LIndex **mindices;
 #endif
 #ifdef USE_STRING_HASHES
-    Bucket **buckets;
+    NameSlot *names;            // open addressed, NULL without named nodes
+    size_t names_size;
+    size_t names_used;
 #endif
 #ifdef DEBUG
     int initdone;

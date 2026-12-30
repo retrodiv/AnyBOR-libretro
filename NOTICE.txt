@@ -3778,6 +3778,19 @@ Source: src/engines/7142/source/openborscript/commands.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/3842/source/scriptlib/List.c, src/engines/3842/source/scriptlib/List.h
+/* AnyBOR modification record: 2026-09-12.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Index the names of a list in one compact table; names are found in the
+ * same order. Based on zanac's AnyBOR-libretro pull request 36.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3842.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/deps/libvpx/ivfdec.c, src/deps/libvpx/ivfdec.h, src/deps/libvpx/ivfenc.c, src/deps/libvpx/ivfenc.h, src/deps/libvpx/vp9/common/mips/dspr2/vp9_itrans16_dspr2.c, src/deps/libvpx/vp9/common/mips/dspr2/vp9_itrans4_dspr2.c, src/deps/libvpx/vp9/common/mips/dspr2/vp9_itrans8_dspr2.c, src/deps/libvpx/vp9/common/vp9_scale.c, src/deps/libvpx/vp9/common/vp9_scale.h, src/deps/libvpx/vp9/common/vp9_scan.h, src/deps/libvpx/vp9/decoder/vp9_dsubexp.h, src/deps/libvpx/vp9/encoder/vp9_aq_360.c, src/deps/libvpx/vp9/encoder/vp9_aq_360.h, src/deps/libvpx/vp9/encoder/vp9_aq_variance.c, src/deps/libvpx/vp9/encoder/vp9_aq_variance.h, src/deps/libvpx/vp9/encoder/vp9_subexp.c, src/deps/libvpx/vp9/encoder/vp9_subexp.h, src/deps/libvpx/vp9/vp9_iface_common.h, src/deps/libvpx/vpx_dsp/arm/vpx_convolve_neon.c, src/deps/libvpx/vpx_dsp/bitreader_buffer.c, src/deps/libvpx/vpx_dsp/bitreader_buffer.h, src/deps/libvpx/vpx_dsp/bitwriter_buffer.c, src/deps/libvpx/vpx_dsp/bitwriter_buffer.h, src/deps/libvpx/vpx_dsp/mips/common_dspr2.h, src/deps/libvpx/vpx_dsp/mips/convolve2_avg_dspr2.c, src/deps/libvpx/vpx_dsp/mips/convolve2_avg_horiz_dspr2.c, src/deps/libvpx/vpx_dsp/mips/convolve2_dspr2.c, src/deps/libvpx/vpx_dsp/mips/convolve2_horiz_dspr2.c, src/deps/libvpx/vpx_dsp/mips/convolve2_vert_dspr2.c, src/deps/libvpx/vpx_dsp/mips/convolve8_avg_dspr2.c, src/deps/libvpx/vpx_dsp/mips/convolve8_avg_horiz_dspr2.c, src/deps/libvpx/vpx_dsp/mips/convolve8_dspr2.c, src/deps/libvpx/vpx_dsp/mips/convolve8_horiz_dspr2.c, src/deps/libvpx/vpx_dsp/mips/convolve8_vert_dspr2.c, src/deps/libvpx/vpx_dsp/mips/convolve_common_dspr2.h, src/deps/libvpx/vpx_dsp/mips/inv_txfm_dspr2.h, src/deps/libvpx/vpx_dsp/mips/itrans32_cols_dspr2.c, src/deps/libvpx/vpx_dsp/mips/itrans32_dspr2.c, src/deps/libvpx/vpx_dsp/mips/loopfilter_filters_dspr2.c, src/deps/libvpx/vpx_dsp/mips/loopfilter_filters_dspr2.h, src/deps/libvpx/vpx_dsp/mips/loopfilter_macros_dspr2.h, src/deps/libvpx/vpx_dsp/mips/loopfilter_masks_dspr2.h, src/deps/libvpx/vpx_dsp/mips/loopfilter_mb_dspr2.c, src/deps/libvpx/vpx_dsp/mips/loopfilter_mb_horiz_dspr2.c, src/deps/libvpx/vpx_dsp/mips/loopfilter_mb_vert_dspr2.c, src/deps/libvpx/vpx_dsp/prob.c, src/deps/libvpx/vpx_dsp/prob.h, src/deps/libvpx/vpx_dsp/vpx_convolve.c, src/deps/libvpx/vpx_dsp/vpx_convolve.h, src/deps/libvpx/vpx_scale/mips/dspr2/yv12extend_dspr2.c, src/deps/libvpx/vpxenc.h, src/deps/libvpx/vpxstats.c, src/deps/libvpx/vpxstats.h, src/deps/libvpx/warnings.c, src/deps/libvpx/warnings.h, src/deps/libvpx/webmdec.cc, src/deps/libvpx/webmdec.h, src/deps/libvpx/webmenc.h
 /*
  *  Copyright (c) 2013 The WebM project authors. All Rights Reserved.
@@ -7521,18 +7534,6 @@ Source: src/engines/3400/source/gamelib/screen32.c
  * at the source repository root. Original notices follow below.
  */
 
-Source: src/engines/3400/source/scriptlib/List.h
-/* AnyBOR modification record: 2026-09-12.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Declare the named allocation policy for list nodes and owned names.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3400.md
- * at the source repository root. Original notices follow below.
- */
-
 Source: src/engines/7142/source/scriptlib/ParserSet.c
 /* AnyBOR modification record: 2026-10-22.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -8200,6 +8201,20 @@ Source: src/deps/libarchive/libarchive/archive_blake2.h, src/deps/libarchive/lib
    https://blake2.net.
 */
 
+Source: src/engines/3400/source/scriptlib/List.h
+/* AnyBOR modification record: 2026-09-12.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Declare the named allocation policy for list nodes and owned names. Index
+ * the names of a list in one compact table; names are found in the same
+ * order. Based on zanac's AnyBOR-libretro pull request 36.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3400.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/6391/source/gamelib/spritex8p32.c
 /* AnyBOR modification record: 2026-12-14.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -8786,6 +8801,19 @@ Source: src/engines/6391/source/scriptlib/Parser.c
  * without changing finite historical recovery.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/6391.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/7142/source/scriptlib/List.c, src/engines/7142/source/scriptlib/List.h
+/* AnyBOR modification record: 2026-10-06.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Index the names of a list in one compact table; names are found in the
+ * same order. Based on zanac's AnyBOR-libretro pull request 36.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7142.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -9715,6 +9743,19 @@ Source: src/engines/3842/source/scriptlib/ImportCache.h
  * Retain imported entry points as direct instruction pointers.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3842.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/6391/source/scriptlib/List.c, src/engines/6391/source/scriptlib/List.h
+/* AnyBOR modification record: 2026-10-05.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Index the names of a list in one compact table; names are found in the
+ * same order. Based on zanac's AnyBOR-libretro pull request 36.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/6391.md
  * at the source repository root. Original notices follow below.
  */
 
@@ -11096,6 +11137,19 @@ Source: src/engines/8028/source/pnglib/savepng.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/7533/source/scriptlib/List.c, src/engines/7533/source/scriptlib/List.h
+/* AnyBOR modification record: 2026-09-29.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Index the names of a list in one compact table; names are found in the
+ * same order. Based on zanac's AnyBOR-libretro pull request 36.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/7533.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/deps/libpng/pngtest.c
 /* pngtest.c - a test program for libpng
  *
@@ -11256,6 +11310,20 @@ Source: src/engines/3400/source/gamelib/palette.h
  * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
  * Upstream code retains its original license and notices.
  * Declare the profile-aware native palette and color-blend interfaces.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3400.md
+ * at the source repository root. Original notices follow below.
+ */
+
+Source: src/engines/3400/source/scriptlib/List.c
+/* AnyBOR modification record: 2026-09-12.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Preserve native list name lookup order and allocation failure feedback.
+ * Index the names of a list in one compact table; names are found in the
+ * same order. Based on zanac's AnyBOR-libretro pull request 36.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3400.md
  * at the source repository root. Original notices follow below.
@@ -14692,6 +14760,19 @@ Source: src/engines/4432/source/scriptlib/ImportCache.c
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/8028/source/scriptlib/List.c, src/engines/8028/source/scriptlib/List.h
+/* AnyBOR modification record: 2026-09-12.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Index the names of a list in one compact table; names are found in the
+ * same order. Based on zanac's AnyBOR-libretro pull request 36.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/8028.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/glue/anybor_transform_vm.h
 /* SPDX-License-Identifier: BSD-3-Clause
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me>
@@ -15113,18 +15194,6 @@ Source: src/deps/libarchive/libarchive/archive_write_add_filter_compress.c
  * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
  * SUCH DAMAGE.
- */
-
-Source: src/engines/3400/source/scriptlib/List.c
-/* AnyBOR modification record: 2026-09-12.
- * Port maintained by retrodiv <retrodiv@proton.me>.
- * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
- * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
- * Upstream code retains its original license and notices.
- * Preserve native list name lookup order and allocation failure feedback.
- * Existing changes recorded here; this is not their implementation date.
- * See MODIFICATIONS.md and docs/modifications/3400.md
- * at the source repository root. Original notices follow below.
  */
 
 Source: src/engines/7142/source/globals.h
@@ -15788,6 +15857,19 @@ Source: src/engines/3842/source/scriptlib/ParserSet.h
  * at the source repository root. Original notices follow below.
  */
 
+Source: src/engines/4432/source/scriptlib/List.c, src/engines/4432/source/scriptlib/List.h
+/* AnyBOR modification record: 2026-09-30.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Index the names of a list in one compact table; names are found in the
+ * same order. Based on zanac's AnyBOR-libretro pull request 36.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4432.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/deps/libarchive/libarchive/archive_read_support_format_iso9660.c
 #define PVD_type_offset 0
 #define PVD_type_size 1
@@ -16388,6 +16470,19 @@ Source: src/engines/7142/openbor.c, src/engines/7533/openborscript.c, src/engine
  * Copyright (c) OpenBOR Team
  */
 
+Source: src/engines/4086/source/scriptlib/List.c, src/engines/4086/source/scriptlib/List.h
+/* AnyBOR modification record: 2026-10-19.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Index the names of a list in one compact table; names are found in the
+ * same order. Based on zanac's AnyBOR-libretro pull request 36.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/4086.md
+ * at the source repository root. Original notices follow below.
+ */
+
 Source: src/engines/7533/source/webmlib/nestegg/nestegg.c, src/engines/7533/source/webmlib/nestegg/nestegg.c
 /* AnyBOR modification record: 2026-10-10.
  * Port maintained by retrodiv <retrodiv@proton.me>.
@@ -16605,6 +16700,19 @@ Source: src/engines/4086/openbor.h, src/engines/4432/openbor.h, src/engines/6391
  * All rights reserved, see LICENSE in OpenBOR root for details.
  *
  * Copyright (c) 2004 - 2014 OpenBOR Team
+ */
+
+Source: src/engines/3741/source/scriptlib/List.c, src/engines/3741/source/scriptlib/List.h
+/* AnyBOR modification record: 2026-10-21.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Index the names of a list in one compact table; names are found in the
+ * same order. Based on zanac's AnyBOR-libretro pull request 36.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/3741.md
+ * at the source repository root. Original notices follow below.
  */
 
 Source: src/deps/libpng/png.c

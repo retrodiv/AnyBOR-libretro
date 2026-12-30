@@ -81,13 +81,13 @@ static void check(unsigned revision,int first_duplicate,int after_head_duplicate
  assert(list.size==1&&list.first==list.last&&list.current==list.first);
  lookup(&list,"shared",12);List_Remove(&list);
  assert(!list.size&&!list.current&&!list.first&&!list.last);lookup(&list,"shared",0);
- List_Clear(&list);List_Clear(&list);assert(!list.buckets);
+ List_Clear(&list);List_Clear(&list);assert(!list.names);
  /* The same list is reusable; colliding distinct names remain distinct. */
  List_InsertAfter(&list,&values[1],NULL);
  List_InsertAfter(&list,&values[2],"ab");List_InsertAfter(&list,&values[3],"ba");
  List_InsertAfter(&list,&values[4],"");
  lookup(&list,"ab",2);lookup(&list,"ba",3);lookup(&list,"",4);lookup(&list,"missing",0);
- List_Clear(&list);assert(!list.size&&!list.buckets&&!list.current);
+ List_Clear(&list);assert(!list.size&&!list.names&&!list.current);
 }
 int main(void) {@CHECKS@ puts("early_list_mutation=1");return 0;}
 '''.replace('@CHECKS@', '\n'.join(checks))

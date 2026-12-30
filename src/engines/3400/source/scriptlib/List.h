@@ -3,7 +3,9 @@
  * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
  * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
  * Upstream code retains its original license and notices.
- * Declare the named allocation policy for list nodes and owned names.
+ * Declare the named allocation policy for list nodes and owned names. Index
+ * the names of a list in one compact table; names are found in the same
+ * order. Based on zanac's AnyBOR-libretro pull request 36.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/3400.md
  * at the source repository root. Original notices follow below.
@@ -36,10 +38,12 @@
 #define USE_STRING_HASHES
 
 #ifndef UNIT_TEST
+#include <stdint.h>
 #include "depends.h"
 #endif
 
 #include <stddef.h>
+#include <stdint.h>
 #include <stdlib.h>
 
 /* Named allocation policy also serves the standalone list interface. */
@@ -85,11 +89,10 @@ typedef struct LIndex {
 #endif
 
 #ifdef USE_STRING_HASHES
-typedef struct Bucket {
-	size_t size;
-	size_t used;
-	Node** nodes;
-} Bucket;
+typedef struct NameSlot {
+	uint32_t hash;
+	Node* node;              //NULL: empty slot
+} NameSlot;
 #endif
 
 typedef struct List {
@@ -104,7 +107,9 @@ typedef struct List {
 	LIndex** mindices;
 #endif
 #ifdef USE_STRING_HASHES
-	Bucket** buckets;
+	NameSlot* names;          //open addressed, NULL without named nodes
+	size_t names_size;
+	size_t names_used;
 #endif
 #ifdef DEBUG
 	int initdone;

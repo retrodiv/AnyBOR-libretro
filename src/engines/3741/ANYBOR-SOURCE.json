@@ -703,15 +703,23 @@
       "upstream_sha256": "8c107f1a5ae6bb7a8891fe40061875ba9fb96a7b382ad4e06b139f7861f4bdc9"
     },
     "source/scriptlib/List.c": {
-      "distributed_sha256": "241b902ea080218a22201753f4c90eb74f4c2185d45cc692eb4c529b2c4beea2",
-      "modified": false,
-      "topics": [],
+      "distributed_sha256": "a9af6b00666fc48e862fa76ce69d6be99f1d9f559f99e6309de161a1660f92ea",
+      "modified": true,
+      "summary": "Index the names of a list in one compact table; names are found in the same order. Based on zanac's AnyBOR-libretro pull request 36.",
+      "topics": [
+        "platform-integration",
+        "record-dates-and-file-notices"
+      ],
       "upstream_sha256": "241b902ea080218a22201753f4c90eb74f4c2185d45cc692eb4c529b2c4beea2"
     },
     "source/scriptlib/List.h": {
-      "distributed_sha256": "caa94af01feec48313574fcdb38815834a355bbbc8d789b395441975f2d061be",
-      "modified": false,
-      "topics": [],
+      "distributed_sha256": "080df1df7847020a18af6c871f3b732613ce015716a1b46a016477e37e62b380",
+      "modified": true,
+      "summary": "Index the names of a list in one compact table; names are found in the same order. Based on zanac's AnyBOR-libretro pull request 36.",
+      "topics": [
+        "platform-integration",
+        "record-dates-and-file-notices"
+      ],
       "upstream_sha256": "caa94af01feec48313574fcdb38815834a355bbbc8d789b395441975f2d061be"
     },
     "source/scriptlib/Parser.c": {

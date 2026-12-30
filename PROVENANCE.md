@@ -302,6 +302,10 @@ the controls, and `tools/test_credit_presses.py`, are based on zanac's
 contribution in
 [pull request 35](https://github.com/retrodiv/AnyBOR-libretro/pull/35).
 
+The compact table of the names of a list, in every engine, and
+`tools/test_list_names.py` are based on zanac's contribution in
+[pull request 36](https://github.com/retrodiv/AnyBOR-libretro/pull/36).
+
 The fixed Linux ARM64 module base in the build tooling and the Linux memory
 headroom in the allocator adapt changes cjom made in the REG-Linux fork:
 [`5c20f988326cc3184b0068ff49579ede14d38240`](https://github.com/REG-Linux/AnyBOR-libretro/commit/5c20f988326cc3184b0068ff49579ede14d38240)

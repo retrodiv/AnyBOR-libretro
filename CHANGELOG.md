@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.140
+
+- Games whose scripts keep many variables or arrays run faster: looking up a
+  name takes less time and the arrays take less memory, in every profile.
+  Scripts get the same results.
+- This change is based on zanac's contribution in
+  [pull request 36](https://github.com/retrodiv/AnyBOR-libretro/pull/36).
+
 ## 0.3.139
 
 - In an arcade machine, coins inserted while the engine is loading are no

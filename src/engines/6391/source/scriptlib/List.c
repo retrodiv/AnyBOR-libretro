@@ -1,3 +1,15 @@
+/* AnyBOR modification record: 2026-10-05.
+ * Port maintained by retrodiv <retrodiv@proton.me>.
+ * Copyright (c) 2026 retrodiv <retrodiv@proton.me> (original contributions).
+ * These contributions are licensed under BSD-3-Clause; see LICENSE at the root.
+ * Upstream code retains its original license and notices.
+ * Index the names of a list in one compact table; names are found in the
+ * same order. Based on zanac's AnyBOR-libretro pull request 36.
+ * Existing changes recorded here; this is not their implementation date.
+ * See MODIFICATIONS.md and docs/modifications/6391.md
+ * at the source repository root. Original notices follow below.
+ */
+
 /*
  * List library.
  * 90% 2011 anallyst
@@ -21,109 +33,99 @@ void chklist(List *list)
 #endif
 
 #ifdef USE_STRING_HASHES
-unsigned char strhash(const char *s)
-{
-    ptrdiff_t tmp = 0;
-    const char *p = s;
-    while(*p)
-    {
-        tmp += *p - 'A';
-        p++;
-    }
-    return (size_t)tmp % 256;
+/* The name table: one block of (hash, node) slots, open addressing with linear
+ * probing. A script array is a List, and most have few names. Nodes of the same
+ * name are found in the order they were added: probing keeps that order, and
+ * growing and removing never swap two of them. */
+static uint32_t strhash(const char* s) {
+	uint32_t hash = 2166136261u;
+	while(*s) {
+		hash ^= (unsigned char)*s++;
+		hash *= 16777619u;
+	}
+	return hash;
 }
 
-/* add a single node to the hash list */
-void List_AddHash(List *list, Node *node)
-{
-#ifdef DEBUG
-    chklist((List *)list);
-#endif
-    unsigned char h;
-    size_t save;
-
-    assert(node);
-    if(!node->name)
-    {
-        return;
-    }
-
-    if (!list->buckets)
-    {
-        list->buckets = calloc(1, sizeof(Bucket *) * 256);
-    }
-
-    h = strhash((char *)node->name);
-    if (!list->buckets[h])
-    {
-        list->buckets[h] = calloc(1, sizeof(Bucket));
-        list->buckets[h]->nodes = calloc(1, sizeof(Node *) * 8);
-        assert(list->buckets[h]->nodes != NULL);
-        list->buckets[h]->size = 8;
-    }
-
-    save = list->buckets[h]->size;
-    assert(list->buckets[h]->used <= save);
-    if (list->buckets[h]->used == save)
-    {
-        list->buckets[h]->nodes = realloc(list->buckets[h]->nodes, sizeof(Node *) * (save * 2));
-        assert(list->buckets[h]->nodes != NULL);
-        list->buckets[h]->size = save * 2;
-    }
-
-    list->buckets[h]->nodes[list->buckets[h]->used] = node;
-    list->buckets[h]->used++;
+static void name_table_put(NameSlot* slots, size_t size, uint32_t hash, Node* node) {
+	size_t i = hash & (size - 1);
+	while(slots[i].node) i = (i + 1) & (size - 1);
+	slots[i].hash = hash;
+	slots[i].node = node;
 }
 
-/* removes the last element from the index list
-only use on fully indexed list */
-void List_RemoveHash(List *list, Node *node)
-{
-#ifdef DEBUG
-    chklist((List *)list);
-#endif
-    unsigned char h;
-    size_t i;
-    if(!node->name)
-    {
-        return;
-    }
-    h = strhash((char *)node->name);
-    assert(list->buckets[h]);
-    assert(list->buckets[h]->used > 0);
-    for(i = 0; i < list->buckets[h]->used; i++)
-    {
-        if (node ==  list->buckets[h]->nodes[i])
-        {
-            list->buckets[h]->nodes[i] = NULL;
-            break;
-        }
-    }
+static void name_table_grow(List* list) {
+	size_t old_size = list->names_size;
+	size_t size = old_size ? old_size * 2 : 8;
+	NameSlot* old = list->names;
+	NameSlot* slots = calloc(size, sizeof(*slots));
+	size_t start = 0, n;
+
+	assert(slots != NULL);
+	if(old) {
+		/* from the slot after an empty one, so that a run which wraps around is
+		 * read from its start; at most half the table is in use */
+		while(old[start].node) start++;
+		for(n = 1; n <= old_size; n++) {
+			NameSlot* slot = &old[(start + n) & (old_size - 1)];
+			if(slot->node) name_table_put(slots, size, slot->hash, slot->node);
+		}
+		free(old);
+	}
+	list->names = slots;
+	list->names_size = size;
 }
 
-/* free everything related to the string hash list
+/* add a single node to the name table */
+void List_AddHash(List* list, Node* node) {
+	#ifdef DEBUG
+	chklist((List*)list);
+	#endif
+	assert(node);
+	if(!node->name) return;
+
+	if((list->names_used + 1) * 2 > list->names_size) name_table_grow(list);
+	name_table_put(list->names, list->names_size, strhash(node->name), node);
+	list->names_used++;
+}
+
+/* removes a node from the name table; the slots after it move back where they
+may, so no lookup stops early and no removed entry leaves a mark */
+void List_RemoveHash(List* list, Node* node) {
+	#ifdef DEBUG
+	chklist((List*)list);
+	#endif
+	NameSlot* slots;
+	size_t mask, hole, i;
+	if(!node->name || !list->names) return;
+
+	slots = list->names;
+	mask = list->names_size - 1;
+	for(hole = strhash(node->name) & mask; slots[hole].node != node; hole = (hole + 1) & mask) {
+		if(!slots[hole].node) return;
+	}
+	for(i = (hole + 1) & mask; slots[i].node; i = (i + 1) & mask) {
+		/* an entry may fill the hole when its own first slot is not between
+		 * the hole and where it is */
+		if(((i - slots[i].hash) & mask) >= ((i - hole) & mask)) {
+			slots[hole] = slots[i];
+			hole = i;
+		}
+	}
+	slots[hole].node = NULL;
+	list->names_used--;
+}
+
+/* free the name table
 usually you dont have to do it manually, since its called by List_Clear
 but it won't hurt either */
-void List_FreeHashes(List *list)
-{
-#ifdef DEBUG
-    chklist((List *)list);
-#endif
-    int i;
-    if(!list->buckets)
-    {
-        return;
-    }
-    for (i = 0; i < 256; i++)
-    {
-        if(list->buckets[i])
-        {
-            free(list->buckets[i]->nodes);
-            free(list->buckets[i]);
-        }
-    }
-    free(list->buckets);
-    list->buckets = NULL;
+void List_FreeHashes(List* list) {
+	#ifdef DEBUG
+	chklist((List*)list);
+	#endif
+	free(list->names);
+	list->names = NULL;
+	list->names_size = 0;
+	list->names_used = 0;
 }
 
 /* build hashes for entire list
@@ -341,7 +343,9 @@ void List_Init(List *list)
     list->mindices = NULL;
 #endif
 #ifdef USE_STRING_HASHES
-    list->buckets = NULL;
+    list->names = NULL;
+    list->names_size = 0;
+    list->names_used = 0;
 #endif
 #ifdef DEBUG
     list->initdone = 1;
@@ -936,21 +940,18 @@ Node *List_GetNodeByName(List *list, const char *name)
     }
 
 #ifdef USE_STRING_HASHES
-    size_t i;
-    unsigned char h = strhash(name);
-    if (!list->buckets || !list->buckets[h])
-    {
-        return 0;
-    }
-    for(i = 0; i < list->buckets[h]->used; i++)
-    {
-        nptr = list->buckets[h]->nodes[i];
-        if(nptr && strcmp(name, nptr->name) == 0)
-        {
-            return list->buckets[h]->nodes[i];
-        }
-    }
-    return NULL;
+		size_t mask, i;
+		uint32_t hash;
+		if (!list->names) return NULL;
+		hash = strhash(name);
+		mask = list->names_size - 1;
+		for(i = hash & mask; list->names[i].node; i = (i + 1) & mask) {
+			nptr = list->names[i].node;
+			if(list->names[i].hash == hash && strcmp(name, nptr->name)==0) {
+				return nptr;
+			}
+		}
+		return NULL;
 #else
     nptr = list->first;
 
