@@ -2224,6 +2224,13 @@ script can mix the two forms, without making a new string for the name. The
 original functions are unchanged. zanac contributed them in
 [pull request 37](https://github.com/retrodiv/AnyBOR-libretro/pull/37).
 
+`hidejointext(player, hide)` stops the engine from writing the join text of a
+player without an entity (Credit n, Press Start, Please Wait, INSERT COIN, GAME
+OVER) when hide is not 0, so that a script can draw its own text in that slot,
+and gives it back with 0. The HUD of a player in the game and the text of a
+player who is choosing a character are not touched. It returns 1, or 0 for a
+player out of range; a savestate keeps the choice and a new game clears it.
+
 ## File cache blocked reader
 
 A PAK read that the file cache cannot satisfy asks the cache for the block and

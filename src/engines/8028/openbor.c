@@ -749,6 +749,10 @@ int                 plifeN[MAX_PLAYERS][3]        = {{0, 0, -1}, {0, 0, -1}, {0,
 int                 picon[MAX_PLAYERS][2]         = {{0, 0}, {0, 0}, {0, 0}, {0, 0}}; // Used for customizable player icon
 int                 piconw[MAX_PLAYERS][2]        = {{0, 0}, {0, 0}, {0, 0}, {0, 0}}; // Used for customizable player weapon icons
 int                 mpicon[MAX_PLAYERS][2]        = {{0, 0}, {0, 0}, {0, 0}, {0, 0}}; // Used for customizable magicbar player icon
+/* AnyBOR, 8028-fab only: the slots whose join text (Credit n, Press Start,
+ * Please Wait, INSERT COIN, GAME OVER) a script draws itself, set with
+ * hidejointext(player, hide). Part of a savestate; a new game clears them. */
+char obor_join_text_hidden[MAX_PLAYERS];
 int                 pnameJ[MAX_PLAYERS][7]        = {{0, 0, 0, 0, 0, 0, -1}, {0, 0, 0, 0, 0, 0, -1}, {0, 0, 0, 0, 0, 0, -1}, {0, 0, 0, 0, 0, 0, -1}}; // Used for customizable player name, Select Hero, (Credits, Press Start, Game Over) when joining
 int                 pscore[MAX_PLAYERS][7]        = {{0, 0, 0, 0, 0, 0, -1}, {0, 0, 0, 0, 0, 0, -1}, {0, 0, 0, 0, 0, 0, -1}, {0, 0, 0, 0, 0, 0, -1}}; // Used for customizable player name, dash, score
 int                 pshoot[MAX_PLAYERS][3]        = {{0, 0, -1}, {0, 0, -1}, {0, 0, -1}, {0, 0, -1}}; // Used for customizable player shootnum
@@ -27354,6 +27358,11 @@ void predrawstatus()
                 spriteq_add_sprite(videomodes.shiftpos[i] + picon[i][0], picon[i][1], 10000, icon, &drawmethod, 0);
             }
             }
+        }
+        else if(obor_join_text_hidden[i])
+        {
+            /* AnyBOR: hidejointext(), which only the 8028-fab profile has: a
+             * script draws the text of this slot. */
         }
         else if(player[i].credits || credits || (!player[i].hasplayed && noshare && obor_arcade_can_join(i)))
         {
@@ -55615,6 +55624,7 @@ void playgame(int *players,  unsigned which_set, int useSavedGame)
     }
     obor_report_set(which_set);
     obor_start_reset();
+    memset(obor_join_text_hidden, 0, sizeof(obor_join_text_hidden));
     if(obor_lives_option > 0)
         PLAYER_LIVES = obor_lives_option;
     else if(obor_lives_option < 0)

@@ -25,7 +25,8 @@
  * function and openborvariant("credit_mode"), contributed by zanac in
  * AnyBOR-libretro pull requests 24 and 29. In the same profile only, add
  * getglobalvarat(), setglobalvarat(), getlocalvarat() and setlocalvarat(),
- * based on zanac's pull request 37.
+ * based on zanac's pull request 37, and hidejointext(player, hide),
+ * contributed by zanac.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/8028.md
  * at the source repository root. Original notices follow below.
@@ -15719,6 +15720,33 @@ HRESULT openbor_shutdown(ScriptVariant **varlist , ScriptVariant **pretvar, int 
 shutdown_error:
     printf("shutdown(status, message): both parameters are optional but must be valid.\n");
     return E_FAIL;
+}
+
+/* AnyBOR, 8028-fab only: hidejointext(player, hide) stops the engine from
+   writing the join text of a player without an entity (Credit n, Press Start,
+   Please Wait, INSERT COIN, GAME OVER), so that a script can draw its own there;
+   hide 0 gives it back. The HUD of a player in the game and the text of a player
+   who is choosing a character are not touched. Returns 1, or 0 for a player out
+   of range. */
+HRESULT openbor_hidejointext(ScriptVariant **varlist, ScriptVariant **pretvar, int paramCount)
+{
+    extern char obor_join_text_hidden[MAX_PLAYERS];
+    LONG player, hide;
+
+    if(paramCount != 2 || FAILED(ScriptVariant_IntegerValue(varlist[0], &player))
+            || FAILED(ScriptVariant_IntegerValue(varlist[1], &hide)))
+    {
+        printf("hidejointext(player, hide): two integers are required.\n");
+        *pretvar = NULL;
+        return E_FAIL;
+    }
+    ScriptVariant_ChangeType(*pretvar, VT_INTEGER);
+    (*pretvar)->lVal = player >= 0 && player < MAX_PLAYERS;
+    if((*pretvar)->lVal)
+    {
+        obor_join_text_hidden[player] = hide != 0;
+    }
+    return S_OK;
 }
 
 /* AnyBOR, 8028-fab only: rumble(player, msec) vibrates the pad of player 0-3

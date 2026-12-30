@@ -291,6 +291,7 @@ HRESULT openbor_setentityvar(ScriptVariant **varlist , ScriptVariant **pretvar, 
 HRESULT openbor_shutdown(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount);
 
 HRESULT openbor_rumble(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount);
+HRESULT openbor_hidejointext(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount);
 HRESULT openbor_getglobalvarat(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount);
 HRESULT openbor_setglobalvarat(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount);
 HRESULT openbor_getlocalvarat(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount);

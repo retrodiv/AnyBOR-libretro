@@ -825,6 +825,10 @@ const char *Script_GetFunctionName(void *functionRef)
     {
         return "setlocalvarat";
     }
+    else if (functionRef == ((void *)openbor_hidejointext))
+    {
+        return "hidejointext";
+    }
     else if (functionRef == ((void *)openbor_jumptobranch))
     {
         return "jumptobranch";
@@ -1937,6 +1941,7 @@ void Script_LoadSystemFunctions()
         List_InsertAfter(&theFunctionList, (void *)openbor_setglobalvarat, "setglobalvarat");
         List_InsertAfter(&theFunctionList, (void *)openbor_getlocalvarat, "getlocalvarat");
         List_InsertAfter(&theFunctionList, (void *)openbor_setlocalvarat, "setlocalvarat");
+        List_InsertAfter(&theFunctionList, (void *)openbor_hidejointext, "hidejointext");
     }
 
     //printf("Done!\n");

@@ -113,11 +113,24 @@ class FabHookGatingTests(unittest.TestCase):
                                 r'\(void \*\)openbor_rumble, "rumble"\);')
         self.assertEqual(index.count('(void *)openbor_rumble, "rumble"'), 1)
         block = between(index, '        List_InsertAfter(&theFunctionList, (void *)openbor_rumble, "rumble");', '\n    }\n')
-        for name in ('getglobalvarat', 'setglobalvarat', 'getlocalvarat', 'setlocalvarat'):
+        for name in ('getglobalvarat', 'setglobalvarat', 'getlocalvarat', 'setlocalvarat', 'hidejointext'):
             entry = 'List_InsertAfter(&theFunctionList, (void *)openbor_%s, "%s");' % (name, name)
             self.assertIn(entry, block)
             self.assertEqual(index.count(entry), 1)
             self.assertIn('return "%s";' % name, index)
+
+    def test_the_join_text_is_hidden_after_the_character_choice_and_a_new_game_shows_it(self):
+        engine = read('openbor.c')
+        status = between(engine, 'void predrawstatus()', '\n}\n')
+        hidden = status.index('else if(obor_join_text_hidden[i])')
+        # after the HUD of a player in the game and the character choice, before every join text
+        self.assertLess(status.index('else if(player[i].joining && player[i].name[0])'), hidden)
+        for text in ('OBOR_CREDIT_TEXT', 'Tr("Press Start")', 'Tr("Please Wait"));\n            }\n            else\n            {\n                font_printf(videomodes.shiftpos[i] + pnameJ[i][4]',
+                     'obor_arcade_insert(noshare ? i : 4)', 'Tr("GAME OVER")'):
+            self.assertGreater(status.index(text), hidden)
+        self.assertEqual(engine.count('obor_join_text_hidden[i]'), 1)
+        game = between(engine, 'void playgame(int *players,  unsigned which_set, int useSavedGame)', '\n}\n')
+        self.assertIn('memset(obor_join_text_hidden, 0, sizeof(obor_join_text_hidden));', game)
 
     def test_credit_mode_is_outside_the_engine_name_list(self):
         script = read('openborscript.c')
@@ -397,6 +410,8 @@ static int setting = 1;
 static void control_rumble(int port, int ratio, int msec)
 { calls++; last_port = port; last_ratio = ratio; last_msec = msec; }
 RUMBLE_CODE
+char obor_join_text_hidden[MAX_PLAYERS];
+HIDE_CODE
 static int map_name(ScriptVariant **varlist)
 {
 NAME_CODE
@@ -431,6 +446,25 @@ int main(void)
     args[1] = &text; pret = &ret;
     CHECK(openbor_rumble(args, &pret, 2) == E_FAIL && !pret && !calls);
 
+    /* hidejointext(player, hide): one slot, any value other than 0 hides */
+    {
+        ScriptVariant hide = { VT_INTEGER, 0, NULL };
+        int slots[][3] = { { 0, 1, 1 }, { 3, 7, 1 }, { 3, 0, 1 }, { 1, -2, 1 }, { -1, 1, 0 }, { 4, 1, 0 } };
+        char expected[MAX_PLAYERS] = { 0, 0, 0, 0 };
+        int j;
+        args[1] = &hide;
+        for(i = 0; i < sizeof(slots) / sizeof(*slots); i++) {
+            player.lVal = slots[i][0]; hide.lVal = slots[i][1]; pret = &ret;
+            CHECK(openbor_hidejointext(args, &pret, 2) == S_OK && ret.vt == VT_INTEGER && ret.lVal == slots[i][2]);
+            if(slots[i][2]) expected[slots[i][0]] = slots[i][1] != 0;
+            for(j = 0; j < MAX_PLAYERS; j++) CHECK(obor_join_text_hidden[j] == expected[j]);
+        }
+        pret = &ret; CHECK(openbor_hidejointext(args, &pret, 1) == E_FAIL && !pret);
+        pret = &ret; CHECK(openbor_hidejointext(args, &pret, 3) == E_FAIL && !pret);
+        args[1] = &text; pret = &ret; CHECK(openbor_hidejointext(args, &pret, 2) == E_FAIL && !pret);
+        CHECK(obor_join_text_hidden[0] == 1 && obor_join_text_hidden[1] == 1 && !obor_join_text_hidden[3]);
+    }
+
     for(fab = 0; fab < 2; fab++) {
         ScriptVariant name = { VT_STR, 0, "Credit_Mode" }, other = { VT_STR, 0, "count_players" };
         ScriptVariant *first[1] = { &name }, *second[1] = { &other };
@@ -462,7 +496,9 @@ class ScriptFunctionTests(unittest.TestCase):
         rumble = between(script, 'HRESULT openbor_rumble(', '    return S_OK;\n}\n')
         name = between(script, 'if(obor_profile_is_fab() && varlist[0]->vt == VT_STR', 'return 1;\n    }')
         value = between(script, 'if(index == SYSTEM_PROPERTY_THE_END && obor_profile_is_fab())', 'return 1;\n    }')
+        hide = between(script, 'HRESULT openbor_hidejointext(', '    return S_OK;\n}\n').replace('    extern char', '    //')
         source = SCRIPT_HARNESS.replace('RUMBLE_CODE', rumble).replace('NAME_CODE', name).replace('VALUE_CODE', value)
+        source = source.replace('HIDE_CODE', hide)
         self.assertEqual(compile_and_run(self, source, 'fab_script')['status'], 'PASS')
 
 
