@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.142
+
+- The v4.0 8028-fab profile adds the script function `hidejointext(player,
+  hide)`: a game can switch off the engine's Credit, Press Start, Please Wait,
+  INSERT COIN and GAME OVER text of an empty player slot and draw its own there.
+- This change is based on zanac's contribution in
+  [pull request 38](https://github.com/retrodiv/AnyBOR-libretro/pull/38).
+
 ## 0.3.141
 
 - The v4.0 8028-fab profile adds the script functions `getglobalvarat(name,

@@ -5,7 +5,9 @@
  * Upstream code retains its original license and notices.
  * Keep rejected-property diagnostics within each mapping table's declared
  * length. Bound rejected-property diagnostics by the actual mapping-table
- * length.
+ * length. In the 8028-fab profile only, let hidejointext(player, hide)
+ * switch off the join text of an empty player slot, based on zanac's pull
+ * request 38.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/8028.md
  * at the source repository root. Original notices follow below.
@@ -118,6 +120,8 @@ extern s_global_config global_config;
 
 extern int            noshare;
 extern int            credits;
+/* AnyBOR, 8028-fab only: the slots whose join text a script draws itself. */
+extern char           obor_join_text_hidden[MAX_PLAYERS];
 extern char           musicname[128];
 extern float          musicfade[2];
 extern int            musicloop;

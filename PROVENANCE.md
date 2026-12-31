@@ -311,6 +311,10 @@ The `getglobalvarat()`, `setglobalvarat()`, `getlocalvarat()` and
 zanac's contribution in
 [pull request 37](https://github.com/retrodiv/AnyBOR-libretro/pull/37).
 
+The `hidejointext()` script function of the v4.0 8028-fab profile is based on
+zanac's contribution in
+[pull request 38](https://github.com/retrodiv/AnyBOR-libretro/pull/38).
+
 The fixed Linux ARM64 module base in the build tooling and the Linux memory
 headroom in the allocator adapt changes cjom made in the REG-Linux fork:
 [`5c20f988326cc3184b0068ff49579ede14d38240`](https://github.com/REG-Linux/AnyBOR-libretro/commit/5c20f988326cc3184b0068ff49579ede14d38240)

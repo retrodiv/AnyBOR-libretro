@@ -113,7 +113,7 @@ class FabHookGatingTests(unittest.TestCase):
                                 r'\(void \*\)openbor_rumble, "rumble"\);')
         self.assertEqual(index.count('(void *)openbor_rumble, "rumble"'), 1)
         block = between(index, '        List_InsertAfter(&theFunctionList, (void *)openbor_rumble, "rumble");', '\n    }\n')
-        for name in ('getglobalvarat', 'setglobalvarat', 'getlocalvarat', 'setlocalvarat'):
+        for name in ('getglobalvarat', 'setglobalvarat', 'getlocalvarat', 'setlocalvarat', 'hidejointext'):
             entry = 'List_InsertAfter(&theFunctionList, (void *)openbor_%s, "%s");' % (name, name)
             self.assertIn(entry, block)
             self.assertEqual(index.count(entry), 1)
@@ -577,6 +577,97 @@ int main(void)
     return failures != 0;
 }
 '''
+
+
+JOIN_HARNESS = r'''
+#include <stdarg.h>
+#include <stdio.h>
+#include <string.h>
+#define CHECK(x) do { if(!(x)) { printf("FAIL line %d\n", __LINE__); return 1; } } while(0)
+#define MAX_PLAYERS 4
+typedef long LONG;
+typedef int HRESULT;
+#define S_OK 0
+#define E_FAIL (-1)
+#define FAILED(x) ((x) < 0)
+#define VT_INTEGER 1
+#define VT_STR 3
+typedef struct { int vt; LONG lVal; } ScriptVariant;
+static HRESULT ScriptVariant_IntegerValue(ScriptVariant *v, LONG *out)
+{ if(v->vt != VT_INTEGER) return E_FAIL; *out = v->lVal; return S_OK; }
+static void ScriptVariant_ChangeType(ScriptVariant *v, int type) { v->vt = type; }
+static char obor_join_text_hidden[MAX_PLAYERS];
+static struct { int credits, hasplayed; } player[MAX_PLAYERS];
+static int credits, noshare, nojoin, obor_system_type, obor_allow_credits, arcade_free, _time, texts;
+static struct { int game_speed; } global_config = { 200 };
+static struct { int shiftpos[MAX_PLAYERS]; } videomodes;
+static struct { int windowpos; } savedata;
+static int pnameJ[MAX_PLAYERS][7];
+static const char *last;
+static void font_printf(int x, int y, int font, int layer, const char *format, ...)
+{ (void)x; (void)y; (void)font; (void)layer; texts++; last = format; }
+#define Tr(s) (s)
+#define OBOR_CREDIT_TEXT "Credit %i"
+static int obor_arcade_can_join(int i) { (void)i; return 1; }
+static int obor_arcade_free(void) { return arcade_free; }
+static int obor_arcade_waiting_credits(int i) { (void)i; return 2; }
+static const char *obor_arcade_insert(int pool) { (void)pool; return "INSERT COIN"; }
+HIDE_CODE
+static void draw(int i)
+{
+    if(0) { }
+JOIN_CODE
+}
+int main(void)
+{
+    static const char *wanted[] = { "Credit %i", "Please Wait", "Press Start", "%s", "GAME OVER" };
+    int seen[5] = { 0 }, state, i, k, slots[][3] = { { 0, 1, 1 }, { 3, 7, 1 }, { 3, 0, 1 }, { 1, -2, 1 }, { -1, 1, 0 }, { 4, 1, 0 } };
+    char expected[MAX_PLAYERS] = { 0 };
+    ScriptVariant who = { VT_INTEGER, 0 }, hide = { VT_INTEGER, 0 }, text = { VT_STR, 0 }, ret = { 0, 0 };
+    ScriptVariant *args[2] = { &who, &hide }, *pret;
+
+    for(k = 0; k < (int)(sizeof(slots) / sizeof(*slots)); k++) {
+        who.lVal = slots[k][0]; hide.lVal = slots[k][1]; pret = &ret;
+        CHECK(openbor_hidejointext(args, &pret, 2) == S_OK && ret.vt == VT_INTEGER && ret.lVal == slots[k][2]);
+        if(slots[k][2]) expected[slots[k][0]] = slots[k][1] != 0;
+        CHECK(!memcmp(obor_join_text_hidden, expected, sizeof(expected)));
+    }
+    pret = &ret; CHECK(openbor_hidejointext(args, &pret, 1) == E_FAIL && !pret);
+    pret = &ret; CHECK(openbor_hidejointext(args, &pret, 3) == E_FAIL && !pret);
+    args[1] = &text; pret = &ret; CHECK(openbor_hidejointext(args, &pret, 2) == E_FAIL && !pret);
+    CHECK(!memcmp(obor_join_text_hidden, expected, sizeof(expected)));
+
+    /* every way the engine reaches a join text, with the blink on and off */
+    for(state = 0; state < 1024; state++) {
+        credits = state & 1; player[2].credits = (state >> 1) & 1; player[2].hasplayed = (state >> 2) & 1;
+        noshare = (state >> 3) & 1; nojoin = (state >> 4) & 1; obor_system_type = (state >> 5) & 1;
+        obor_allow_credits = (state >> 6) & 1; arcade_free = (state >> 7) & 1;
+        _time = ((state >> 8) & 3) * 150;
+        obor_join_text_hidden[2] = 1; texts = 0; draw(2); CHECK(!texts);
+        obor_join_text_hidden[2] = 0; texts = 0; draw(2); CHECK(texts <= 1);
+        for(i = 0; texts && i < 5; i++) if(!strcmp(last, wanted[i])) seen[i] = 1;
+    }
+    for(i = 0; i < 5; i++) CHECK(seen[i]);
+    puts("{\"status\": \"PASS\"}");
+    return 0;
+}
+'''
+
+
+class HideJoinTextTests(unittest.TestCase):
+    def test_a_hidden_slot_gets_no_join_text_and_the_others_keep_theirs(self):
+        engine, script = read('openbor.c'), read('openborscript.c')
+        status = between(engine, 'void predrawstatus()', '    }// end of for')
+        start = status.index('        else if(obor_join_text_hidden[i])')
+        # after the HUD of a player in the game and the character choice
+        self.assertLess(status.index('else if(player[i].joining && player[i].name[0])'), start)
+        hide = between(script, 'HRESULT openbor_hidejointext(', '    return S_OK;\n}\n')
+        source = JOIN_HARNESS.replace('HIDE_CODE', hide).replace('JOIN_CODE', status[start:status.rindex('    }// end of for')])
+        self.assertEqual(compile_and_run(self, source, 'fab_join_text')['status'], 'PASS')
+
+    def test_a_new_game_shows_the_text_again(self):
+        game = between(read('openbor.c'), 'void playgame(int *players,  unsigned which_set, int useSavedGame)', '\n}\n')
+        self.assertIn('memset(obor_join_text_hidden, 0, sizeof(obor_join_text_hidden));', game)
 
 
 class IndexedVariableTests(unittest.TestCase):

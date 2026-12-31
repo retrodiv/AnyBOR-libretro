@@ -7,7 +7,9 @@
  * the 8028-fab profile only, add the rumble(player, msec) script function,
  * contributed by zanac in AnyBOR-libretro pull requests 24 and 29. In the
  * same profile only, add getglobalvarat(), setglobalvarat(), getlocalvarat()
- * and setlocalvarat(), based on zanac's pull request 37.
+ * and setlocalvarat(), based on zanac's pull request 37. In the 8028-fab
+ * profile only, let hidejointext(player, hide) switch off the join text of
+ * an empty player slot, based on zanac's pull request 38.
  * Existing changes recorded here; this is not their implementation date.
  * See MODIFICATIONS.md and docs/modifications/8028.md
  * at the source repository root. Original notices follow below.
@@ -295,6 +297,7 @@ HRESULT openbor_getglobalvarat(ScriptVariant **varlist , ScriptVariant **pretvar
 HRESULT openbor_setglobalvarat(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount);
 HRESULT openbor_getlocalvarat(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount);
 HRESULT openbor_setlocalvarat(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount);
+HRESULT openbor_hidejointext(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount);
 HRESULT openbor_jumptobranch(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount);
 
 HRESULT openbor_changelight(ScriptVariant **varlist , ScriptVariant **pretvar, int paramCount);

@@ -44,7 +44,9 @@
  * aligned storage before assigning the packed member. Index the sprite map
  * by file name so loadsprite() finds a cached sprite without comparing every
  * loaded one; the entries of a name are checked in the order the scan met
- * them. Contributed by zanac (AnyBOR-libretro pull request 14). Skip the
+ * them. Contributed by zanac (AnyBOR-libretro pull request 14). In the
+ * 8028-fab profile only, let hidejointext(player, hide) switch off the join
+ * text of an empty player slot, based on zanac's pull request 38. Skip the
  * scans of the entity list for a platform while no loaded animation has
  * platform data. Contributed by zanac (AnyBOR-libretro pull request 23).
  * Existing changes recorded here; this is not their implementation date.
@@ -703,6 +705,7 @@ int                 current_spawn       = 0;
 int                 level_completed     = 0;
 int                 level_completed_defeating_boss     = 0;
 int                 nojoin              = 0;					// dont allow new hero to join in, use "Please Wait" instead of "Select Hero"
+char obor_join_text_hidden[MAX_PLAYERS];
 int                 groupmin            = 0;
 int					groupmax            = 0;
 e_screen_status     screen_status       = IN_SCREEN_NONE;       // Caskey, Damon V. (2022-04-21) - Current screen status. Replaces the previous 16+ "inscreen" flag variables.
@@ -27354,6 +27357,11 @@ void predrawstatus()
                 spriteq_add_sprite(videomodes.shiftpos[i] + picon[i][0], picon[i][1], 10000, icon, &drawmethod, 0);
             }
             }
+        }
+        else if(obor_join_text_hidden[i])
+        {
+            /* AnyBOR: hidejointext(), which only the 8028-fab profile has: a
+             * script draws the text of this slot. */
         }
         else if(player[i].credits || credits || (!player[i].hasplayed && noshare && obor_arcade_can_join(i)))
         {
@@ -55599,6 +55607,7 @@ void playgame(int *players,  unsigned which_set, int useSavedGame)
     }
     // borShutdown(1, "Illegal set chosen: index %i (there are only %i sets)!", which_set, num_difficulties);
 
+    memset(obor_join_text_hidden, 0, sizeof(obor_join_text_hidden));
     allow_secret_chars = set->ifcomplete;
     PLAYER_LIVES = set->lives;
     musicoverlap = set->musicoverlap;
